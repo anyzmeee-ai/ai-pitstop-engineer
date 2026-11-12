@@ -14,8 +14,10 @@ def test_tabbed_ui_navigation():
     assert ui.active_tab == 1
     ui.switch_tab(3)
     assert ui.active_tab == 3
+    ui.set_tab(2)
+    assert ui.active_tab == 2
     ui.switch_tab(9)  # Invalid tab should clamp or ignore
-    assert ui.active_tab == 3
+    assert ui.active_tab == 2
 
 def test_tabbed_ui_render_all_tabs():
     ui = TabbedTerminalUI()

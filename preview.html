@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PitVoice Pro - Interactive Dashboard Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .pulse-glow {
+      animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-gray-100 font-sans p-4 m-0 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Header Banner -->
+  <div class="max-w-5xl mx-auto space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 p-4 bg-[#131b2e] border border-blue-900/60 rounded-xl shadow-lg">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-xl">
+          🏎️
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">PITVOICE PRO <span class="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">v1.0 GT3</span></h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-400 pulse-glow"></span>
+              SIMULATION ACTIVE
+            </span>
+          </div>
+          <p class="text-xs text-gray-400">Assetto Corsa Competizione • AI Race Engineer GUI Preview</p>
+        </div>
+      </div>
+
+      <!-- Quick Status Badges -->
+      <div class="flex items-center gap-2 text-xs">
+        <div class="px-3 py-1.5 rounded-lg bg-gray-900/80 border border-gray-700/60 flex items-center gap-2">
+          <span class="text-gray-400">Car:</span>
+          <span class="font-semibold text-white" id="car-model">Ferrari 296 GT3</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-gray-900/80 border border-gray-700/60 flex items-center gap-2">
+          <span class="text-gray-400">Track:</span>
+          <span class="font-semibold text-yellow-400" id="track-name">Autodromo Monza</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg bg-blue-950/60 border border-blue-700/40 flex items-center gap-2">
+          <span class="text-blue-300">Radio:</span>
+          <span class="font-bold text-blue-400" id="radio-state">IDLE / STANDBY</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-1.5 border-b border-gray-800 pb-2">
+      <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm flex items-center gap-1.5">
+        <span>[1]</span> Live Dashboard
+      </button>
+      <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-gray-900/60 text-gray-400 hover:text-gray-200 hover:bg-gray-800 flex items-center gap-1.5">
+        <span>[2]</span> Comms History
+      </button>
+      <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-gray-900/60 text-gray-400 hover:text-gray-200 hover:bg-gray-800 flex items-center gap-1.5">
+        <span>[3]</span> Pit Strategy
+      </button>
+      <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-gray-900/60 text-gray-400 hover:text-gray-200 hover:bg-gray-800 flex items-center gap-1.5">
+        <span>[4]</span> Hardware & Audio
+      </button>
+      <button onclick="switchTab(5)" id="tab-btn-5" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-gray-900/60 text-gray-400 hover:text-gray-200 hover:bg-gray-800 flex items-center gap-1.5">
+        <span>[5]</span> Settings
+      </button>
+    </div>
+
+    <!-- TAB 1: LIVE DASHBOARD -->
+    <div id="tab-content-1" class="tab-view space-y-4">
+      <!-- Speed, RPM, Gear telemetry strip -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="p-3.5 bg-[#111726] border border-gray-800/80 rounded-xl flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Speed</div>
+            <div class="text-3xl font-black text-white font-mono mt-0.5"><span id="metric-speed">242</span> <span class="text-sm font-normal text-gray-400">km/h</span></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Gear</div>
+            <div class="text-3xl font-black text-emerald-400 font-mono mt-0.5" id="metric-gear">5</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-[#111726] border border-gray-800/80 rounded-xl">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+            <span>RPM</span>
+            <span class="text-white font-mono" id="metric-rpm">7,420 / 8,200</span>
+          </div>
+          <div class="w-full bg-gray-800 h-3 rounded-full mt-2.5 overflow-hidden p-0.5 border border-gray-700/50">
+            <div id="rpm-bar" class="bg-gradient-to-r from-blue-500 via-emerald-400 to-red-500 h-full rounded-full transition-all duration-150" style="width: 82%"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-gray-500 font-mono mt-1">
+            <span>0</span>
+            <span>OPTIMAL SHIFT</span>
+            <span>REDLINE</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-[#111726] border border-gray-800/80 rounded-xl flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Position</div>
+            <div class="text-3xl font-black text-yellow-400 font-mono mt-0.5">P<span id="metric-pos">2</span></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Gap Ahead</div>
+            <div class="text-sm font-bold text-gray-300 font-mono mt-1">+1.42s</div>
+            <div class="text-[10px] text-gray-500">to P1 Porsche</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-[#111726] border border-gray-800/80 rounded-xl flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Fuel Remaining</div>
+            <div class="text-2xl font-black text-yellow-400 font-mono mt-0.5"><span id="metric-fuel">38.4</span> <span class="text-sm font-normal text-gray-400">L</span></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Est. Laps</div>
+            <div class="text-2xl font-black text-emerald-400 font-mono mt-0.5"><span id="metric-laps">11.8</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tyres & Brake Temperatures Matrix -->
+      <div class="p-4 bg-[#111726] border border-gray-800/80 rounded-xl">
+        <div class="flex items-center justify-between mb-3 border-b border-gray-800/80 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-400">TYRES & BRAKE SYSTEM (GT3 OPTIMAL WINDOW)</span>
+            <span class="text-[11px] text-gray-500 font-mono">Target: 26.8 - 27.3 PSI</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> In Window</span>
+            <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Cold</span>
+            <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-400"></span> Overinflated</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <!-- FL -->
+          <div class="p-3 bg-gray-900/80 border border-emerald-500/40 rounded-xl relative overflow-hidden">
+            <div class="text-xs font-bold text-gray-400 mb-1">FRONT LEFT (FL)</div>
+            <div class="text-2xl font-extrabold text-emerald-400 font-mono" id="psi-fl">27.1 <span class="text-xs text-gray-400">PSI</span></div>
+            <div class="text-xs text-gray-300 mt-1 flex justify-between">
+              <span>Core Temp:</span>
+              <span class="font-mono font-semibold" id="temp-fl">86°C</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-0.5 flex justify-between">
+              <span>Brake Disc:</span>
+              <span class="font-mono text-yellow-400">485°C</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+          </div>
+
+          <!-- FR -->
+          <div class="p-3 bg-gray-900/80 border border-emerald-500/40 rounded-xl relative overflow-hidden">
+            <div class="text-xs font-bold text-gray-400 mb-1">FRONT RIGHT (FR)</div>
+            <div class="text-2xl font-extrabold text-emerald-400 font-mono" id="psi-fr">27.0 <span class="text-xs text-gray-400">PSI</span></div>
+            <div class="text-xs text-gray-300 mt-1 flex justify-between">
+              <span>Core Temp:</span>
+              <span class="font-mono font-semibold" id="temp-fr">84°C</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-0.5 flex justify-between">
+              <span>Brake Disc:</span>
+              <span class="font-mono text-yellow-400">472°C</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+          </div>
+
+          <!-- RL -->
+          <div class="p-3 bg-gray-900/80 border border-emerald-500/40 rounded-xl relative overflow-hidden">
+            <div class="text-xs font-bold text-gray-400 mb-1">REAR LEFT (RL)</div>
+            <div class="text-2xl font-extrabold text-emerald-400 font-mono" id="psi-rl">26.9 <span class="text-xs text-gray-400">PSI</span></div>
+            <div class="text-xs text-gray-300 mt-1 flex justify-between">
+              <span>Core Temp:</span>
+              <span class="font-mono font-semibold" id="temp-rl">89°C</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-0.5 flex justify-between">
+              <span>Brake Disc:</span>
+              <span class="font-mono text-yellow-400">430°C</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+          </div>
+
+          <!-- RR -->
+          <div class="p-3 bg-gray-900/80 border border-emerald-500/40 rounded-xl relative overflow-hidden">
+            <div class="text-xs font-bold text-gray-400 mb-1">REAR RIGHT (RR)</div>
+            <div class="text-2xl font-extrabold text-emerald-400 font-mono" id="psi-rr">27.2 <span class="text-xs text-gray-400">PSI</span></div>
+            <div class="text-xs text-gray-300 mt-1 flex justify-between">
+              <span>Core Temp:</span>
+              <span class="font-mono font-semibold" id="temp-rr">88°C</span>
+            </div>
+            <div class="text-xs text-gray-400 mt-0.5 flex justify-between">
+              <span>Brake Disc:</span>
+              <span class="font-mono text-yellow-400">445°C</span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Driver Safety Guard & Autonomous Watcher Panel -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="p-3.5 bg-[#111726] border border-gray-800/80 rounded-xl">
+          <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">DRIVER SAFETY GUARD STATUS</div>
+          <div class="flex items-center gap-3">
+            <div id="guard-badge" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              SAFE (Straight Line - Radio Chatter Allowed)
+            </div>
+            <button onclick="toggleCornerLoad()" class="text-[11px] px-2.5 py-1 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700">
+              Toggle Cornering Load
+            </button>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">
+            Menahan peringatan radio otomatis saat mobil sedang mengerem keras (&gt;0.40) atau bermanuver menikung tajam (&gt;1.20G) agar konsentrasi pembalap tidak terganggu.
+          </p>
+        </div>
+
+        <div class="p-3.5 bg-[#111726] border border-gray-800/80 rounded-xl">
+          <div class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">AUDIO DUCKING (WASAPI / PYCAW)</div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs px-2.5 py-1 rounded-md bg-blue-500/10 border border-blue-500/30 text-blue-400 font-semibold">acc.exe Target</span>
+            <span class="text-xs text-gray-300">Volume Ducking: <span class="font-bold text-white">35%</span> saat komunikasi radio aktif</span>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">
+            Suara deru mesin dan knalpot game otomatis diturunkan saat driver atau race engineer berbicara, lalu kembali normal secara mulus tanpa efek suara memompa.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COMMS HISTORY & INTERACTIVE RADIO TEST -->
+    <div id="tab-content-2" class="tab-view hidden space-y-4">
+      <div class="p-4 bg-[#111726] border border-gray-800/80 rounded-xl">
+        <div class="flex items-center justify-between mb-3 border-b border-gray-800 pb-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-400">INTERACTIVE RADIO TRANSCRIPTS & FAST-PATH AI</div>
+          <span class="text-xs text-gray-400">Hybrid Router: 0ms Regex + Groq Llama 3.3 70B</span>
+        </div>
+
+        <!-- Simulated Radio Buttons -->
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="text-xs text-gray-400 mr-1">Klik untuk tes simulasi suara driver:</span>
+          <button onclick="simulateQuery('Bagaimana kondisi ban?')" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 font-medium">
+            "Kondisi ban bagaimana?"
+          </button>
+          <button onclick="simulateQuery('Berapa sisa bahan bakar?')" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 font-medium">
+            "Sisa bahan bakar berapa lap?"
+          </button>
+          <button onclick="simulateQuery('Berapa catatan waktu lap terakhir?')" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 font-medium">
+            "Lap time terakhir?"
+          </button>
+          <button onclick="simulateQuery('Posisi berapa sekarang?')" class="text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 font-medium">
+            "Posisi berapa sekarang?"
+          </button>
+          <button onclick="simulateQuery('Haruskah kita pit sekarang atau menunggu safety car?')" class="text-xs px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 font-medium">
+            "Strategi pit atau tunggu safety car?" (Deep LLM)
+          </button>
+        </div>
+
+        <!-- Chat / Transcript Log Container -->
+        <div id="comms-log" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+          <div class="p-3 bg-gray-900/60 border border-gray-800 rounded-lg text-xs space-y-1">
+            <div class="flex items-center justify-between text-gray-400">
+              <span class="font-bold text-yellow-400">[Driver @ 21:14:02]</span>
+              <span class="text-[10px] bg-gray-800 px-1.5 py-0.5 rounded">PTT Wheel Button 2</span>
+            </div>
+            <div class="text-gray-200">"Kondisi ban bagaimana?"</div>
+          </div>
+
+          <div class="p-3 bg-blue-950/40 border border-blue-900/40 rounded-lg text-xs space-y-1">
+            <div class="flex items-center justify-between text-gray-400">
+              <span class="font-bold text-blue-400">[Race Engineer @ 21:14:02]</span>
+              <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-1.5 py-0.5 rounded font-mono">0ms Local Fast-Path</span>
+            </div>
+            <div class="text-gray-200">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal."</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PIT STRATEGY -->
+    <div id="tab-content-3" class="tab-view hidden space-y-4">
+      <div class="p-4 bg-[#111726] border border-gray-800/80 rounded-xl space-y-4">
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-400 border-b border-gray-800 pb-2">PIT STOP CALCULATOR & STINT MANAGEMENT</div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 bg-gray-900/80 border border-gray-800 rounded-lg">
+            <div class="text-[11px] text-gray-400">Rata-rata Konsumsi / Lap</div>
+            <div class="text-2xl font-bold text-white font-mono mt-1">3.25 L/lap</div>
+            <div class="text-[11px] text-gray-500 mt-1">Dihitung otomatis dari 5 lap terakhir</div>
+          </div>
+          <div class="p-3.5 bg-gray-900/80 border border-gray-800 rounded-lg">
+            <div class="text-[11px] text-gray-400">Pit Window Status</div>
+            <div class="text-2xl font-bold text-yellow-400 font-mono mt-1">OPENS IN 4 LAPS</div>
+            <div class="text-[11px] text-gray-500 mt-1">Jendela pit stop: Lap 15 - 28</div>
+          </div>
+          <div class="p-3.5 bg-gray-900/80 border border-gray-800 rounded-lg">
+            <div class="text-[11px] text-gray-400">Rekomendasi Isi Bensin</div>
+            <div class="text-2xl font-bold text-emerald-400 font-mono mt-1">+45.0 L</div>
+            <div class="text-[11px] text-gray-500 mt-1">Cukup untuk menyelesaikan sisa 14 lap + 1 lap buffer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: HARDWARE & AUDIO DIAGNOSTICS -->
+    <div id="tab-content-4" class="tab-view hidden space-y-4">
+      <div class="p-4 bg-[#111726] border border-gray-800/80 rounded-xl space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-400 border-b border-gray-800 pb-2">HARDWARE & DEVICE DIAGNOSTICS</div>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between p-2.5 bg-gray-900/70 rounded-lg border border-gray-800">
+            <div>
+              <span class="font-bold text-white">Steering Wheel / Gamepad:</span>
+              <span class="text-gray-400 ml-2">Moza Racing R9 / Fanatec ClubSport</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">CONNECTED</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 bg-gray-900/70 rounded-lg border border-gray-800">
+            <div>
+              <span class="font-bold text-white">Microphone Input:</span>
+              <span class="text-gray-400 ml-2">Realtek Audio (16 kHz, 16-bit Float32)</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">STREAM ACTIVE</span>
+          </div>
+          <div class="flex items-center justify-between p-2.5 bg-gray-900/70 rounded-lg border border-gray-800">
+            <div>
+              <span class="font-bold text-white">Headset Output (Radio FX):</span>
+              <span class="text-gray-400 ml-2">4th-Order SOS Butterworth Bandpass (300-3400 Hz) + Saturation</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 font-mono">DSP ENABLED</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SETTINGS -->
+    <div id="tab-content-5" class="tab-view hidden space-y-4">
+      <div class="p-4 bg-[#111726] border border-gray-800/80 rounded-xl space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-400 border-b border-gray-800 pb-2">APPLICATION & VOICE SETTINGS</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 bg-gray-900/70 rounded-lg border border-gray-800">
+            <span class="font-bold text-white">Bahasa Percakapan (Language):</span>
+            <div class="text-gray-400 mt-1">Bahasa Indonesia (`id-ID-ArdiNeural`) / English (`en-GB-RyanNeural`)</div>
+          </div>
+          <div class="p-3 bg-gray-900/70 rounded-lg border border-gray-800">
+            <span class="font-bold text-white">AI Reasoning Model:</span>
+            <div class="text-gray-400 mt-1">Groq Llama 3.3 70B Versatile (Temperature: 0.3, Max tokens: 80)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Footer Controls -->
+    <div class="p-3 bg-gray-900/60 border border-gray-800 rounded-xl flex flex-wrap items-center justify-between text-xs text-gray-400">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleMockSim()" id="btn-mock" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+          Simulate Next Lap Data
+        </button>
+        <span class="text-gray-500">|</span>
+        <span>Tab: <b>1 - 5</b></span>
+      </div>
+      <div class="text-[11px] text-gray-500 font-mono">
+        PitVoice Pro • Decoupled for PyQt / Tauri Desktop App
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let activeTab = 1;
+    let isCornering = false;
+
+    function switchTab(num) {
+      activeTab = num;
+      for (let i = 1; i <= 5; i++) {
+        const tabEl = document.getElementById('tab-content-' + i);
+        const btnEl = document.getElementById('tab-btn-' + i);
+        if (i === num) {
+          tabEl.classList.remove('hidden');
+          btnEl.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm flex items-center gap-1.5';
+        } else {
+          tabEl.classList.add('hidden');
+          btnEl.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition bg-gray-900/60 text-gray-400 hover:text-gray-200 hover:bg-gray-800 flex items-center gap-1.5';
+        }
+      }
+    }
+
+    function toggleCornerLoad() {
+      isCornering = !isCornering;
+      const badge = document.getElementById('guard-badge');
+      if (isCornering) {
+        badge.className = 'px-3 py-1.5 rounded-lg bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 font-bold text-xs flex items-center gap-2';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-yellow-400 pulse-glow"></span> HIGH LOAD (Cornering 1.45G - Proactive Radio Held)';
+      } else {
+        badge.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center gap-2';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> SAFE (Straight Line - Radio Chatter Allowed)';
+      }
+    }
+
+    function toggleMockSim() {
+      const speed = Math.floor(210 + Math.random() * 55);
+      const gear = Math.floor(4 + Math.random() * 2);
+      const rpm = Math.floor(6800 + Math.random() * 1100);
+      const fuel = (parseFloat(document.getElementById('metric-fuel').innerText) - 0.3).toFixed(1);
+      const laps = (fuel / 3.25).toFixed(1);
+
+      document.getElementById('metric-speed').innerText = speed;
+      document.getElementById('metric-gear').innerText = gear;
+      document.getElementById('metric-rpm').innerText = rpm.toLocaleString() + ' / 8,200';
+      document.getElementById('rpm-bar').style.width = Math.min(100, Math.floor((rpm / 8200) * 100)) + '%';
+      document.getElementById('metric-fuel').innerText = Math.max(0, fuel);
+      document.getElementById('metric-laps').innerText = Math.max(0, laps);
+    }
+
+    function simulateQuery(driverText) {
+      const comms = document.getElementById('comms-log');
+      const now = new Date().toTimeString().split(' ')[0];
+
+      // Driver message
+      const dDiv = document.createElement('div');
+      dDiv.className = 'p-3 bg-gray-900/60 border border-gray-800 rounded-lg text-xs space-y-1';
+      dDiv.innerHTML = `
+        <div class="flex items-center justify-between text-gray-400">
+          <span class="font-bold text-yellow-400">[Driver @ ${now}]</span>
+          <span class="text-[10px] bg-gray-800 px-1.5 py-0.5 rounded">PTT Button Pressed</span>
+        </div>
+        <div class="text-gray-200">"${driverText}"</div>
+      `;
+      comms.appendChild(dDiv);
+
+      // Engineer simulated reply
+      let replyText = "";
+      let isFast = true;
+      let latency = "0.2ms Local Regex";
+
+      if (driverText.includes("ban")) {
+        replyText = "Ban depan 27.1 dan 27.0 PSI, belakang 26.9 dan 27.2 PSI. Tekanan optimal, temperatur stabil.";
+      } else if (driverText.includes("bahan bakar") || driverText.includes("bensin")) {
+        const f = document.getElementById('metric-fuel').innerText;
+        const l = document.getElementById('metric-laps').innerText;
+        replyText = `Sisa bensin ${f} liter, cukup untuk ${l} lap lagi.`;
+      } else if (driverText.includes("lap")) {
+        replyText = "Catatan waktu lap terakhir 1:48.24, selisih 0.34 detik dari waktu terbaikmu.";
+      } else if (driverText.includes("Posisi")) {
+        replyText = "Kamu di posisi P2, berjarak 1.4 detik di belakang mobil terdepan.";
+      } else {
+        isFast = false;
+        latency = "480ms Groq Llama 3.3 70B";
+        replyText = "Bensin dan ban kita masih sangat baik untuk 4 lap ke depan. Lebih baik tetap di lintasan dan manfaatkan pit window nanti untuk undercut.";
+      }
+
+      setTimeout(() => {
+        const eDiv = document.createElement('div');
+        eDiv.className = 'p-3 bg-blue-950/40 border border-blue-900/40 rounded-lg text-xs space-y-1';
+        eDiv.innerHTML = `
+          <div class="flex items-center justify-between text-gray-400">
+            <span class="font-bold text-blue-400">[Race Engineer @ ${now}]</span>
+            <span class="text-[10px] ${isFast ? 'bg-emerald-900/60 text-emerald-300' : 'bg-purple-900/60 text-purple-300'} px-1.5 py-0.5 rounded font-mono">${latency}</span>
+          </div>
+          <div class="text-gray-200">"${replyText}"</div>
+        `;
+        comms.appendChild(eDiv);
+        comms.scrollTop = comms.scrollHeight;
+      }, isFast ? 100 : 500);
+
+      comms.scrollTop = comms.scrollHeight;
+    }
+  </script>
+</body>
+</html>

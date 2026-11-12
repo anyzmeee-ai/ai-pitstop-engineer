@@ -62,6 +62,10 @@ class TabbedTerminalUI:
         if 1 <= tab_num <= 5:
             self.active_tab = tab_num
 
+    def set_tab(self, tab_num: int):
+        """Alias for switch_tab."""
+        self.switch_tab(tab_num)
+
     def render_tab_view(
         self,
         tab_num: int,
@@ -437,7 +441,7 @@ def main():
             if has_msvcrt and msvcrt.kbhit():
                 ch = msvcrt.getwch().lower()
                 if ch in ("1", "2", "3", "4", "5"):
-                    app.ui.set_tab(int(ch))
+                    app.ui.switch_tab(int(ch))
                 elif ch == "m":
                     app.config.telemetry.use_mock = not app.config.telemetry.use_mock
                     app.telemetry_provider.close()
