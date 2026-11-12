@@ -370,22 +370,22 @@
 
           <!-- Preset Driver Radio Prompts -->
           <div class="space-y-2">
-            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Tes Percakapan Cepat (Klik untuk Simulasi):</div>
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Quick Radio Checks (Click to Test English Voice):</div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="simulateQuery('Bagaimana kondisi ban?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
-                "Kondisi ban bagaimana?"
+              <button onclick="simulateQuery('Check tyre pressures and temps')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+                "Tyres and pressures?"
               </button>
-              <button onclick="simulateQuery('Berapa sisa bahan bakar?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
-                "Sisa bensin berapa lap?"
+              <button onclick="simulateQuery('How much fuel remaining?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+                "Fuel and laps remaining?"
               </button>
-              <button onclick="simulateQuery('Berapa catatan waktu lap terakhir?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
-                "Lap time terakhir?"
+              <button onclick="simulateQuery('What was my last lap time?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+                "Last lap time?"
               </button>
-              <button onclick="simulateQuery('Posisi berapa sekarang?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
-                "Posisi berapa sekarang?"
+              <button onclick="simulateQuery('What position are we currently in?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+                "Current position?"
               </button>
-              <button onclick="simulateQuery('Haruskah kita pit sekarang atau menunggu safety car?')" class="px-3 py-1.5 rounded-xl bg-purple-900/30 hover:bg-purple-800/40 text-purple-300 border border-purple-500/40 text-xs font-medium transition">
-                "Haruskah kita pit sekarang atau tunggu safety car?" (Deep LLM)
+              <button onclick="simulateQuery('Should we pit now or stay out for safety car?')" class="px-3 py-1.5 rounded-xl bg-purple-900/30 hover:bg-purple-800/40 text-purple-300 border border-purple-500/40 text-xs font-medium transition">
+                "Box now or stay out?" (Deep LLM)
               </button>
             </div>
           </div>
@@ -772,14 +772,14 @@
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.08;
+        utterance.rate = 1.05;
         utterance.pitch = 0.95;
 
-        // Select Indonesian voice if present
+        // Select authentic British English voice (Ryan/George/Oliver/UK)
         const voices = window.speechSynthesis.getVoices();
-        const idVoice = voices.find(v => v.lang.includes('id') || v.lang.includes('ID') || v.name.includes('Indonesian') || v.name.includes('Ardi') || v.name.includes('Gadis'));
-        if (idVoice) {
-          utterance.voice = idVoice;
+        const enVoice = voices.find(v => v.lang.includes('en-GB') || v.name.includes('UK') || v.name.includes('Ryan') || v.name.includes('George') || v.name.includes('Oliver') || v.lang.includes('en'));
+        if (enVoice) {
+          utterance.voice = enVoice;
         }
 
         utterance.onend = () => playRadioTailClick();
@@ -794,7 +794,7 @@
     }
 
     function testRadioVoiceAudio() {
-      speakEngineerAudio("Radio check, pit to car. Komunikasi audio race engineer aktif dan jelas.");
+      speakEngineerAudio("Radio check, pit to car. Race engineer communications loud and clear, copy.");
     }
 
     function toggleAudioMute() {
@@ -804,10 +804,10 @@
       if (isAudioMuted) {
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         icon.innerText = '🔇';
-        label.innerText = 'Audio: Hening (Muted)';
+        label.innerText = 'Audio: Muted';
       } else {
         icon.innerText = '🔔';
-        label.innerText = 'Audio: Nyala (Suara Aktif)';
+        label.innerText = 'Audio: On (Voice Active)';
         testRadioVoiceAudio();
       }
     }
@@ -835,8 +835,8 @@
           status.innerText = 'SPEAKING';
           status.className = 'text-cyan-400 font-bold font-mono';
 
-          // Race engineer speaks
-          speakEngineerAudio("Radio check, telemetri normal. Tekanan ban dan bahan bakar aman, teruskan lap kamu.");
+          // Race engineer speaks in English
+          speakEngineerAudio("Radio check, car telemetry is nominal. Tyres and fuel are in the window, keep pushing.");
 
           setTimeout(() => {
             btn.className = 'w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-blue-600/30';
@@ -886,20 +886,21 @@
       let isFast = true;
       let latency = "0.2ms Local Regex";
 
-      if (driverText.includes("ban")) {
-        replyText = "Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.";
-      } else if (driverText.includes("bahan bakar") || driverText.includes("bensin")) {
+      const qLower = driverText.toLowerCase();
+      if (qLower.includes("ban") || qLower.includes("tyre") || qLower.includes("pressure")) {
+        replyText = "Tyre pressures are 27.1, 27.0 on the front; 26.9, 27.2 on the rear. All in the window, temperatures stable.";
+      } else if (qLower.includes("bensin") || qLower.includes("fuel")) {
         const f = document.getElementById('metric-fuel').innerText;
         const l = document.getElementById('metric-laps').innerText;
-        replyText = `Sisa bensin ${f} liter, cukup untuk ${l} lap lagi.`;
-      } else if (driverText.includes("lap")) {
-        replyText = "Catatan waktu lap terakhir 1:48.24, selisih 0.34 detik dari catatan terbaik.";
-      } else if (driverText.includes("Posisi")) {
-        replyText = "Kamu di posisi P2, berjarak 1.4 detik di belakang mobil terdepan.";
+        replyText = `You have ${f} liters remaining, that is roughly ${l} laps.`;
+      } else if (qLower.includes("lap") || qLower.includes("waktu")) {
+        replyText = "Last lap was a 1:48.24, gap to the leader is 1.4 seconds.";
+      } else if (qLower.includes("posisi") || qLower.includes("position")) {
+        replyText = "You are currently P2, 1.4 seconds behind the car ahead.";
       } else {
         isFast = false;
-        latency = "710ms Groq Qwen 27B";
-        replyText = "Kondisi ban dan konsumsi bahan bakar kita masih sangat baik untuk 4 lap ke depan. Tetap di lintasan, manfaatkan pit window nanti untuk melakukan undercut.";
+        latency = "550ms Groq Qwen 27B";
+        replyText = "Tyre wear and fuel pace are strong for another 4 laps. Stay out, we will use the pit window to overcut.";
       }
 
       setTimeout(() => {

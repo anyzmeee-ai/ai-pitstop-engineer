@@ -1,6 +1,6 @@
 app:
   name: "PitVoice Pro"
-  language: "id"             # "en" (English) or "id" (Indonesian)
+  language: "en"             # "en" (English) or "id" (Indonesian)
   log_level: "INFO"          # DEBUG, INFO, WARNING, ERROR
 
 telemetry:
@@ -62,7 +62,7 @@ ai:
   groq_stt_model: "whisper-large-v3-turbo"
   groq_llm_model: "qwen/qwen3.8-27b"
   tts_voice_en: "en-GB-RyanNeural"
-  tts_voice_id: "id-ID-ArdiNeural"
+  tts_voice_id: "en-GB-RyanNeural"
   max_tokens: 80
   temperature: 0.3
   history_max_turns: 4

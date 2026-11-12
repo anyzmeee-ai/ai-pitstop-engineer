@@ -516,7 +516,7 @@ class PitVoiceApp:
 
     def test_voice_audio(self):
         """Generates and plays a test radio transmission so the driver can verify speakers/headphones."""
-        msg = "Radio check, pit to car. Komunikasi suara race engineer aktif dan jelas." if self.config.app.language == "id" else "Radio check, pit to car. Race engineer communications loud and clear."
+        msg = "Radio check, pit to car. Race engineer audio loud and clear, copy."
         self._add_log("Engineer", msg, {"route": "audio_test_check"})
         self.coordinator.transition_to(RadioState.SPEAKING)
         try:
