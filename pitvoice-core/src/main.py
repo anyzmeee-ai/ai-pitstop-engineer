@@ -117,6 +117,8 @@ class TabbedTerminalUI:
         lines.append(
             f"{Fore.YELLOW}[1-5]{Style.RESET_ALL} Tab | "
             f"{Fore.YELLOW}[Space]{Style.RESET_ALL} PTT | "
+            f"{Fore.YELLOW}[V]{Style.RESET_ALL} Test Audio | "
+            f"{Fore.YELLOW}[O]{Style.RESET_ALL} Out Dev | "
             f"{Fore.YELLOW}[B]{Style.RESET_ALL} Bind Wheel | "
             f"{Fore.YELLOW}[T]{Style.RESET_ALL} Dev | "
             f"{Fore.YELLOW}[M]{Style.RESET_ALL} Sim | "
@@ -221,9 +223,13 @@ class TabbedTerminalUI:
         lines.append(f"{Fore.CYAN}{Style.BRIGHT}[SETTINGS & RUNTIME CONFIGURATION]{Style.RESET_ALL}")
         lang_str = "Bahasa Indonesia ('id')" if (config and config.app.language == "id") else "English ('en')"
         lines.append(f"  Current Language:      {Fore.GREEN}{lang_str}{Style.RESET_ALL} [Press {Fore.YELLOW}L{Style.RESET_ALL} to toggle]")
-        lines.append("  Groq Models:           STT: whisper-large-v3-turbo | LLM: llama-3.3-70b-versatile")
+        stt_m = config.ai.groq_stt_model if config else "whisper-large-v3-turbo"
+        llm_m = config.ai.groq_llm_model if config else "qwen/qwen3.8-27b"
+        lines.append(f"  Groq Models:           STT: {stt_m} | LLM: {Fore.CYAN}{llm_m}{Style.RESET_ALL}")
         lines.append("  Driver Safety Guard:   Brake: >40% | Lateral G: >1.2G | Straight Hold: 500ms")
         lines.append("  Audio Ducking Level:   35% (Ramping: 80ms down / 150ms up)")
+        out_dev = config.audio.output_device_index if config else None
+        lines.append(f"  Audio Output Device:   [{out_dev if out_dev is not None else 'Default Windows Audio'}] (Tekan {Fore.YELLOW}[O]{Style.RESET_ALL} untuk ganti)")
         lines.append("")
 
         lines.append(f"{Fore.CYAN}{Style.BRIGHT}[CONTROLLER & RADIO PTT SETTINGS]{Style.RESET_ALL}")
@@ -241,7 +247,7 @@ class TabbedTerminalUI:
 
         lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL})")
         lines.append(f"  Keyboard Fallback:     [{config.input.keyboard_ptt_key.upper() if config else 'SPACE'}] (Active)")
-        lines.append(f"  Controller Actions:    {Fore.YELLOW}[B]{Style.RESET_ALL} Assign Tombol PTT Langsung (Tekan di Setir/Stik/Keyboard) | {Fore.YELLOW}[T]{Style.RESET_ALL} Ganti Controller")
+        lines.append(f"  Audio & PTT Actions:   {Fore.YELLOW}[V]{Style.RESET_ALL} Test Suara Radio | {Fore.YELLOW}[B]{Style.RESET_ALL} Assign Tombol PTT | {Fore.YELLOW}[T]{Style.RESET_ALL} Ganti Controller | {Fore.YELLOW}[O]{Style.RESET_ALL} Ganti Audio Out")
         return lines
 
 
@@ -327,6 +333,7 @@ class PitVoiceApp:
             driver_query = self.stt.transcribe_audio_buffer(wav_buf, duration_s=duration_s)
             if not driver_query.strip():
                 # Short audio or silence -> return to IDLE and restore ducking
+                self._add_log("System", f"Audio tidak terdeteksi atau durasi terlalu singkat ({duration_s:.1f}s). Tahan tombol PTT saat Anda berbicara.")
                 self.coordinator.transition_to(RadioState.IDLE)
                 self.ducker.restore()
                 return
@@ -340,8 +347,8 @@ class PitVoiceApp:
             # 3. Speech Synthesis & Playback
             self.coordinator.transition_to(RadioState.SPEAKING)
             self._synthesize_and_play(response_text)
-        except Exception:
-            pass
+        except Exception as e:
+            self._add_log("System", f"Error pada pipeline audio: {e}")
         finally:
             self.coordinator.transition_to(RadioState.IDLE)
             self.ducker.restore()
@@ -507,6 +514,39 @@ class PitVoiceApp:
             self.input_listener.config.device_index = self.config.input.device_index
             self.input_listener.start()
 
+    def test_voice_audio(self):
+        """Generates and plays a test radio transmission so the driver can verify speakers/headphones."""
+        msg = "Radio check, pit to car. Komunikasi suara race engineer aktif dan jelas." if self.config.app.language == "id" else "Radio check, pit to car. Race engineer communications loud and clear."
+        self._add_log("Engineer", msg, {"route": "audio_test_check"})
+        self.coordinator.transition_to(RadioState.SPEAKING)
+        try:
+            self._synthesize_and_play(msg)
+        finally:
+            self.coordinator.transition_to(RadioState.IDLE)
+
+    def cycle_audio_output_device(self):
+        """Cycles through available Windows audio output devices."""
+        import sounddevice as sd
+        from src.config import save_config
+        try:
+            all_devices = sd.query_devices()
+            out_devices = [i for i, d in enumerate(all_devices) if d.get("max_output_channels", 0) > 0]
+            if not out_devices:
+                return
+            curr = self.config.audio.output_device_index
+            if curr is None or curr not in out_devices:
+                next_dev = out_devices[0]
+            else:
+                next_idx = (out_devices.index(curr) + 1) % len(out_devices)
+                next_dev = out_devices[next_idx]
+            self.config.audio.output_device_index = next_dev
+            save_config(self.config)
+            self.player = AudioPlayer(output_device=next_dev)
+            dev_name = all_devices[next_dev]["name"]
+            self._add_log("System", f"Output audio diubah ke: [{next_dev}] {dev_name}")
+        except Exception as e:
+            self._add_log("System", f"Gagal mengubah output audio: {e}")
+
     def _telemetry_poll_loop(self):
         sleep_interval = 1.0 / max(1, self.config.telemetry.poll_rate_hz)
         last_in_pit = False
@@ -557,6 +597,10 @@ def main():
                 ch = msvcrt.getwch().lower()
                 if ch in ("1", "2", "3", "4", "5"):
                     app.ui.switch_tab(int(ch))
+                elif ch == "v":
+                    app.test_voice_audio()
+                elif ch == "o":
+                    app.cycle_audio_output_device()
                 elif ch == "p":
                     app.manual_set_ptt_button()
                 elif ch == "b":

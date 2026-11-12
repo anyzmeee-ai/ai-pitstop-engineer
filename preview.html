@@ -577,6 +577,33 @@
 
         </div>
 
+        <!-- AUDIO TEST & VOICE SIMULATOR CARD -->
+        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
+          <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>🔊</span> AUDIO OUTPUT & RADIO VOICE TEST
+              </h2>
+              <p class="text-xs text-gray-400">Uji suara balap pit radio langsung melalui speaker atau headphone Anda</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono font-bold">WEB AUDIO &amp; TTS READY</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="testRadioVoiceAudio()" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-95">
+              <span>🔊</span>
+              <span>UJI SUARA RADIO PIT STOP (KLIK UNTUK TES SUARA)</span>
+            </button>
+            <button onclick="toggleAudioMute()" id="btn-toggle-mute" class="py-3 px-5 rounded-xl bg-[#141b2e] hover:bg-[#1c2742] text-gray-300 font-bold text-xs border border-[#1e273d] flex items-center justify-center gap-2 transition">
+              <span id="mute-icon">🔔</span>
+              <span id="mute-label">Audio: Nyala (Suara Aktif)</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-400">
+            Dilengkapi Web Audio API efek suara radio analog (klik squelch &amp; filter radio) + Web Speech Synthesis Bahasa Indonesia.
+          </p>
+        </div>
+
         <!-- GENERAL AI SETTINGS -->
         <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
           <h2 class="text-sm font-bold text-white border-b border-[#1e273d] pb-3">AI RACE ENGINEER CONFIGURATION</h2>
@@ -648,11 +675,149 @@
       }
     }
 
+    // ============================================================================
+    // WEB AUDIO API & REALISTIC SQUELCH / MIC CLICK ENGINE
+    // ============================================================================
+    let audioCtx = null;
+    let isAudioMuted = false;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playRadioLeadClick() {
+      if (isAudioMuted) return;
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        // 1. High frequency sine chirp (1800 Hz)
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1800, now);
+        oscGain.gain.setValueAtTime(0.25, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        osc.connect(oscGain);
+        oscGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+
+        // 2. White noise burst
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.025);
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2200;
+        filter.Q.value = 3.0;
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.18, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noise.start(now);
+      } catch (e) {
+        console.error("Lead click error:", e);
+      }
+    }
+
+    function playRadioTailClick() {
+      if (isAudioMuted) return;
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        // Double chirp
+        [0, 0.025].forEach((offset, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(idx === 0 ? 2400 : 1600, now + offset);
+          gain.gain.setValueAtTime(0.2, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.02);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.025);
+        });
+      } catch (e) {}
+    }
+
+    function speakEngineerAudio(text) {
+      if (isAudioMuted) return;
+      initAudioContext();
+      playRadioLeadClick();
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 1.08;
+        utterance.pitch = 0.95;
+
+        // Select Indonesian voice if present
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang.includes('id') || v.lang.includes('ID') || v.name.includes('Indonesian') || v.name.includes('Ardi') || v.name.includes('Gadis'));
+        if (idVoice) {
+          utterance.voice = idVoice;
+        }
+
+        utterance.onend = () => playRadioTailClick();
+        utterance.onerror = () => playRadioTailClick();
+
+        setTimeout(() => {
+          window.speechSynthesis.speak(utterance);
+        }, 60);
+      } else {
+        setTimeout(playRadioTailClick, 1000);
+      }
+    }
+
+    function testRadioVoiceAudio() {
+      speakEngineerAudio("Radio check, pit to car. Komunikasi audio race engineer aktif dan jelas.");
+    }
+
+    function toggleAudioMute() {
+      isAudioMuted = !isAudioMuted;
+      const icon = document.getElementById('mute-icon');
+      const label = document.getElementById('mute-label');
+      if (isAudioMuted) {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        icon.innerText = '🔇';
+        label.innerText = 'Audio: Hening (Muted)';
+      } else {
+        icon.innerText = '🔔';
+        label.innerText = 'Audio: Nyala (Suara Aktif)';
+        testRadioVoiceAudio();
+      }
+    }
+
     function triggerQuickPtt() {
       const btn = document.getElementById('btn-quick-ptt');
       const label = document.getElementById('ptt-btn-label');
       const status = document.getElementById('sidebar-radio-status');
       
+      initAudioContext();
       btn.className = 'w-full py-2.5 px-3 rounded-xl bg-red-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-red-600/30';
       label.innerText = 'LISTENING... (Mic Active)';
       status.innerText = 'LISTENING';
@@ -670,13 +835,16 @@
           status.innerText = 'SPEAKING';
           status.className = 'text-cyan-400 font-bold font-mono';
 
+          // Race engineer speaks
+          speakEngineerAudio("Radio check, telemetri normal. Tekanan ban dan bahan bakar aman, teruskan lap kamu.");
+
           setTimeout(() => {
             btn.className = 'w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-blue-600/30';
             label.innerText = 'Push to Talk (Space)';
             status.innerText = 'IDLE';
             status.className = 'text-emerald-400 font-bold font-mono';
-          }, 1500);
-        }, 400);
+          }, 2500);
+        }, 500);
       }, 1000);
     }
 
@@ -697,6 +865,7 @@
 
     function simulateQuery(driverText) {
       switchTab(2);
+      initAudioContext();
       const comms = document.getElementById('comms-log');
       const now = new Date().toTimeString().split(' ')[0];
 
@@ -729,7 +898,7 @@
         replyText = "Kamu di posisi P2, berjarak 1.4 detik di belakang mobil terdepan.";
       } else {
         isFast = false;
-        latency = "480ms Groq Llama 3.3 70B";
+        latency = "710ms Groq Qwen 27B";
         replyText = "Kondisi ban dan konsumsi bahan bakar kita masih sangat baik untuk 4 lap ke depan. Tetap di lintasan, manfaatkan pit window nanti untuk melakukan undercut.";
       }
 
@@ -745,7 +914,10 @@
         `;
         comms.appendChild(eDiv);
         comms.scrollTop = comms.scrollHeight;
-      }, isFast ? 80 : 500);
+
+        // Play real voice and radio clicks!
+        speakEngineerAudio(replyText);
+      }, isFast ? 120 : 600);
 
       comms.scrollTop = comms.scrollHeight;
     }

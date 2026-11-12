@@ -36,11 +36,11 @@ class HybridQueryRouter:
     }
 
     PATTERNS_ID = {
-        "tyres": re.compile(r"\b(ban|tekanan|kondisi ban)\b", re.IGNORECASE),
-        "fuel": re.compile(r"\b(bensin|fuel|sisa bensin|liter)\b", re.IGNORECASE),
-        "brakes": re.compile(r"\b(rem|suhu rem|temperatur rem)\b", re.IGNORECASE),
-        "laps": re.compile(r"\b(waktu lap|lap terakhir|lap terbaik|catatan waktu)\b", re.IGNORECASE),
-        "position": re.compile(r"\b(posisi|peringkat|urutan)\b", re.IGNORECASE),
+        "tyres": re.compile(r"\b(ban|tekanan|tekanan ban|kondisi ban|tyre|tyres)\b", re.IGNORECASE),
+        "fuel": re.compile(r"\b(bensin|fuel|sisa bensin|liter|bahan bakar)\b", re.IGNORECASE),
+        "brakes": re.compile(r"\b(rem|suhu rem|temperatur rem|brake)\b", re.IGNORECASE),
+        "laps": re.compile(r"\b(waktu lap|lap terakhir|lap terbaik|catatan waktu|lap time|pace)\b", re.IGNORECASE),
+        "position": re.compile(r"\b(posisi|peringkat|urutan|position)\b", re.IGNORECASE),
     }
 
     def route_and_evaluate(self, query: str, snap: TelemetrySnapshot, language: str = "en") -> Optional[RoutingResult]:
@@ -52,58 +52,60 @@ class HybridQueryRouter:
         if not clean_q:
             return None
 
-        patterns = self.PATTERNS_ID if language == "id" else self.PATTERNS_EN
+        primary_patterns = self.PATTERNS_ID if language == "id" else self.PATTERNS_EN
+        secondary_patterns = self.PATTERNS_EN if language == "id" else self.PATTERNS_ID
 
-        # 1. Tyres / Pressures
-        if patterns["tyres"].search(clean_q):
-            fl, fr, rl, rr = snap.tyres_psi
-            if language == "id":
-                text = f"Tekanan ban: depan {fl:.1f} dan {fr:.1f}, belakang {rl:.1f} dan {rr:.1f} PSI. Kondisi optimal."
-            else:
-                text = f"Tyre pressures are {fl:.1f}, {fr:.1f} on the front; {rl:.1f}, {rr:.1f} on the rear. All in the window."
-            return RoutingResult(is_local=True, response_text=text, route_name="tyre_pressures")
+        for patterns in [primary_patterns, secondary_patterns]:
+            # 1. Tyres / Pressures
+            if patterns["tyres"].search(clean_q):
+                fl, fr, rl, rr = snap.tyres_psi
+                if language == "id":
+                    text = f"Tekanan ban: depan {fl:.1f} dan {fr:.1f}, belakang {rl:.1f} dan {rr:.1f} PSI. Kondisi optimal."
+                else:
+                    text = f"Tyre pressures are {fl:.1f}, {fr:.1f} on the front; {rl:.1f}, {rr:.1f} on the rear. All in the window."
+                return RoutingResult(is_local=True, response_text=text, route_name="tyre_pressures")
 
-        # 2. Fuel / Laps Remaining
-        if patterns["fuel"].search(clean_q):
-            liters = snap.fuel_liters
-            laps = snap.laps_remaining
-            if language == "id":
-                text = f"Sisa bahan bakar {liters:.1f} liter, perkiraan cukup untuk {laps:.1f} lap lagi."
-            else:
-                text = f"You have {liters:.1f} liters remaining, that's roughly {laps:.1f} laps."
-            return RoutingResult(is_local=True, response_text=text, route_name="fuel_remaining")
+            # 2. Fuel / Laps Remaining
+            if patterns["fuel"].search(clean_q):
+                liters = snap.fuel_liters
+                laps = snap.laps_remaining
+                if language == "id":
+                    text = f"Sisa bahan bakar {liters:.1f} liter, perkiraan cukup untuk {laps:.1f} lap lagi."
+                else:
+                    text = f"You have {liters:.1f} liters remaining, that's roughly {laps:.1f} laps."
+                return RoutingResult(is_local=True, response_text=text, route_name="fuel_remaining")
 
-        # 3. Brake Temperatures
-        if patterns["brakes"].search(clean_q):
-            fl_b, fr_b, rl_b, rr_b = snap.brake_temps
-            if language == "id":
-                text = f"Temperatur rem: depan {fl_b:.0f} dan {fr_b:.0f} derajat, belakang {rl_b:.0f} dan {rr_b:.0f} derajat. Aman."
-            else:
-                text = f"Brakes look good. Fronts at {fl_b:.0f} and {fr_b:.0f}, rears at {rl_b:.0f} and {rr_b:.0f} degrees."
-            return RoutingResult(is_local=True, response_text=text, route_name="brake_temps")
+            # 3. Brake Temperatures
+            if patterns["brakes"].search(clean_q):
+                fl_b, fr_b, rl_b, rr_b = snap.brake_temps
+                if language == "id":
+                    text = f"Temperatur rem: depan {fl_b:.0f} dan {fr_b:.0f} derajat, belakang {rl_b:.0f} dan {rr_b:.0f} derajat. Aman."
+                else:
+                    text = f"Brakes look good. Fronts at {fl_b:.0f} and {fr_b:.0f}, rears at {rl_b:.0f} and {rr_b:.0f} degrees."
+                return RoutingResult(is_local=True, response_text=text, route_name="brake_temps")
 
-        # 4. Lap Times
-        if patterns["laps"].search(clean_q):
-            last = snap.last_lap_time
-            best = snap.best_lap_time
-            if language == "id":
-                text = f"Waktu lap terakhir kamu {last}, lap terbaik sesi ini {best}."
-            else:
-                text = f"Last lap was a {last}. Best is {best}."
-            return RoutingResult(is_local=True, response_text=text, route_name="lap_times")
+            # 4. Lap Times
+            if patterns["laps"].search(clean_q):
+                last = snap.last_lap_time
+                best = snap.best_lap_time
+                if language == "id":
+                    text = f"Waktu lap terakhir kamu {last}, lap terbaik sesi ini {best}."
+                else:
+                    text = f"Last lap was a {last}. Best is {best}."
+                return RoutingResult(is_local=True, response_text=text, route_name="lap_times")
 
-        # 5. Position & Standing
-        if patterns["position"].search(clean_q):
-            pos = snap.position
-            lap = snap.completed_laps
-            tot = snap.total_laps
-            if language == "id":
-                text = f"Kamu saat ini di posisi P{pos}. Lap {lap} dari {tot}."
-            else:
-                text = f"You are currently P{pos}. Lap {lap} of {tot}."
-            return RoutingResult(is_local=True, response_text=text, route_name="race_position")
+            # 5. Position & Standing
+            if patterns["position"].search(clean_q):
+                pos = snap.position
+                lap = snap.completed_laps
+                tot = snap.total_laps
+                if language == "id":
+                    text = f"Kamu saat ini di posisi P{pos}. Lap {lap} dari {tot}."
+                else:
+                    text = f"You are currently P{pos}. Lap {lap} of {tot}."
+                return RoutingResult(is_local=True, response_text=text, route_name="race_position")
 
-        # Unmatched -> route to Groq Llama 3.3
+        # Unmatched -> route to Groq Cloud LLM
         return None
 
 
@@ -226,8 +228,9 @@ RECENT RADIO DIALOGUE:
 
         try:
             system_prompt = self._build_system_prompt(snap, language=language)
+            model_to_use = self.config.ai.groq_llm_model
             completion = self._groq_client.chat.completions.create(
-                model=self.config.ai.groq_llm_model,
+                model=model_to_use,
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": query},
@@ -242,9 +245,29 @@ RECENT RADIO DIALOGUE:
             latency_ms = (time.time() - start_time) * 1000.0
             self.memory.add_turn(query, response_text)
             return response_text, False, {
-                "route": "groq_llama_3.3_70b",
+                "route": f"groq_{model_to_use}",
                 "latency_ms": round(latency_ms, 1),
             }
         except Exception as e:
-            err_msg = "Radio interference, repeat message." if language == "en" else "Ada gangguan radio, tolong ulangi."
-            return err_msg, False, {"route": "groq_error", "error": str(e), "latency_ms": 0.0}
+            # Fallback to qwen/qwen3.8-27b if primary failed
+            try:
+                completion = self._groq_client.chat.completions.create(
+                    model="qwen/qwen3.8-27b",
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": query},
+                    ],
+                    max_tokens=self.config.ai.max_tokens,
+                    temperature=self.config.ai.temperature,
+                )
+                response_text = completion.choices[0].message.content.strip()
+                response_text = re.sub(r"[\*#_`]", "", response_text)
+                latency_ms = (time.time() - start_time) * 1000.0
+                self.memory.add_turn(query, response_text)
+                return response_text, False, {
+                    "route": "groq_fallback_qwen",
+                    "latency_ms": round(latency_ms, 1),
+                }
+            except Exception as e2:
+                err_msg = "Radio interference, repeat message." if language == "en" else "Ada gangguan radio, tolong ulangi."
+                return err_msg, False, {"route": "groq_error", "error": str(e2), "latency_ms": 0.0}

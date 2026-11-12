@@ -58,8 +58,9 @@ def test_driver_load_invariants():
     assert snap_straight.is_high_load is False
     assert snap_straight.is_safe is True
 
-def test_live_provider_disconnected_when_no_acc():
-    # ACC is not running in test runner
+def test_live_provider_disconnected_when_no_acc(monkeypatch):
+    # Test disconnected behavior with non-existent tag
+    monkeypatch.setattr(LiveSharedMemoryProvider, "PHYSICS_TAG", "Local\\non_existent_acc_tag")
     provider = LiveSharedMemoryProvider()
     assert provider.is_connected() is False
     snap = provider.get_snapshot()
