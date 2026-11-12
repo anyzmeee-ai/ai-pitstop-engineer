@@ -8,9 +8,15 @@ import os
 import sys
 import threading
 import time
+from pathlib import Path
 from typing import Dict, List, Optional
 import numpy as np
 from colorama import Fore, Back, Style, init
+
+# Ensure pitvoice-core root directory is in sys.path
+_CORE_DIR = Path(__file__).resolve().parent.parent
+if str(_CORE_DIR) not in sys.path:
+    sys.path.insert(0, str(_CORE_DIR))
 
 from src.config import load_config, AppConfig
 from src.telemetry import (

@@ -116,12 +116,25 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
     """
     Loads application configuration from YAML file and .env variables.
     """
-    # Load .env if present
-    load_dotenv()
+    package_root = Path(__file__).resolve().parent.parent
+
+    # Try loading .env from package root, then cwd
+    env_in_root = package_root / ".env"
+    if env_in_root.exists():
+        load_dotenv(dotenv_path=env_in_root)
+    else:
+        load_dotenv()
+
     api_key = os.getenv("GROQ_API_KEY")
 
     cfg_dict = {}
     path = Path(config_path)
+    if not path.is_absolute() and not path.exists():
+        # Fall back to package root
+        candidate = package_root / config_path
+        if candidate.exists():
+            path = candidate
+
     if path.exists():
         with open(path, "r", encoding="utf-8") as f:
             cfg_dict = yaml.safe_load(f) or {}
