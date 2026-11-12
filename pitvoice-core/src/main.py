@@ -241,7 +241,7 @@ class TabbedTerminalUI:
 
         lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL})")
         lines.append(f"  Keyboard Fallback:     [Space] (Active)")
-        lines.append(f"  Controller Actions:    {Fore.YELLOW}[B]{Style.RESET_ALL} Press to Detect & Bind Wheel Button | {Fore.YELLOW}[T]{Style.RESET_ALL} Cycle Controller Index")
+        lines.append(f"  Controller Actions:    {Fore.YELLOW}[P]{Style.RESET_ALL} Input Button Manual | {Fore.YELLOW}[B]{Style.RESET_ALL} Auto-Detect Button | {Fore.YELLOW}[T]{Style.RESET_ALL} Cycle Device")
         return lines
 
 
@@ -413,6 +413,40 @@ class PitVoiceApp:
         self.ducker.restore()
         self.telemetry_provider.close()
 
+    def manual_set_ptt_button(self):
+        """Allows user to manually type in the desired button index."""
+        from src.config import save_config
+        sys.stdout.write("\033[H\033[J")
+        print(f"\n{Fore.CYAN}==============================================================")
+        print(f"{Fore.YELLOW}  🔢 INPUT MANUAL NOMOR TOMBOL RADIO PTT")
+        print(f"{Fore.WHITE}  Tombol aktif saat ini: Index {self.config.input.ptt_button_index}")
+        print(f"{Fore.CYAN}=============================================================={Style.RESET_ALL}\n")
+        print("Panduan nomor tombol controller & setir umum:")
+        print("  0: A / Cross / Tombol 1")
+        print("  1: B / Circle / Tombol 2")
+        print("  2: X / Square / Tombol 3 (Default)")
+        print("  3: Y / Triangle / Tombol 4")
+        print("  4: L1 / Left Paddle / Shifter Kiri")
+        print("  5: R1 / Right Paddle / Shifter Kanan")
+        print("  6: Select / View / Back")
+        print("  7: Start / Menu / Options")
+        print("  8-31: Tombol wajah setir, rotary dial, atau tombol custom lainnya\n")
+
+        try:
+            val = input(f"Ketik nomor tombol yang Anda inginkan (0-31) [default {self.config.input.ptt_button_index}]: ").strip()
+            if val.isdigit():
+                btn = int(val)
+                self.config.input.ptt_button_index = btn
+                save_config(self.config)
+                self.input_listener.config.ptt_button_index = btn
+                print(f"\n{Fore.GREEN}✅ BERHASIL! Tombol Radio PTT diubah ke Index {btn}.{Style.RESET_ALL}")
+                print(f"{Fore.GREEN}💾 Pengaturan otomatis disimpan ke config.yaml!{Style.RESET_ALL}\n")
+            else:
+                print(f"\n{Fore.YELLOW}Input dibatalkan atau bukan angka.{Style.RESET_ALL}\n")
+        except Exception:
+            pass
+        time.sleep(1.8)
+
     def bind_controller_button(self):
         """Interactively detects and binds a steering wheel / gamepad button for PTT."""
         from src.input_listener import capture_button_press
@@ -498,6 +532,8 @@ def main():
                 ch = msvcrt.getwch().lower()
                 if ch in ("1", "2", "3", "4", "5"):
                     app.ui.switch_tab(int(ch))
+                elif ch == "p":
+                    app.manual_set_ptt_button()
                 elif ch == "b":
                     app.bind_controller_button()
                 elif ch == "t":

@@ -520,42 +520,74 @@
 
           </div>
 
-          <!-- Button Binding Interactive Area -->
-          <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d] flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div class="text-xs font-bold text-white flex items-center gap-2">
-                <span>Tombol Radio Terpasang:</span>
-                <span id="current-button-badge" class="px-3 py-1 rounded-lg bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-extrabold text-xs">
-                  Button Index: 2 (Wheel Right Paddle / Face Button)
-                </span>
+          <!-- MANUAL BUTTON PICKER & DETECT -->
+          <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d] space-y-3">
+            <div class="flex items-center justify-between border-b border-[#1e273d] pb-2">
+              <span class="font-bold text-white text-xs flex items-center gap-2">
+                <span>🔘</span> PILIH TOMBOL RADIO PTT (MANUAL / AUTO-DETEKSI)
+              </span>
+              <span id="current-button-badge" class="px-2.5 py-1 rounded-md bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-bold text-xs">
+                Tombol Aktif: Index 2 (X / Square / Face Button)
+              </span>
+            </div>
+
+            <!-- Manual Selection Controls -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="text-gray-400 font-semibold text-[11px] block mb-1">Pilih dari Daftar Tombol Umum:</label>
+                <select id="select-manual-button" onchange="syncManualInputFromSelect()" class="w-full bg-[#090d16] border border-[#1e273d] rounded-lg p-2 text-xs text-gray-200">
+                  <option value="0">Tombol 0: A / Cross / Tombol Bawah</option>
+                  <option value="1">Tombol 1: B / Circle / Tombol Kanan</option>
+                  <option value="2" selected>Tombol 2: X / Square / Tombol Kiri (Default)</option>
+                  <option value="3">Tombol 3: Y / Triangle / Tombol Atas</option>
+                  <option value="4">Tombol 4: L1 / Left Paddle / Shifter Kiri</option>
+                  <option value="5">Tombol 5: R1 / Right Paddle / Shifter Kanan</option>
+                  <option value="6">Tombol 6: Select / View / Back</option>
+                  <option value="7">Tombol 7: Start / Menu / Options</option>
+                  <option value="8">Tombol 8: L3 / Left Stick Click</option>
+                  <option value="9">Tombol 9: R3 / Right Stick Click</option>
+                  <option value="10">Tombol 10: Rotary Dial / Face Button 10</option>
+                  <option value="11">Tombol 11: Rotary Dial / Face Button 11</option>
+                  <option value="12">Tombol 12: Custom Wheel Button 12</option>
+                  <option value="13">Tombol 13: Custom Wheel Button 13</option>
+                  <option value="14">Tombol 14: Custom Wheel Button 14</option>
+                  <option value="15">Tombol 15: Custom Wheel Button 15</option>
+                </select>
               </div>
-              <p class="text-[11px] text-gray-400 mt-1">Klik tombol di samping, lalu tekan tombol mana pun pada setir Anda untuk mengubah tombol radio.</p>
+
+              <div>
+                <label class="text-gray-400 font-semibold text-[11px] block mb-1">Atau Ketik Index Tombol Manual:</label>
+                <div class="flex items-center gap-2">
+                  <input type="number" id="input-manual-index" min="0" max="31" value="2" class="w-24 bg-[#090d16] border border-[#1e273d] rounded-lg p-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-blue-500 text-center">
+                  <button onclick="applyManualButtonChoice()" class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                    Terapkan Tombol
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="text-gray-400 font-semibold text-[11px] block mb-1">Atau Tekan Tombol di Setir Fisik:</label>
+                <button onclick="startInteractiveButtonBind()" id="btn-bind-wheel" class="w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition">
+                  <span>🎯</span>
+                  <span id="btn-bind-label">Auto-Deteksi (Tekan di Setir)</span>
+                </button>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button onclick="startInteractiveButtonBind()" id="btn-bind-wheel" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-blue-600/30 transition active:scale-95">
-                <span>🎯</span>
-                <span id="btn-bind-label">Deteksi & Bind Tombol Baru</span>
-              </button>
-              <button onclick="saveControllerConfig()" class="px-3.5 py-2 rounded-xl bg-[#1a233d] hover:bg-[#233054] text-gray-200 font-semibold text-xs border border-[#2a3a63] transition">
-                Simpan ke config.yaml
-              </button>
+            <!-- Interactive Binding Alert Box (Hidden by default) -->
+            <div id="binding-alert-box" class="hidden p-3 rounded-xl bg-blue-950/60 border border-blue-500/60 text-xs text-blue-200 flex items-center justify-between animate-pulse mt-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-400 pulse-glow"></span>
+                <span class="font-bold">MENDENGARKAN INPUT:</span>
+                <span>Tekan tombol apa saja pada setir atau gamepad Anda sekarang...</span>
+              </div>
+              <button onclick="cancelInteractiveButtonBind()" class="text-[11px] text-gray-400 hover:text-white underline">Batal</button>
             </div>
-          </div>
-
-          <!-- Interactive Binding Alert Box (Hidden by default) -->
-          <div id="binding-alert-box" class="hidden p-3.5 rounded-xl bg-blue-950/60 border border-blue-500/60 text-xs text-blue-200 flex items-center justify-between animate-pulse">
-            <div class="flex items-center gap-2.5">
-              <span class="w-3 h-3 rounded-full bg-blue-400 pulse-glow"></span>
-              <span class="font-bold">MENDENGARKAN INPUT SETIR:</span>
-              <span>Tekan tombol apa saja pada setir atau gamepad Anda sekarang...</span>
+            
+            <div id="save-success-box" class="hidden p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs text-emerald-300 flex items-center gap-2 mt-2">
+              <span>✅</span>
+              <span id="save-success-text">Pengaturan tombol PTT controller berhasil disimpan ke <b>config.yaml</b>!</span>
             </div>
-            <button onclick="cancelInteractiveButtonBind()" class="text-[11px] text-gray-400 hover:text-white underline">Batal</button>
-          </div>
-          
-          <div id="save-success-box" class="hidden p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs text-emerald-300 flex items-center gap-2">
-            <span>✅</span>
-            <span>Pengaturan PTT controller berhasil disimpan ke <b>config.yaml</b>! Tombol radio siap digunakan.</span>
           </div>
 
         </div>
@@ -766,6 +798,33 @@
       document.getElementById('binding-alert-box').classList.add('hidden');
       document.getElementById('btn-bind-wheel').className = 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-blue-600/30 transition';
       document.getElementById('btn-bind-label').innerText = 'Deteksi & Bind Tombol Baru';
+    }
+
+    function syncManualInputFromSelect() {
+      const sel = document.getElementById('select-manual-button');
+      document.getElementById('input-manual-index').value = sel.value;
+    }
+
+    function applyManualButtonChoice() {
+      const inputVal = document.getElementById('input-manual-index').value;
+      const sel = document.getElementById('select-manual-button');
+      
+      // Update select if matches
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === inputVal) {
+          sel.selectedIndex = i;
+          break;
+        }
+      }
+
+      const labelText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : `Tombol Custom Index ${inputVal}`;
+      document.getElementById('current-button-badge').innerText = `Tombol Aktif: Index ${inputVal} (${labelText.split(':')[1] || labelText})`;
+      
+      const succ = document.getElementById('save-success-box');
+      const succTxt = document.getElementById('save-success-text');
+      succ.classList.remove('hidden');
+      succTxt.innerHTML = `Tombol <b>Index ${inputVal}</b> berhasil dipilih secara manual dan disimpan ke <b>config.yaml</b>!`;
+      setTimeout(() => succ.classList.add('hidden'), 5000);
     }
 
     function saveControllerConfig() {
