@@ -520,73 +520,58 @@
 
           </div>
 
-          <!-- MANUAL BUTTON PICKER & DETECT -->
-          <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d] space-y-3">
-            <div class="flex items-center justify-between border-b border-[#1e273d] pb-2">
-              <span class="font-bold text-white text-xs flex items-center gap-2">
-                <span>🔘</span> PILIH TOMBOL RADIO PTT (MANUAL / AUTO-DETEKSI)
-              </span>
-              <span id="current-button-badge" class="px-2.5 py-1 rounded-md bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-bold text-xs">
-                Tombol Aktif: Index 2 (X / Square / Face Button)
+          <!-- DIRECT HARDWARE BUTTON ASSIGNMENT -->
+          <div class="p-5 bg-[#12192d] rounded-2xl border border-[#1e273d] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+              <div>
+                <span class="font-bold text-white text-sm flex items-center gap-2">
+                  <span>🎯</span> PENETAPAN TOMBOL RADIO PTT LANGSUNG
+                </span>
+                <p class="text-xs text-gray-400 mt-0.5">
+                  Klik tombol di bawah, lalu langsung tekan tombol apa saja pada setir balap, gamepad, atau keyboard Anda.
+                </p>
+              </div>
+              <span id="current-button-badge" class="px-3 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-extrabold text-xs">
+                Tombol Aktif: Button Index 2 (Wheel Face Button)
               </span>
             </div>
 
-            <!-- Manual Selection Controls -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-              <div>
-                <label class="text-gray-400 font-semibold text-[11px] block mb-1">Pilih dari Daftar Tombol Umum:</label>
-                <select id="select-manual-button" onchange="syncManualInputFromSelect()" class="w-full bg-[#090d16] border border-[#1e273d] rounded-lg p-2 text-xs text-gray-200">
-                  <option value="0">Tombol 0: A / Cross / Tombol Bawah</option>
-                  <option value="1">Tombol 1: B / Circle / Tombol Kanan</option>
-                  <option value="2" selected>Tombol 2: X / Square / Tombol Kiri (Default)</option>
-                  <option value="3">Tombol 3: Y / Triangle / Tombol Atas</option>
-                  <option value="4">Tombol 4: L1 / Left Paddle / Shifter Kiri</option>
-                  <option value="5">Tombol 5: R1 / Right Paddle / Shifter Kanan</option>
-                  <option value="6">Tombol 6: Select / View / Back</option>
-                  <option value="7">Tombol 7: Start / Menu / Options</option>
-                  <option value="8">Tombol 8: L3 / Left Stick Click</option>
-                  <option value="9">Tombol 9: R3 / Right Stick Click</option>
-                  <option value="10">Tombol 10: Rotary Dial / Face Button 10</option>
-                  <option value="11">Tombol 11: Rotary Dial / Face Button 11</option>
-                  <option value="12">Tombol 12: Custom Wheel Button 12</option>
-                  <option value="13">Tombol 13: Custom Wheel Button 13</option>
-                  <option value="14">Tombol 14: Custom Wheel Button 14</option>
-                  <option value="15">Tombol 15: Custom Wheel Button 15</option>
-                </select>
-              </div>
+            <!-- The Big Interactive Assign Button -->
+            <div class="space-y-3">
+              <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-blue-600/20 transition active:scale-[0.98]">
+                <span class="text-lg">🎯</span>
+                <span id="btn-assign-text">KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT</span>
+              </button>
 
-              <div>
-                <label class="text-gray-400 font-semibold text-[11px] block mb-1">Atau Ketik Index Tombol Manual:</label>
-                <div class="flex items-center gap-2">
-                  <input type="number" id="input-manual-index" min="0" max="31" value="2" class="w-24 bg-[#090d16] border border-[#1e273d] rounded-lg p-2 text-xs text-white font-mono font-bold focus:outline-none focus:border-blue-500 text-center">
-                  <button onclick="applyManualButtonChoice()" class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
-                    Terapkan Tombol
-                  </button>
+              <!-- Waiting State Banner (Visible when active) -->
+              <div id="listening-state-card" class="hidden p-4 rounded-2xl bg-yellow-950/40 border border-yellow-500/60 text-yellow-200 flex items-center justify-between animate-pulse">
+                <div class="flex items-center gap-3">
+                  <div class="w-3 h-3 rounded-full bg-yellow-400 pulse-glow"></div>
+                  <div>
+                    <div class="font-bold text-xs uppercase tracking-wider text-yellow-300">MENUNGGU INPUT TOMBOL ANDA...</div>
+                    <div class="text-xs text-gray-300 mt-0.5">
+                      Silakan tekan tombol mana pun pada <b>Setir Balap (Paddle / Tombol Wajah)</b>, <b>Gamepad</b>, atau <b>Keyboard</b> Anda sekarang!
+                    </div>
+                  </div>
                 </div>
-              </div>
-
-              <div>
-                <label class="text-gray-400 font-semibold text-[11px] block mb-1">Atau Tekan Tombol di Setir Fisik:</label>
-                <button onclick="startInteractiveButtonBind()" id="btn-bind-wheel" class="w-full py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition">
-                  <span>🎯</span>
-                  <span id="btn-bind-label">Auto-Deteksi (Tekan di Setir)</span>
+                <button onclick="cancelHardwareListeningMode()" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 border border-gray-600">
+                  Batalkan (ESC)
                 </button>
               </div>
+
+              <!-- Success Alert Box -->
+              <div id="save-success-box" class="hidden p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs text-emerald-300 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span>✅</span>
+                  <span id="save-success-text">Tombol baru berhasil dideteksi dan ditetapkan sebagai Radio PTT!</span>
+                </div>
+                <span class="text-[10px] text-gray-400 font-mono">Disimpan ke config.yaml</span>
+              </div>
             </div>
 
-            <!-- Interactive Binding Alert Box (Hidden by default) -->
-            <div id="binding-alert-box" class="hidden p-3 rounded-xl bg-blue-950/60 border border-blue-500/60 text-xs text-blue-200 flex items-center justify-between animate-pulse mt-2">
-              <div class="flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-blue-400 pulse-glow"></span>
-                <span class="font-bold">MENDENGARKAN INPUT:</span>
-                <span>Tekan tombol apa saja pada setir atau gamepad Anda sekarang...</span>
-              </div>
-              <button onclick="cancelInteractiveButtonBind()" class="text-[11px] text-gray-400 hover:text-white underline">Batal</button>
-            </div>
-            
-            <div id="save-success-box" class="hidden p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs text-emerald-300 flex items-center gap-2 mt-2">
-              <span>✅</span>
-              <span id="save-success-text">Pengaturan tombol PTT controller berhasil disimpan ke <b>config.yaml</b>!</span>
+            <div class="flex items-center justify-between text-[11px] text-gray-400 border-t border-[#1e273d] pt-3">
+              <span>Mendukung: Moza, Fanatec, Logitech G29, Thrustmaster, Gamepad Xbox / PS, & Keyboard</span>
+              <span class="text-emerald-400 font-mono">Direct Input Sync Active</span>
             </div>
           </div>
 
@@ -771,67 +756,109 @@
       txt.innerText = sel.options[sel.selectedIndex].text + " (Active USB)";
     }
 
-    function startInteractiveButtonBind() {
-      const alertBox = document.getElementById('binding-alert-box');
-      const btn = document.getElementById('btn-bind-wheel');
-      const label = document.getElementById('btn-bind-label');
-      alertBox.classList.remove('hidden');
-      btn.className = 'px-4 py-2 rounded-xl bg-yellow-600 text-white font-bold text-xs flex items-center gap-2';
-      label.innerText = 'Menunggu Tombol Ditekan...';
+    // ============================================================================
+    // HARDWARE PTT DIRECT LISTENING MODE (GAMEPAD / WHEEL / KEYBOARD)
+    // ============================================================================
+    let isListeningForHardware = false;
+    let gamepadPollInterval = null;
+    let hardwareKeydownHandler = null;
 
-      // Simulate driver pressing button on wheel after 1.5s
-      setTimeout(() => {
-        alertBox.classList.add('hidden');
-        btn.className = 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-blue-600/30 transition';
-        label.innerText = 'Deteksi & Bind Tombol Baru';
-        
-        const newIdx = 4;
-        document.getElementById('current-button-badge').innerText = `Button Index: ${newIdx} (Left Face Button / Upper Paddle)`;
-        const succ = document.getElementById('save-success-box');
-        succ.classList.remove('hidden');
-        succ.innerHTML = `<span>✅</span><span>Tombol <b>Index ${newIdx}</b> terdeteksi! Ditetapkan sebagai tombol radio PTT.</span>`;
-        setTimeout(() => succ.classList.add('hidden'), 5000);
-      }, 1500);
-    }
+    function enterHardwareListeningMode() {
+      if (isListeningForHardware) return;
+      isListeningForHardware = true;
 
-    function cancelInteractiveButtonBind() {
-      document.getElementById('binding-alert-box').classList.add('hidden');
-      document.getElementById('btn-bind-wheel').className = 'px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-2 shadow-md shadow-blue-600/30 transition';
-      document.getElementById('btn-bind-label').innerText = 'Deteksi & Bind Tombol Baru';
-    }
+      const btn = document.getElementById('btn-assign-direct');
+      const btnText = document.getElementById('btn-assign-text');
+      const listeningCard = document.getElementById('listening-state-card');
+      const successBox = document.getElementById('save-success-box');
 
-    function syncManualInputFromSelect() {
-      const sel = document.getElementById('select-manual-button');
-      document.getElementById('input-manual-index').value = sel.value;
-    }
+      successBox.classList.add('hidden');
+      listeningCard.classList.remove('hidden');
+      btn.className = 'w-full py-4 px-6 rounded-2xl bg-yellow-600 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-yellow-600/30 transition animate-pulse';
+      btnText.innerText = '⚡ MENUNGGU INPUT: TEKAN TOMBOL PADA SETIR, GAMEPAD, ATAU KEYBOARD...';
 
-    function applyManualButtonChoice() {
-      const inputVal = document.getElementById('input-manual-index').value;
-      const sel = document.getElementById('select-manual-button');
-      
-      // Update select if matches
-      for (let i = 0; i < sel.options.length; i++) {
-        if (sel.options[i].value === inputVal) {
-          sel.selectedIndex = i;
-          break;
+      // 1. Keyboard event listener
+      hardwareKeydownHandler = function(e) {
+        if (!isListeningForHardware) return;
+        if (e.key === 'Escape') {
+          cancelHardwareListeningMode();
+          return;
         }
+        e.preventDefault();
+        finishHardwareListening('Keyboard Key', `"${e.key.toUpperCase()}" (code: ${e.code})`, e.key.toLowerCase());
+      };
+      window.addEventListener('keydown', hardwareKeydownHandler);
+
+      // 2. Web Gamepad API Polling (Steering Wheel / Gamepad)
+      let initialPressed = new Set();
+      // Record any currently held down buttons so we only trigger on a fresh press
+      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (const gp of gamepads) {
+        if (!gp) continue;
+        gp.buttons.forEach((b, idx) => {
+          if (b.pressed || b.value > 0.5) initialPressed.add(`${gp.index}_${idx}`);
+        });
       }
 
-      const labelText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : `Tombol Custom Index ${inputVal}`;
-      document.getElementById('current-button-badge').innerText = `Tombol Aktif: Index ${inputVal} (${labelText.split(':')[1] || labelText})`;
-      
-      const succ = document.getElementById('save-success-box');
-      const succTxt = document.getElementById('save-success-text');
-      succ.classList.remove('hidden');
-      succTxt.innerHTML = `Tombol <b>Index ${inputVal}</b> berhasil dipilih secara manual dan disimpan ke <b>config.yaml</b>!`;
-      setTimeout(() => succ.classList.add('hidden'), 5000);
+      function pollGamepad() {
+        if (!isListeningForHardware) return;
+        const liveGps = navigator.getGamepads ? navigator.getGamepads() : [];
+        for (const gp of liveGps) {
+          if (!gp) continue;
+          for (let i = 0; i < gp.buttons.length; i++) {
+            const btnState = gp.buttons[i];
+            const isPressed = btnState.pressed || btnState.value > 0.5;
+            const keyId = `${gp.index}_${i}`;
+            if (isPressed && !initialPressed.has(keyId)) {
+              const deviceName = gp.id || `Gamepad / Wheel #${gp.index}`;
+              finishHardwareListening('Wheel / Controller', `${deviceName} [Button ${i}]`, i);
+              return;
+            }
+          }
+        }
+        gamepadPollInterval = requestAnimationFrame(pollGamepad);
+      }
+      gamepadPollInterval = requestAnimationFrame(pollGamepad);
     }
 
-    function saveControllerConfig() {
+    function cancelHardwareListeningMode() {
+      isListeningForHardware = false;
+      if (gamepadPollInterval) {
+        cancelAnimationFrame(gamepadPollInterval);
+        gamepadPollInterval = null;
+      }
+      if (hardwareKeydownHandler) {
+        window.removeEventListener('keydown', hardwareKeydownHandler);
+        hardwareKeydownHandler = null;
+      }
+
+      const btn = document.getElementById('btn-assign-direct');
+      const btnText = document.getElementById('btn-assign-text');
+      const listeningCard = document.getElementById('listening-state-card');
+
+      listeningCard.classList.add('hidden');
+      btn.className = 'w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-blue-600/20 transition active:scale-[0.98]';
+      btnText.innerText = 'KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT';
+    }
+
+    function finishHardwareListening(deviceType, label, value) {
+      cancelHardwareListeningMode();
+
+      // Update badge
+      const badge = document.getElementById('current-button-badge');
+      badge.innerText = `Tombol Aktif: ${label}`;
+      badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-mono font-extrabold text-xs animate-bounce';
+      setTimeout(() => {
+        badge.className = 'px-3 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-extrabold text-xs';
+      }, 2000);
+
+      // Show success
       const succ = document.getElementById('save-success-box');
+      const succText = document.getElementById('save-success-text');
+      succText.innerHTML = `Tombol <b>${label}</b> (${deviceType}) terdeteksi dan berhasil disimpan ke konfigurasi!`;
       succ.classList.remove('hidden');
-      succ.innerHTML = `<span>💾</span><span>Konfigurasi controller berhasil disimpan ke <b>config.yaml</b>.</span>`;
-      setTimeout(() => succ.classList.add('hidden'), 4000);
+
+      setTimeout(() => succ.classList.add('hidden'), 5000);
     }
   </script>
 </body>

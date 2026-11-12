@@ -240,8 +240,8 @@ class TabbedTerminalUI:
             lines.append(f"  Active Controller:     {Fore.YELLOW}No physical controller detected (Keyboard Fallback Active){Style.RESET_ALL}")
 
         lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL})")
-        lines.append(f"  Keyboard Fallback:     [Space] (Active)")
-        lines.append(f"  Controller Actions:    {Fore.YELLOW}[P]{Style.RESET_ALL} Input Button Manual | {Fore.YELLOW}[B]{Style.RESET_ALL} Auto-Detect Button | {Fore.YELLOW}[T]{Style.RESET_ALL} Cycle Device")
+        lines.append(f"  Keyboard Fallback:     [{config.input.keyboard_ptt_key.upper() if config else 'SPACE'}] (Active)")
+        lines.append(f"  Controller Actions:    {Fore.YELLOW}[B]{Style.RESET_ALL} Assign Tombol PTT Langsung (Tekan di Setir/Stik/Keyboard) | {Fore.YELLOW}[T]{Style.RESET_ALL} Ganti Controller")
         return lines
 
 
@@ -448,27 +448,52 @@ class PitVoiceApp:
         time.sleep(1.8)
 
     def bind_controller_button(self):
-        """Interactively detects and binds a steering wheel / gamepad button for PTT."""
-        from src.input_listener import capture_button_press
+        """
+        Enters hardware input listening mode.
+        Waits for the driver to press ANY desired button on their wheel, gamepad, or keyboard key.
+        """
+        from src.input_listener import capture_any_hardware_input
         from src.config import save_config
 
         sys.stdout.write("\033[H\033[J")
         print(f"\n{Fore.CYAN}==============================================================")
-        print(f"{Fore.YELLOW}  🎮 DETEKSI TOMBOL SETIR / CONTROLLER PTT...")
-        print(f"{Fore.WHITE}  Tekan tombol apa saja pada setir atau gamepad Anda sekarang!")
-        print(f"  (Menunggu input... Tekan tombol sekarang)")
+        print(f"{Fore.YELLOW}  🎮 MODE PENETAPAN TOMBOL RADIO PTT LANGSUNG")
+        print(f"{Fore.WHITE}  Silakan tekan tombol apa saja yang Anda inginkan sekarang:")
+        print(f"  • Tombol pada setir balap (paddle / thumb button / dial)")
+        print(f"  • Tombol pada controller gamepad (A, B, X, Y, L1, R1)")
+        print(f"  • Atau tombol keyboard apa saja (Space, V, CapsLock, dll)")
+        print(f"  (Tekan ESC untuk membatalkan)")
         print(f"{Fore.CYAN}=============================================================={Style.RESET_ALL}\n")
+        print(f"{Fore.YELLOW}Menunggu input tombol fisik... [15 detik]{Style.RESET_ALL}\n")
 
-        btn = capture_button_press(device_index=self.config.input.device_index, timeout_s=8.0)
-        if btn is not None:
-            self.config.input.ptt_button_index = btn
-            save_config(self.config)
-            self.input_listener.config.ptt_button_index = btn
-            print(f"{Fore.GREEN}✅ BERHASIL! Tombol Index {btn} terdeteksi dan ditetapkan sebagai Radio PTT.{Style.RESET_ALL}")
-            print(f"{Fore.GREEN}💾 Pengaturan otomatis disimpan ke config.yaml!{Style.RESET_ALL}\n")
+        res = capture_any_hardware_input(timeout_s=15.0)
+        if res:
+            if res["source"] == "wheel":
+                btn = res["button_index"]
+                dev_idx = res["device_index"]
+                dev_name = res["device_name"]
+                self.config.input.device_index = dev_idx
+                self.config.input.ptt_button_index = btn
+                save_config(self.config)
+                self.input_listener.config.device_index = dev_idx
+                self.input_listener.config.ptt_button_index = btn
+                print(f"{Fore.GREEN}✅ BERHASIL DITETAPKAN!{Style.RESET_ALL}")
+                print(f"  Perangkat: {Fore.CYAN}{dev_name}{Style.RESET_ALL}")
+                print(f"  Tombol:    {Fore.YELLOW}Button Index {btn}{Style.RESET_ALL}")
+                print(f"{Fore.GREEN}💾 Pengaturan otomatis disimpan ke config.yaml!{Style.RESET_ALL}\n")
+            elif res["source"] == "keyboard":
+                key = res["key"]
+                self.config.input.keyboard_fallback_enabled = True
+                self.config.input.keyboard_ptt_key = key
+                save_config(self.config)
+                self.input_listener.config.keyboard_ptt_key = key
+                print(f"{Fore.GREEN}✅ BERHASIL DITETAPKAN!{Style.RESET_ALL}")
+                print(f"  Perangkat: {Fore.CYAN}Keyboard{Style.RESET_ALL}")
+                print(f"  Tombol:    {Fore.YELLOW}Tombol '{key.upper()}'{Style.RESET_ALL}")
+                print(f"{Fore.GREEN}💾 Pengaturan otomatis disimpan ke config.yaml!{Style.RESET_ALL}\n")
         else:
-            print(f"{Fore.YELLOW}⚠️ Waktu habis atau tidak ada tombol yang ditekan.{Style.RESET_ALL}\n")
-        time.sleep(2.0)
+            print(f"{Fore.YELLOW}⚠️ Dibatalkan atau waktu tunggu habis tanpa input tombol.{Style.RESET_ALL}\n")
+        time.sleep(2.5)
 
     def cycle_controller_device(self):
         """Cycles active controller index between connected devices."""

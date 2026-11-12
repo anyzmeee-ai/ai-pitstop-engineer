@@ -266,28 +266,105 @@ def enumerate_devices() -> List[dict]:
     return devices
 
 
-def capture_button_press(device_index: int = 0, timeout_s: float = 10.0) -> Optional[int]:
+def capture_any_hardware_input(timeout_s: float = 15.0) -> Optional[dict]:
     """
-    Blocks for up to timeout_s waiting for the driver to press a button on the specified controller.
-    Returns the button index that was pressed, or None if timeout/cancelled.
+    Waits for the driver to press ANY input:
+    - Any button on any connected steering wheel or gamepad (via Pygame)
+    - Any key on the keyboard (via pynput)
+    Pressing ESC cancels the wait.
+    Returns:
+      {"source": "wheel", "device_index": i, "button_index": btn, "device_name": name}
+      or
+      {"source": "keyboard", "key": key_name}
+      or None if cancelled or timed out.
     """
     os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
-    try:
-        import pygame
-        pygame.init()
-        pygame.joystick.init()
-        if pygame.joystick.get_count() <= device_index:
-            return None
-        js = pygame.joystick.Joystick(device_index)
-        js.init()
+    captured = None
+    stop_event = threading.Event()
 
-        start_time = time.time()
-        clock = pygame.time.Clock()
-        while time.time() - start_time < timeout_s:
-            for event in pygame.event.get():
-                if event.type == pygame.JOYBUTTONDOWN:
-                    return event.button
-            clock.tick(60)
-        return None
+    def _poll_joysticks():
+        nonlocal captured
+        try:
+            import pygame
+            pygame.init()
+            pygame.joystick.init()
+            count = pygame.joystick.get_count()
+            joysticks = []
+            for i in range(count):
+                try:
+                    js = pygame.joystick.Joystick(i)
+                    js.init()
+                    joysticks.append(js)
+                except Exception:
+                    pass
+
+            clock = pygame.time.Clock()
+            while not stop_event.is_set():
+                for event in pygame.event.get():
+                    if event.type == pygame.JOYBUTTONDOWN:
+                        dev_name = joysticks[event.joy].get_name() if event.joy < len(joysticks) else f"Device {event.joy}"
+                        captured = {
+                            "source": "wheel",
+                            "device_index": event.joy,
+                            "button_index": event.button,
+                            "device_name": dev_name
+                        }
+                        stop_event.set()
+                        return
+                clock.tick(60)
+        except Exception:
+            pass
+
+    def _on_key(key):
+        nonlocal captured
+        try:
+            from pynput import keyboard
+            if key == keyboard.Key.esc:
+                stop_event.set()
+                return
+
+            key_name = ""
+            try:
+                key_name = key.char.lower()
+            except AttributeError:
+                key_name = key.name.lower()
+
+            if key_name:
+                captured = {
+                    "source": "keyboard",
+                    "key": key_name
+                }
+                stop_event.set()
+        except Exception:
+            pass
+
+    t_joy = threading.Thread(target=_poll_joysticks, daemon=True)
+    t_joy.start()
+
+    kb_listener = None
+    try:
+        from pynput import keyboard
+        kb_listener = keyboard.Listener(on_press=_on_key)
+        kb_listener.daemon = True
+        kb_listener.start()
     except Exception:
-        return None
+        pass
+
+    stop_event.wait(timeout=timeout_s)
+    stop_event.set()
+
+    if kb_listener:
+        try:
+            kb_listener.stop()
+        except Exception:
+            pass
+
+    return captured
+
+
+def capture_button_press(device_index: int = 0, timeout_s: float = 10.0) -> Optional[int]:
+    """Legacy helper for single joystick button capture."""
+    res = capture_any_hardware_input(timeout_s=timeout_s)
+    if res and res.get("source") == "wheel":
+        return res.get("button_index")
+    return None
