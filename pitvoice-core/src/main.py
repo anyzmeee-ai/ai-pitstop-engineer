@@ -72,7 +72,8 @@ class TabbedTerminalUI:
         snap: TelemetrySnapshot,
         coordinator: RadioCoordinator,
         radio_logs: List[dict],
-        ducker: Optional[AudioDucker] = None
+        ducker: Optional[AudioDucker] = None,
+        config: Optional[AppConfig] = None
     ) -> str:
         lines = []
 
@@ -109,16 +110,18 @@ class TabbedTerminalUI:
         elif tab_num == 4:
             lines.extend(self._render_tab_4_hardware(ducker))
         elif tab_num == 5:
-            lines.extend(self._render_tab_5_settings())
+            lines.extend(self._render_tab_5_settings(config))
 
         # 4. Global Footer Bar
         lines.append(f"{Fore.BLACK}{Style.BRIGHT}" + "-" * 80 + f"{Style.RESET_ALL}")
         lines.append(
-            f"{Fore.YELLOW}[1-5]{Style.RESET_ALL} Switch Tab | "
+            f"{Fore.YELLOW}[1-5]{Style.RESET_ALL} Tab | "
             f"{Fore.YELLOW}[Space]{Style.RESET_ALL} PTT | "
-            f"{Fore.YELLOW}[M]{Style.RESET_ALL} Mock Sim | "
-            f"{Fore.YELLOW}[C]{Style.RESET_ALL} Clear Log | "
-            f"{Fore.YELLOW}[L]{Style.RESET_ALL} Toggle Lang | "
+            f"{Fore.YELLOW}[B]{Style.RESET_ALL} Bind Wheel | "
+            f"{Fore.YELLOW}[T]{Style.RESET_ALL} Dev | "
+            f"{Fore.YELLOW}[M]{Style.RESET_ALL} Sim | "
+            f"{Fore.YELLOW}[C]{Style.RESET_ALL} Clr | "
+            f"{Fore.YELLOW}[L]{Style.RESET_ALL} Lang | "
             f"{Fore.YELLOW}[Q]{Style.RESET_ALL} Quit"
         )
         return "\n".join(lines)
@@ -213,14 +216,32 @@ class TabbedTerminalUI:
         lines.append(f"  Windows Audio Ducking: Targeting '{duck_proc}' via WASAPI / pycaw")
         return lines
 
-    def _render_tab_5_settings(self) -> List[str]:
+    def _render_tab_5_settings(self, config: Optional[AppConfig] = None) -> List[str]:
         lines = []
         lines.append(f"{Fore.CYAN}{Style.BRIGHT}[SETTINGS & RUNTIME CONFIGURATION]{Style.RESET_ALL}")
-        lines.append("  Current Language:      English ('en') [Press L to toggle to Indonesian]")
-        lines.append("  TTS Voice:             en-GB-RyanNeural (English) / id-ID-ArdiNeural (Indonesian)")
+        lang_str = "Bahasa Indonesia ('id')" if (config and config.app.language == "id") else "English ('en')"
+        lines.append(f"  Current Language:      {Fore.GREEN}{lang_str}{Style.RESET_ALL} [Press {Fore.YELLOW}L{Style.RESET_ALL} to toggle]")
         lines.append("  Groq Models:           STT: whisper-large-v3-turbo | LLM: llama-3.3-70b-versatile")
         lines.append("  Driver Safety Guard:   Brake: >40% | Lateral G: >1.2G | Straight Hold: 500ms")
         lines.append("  Audio Ducking Level:   35% (Ramping: 80ms down / 150ms up)")
+        lines.append("")
+
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[CONTROLLER & RADIO PTT SETTINGS]{Style.RESET_ALL}")
+        from src.input_listener import enumerate_devices
+        devices = enumerate_devices()
+        dev_idx = config.input.device_index if config else 0
+        btn_idx = config.input.ptt_button_index if config else 2
+        mode_str = config.input.mode if config else "single"
+
+        if devices:
+            dev_name = devices[dev_idx]["name"] if dev_idx < len(devices) else f"Device {dev_idx}"
+            lines.append(f"  Active Controller:     {Fore.GREEN}[{dev_idx}] {dev_name}{Style.RESET_ALL} ({len(devices)} device(s) detected)")
+        else:
+            lines.append(f"  Active Controller:     {Fore.YELLOW}No physical controller detected (Keyboard Fallback Active){Style.RESET_ALL}")
+
+        lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL})")
+        lines.append(f"  Keyboard Fallback:     [Space] (Active)")
+        lines.append(f"  Controller Actions:    {Fore.YELLOW}[B]{Style.RESET_ALL} Press to Detect & Bind Wheel Button | {Fore.YELLOW}[T]{Style.RESET_ALL} Cycle Controller Index")
         return lines
 
 
@@ -392,6 +413,41 @@ class PitVoiceApp:
         self.ducker.restore()
         self.telemetry_provider.close()
 
+    def bind_controller_button(self):
+        """Interactively detects and binds a steering wheel / gamepad button for PTT."""
+        from src.input_listener import capture_button_press
+        from src.config import save_config
+
+        sys.stdout.write("\033[H\033[J")
+        print(f"\n{Fore.CYAN}==============================================================")
+        print(f"{Fore.YELLOW}  🎮 DETEKSI TOMBOL SETIR / CONTROLLER PTT...")
+        print(f"{Fore.WHITE}  Tekan tombol apa saja pada setir atau gamepad Anda sekarang!")
+        print(f"  (Menunggu input... Tekan tombol sekarang)")
+        print(f"{Fore.CYAN}=============================================================={Style.RESET_ALL}\n")
+
+        btn = capture_button_press(device_index=self.config.input.device_index, timeout_s=8.0)
+        if btn is not None:
+            self.config.input.ptt_button_index = btn
+            save_config(self.config)
+            self.input_listener.config.ptt_button_index = btn
+            print(f"{Fore.GREEN}✅ BERHASIL! Tombol Index {btn} terdeteksi dan ditetapkan sebagai Radio PTT.{Style.RESET_ALL}")
+            print(f"{Fore.GREEN}💾 Pengaturan otomatis disimpan ke config.yaml!{Style.RESET_ALL}\n")
+        else:
+            print(f"{Fore.YELLOW}⚠️ Waktu habis atau tidak ada tombol yang ditekan.{Style.RESET_ALL}\n")
+        time.sleep(2.0)
+
+    def cycle_controller_device(self):
+        """Cycles active controller index between connected devices."""
+        from src.input_listener import enumerate_devices
+        from src.config import save_config
+        devices = enumerate_devices()
+        if devices:
+            self.config.input.device_index = (self.config.input.device_index + 1) % len(devices)
+            save_config(self.config)
+            self.input_listener.stop()
+            self.input_listener.config.device_index = self.config.input.device_index
+            self.input_listener.start()
+
     def _telemetry_poll_loop(self):
         sleep_interval = 1.0 / max(1, self.config.telemetry.poll_rate_hz)
         last_in_pit = False
@@ -442,6 +498,10 @@ def main():
                 ch = msvcrt.getwch().lower()
                 if ch in ("1", "2", "3", "4", "5"):
                     app.ui.switch_tab(int(ch))
+                elif ch == "b":
+                    app.bind_controller_button()
+                elif ch == "t":
+                    app.cycle_controller_device()
                 elif ch == "m":
                     app.config.telemetry.use_mock = not app.config.telemetry.use_mock
                     app.telemetry_provider.close()
@@ -460,7 +520,8 @@ def main():
                 snap=app.latest_snapshot,
                 coordinator=app.coordinator,
                 radio_logs=app.radio_logs,
-                ducker=app.ducker
+                ducker=app.ducker,
+                config=app.config
             )
             print(rendered)
             time.sleep(0.15)

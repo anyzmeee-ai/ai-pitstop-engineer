@@ -238,3 +238,56 @@ class InputEventListener:
             self._kb_listener.start()
         except Exception:
             pass
+
+
+def enumerate_devices() -> List[dict]:
+    """Enumerates all connected joysticks, steering wheels, and gamepads."""
+    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    devices = []
+    try:
+        import pygame
+        pygame.init()
+        pygame.joystick.init()
+        count = pygame.joystick.get_count()
+        for i in range(count):
+            try:
+                js = pygame.joystick.Joystick(i)
+                js.init()
+                devices.append({
+                    "index": i,
+                    "name": js.get_name(),
+                    "num_buttons": js.get_numbuttons(),
+                    "num_axes": js.get_numaxes(),
+                })
+            except Exception:
+                pass
+    except Exception:
+        pass
+    return devices
+
+
+def capture_button_press(device_index: int = 0, timeout_s: float = 10.0) -> Optional[int]:
+    """
+    Blocks for up to timeout_s waiting for the driver to press a button on the specified controller.
+    Returns the button index that was pressed, or None if timeout/cancelled.
+    """
+    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    try:
+        import pygame
+        pygame.init()
+        pygame.joystick.init()
+        if pygame.joystick.get_count() <= device_index:
+            return None
+        js = pygame.joystick.Joystick(device_index)
+        js.init()
+
+        start_time = time.time()
+        clock = pygame.time.Clock()
+        while time.time() - start_time < timeout_s:
+            for event in pygame.event.get():
+                if event.type == pygame.JOYBUTTONDOWN:
+                    return event.button
+            clock.tick(60)
+        return None
+    except Exception:
+        return None

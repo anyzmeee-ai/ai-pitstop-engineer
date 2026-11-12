@@ -172,3 +172,82 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         dsp=DSPConfig(**dsp_data),
         ai=ai_config,
     )
+
+
+def save_config(config: AppConfig, config_path: Optional[str] = None):
+    """
+    Saves application configuration back to YAML file.
+    """
+    package_root = Path(__file__).resolve().parent.parent
+    path = Path(config_path) if config_path else (package_root / "config.yaml")
+    if not path.is_absolute() and not path.exists():
+        path = package_root / (config_path or "config.yaml")
+
+    data = {
+        "app": {
+            "name": config.app.name,
+            "version": config.app.version,
+            "language": config.app.language,
+            "debug": config.app.debug,
+        },
+        "telemetry": {
+            "poll_rate_hz": config.telemetry.poll_rate_hz,
+            "mock_telemetry_enabled": config.telemetry.mock_telemetry_enabled,
+        },
+        "safety_guard": {
+            "brake_threshold": config.safety_guard.brake_threshold,
+            "lateral_g_threshold": config.safety_guard.lateral_g_threshold,
+            "hold_delay_s": config.safety_guard.hold_delay_s,
+        },
+        "proactive_watcher": {
+            "critical_fuel_laps": config.proactive_watcher.critical_fuel_laps,
+            "low_fuel_laps": config.proactive_watcher.low_fuel_laps,
+            "tyre_pressure_min_psi": config.proactive_watcher.tyre_pressure_min_psi,
+            "tyre_pressure_max_psi": config.proactive_watcher.tyre_pressure_max_psi,
+            "evaluation_interval_s": config.proactive_watcher.evaluation_interval_s,
+        },
+        "input": {
+            "device_index": config.input.device_index,
+            "mode": config.input.mode,
+            "ptt_button_index": config.input.ptt_button_index,
+            "ptt_chord_buttons": config.input.ptt_chord_buttons,
+            "long_press_duration_ms": config.input.long_press_duration_ms,
+            "keyboard_fallback_enabled": config.input.keyboard_fallback_enabled,
+            "keyboard_ptt_key": config.input.keyboard_ptt_key,
+        },
+        "audio": {
+            "recording_sample_rate": config.audio.recording_sample_rate,
+            "playback_sample_rate": config.audio.playback_sample_rate,
+            "input_device_index": config.audio.input_device_index,
+            "output_device_index": config.audio.output_device_index,
+        },
+        "ducking": {
+            "enabled": config.ducking.enabled,
+            "target_process": config.ducking.target_process,
+            "duck_volume": config.ducking.duck_volume,
+            "ramp_down_ms": config.ducking.ramp_down_ms,
+            "ramp_up_ms": config.ducking.ramp_up_ms,
+            "hold_release_s": config.ducking.hold_release_s,
+        },
+        "dsp": {
+            "enabled": config.dsp.enabled,
+            "bandpass_low_hz": config.dsp.bandpass_low_hz,
+            "bandpass_high_hz": config.dsp.bandpass_high_hz,
+            "saturation_gain": config.dsp.saturation_gain,
+            "radio_static_gain": config.dsp.radio_static_gain,
+            "mic_clicks_enabled": config.dsp.mic_clicks_enabled,
+        },
+        "ai": {
+            "groq_stt_model": config.ai.groq_stt_model,
+            "groq_llm_model": config.ai.groq_llm_model,
+            "tts_voice_en": config.ai.tts_voice_en,
+            "tts_voice_id": config.ai.tts_voice_id,
+            "max_tokens": config.ai.max_tokens,
+            "temperature": config.ai.temperature,
+            "history_max_turns": config.ai.history_max_turns,
+            "history_timeout_s": config.ai.history_timeout_s,
+        }
+    }
+
+    with open(path, "w", encoding="utf-8") as f:
+        yaml.dump(data, f, default_flow_style=False, sort_keys=False)
