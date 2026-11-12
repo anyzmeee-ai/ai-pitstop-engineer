@@ -52,11 +52,11 @@ ducking:
 
 dsp:
   enabled: true
-  bandpass_low_hz: 300
-  bandpass_high_hz: 3400
-  saturation_gain: 1.8
+  bandpass_low_hz: 180
+  bandpass_high_hz: 7000
+  saturation_gain: 1.05
   mic_clicks_enabled: true
-  radio_static_gain: 0.02    # Subtle background RF hiss
+  radio_static_gain: 0.005    # Subtle background RF hiss
 
 ai:
   groq_stt_model: "whisper-large-v3-turbo"
