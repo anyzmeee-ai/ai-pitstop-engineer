@@ -253,6 +253,15 @@ class TelemetrySnapshot:
     timestamp: float = field(default_factory=time.time)
 
     @property
+    def gear_str(self) -> str:
+        """User-friendly representation of gear: 'R' for reverse, 'N' for neutral, or gear number."""
+        if self.gear <= -1:
+            return "R"
+        elif self.gear == 0:
+            return "N"
+        return str(self.gear)
+
+    @property
     def is_high_load(self) -> bool:
         """Vehicle is in heavy braking or high lateral G apex load."""
         return (self.brake_input > 0.40) or (abs(self.lateral_g) > 1.20)

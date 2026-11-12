@@ -67,3 +67,35 @@ def test_input_event_listener_callbacks():
     # Irrelevant button should not trigger
     listener.simulate_button_event(button_index=7, is_down=True)
     assert len(pressed_events) == 1
+
+
+def test_input_event_listener_long_press_misclick_cancelled():
+    cfg = InputConfig(
+        device_index=0,
+        mode="long_press",
+        ptt_button_index=3,
+        long_press_duration_ms=200,
+        keyboard_fallback_enabled=False
+    )
+
+    pressed = []
+    released = []
+    cancelled = []
+
+    listener = InputEventListener(
+        config=cfg,
+        on_ptt_pressed=lambda: pressed.append(1),
+        on_ptt_released=lambda: released.append(1),
+        on_ptt_cancelled=lambda: cancelled.append(1),
+        auto_start=False
+    )
+
+    # Tap quickly (50ms) -> should trigger cancelled, NOT released
+    listener.simulate_button_event(button_index=3, is_down=True)
+    assert len(pressed) == 1
+    assert len(cancelled) == 0
+
+    time.sleep(0.05)
+    listener.simulate_button_event(button_index=3, is_down=False)
+    assert len(cancelled) == 1
+    assert len(released) == 0

@@ -132,6 +132,11 @@ class AudioDucker:
     def _get_target_session(self):
         """Finds the WASAPI audio volume interface for target process."""
         try:
+            import comtypes
+            comtypes.CoInitialize()
+        except Exception:
+            pass
+        try:
             from pycaw.pycaw import AudioUtilities
             sessions = AudioUtilities.GetAllSessions()
             for session in sessions:
@@ -196,6 +201,39 @@ class AudioRecorder:
         self._is_recording = False
         self._stream: Optional[sd.InputStream] = None
         self._lock = threading.Lock()
+
+    def _audio_callback(self, indata, frames, time_info, status):
+        """sounddevice InputStream callback receiving audio chunks from microphone."""
+        if indata is not None and len(indata) > 0:
+            samples = indata[:, 0].copy()
+            self.feed_samples(samples)
+
+    def start_stream(self):
+        """Starts real microphone audio capture stream."""
+        with self._lock:
+            if self._stream is None:
+                try:
+                    self._stream = sd.InputStream(
+                        samplerate=self.sample_rate,
+                        channels=1,
+                        dtype="float32",
+                        device=self.config.input_device_index,
+                        callback=self._audio_callback
+                    )
+                    self._stream.start()
+                except Exception:
+                    self._stream = None
+
+    def stop_stream(self):
+        """Stops and closes real microphone audio capture stream."""
+        with self._lock:
+            if self._stream is not None:
+                try:
+                    self._stream.stop()
+                    self._stream.close()
+                except Exception:
+                    pass
+                self._stream = None
 
     def start_recording(self):
         with self._lock:
@@ -273,7 +311,10 @@ class AudioPlayer:
 
         self._is_playing = True
         try:
-            sd.play(pcm_data, samplerate=sample_rate, device=self.output_device)
+            contig_pcm = np.ascontiguousarray(pcm_data, dtype=np.float32)
+            if contig_pcm.ndim == 1:
+                contig_pcm = contig_pcm.reshape(-1, 1)
+            sd.play(contig_pcm, samplerate=sample_rate, device=self.output_device)
             if blocking:
                 sd.wait()
                 self._is_playing = False

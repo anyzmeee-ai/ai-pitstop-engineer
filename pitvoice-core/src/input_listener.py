@@ -73,11 +73,13 @@ class InputEventListener:
         config: InputConfig,
         on_ptt_pressed: Optional[Callable[[], None]] = None,
         on_ptt_released: Optional[Callable[[], None]] = None,
+        on_ptt_cancelled: Optional[Callable[[], None]] = None,
         auto_start: bool = True
     ):
         self.config = config
         self.on_ptt_pressed = on_ptt_pressed or (lambda: None)
         self.on_ptt_released = on_ptt_released or (lambda: None)
+        self.on_ptt_cancelled = on_ptt_cancelled or (lambda: None)
 
         self.mode = InputMode(config.mode) if config.mode in InputMode._value2member_map_ else InputMode.SINGLE
         self.chording_filter = InputChordingFilter(config.ptt_chord_buttons)
@@ -140,6 +142,15 @@ class InputEventListener:
                 except Exception:
                     pass
 
+    def _trigger_cancelled(self):
+        with self._lock:
+            if self._is_ptt_active:
+                self._is_ptt_active = False
+                try:
+                    self.on_ptt_cancelled()
+                except Exception:
+                    pass
+
     def simulate_button_event(self, button_index: int, is_down: bool):
         """Dispatches button state changes programmatically for testing."""
         if self.mode == InputMode.SINGLE:
@@ -167,8 +178,8 @@ class InputEventListener:
                     if self.long_press_filter.on_release():
                         self._trigger_released()
                     else:
-                        # Cancelled as misclick
-                        self._trigger_released()
+                        # Cancelled as misclick before duration threshold
+                        self._trigger_cancelled()
 
     def _joystick_poll_loop(self):
         """Main polling loop for Pygame joystick events."""

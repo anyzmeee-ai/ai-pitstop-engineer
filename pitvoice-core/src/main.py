@@ -132,7 +132,7 @@ class TabbedTerminalUI:
         lines.append("")
 
         lines.append(f"{Fore.CYAN}{Style.BRIGHT}[RACE TELEMETRY]{Style.RESET_ALL}")
-        lines.append(f"  Speed: {Fore.WHITE}{snap.speed_kmh:.0f} km/h{Style.RESET_ALL} | Gear: {Fore.GREEN}{snap.gear}{Style.RESET_ALL} | RPM: {snap.rpm}")
+        lines.append(f"  Speed: {Fore.WHITE}{snap.speed_kmh:.0f} km/h{Style.RESET_ALL} | Gear: {Fore.GREEN}{snap.gear_str}{Style.RESET_ALL} | RPM: {snap.rpm}")
         lines.append(f"  Position: {Fore.YELLOW}P{snap.position}{Style.RESET_ALL} | Completed: {snap.completed_laps}/{snap.total_laps} | Last: {snap.last_lap_time} | Best: {snap.best_lap_time}")
         lines.append(f"  Fuel: {Fore.YELLOW}{snap.fuel_liters:.1f} L{Style.RESET_ALL} (Est: {snap.laps_remaining:.1f} laps remaining @ {snap.fuel_per_lap:.2f} L/lap)")
         lines.append("")
@@ -257,6 +257,7 @@ class PitVoiceApp:
             config=self.config.input,
             on_ptt_pressed=self.on_ptt_pressed,
             on_ptt_released=self.on_ptt_released,
+            on_ptt_cancelled=self.on_ptt_cancelled,
             auto_start=False
         )
 
@@ -270,6 +271,13 @@ class PitVoiceApp:
         self.player.stop()
         self.ducker.duck()
         self.recorder.start_recording()
+
+    def on_ptt_cancelled(self):
+        """Driver cancelled PTT before long-press threshold -> Cleanly reset."""
+        self.coordinator.transition_to(RadioState.IDLE)
+        self.recorder.stop_recording()
+        self.recorder.clear()
+        self.ducker.restore()
 
     def on_ptt_released(self):
         """Driver released PTT button -> Transition to THINKING & process speech in worker thread."""
@@ -353,6 +361,7 @@ class PitVoiceApp:
     def start(self):
         """Starts all background worker threads."""
         self._is_running = True
+        self.recorder.start_stream()
         self.input_listener.start()
 
         # Thread 1: High-frequency telemetry polling (30 Hz)
@@ -368,14 +377,22 @@ class PitVoiceApp:
     def stop(self):
         self._is_running = False
         self.input_listener.stop()
+        self.recorder.stop_stream()
         self.player.stop()
         self.ducker.restore()
         self.telemetry_provider.close()
 
     def _telemetry_poll_loop(self):
         sleep_interval = 1.0 / max(1, self.config.telemetry.poll_rate_hz)
+        last_in_pit = False
+        last_track = ""
         while self._is_running:
-            self.latest_snapshot = self.telemetry_provider.get_snapshot()
+            snap = self.telemetry_provider.get_snapshot()
+            self.latest_snapshot = snap
+            if (snap.is_in_pit and not last_in_pit) or (snap.track and snap.track != last_track and last_track != ""):
+                self.engineer.memory.flush()
+            last_in_pit = snap.is_in_pit
+            last_track = snap.track
             time.sleep(sleep_interval)
 
     def _proactive_watcher_loop(self):
@@ -401,9 +418,31 @@ def main():
     app = PitVoiceApp(config=config, headless=False)
     app.start()
 
+    try:
+        import msvcrt
+        has_msvcrt = True
+    except ImportError:
+        has_msvcrt = False
+
     print(f"\n{Fore.GREEN}Starting PitVoice Pro...{Style.RESET_ALL}\n")
     try:
         while True:
+            # Non-blocking keyboard input polling on Windows
+            if has_msvcrt and msvcrt.kbhit():
+                ch = msvcrt.getwch().lower()
+                if ch in ("1", "2", "3", "4", "5"):
+                    app.ui.set_tab(int(ch))
+                elif ch == "m":
+                    app.config.telemetry.use_mock = not app.config.telemetry.use_mock
+                    app.telemetry_provider.close()
+                    app.telemetry_provider = create_telemetry_provider(app.config)
+                elif ch == "c":
+                    app.radio_logs.clear()
+                elif ch == "l":
+                    app.config.app.language = "en" if app.config.app.language == "id" else "id"
+                elif ch == "q":
+                    break
+
             # Clear screen ANSI escape
             sys.stdout.write("\033[H\033[J")
             rendered = app.ui.render_tab_view(
@@ -414,7 +453,7 @@ def main():
                 ducker=app.ducker
             )
             print(rendered)
-            time.sleep(0.2)
+            time.sleep(0.15)
     except KeyboardInterrupt:
         print(f"\n{Fore.YELLOW}Shutting down PitVoice Pro...{Style.RESET_ALL}")
     finally:

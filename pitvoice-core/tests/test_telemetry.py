@@ -74,3 +74,9 @@ def test_create_telemetry_provider_factory():
     cfg_live = AppConfig(telemetry=TelemetryConfig(mock_telemetry_enabled=False))
     provider_live = create_telemetry_provider(cfg_live)
     assert isinstance(provider_live, LiveSharedMemoryProvider)
+
+def test_telemetry_gear_string_formatting():
+    assert TelemetrySnapshot(gear=-1).gear_str == "R"
+    assert TelemetrySnapshot(gear=0).gear_str == "N"
+    assert TelemetrySnapshot(gear=1).gear_str == "1"
+    assert TelemetrySnapshot(gear=6).gear_str == "6"

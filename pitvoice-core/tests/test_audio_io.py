@@ -81,3 +81,28 @@ def test_audio_recorder_buffer_export():
     assert isinstance(wav_buf, io.BytesIO)
     assert duration > 0.0
     assert wav_buf.getbuffer().nbytes > 44  # Valid WAV header + data
+
+def test_audio_recorder_stream_lifecycle(monkeypatch):
+    cfg = AudioConfig(recording_sample_rate=16000)
+    recorder = AudioRecorder(cfg)
+
+    class MockStream:
+        def __init__(self, *args, **kwargs):
+            self.started = False
+            self.closed = False
+        def start(self):
+            self.started = True
+        def stop(self):
+            self.started = False
+        def close(self):
+            self.closed = True
+
+    import sounddevice as sd
+    monkeypatch.setattr(sd, "InputStream", MockStream)
+
+    recorder.start_stream()
+    assert recorder._stream is not None
+    assert recorder._stream.started is True
+
+    recorder.stop_stream()
+    assert recorder._stream is None

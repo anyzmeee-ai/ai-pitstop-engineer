@@ -61,3 +61,23 @@ def test_pitvoice_app_initialization():
     assert app.is_running is False
     assert app.telemetry_provider.is_connected() is True
     assert app.coordinator.state == RadioState.IDLE
+
+def test_pitvoice_app_lifecycle_and_cancelled_event():
+    cfg = AppConfig()
+    cfg.telemetry.mock_telemetry_enabled = True
+    cfg.input.keyboard_fallback_enabled = False
+    app = PitVoiceApp(cfg, headless=True)
+
+    app.start()
+    assert app.is_running is True
+
+    # PTT pressed -> Listening
+    app.on_ptt_pressed()
+    assert app.coordinator.state == RadioState.LISTENING
+
+    # PTT cancelled (misclick) -> cleanly returns to IDLE
+    app.on_ptt_cancelled()
+    assert app.coordinator.state == RadioState.IDLE
+
+    app.stop()
+    assert app.is_running is False
