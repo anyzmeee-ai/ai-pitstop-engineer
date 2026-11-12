@@ -577,6 +577,59 @@
 
         </div>
 
+        <!-- VOICE SELECTION & RACE ENGINEER TONE CARD -->
+        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
+          <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>🎙️</span> PILIH KARAKTER SUARA RACE ENGINEER (VOICE SELECTION)
+              </h2>
+              <p class="text-xs text-gray-400">Pilih suara radio pit stop yang paling sesuai dengan gaya balap Anda</p>
+            </div>
+            <span id="active-voice-badge" class="text-xs px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-mono font-bold">
+              en-GB-RyanNeural (Bono/GP Style)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <!-- Voice 1 -->
+            <div onclick="selectVoice('en-GB-RyanNeural')" id="voice-card-ryan" class="voice-card cursor-pointer p-3.5 rounded-xl border border-blue-500 bg-blue-950/40 hover:border-blue-400 transition space-y-1 shadow-lg shadow-blue-500/10">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-xs">⭐ Ryan (British Male)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-blue-600/30 text-blue-300 font-mono">REKOMENDASI</span>
+              </div>
+              <p class="text-gray-400 text-[11px]">Sangat tenang, lugas, dan berwibawa. Mirip Peter Bonnington (Bono - Mercedes) &amp; Gianpiero Lambiase (GP - Red Bull).</p>
+            </div>
+
+            <!-- Voice 2 -->
+            <div onclick="selectVoice('en-GB-ThomasNeural')" id="voice-card-thomas" class="voice-card cursor-pointer p-3.5 rounded-xl border border-[#1e273d] bg-[#12192d] hover:border-blue-500/40 transition space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-xs">Thomas (British Male)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">BRITISH CRISP</span>
+              </div>
+              <p class="text-gray-400 text-[11px]">Artikulasi cepat, jernih, dan dinamis. Mirip gaya kru balap tim McLaren atau Aston Martin GT3.</p>
+            </div>
+
+            <!-- Voice 3 -->
+            <div onclick="selectVoice('en-US-ChristopherNeural')" id="voice-card-christopher" class="voice-card cursor-pointer p-3.5 rounded-xl border border-[#1e273d] bg-[#12192d] hover:border-blue-500/40 transition space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-xs">Christopher (American Male)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">AMERICAN IMSA</span>
+              </div>
+              <p class="text-gray-400 text-[11px]">Tegas, tajam, dan to-the-point khas crew chief balap ketahanan IMSA GTD Pro &amp; Daytona 24.</p>
+            </div>
+
+            <!-- Voice 4 -->
+            <div onclick="selectVoice('en-US-BrianNeural')" id="voice-card-brian" class="voice-card cursor-pointer p-3.5 rounded-xl border border-[#1e273d] bg-[#12192d] hover:border-blue-500/40 transition space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white text-xs">Brian (American Male)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-gray-800 text-gray-400 font-mono">BARITONE</span>
+              </div>
+              <p class="text-gray-400 text-[11px]">Suara bariton santai dan berat, sangat nyaman didengar di telinga selama stint balap panjang.</p>
+            </div>
+          </div>
+        </div>
+
         <!-- AUDIO TEST & VOICE SIMULATOR CARD -->
         <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
           <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
@@ -764,22 +817,88 @@
       } catch (e) {}
     }
 
+    // ============================================================================
+    // RACE ENGINEER VOICE PROFILES
+    // ============================================================================
+    let currentSelectedVoice = 'en-GB-RyanNeural';
+
+    const VOICE_METADATA = {
+      'en-GB-RyanNeural': {
+        name: 'Ryan (British Male)',
+        badge: 'en-GB-RyanNeural (Bono/GP Style)',
+        cardId: 'voice-card-ryan',
+        pitch: 0.95,
+        rate: 1.05,
+        accentPref: 'en-GB',
+        sampleText: 'Radio check, Ryan on comms. Loud and clear, Bono style active.'
+      },
+      'en-GB-ThomasNeural': {
+        name: 'Thomas (British Male)',
+        badge: 'en-GB-ThomasNeural (McLaren/Aston Style)',
+        cardId: 'voice-card-thomas',
+        pitch: 1.02,
+        rate: 1.08,
+        accentPref: 'en-GB',
+        sampleText: 'Radio check, Thomas on comms. Loud and clear, push now.'
+      },
+      'en-US-ChristopherNeural': {
+        name: 'Christopher (American Male)',
+        badge: 'en-US-ChristopherNeural (IMSA Crew Chief)',
+        cardId: 'voice-card-christopher',
+        pitch: 0.98,
+        rate: 1.06,
+        accentPref: 'en-US',
+        sampleText: "Radio check, Christopher on comms. Systems green, let's roll."
+      },
+      'en-US-BrianNeural': {
+        name: 'Brian (American Male)',
+        badge: 'en-US-BrianNeural (Baritone Radio)',
+        cardId: 'voice-card-brian',
+        pitch: 0.88,
+        rate: 1.00,
+        accentPref: 'en-US',
+        sampleText: 'Radio check, Brian on comms. All readings solid, keep it smooth.'
+      }
+    };
+
+    function selectVoice(voiceId) {
+      currentSelectedVoice = voiceId;
+      const meta = VOICE_METADATA[voiceId] || VOICE_METADATA['en-GB-RyanNeural'];
+      
+      const badge = document.getElementById('active-voice-badge');
+      if (badge) badge.innerText = meta.badge;
+
+      Object.keys(VOICE_METADATA).forEach(vId => {
+        const card = document.getElementById(VOICE_METADATA[vId].cardId);
+        if (!card) return;
+        if (vId === voiceId) {
+          card.className = 'voice-card cursor-pointer p-3.5 rounded-xl border border-blue-500 bg-blue-950/40 hover:border-blue-400 transition space-y-1 shadow-lg shadow-blue-500/10';
+        } else {
+          card.className = 'voice-card cursor-pointer p-3.5 rounded-xl border border-[#1e273d] bg-[#12192d] hover:border-blue-500/40 transition space-y-1';
+        }
+      });
+
+      speakEngineerAudio(meta.sampleText);
+    }
+
     function speakEngineerAudio(text) {
       if (isAudioMuted) return;
       initAudioContext();
       playRadioLeadClick();
 
+      const meta = VOICE_METADATA[currentSelectedVoice] || VOICE_METADATA['en-GB-RyanNeural'];
+
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.05;
-        utterance.pitch = 0.95;
+        utterance.rate = meta.rate || 1.05;
+        utterance.pitch = meta.pitch || 0.95;
 
-        // Select authentic British English voice (Ryan/George/Oliver/UK)
         const voices = window.speechSynthesis.getVoices();
-        const enVoice = voices.find(v => v.lang.includes('en-GB') || v.name.includes('UK') || v.name.includes('Ryan') || v.name.includes('George') || v.name.includes('Oliver') || v.lang.includes('en'));
-        if (enVoice) {
-          utterance.voice = enVoice;
+        const pref = meta.accentPref || 'en-GB';
+        const matchedVoice = voices.find(v => v.lang.includes(pref) || v.lang.includes('en'));
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
         }
 
         utterance.onend = () => playRadioTailClick();

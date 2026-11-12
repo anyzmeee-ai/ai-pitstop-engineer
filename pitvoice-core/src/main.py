@@ -117,6 +117,7 @@ class TabbedTerminalUI:
         lines.append(
             f"{Fore.YELLOW}[1-5]{Style.RESET_ALL} Tab | "
             f"{Fore.YELLOW}[Space]{Style.RESET_ALL} PTT | "
+            f"{Fore.YELLOW}[S]{Style.RESET_ALL} Voice | "
             f"{Fore.YELLOW}[V]{Style.RESET_ALL} Test Audio | "
             f"{Fore.YELLOW}[O]{Style.RESET_ALL} Out Dev | "
             f"{Fore.YELLOW}[B]{Style.RESET_ALL} Bind Wheel | "
@@ -225,6 +226,8 @@ class TabbedTerminalUI:
         lines.append(f"  Current Language:      {Fore.GREEN}{lang_str}{Style.RESET_ALL} [Press {Fore.YELLOW}L{Style.RESET_ALL} to toggle]")
         stt_m = config.ai.groq_stt_model if config else "whisper-large-v3-turbo"
         llm_m = config.ai.groq_llm_model if config else "qwen/qwen3.8-27b"
+        voice_curr = config.ai.tts_voice_en if config else "en-GB-RyanNeural"
+        lines.append(f"  Race Engineer Voice:   {Fore.CYAN}{voice_curr}{Style.RESET_ALL} (Tekan {Fore.YELLOW}[S]{Style.RESET_ALL} untuk ganti suara)")
         lines.append(f"  Groq Models:           STT: {stt_m} | LLM: {Fore.CYAN}{llm_m}{Style.RESET_ALL}")
         lines.append("  Driver Safety Guard:   Brake: >40% | Lateral G: >1.2G | Straight Hold: 500ms")
         lines.append("  Audio Ducking Level:   35% (Ramping: 80ms down / 150ms up)")
@@ -247,7 +250,7 @@ class TabbedTerminalUI:
 
         lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL})")
         lines.append(f"  Keyboard Fallback:     [{config.input.keyboard_ptt_key.upper() if config else 'SPACE'}] (Active)")
-        lines.append(f"  Audio & PTT Actions:   {Fore.YELLOW}[V]{Style.RESET_ALL} Test Suara Radio | {Fore.YELLOW}[B]{Style.RESET_ALL} Assign Tombol PTT | {Fore.YELLOW}[T]{Style.RESET_ALL} Ganti Controller | {Fore.YELLOW}[O]{Style.RESET_ALL} Ganti Audio Out")
+        lines.append(f"  Audio & PTT Actions:   {Fore.YELLOW}[S]{Style.RESET_ALL} Ganti Suara | {Fore.YELLOW}[V]{Style.RESET_ALL} Test Suara Radio | {Fore.YELLOW}[B]{Style.RESET_ALL} Assign Tombol PTT | {Fore.YELLOW}[O]{Style.RESET_ALL} Ganti Audio Out")
         return lines
 
 
@@ -514,6 +517,37 @@ class PitVoiceApp:
             self.input_listener.config.device_index = self.config.input.device_index
             self.input_listener.start()
 
+    def cycle_tts_voice(self):
+        """Cycles between curated race engineer voices."""
+        from src.config import save_config
+        voices = [
+            ("en-GB-RyanNeural", "Ryan (British Male - Bono/GP Style)"),
+            ("en-GB-ThomasNeural", "Thomas (British Male - McLaren/Aston GT3 Style)"),
+            ("en-US-ChristopherNeural", "Christopher (American Male - IMSA Crew Chief Style)"),
+            ("en-US-BrianNeural", "Brian (American Male - Deep Baritone Radio)"),
+        ]
+        curr = self.config.ai.tts_voice_en
+        curr_idx = 0
+        for i, (vid, _) in enumerate(voices):
+            if vid == curr:
+                curr_idx = i
+                break
+        next_idx = (curr_idx + 1) % len(voices)
+        new_voice, label = voices[next_idx]
+        self.config.ai.tts_voice_en = new_voice
+        self.config.ai.tts_voice_id = new_voice
+        save_config(self.config)
+        self._add_log("System", f"Suara Race Engineer diubah ke: {label}")
+        
+        # Audio confirmation using the newly selected voice
+        v_name = new_voice.split("-")[2].replace("Neural", "")
+        confirm_msg = f"Radio check. Voice updated to {v_name}, loud and clear."
+        self.coordinator.transition_to(RadioState.SPEAKING)
+        try:
+            self._synthesize_and_play(confirm_msg)
+        finally:
+            self.coordinator.transition_to(RadioState.IDLE)
+
     def test_voice_audio(self):
         """Generates and plays a test radio transmission so the driver can verify speakers/headphones."""
         msg = "Radio check, pit to car. Race engineer audio loud and clear, copy."
@@ -597,6 +631,8 @@ def main():
                 ch = msvcrt.getwch().lower()
                 if ch in ("1", "2", "3", "4", "5"):
                     app.ui.switch_tab(int(ch))
+                elif ch == "s":
+                    app.cycle_tts_voice()
                 elif ch == "v":
                     app.test_voice_audio()
                 elif ch == "o":
