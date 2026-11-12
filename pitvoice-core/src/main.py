@@ -1,0 +1,425 @@
+"""
+PitVoice Pro: Master Orchestrator, Radio Coordinator, and 5-Tab Interactive Terminal UI.
+Assetto Corsa Competizione (ACC) AI Race Engineer.
+"""
+
+import asyncio
+import os
+import sys
+import threading
+import time
+from typing import Dict, List, Optional
+import numpy as np
+from colorama import Fore, Back, Style, init
+
+from src.config import load_config, AppConfig
+from src.telemetry import (
+    TelemetrySnapshot,
+    BaseTelemetryProvider,
+    create_telemetry_provider,
+    MockTelemetryProvider,
+    LiveSharedMemoryProvider
+)
+from src.audio_io import (
+    RadioDSPFilter,
+    RadioSquelchSynthesizer,
+    AudioDucker,
+    AudioRecorder,
+    AudioPlayer
+)
+from src.speech import GroqSTT, EdgeTTSWrapper
+from src.engineer import RaceEngineer
+from src.input_listener import InputEventListener
+from src.proactive_watcher import (
+    RadioState,
+    RadioCoordinator,
+    DriverSafetyGuard,
+    ProactiveWatcher,
+    ProactiveAlert
+)
+
+init(autoreset=True)
+
+
+# ==============================================================================
+# TABBED TERMINAL UI (OPTION B: 5 DEDICATED VIEWS)
+# ==============================================================================
+
+class TabbedTerminalUI:
+    """
+    Renders 5 interactive menu views using ANSI escape formatting and colorama.
+    """
+    def __init__(self):
+        self.active_tab: int = 1
+
+    def switch_tab(self, tab_num: int):
+        if 1 <= tab_num <= 5:
+            self.active_tab = tab_num
+
+    def render_tab_view(
+        self,
+        tab_num: int,
+        snap: TelemetrySnapshot,
+        coordinator: RadioCoordinator,
+        radio_logs: List[dict],
+        ducker: Optional[AudioDucker] = None
+    ) -> str:
+        lines = []
+
+        # 1. Top Header Bar
+        sim_status = f"{Fore.GREEN}● ACC CONNECTED (LIVE){Style.RESET_ALL}" if snap.is_live else f"{Fore.YELLOW}○ STANDBY / DISCONNECTED{Style.RESET_ALL}"
+        lines.append(f"{Fore.CYAN}================================================================================")
+        lines.append(f"{Fore.WHITE}{Style.BRIGHT}🏎️  PITVOICE PRO v1.0 | {Fore.YELLOW}{snap.car_model.upper()} @ {snap.track.upper()}{Style.RESET_ALL}   {sim_status}")
+        lines.append(f"{Fore.CYAN}================================================================================")
+
+        # 2. Navigation Tab Bar
+        tabs_header = []
+        tab_names = [
+            (1, "Live Dashboard"),
+            (2, "Comms History"),
+            (3, "Pit Strategy"),
+            (4, "Hardware Diagnostics"),
+            (5, "Settings")
+        ]
+        for num, name in tab_names:
+            if num == tab_num:
+                tabs_header.append(f"{Back.BLUE}{Fore.WHITE}{Style.BRIGHT} [{num}] {name} {Style.RESET_ALL}")
+            else:
+                tabs_header.append(f"{Fore.LIGHTBLACK_EX}[{num}] {name}{Style.RESET_ALL}")
+        lines.append("  " + "  ".join(tabs_header))
+        lines.append(f"{Fore.BLACK}{Style.BRIGHT}" + "-" * 80 + f"{Style.RESET_ALL}")
+
+        # 3. Active Tab Content
+        if tab_num == 1:
+            lines.extend(self._render_tab_1_dashboard(snap, coordinator, ducker))
+        elif tab_num == 2:
+            lines.extend(self._render_tab_2_comms(radio_logs))
+        elif tab_num == 3:
+            lines.extend(self._render_tab_3_strategy(snap))
+        elif tab_num == 4:
+            lines.extend(self._render_tab_4_hardware(ducker))
+        elif tab_num == 5:
+            lines.extend(self._render_tab_5_settings())
+
+        # 4. Global Footer Bar
+        lines.append(f"{Fore.BLACK}{Style.BRIGHT}" + "-" * 80 + f"{Style.RESET_ALL}")
+        lines.append(
+            f"{Fore.YELLOW}[1-5]{Style.RESET_ALL} Switch Tab | "
+            f"{Fore.YELLOW}[Space]{Style.RESET_ALL} PTT | "
+            f"{Fore.YELLOW}[M]{Style.RESET_ALL} Mock Sim | "
+            f"{Fore.YELLOW}[C]{Style.RESET_ALL} Clear Log | "
+            f"{Fore.YELLOW}[L]{Style.RESET_ALL} Toggle Lang | "
+            f"{Fore.YELLOW}[Q]{Style.RESET_ALL} Quit"
+        )
+        return "\n".join(lines)
+
+    def _render_tab_1_dashboard(self, snap: TelemetrySnapshot, coordinator: RadioCoordinator, ducker: Optional[AudioDucker]) -> List[str]:
+        lines = []
+        # Tyre Pressure Colors
+        def psi_color(p: float) -> str:
+            if 26.8 <= p <= 27.3:
+                return Fore.GREEN
+            elif p < 26.8:
+                return Fore.CYAN
+            return Fore.RED
+
+        fl_c, fr_c, rl_c, rr_c = [psi_color(p) for p in snap.tyres_psi]
+
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[TYRES & PRESSURES (PSI / °C)]{Style.RESET_ALL}")
+        lines.append(f"  Front Left:  {fl_c}{snap.tyres_psi[0]:.1f} PSI{Style.RESET_ALL} ({snap.tyres_temp[0]:.0f}°C)    Front Right: {fr_c}{snap.tyres_psi[1]:.1f} PSI{Style.RESET_ALL} ({snap.tyres_temp[1]:.0f}°C)")
+        lines.append(f"  Rear Left:   {rl_c}{snap.tyres_psi[2]:.1f} PSI{Style.RESET_ALL} ({snap.tyres_temp[2]:.0f}°C)    Rear Right:  {rr_c}{snap.tyres_psi[3]:.1f} PSI{Style.RESET_ALL} ({snap.tyres_temp[3]:.0f}°C)")
+        lines.append(f"  Brake Discs: FL {snap.brake_temps[0]:.0f}°C | FR {snap.brake_temps[1]:.0f}°C | RL {snap.brake_temps[2]:.0f}°C | RR {snap.brake_temps[3]:.0f}°C")
+        lines.append("")
+
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[RACE TELEMETRY]{Style.RESET_ALL}")
+        lines.append(f"  Speed: {Fore.WHITE}{snap.speed_kmh:.0f} km/h{Style.RESET_ALL} | Gear: {Fore.GREEN}{snap.gear}{Style.RESET_ALL} | RPM: {snap.rpm}")
+        lines.append(f"  Position: {Fore.YELLOW}P{snap.position}{Style.RESET_ALL} | Completed: {snap.completed_laps}/{snap.total_laps} | Last: {snap.last_lap_time} | Best: {snap.best_lap_time}")
+        lines.append(f"  Fuel: {Fore.YELLOW}{snap.fuel_liters:.1f} L{Style.RESET_ALL} (Est: {snap.laps_remaining:.1f} laps remaining @ {snap.fuel_per_lap:.2f} L/lap)")
+        lines.append("")
+
+        state_color = {
+            RadioState.IDLE: Fore.GREEN,
+            RadioState.LISTENING: Fore.YELLOW,
+            RadioState.THINKING: Fore.MAGENTA,
+            RadioState.SPEAKING: Fore.CYAN,
+            RadioState.ALERT_SPEAKING: Fore.RED,
+        }.get(coordinator.state, Fore.WHITE)
+
+        duck_str = f"{Fore.GREEN}ON (acc.exe at 35%){Style.RESET_ALL}" if (ducker and ducker.is_ducked) else f"{Fore.LIGHTBLACK_EX}OFF (100%){Style.RESET_ALL}"
+        guard_str = f"{Fore.GREEN}SAFE (Straight Line){Style.RESET_ALL}" if snap.is_safe else f"{Fore.YELLOW}HIGH LOAD (Cornering/Braking){Style.RESET_ALL}"
+
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[RADIO STATUS & SAFETY GUARD]{Style.RESET_ALL}")
+        lines.append(f"  Radio Channel State: {state_color}{Style.BRIGHT}{coordinator.state.value}{Style.RESET_ALL}")
+        lines.append(f"  Audio Ducking: {duck_str} | Driver Safety Guard: {guard_str}")
+        return lines
+
+    def _render_tab_2_comms(self, radio_logs: List[dict]) -> List[str]:
+        lines = []
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[COMMS HISTORY & RECENT RADIO LOG]{Style.RESET_ALL}")
+        if not radio_logs:
+            lines.append(f"  {Fore.LIGHTBLACK_EX}No radio transmissions recorded yet in this session.{Style.RESET_ALL}")
+            return lines
+
+        for log in radio_logs[-8:]:  # Show last 8 messages
+            ts = log.get("timestamp", "")
+            sender = log.get("sender", "")
+            text = log.get("text", "")
+            stats = log.get("stats", {})
+
+            if sender == "Driver":
+                lines.append(f"  {Fore.YELLOW}[{ts}] Driver (PTT):{Style.RESET_ALL} \"{text}\"")
+            elif sender == "Alert":
+                lines.append(f"  {Fore.RED}{Style.BRIGHT}[{ts}] ⚠️ PROACTIVE ALERT:{Style.RESET_ALL} \"{text}\"")
+            else:
+                route_badge = f"{Fore.GREEN}[FAST PATH 0ms]{Style.RESET_ALL}" if stats.get("route") == "local_fast_path" else f"{Fore.MAGENTA}[GROQ 70B]{Style.RESET_ALL}"
+                latency = f"({stats.get('latency_ms', 0)} ms)" if "latency_ms" in stats else ""
+                lines.append(f"  {Fore.CYAN}[{ts}] Engineer {route_badge}:{Style.RESET_ALL} \"{text}\" {Fore.LIGHTBLACK_EX}{latency}{Style.RESET_ALL}")
+        return lines
+
+    def _render_tab_3_strategy(self, snap: TelemetrySnapshot) -> List[str]:
+        lines = []
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[PIT STRATEGY & FUEL ADVISOR]{Style.RESET_ALL}")
+        lines.append(f"  Current Fuel Load:     {Fore.YELLOW}{snap.fuel_liters:.1f} Liters{Style.RESET_ALL}")
+        lines.append(f"  Consumption Rate:      {snap.fuel_per_lap:.2f} Liters / Lap")
+        lines.append(f"  Stint Autonomy:        {Fore.GREEN}{snap.laps_remaining:.1f} Laps{Style.RESET_ALL}")
+        lines.append("")
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[PIT WINDOW STATUS]{Style.RESET_ALL}")
+        pw_color = Fore.GREEN if snap.pit_window_status == "OPEN" else Fore.YELLOW
+        lines.append(f"  Pit Window State:      {pw_color}{snap.pit_window_status}{Style.RESET_ALL}")
+        lines.append(f"  Recommended Stop:      Lap {snap.completed_laps + int(snap.laps_remaining - 1)}")
+        return lines
+
+    def _render_tab_4_hardware(self, ducker: Optional[AudioDucker]) -> List[str]:
+        lines = []
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[HARDWARE & CONTROLLER DIAGNOSTICS]{Style.RESET_ALL}")
+        lines.append("  PTT Input Engine:      Pygame Background Thread (Active)")
+        lines.append(f"  Configured Key:        Spacebar (Keyboard Fallback) & Wheel Button")
+        lines.append("")
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[AUDIO & DUCKING SUBSYSTEM]{Style.RESET_ALL}")
+        lines.append("  Microphone Capture:    In-Memory RAM Buffer (16 kHz, 16-bit Mono)")
+        lines.append("  Speech Synthesizer:    Edge-TTS Streaming -> miniaudio Float32 (24 kHz)")
+        lines.append("  Radio DSP Filter:      4th-order SOS Butterworth (300 - 3400 Hz) + Tanh Saturation")
+        duck_proc = ducker.config.target_process if ducker else "acc.exe"
+        lines.append(f"  Windows Audio Ducking: Targeting '{duck_proc}' via WASAPI / pycaw")
+        return lines
+
+    def _render_tab_5_settings(self) -> List[str]:
+        lines = []
+        lines.append(f"{Fore.CYAN}{Style.BRIGHT}[SETTINGS & RUNTIME CONFIGURATION]{Style.RESET_ALL}")
+        lines.append("  Current Language:      English ('en') [Press L to toggle to Indonesian]")
+        lines.append("  TTS Voice:             en-GB-RyanNeural (English) / id-ID-ArdiNeural (Indonesian)")
+        lines.append("  Groq Models:           STT: whisper-large-v3-turbo | LLM: llama-3.3-70b-versatile")
+        lines.append("  Driver Safety Guard:   Brake: >40% | Lateral G: >1.2G | Straight Hold: 500ms")
+        lines.append("  Audio Ducking Level:   35% (Ramping: 80ms down / 150ms up)")
+        return lines
+
+
+# ==============================================================================
+# PITVOICE PRO MASTER ORCHESTRATOR
+# ==============================================================================
+
+class PitVoiceApp:
+    """
+    Central application orchestrator coordinating telemetry, input, audio, AI, and UI.
+    """
+    def __init__(self, config: Optional[AppConfig] = None, headless: bool = False):
+        self.config = config or load_config()
+        self.headless = headless
+
+        # Subsystems
+        self.coordinator = RadioCoordinator()
+        self.telemetry_provider: BaseTelemetryProvider = create_telemetry_provider(self.config)
+        self.ducker = AudioDucker(self.config.ducking)
+        self.dsp = RadioDSPFilter(
+            bandpass_low=self.config.dsp.bandpass_low_hz,
+            bandpass_high=self.config.dsp.bandpass_high_hz,
+            saturation_gain=self.config.dsp.saturation_gain,
+            static_gain=self.config.dsp.radio_static_gain if self.config.dsp.enabled else 0.0
+        )
+        self.squelch = RadioSquelchSynthesizer()
+        self.recorder = AudioRecorder(self.config.audio)
+        self.player = AudioPlayer(self.config.audio.output_device_index)
+        self.stt = GroqSTT(self.config.ai)
+        self.tts = EdgeTTSWrapper(self.config.audio.playback_sample_rate)
+        self.engineer = RaceEngineer(self.config)
+        self.safety_guard = DriverSafetyGuard(self.config.safety_guard)
+        self.watcher = ProactiveWatcher(self.config.proactive_watcher)
+        self.ui = TabbedTerminalUI()
+
+        # State
+        self.latest_snapshot: TelemetrySnapshot = TelemetrySnapshot()
+        self.radio_logs: List[dict] = []
+        self._is_running = False
+        self._threads: List[threading.Thread] = []
+
+        # Wire input listener
+        self.input_listener = InputEventListener(
+            config=self.config.input,
+            on_ptt_pressed=self.on_ptt_pressed,
+            on_ptt_released=self.on_ptt_released,
+            auto_start=False
+        )
+
+    @property
+    def is_running(self) -> bool:
+        return self._is_running
+
+    def on_ptt_pressed(self):
+        """Driver pushed PTT button -> Instant preemption & begin recording."""
+        self.coordinator.preempt_to_listening()
+        self.player.stop()
+        self.ducker.duck()
+        self.recorder.start_recording()
+
+    def on_ptt_released(self):
+        """Driver released PTT button -> Transition to THINKING & process speech in worker thread."""
+        self.coordinator.transition_to(RadioState.THINKING)
+        self.recorder.stop_recording()
+        wav_buf, duration_s = self.recorder.get_recorded_wav()
+        self.recorder.clear()
+
+        # Dispatch async worker so input thread never blocks
+        worker = threading.Thread(target=self._process_speech_pipeline, args=(wav_buf, duration_s), daemon=True)
+        worker.start()
+
+    def _process_speech_pipeline(self, wav_buf, duration_s: float):
+        try:
+            # 1. Transcribe speech via Groq Whisper
+            driver_query = self.stt.transcribe_audio_buffer(wav_buf, duration_s=duration_s)
+            if not driver_query.strip():
+                # Short audio or silence -> return to IDLE and restore ducking
+                self.coordinator.transition_to(RadioState.IDLE)
+                self.ducker.restore()
+                return
+
+            self._add_log("Driver", driver_query)
+
+            # 2. Hybrid Query Router / Reasoning Engine
+            response_text, is_local, stats = self.engineer.process_query(driver_query, self.latest_snapshot)
+            self._add_log("Engineer", response_text, stats)
+
+            # 3. Speech Synthesis & Playback
+            self.coordinator.transition_to(RadioState.SPEAKING)
+            self._synthesize_and_play(response_text)
+        except Exception:
+            pass
+        finally:
+            self.coordinator.transition_to(RadioState.IDLE)
+            self.ducker.restore()
+
+    def _synthesize_and_play(self, text: str):
+        """Synthesizes text, applies radio DSP filter and squelch beeps, and plays to headset."""
+        voice = self.config.ai.tts_voice_id if self.config.app.language == "id" else self.config.ai.tts_voice_en
+        sr = self.config.audio.playback_sample_rate
+
+        # Run async synthesis safely
+        try:
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            pcm, sample_rate = loop.run_until_complete(self.tts.synthesize_to_pcm(text, voice=voice))
+            loop.close()
+        except Exception:
+            pcm = np.zeros(0, dtype=np.float32)
+            sample_rate = sr
+
+        if len(pcm) == 0:
+            return
+
+        # Apply Radio DSP (Bandpass + Tanh Saturation)
+        if self.config.dsp.enabled:
+            filtered_pcm = self.dsp.apply(pcm, sample_rate)
+            if self.config.dsp.mic_clicks_enabled:
+                lead = self.squelch.generate_lead_click(sample_rate)
+                tail = self.squelch.generate_tail_click(sample_rate)
+                final_pcm = np.concatenate([lead, filtered_pcm, tail])
+            else:
+                final_pcm = filtered_pcm
+        else:
+            final_pcm = pcm
+
+        # Play audio (blocking so ducking holds for full sentence)
+        self.player.play(final_pcm, sample_rate, blocking=True)
+
+    def _add_log(self, sender: str, text: str, stats: Optional[dict] = None):
+        self.radio_logs.append({
+            "timestamp": time.strftime("%H:%M:%S"),
+            "sender": sender,
+            "text": text,
+            "stats": stats or {}
+        })
+        if len(self.radio_logs) > 50:
+            self.radio_logs.pop(0)
+
+    def start(self):
+        """Starts all background worker threads."""
+        self._is_running = True
+        self.input_listener.start()
+
+        # Thread 1: High-frequency telemetry polling (30 Hz)
+        t_telemetry = threading.Thread(target=self._telemetry_poll_loop, daemon=True)
+        t_telemetry.start()
+        self._threads.append(t_telemetry)
+
+        # Thread 2: Proactive watcher evaluation loop (2 Hz)
+        t_watcher = threading.Thread(target=self._proactive_watcher_loop, daemon=True)
+        t_watcher.start()
+        self._threads.append(t_watcher)
+
+    def stop(self):
+        self._is_running = False
+        self.input_listener.stop()
+        self.player.stop()
+        self.ducker.restore()
+        self.telemetry_provider.close()
+
+    def _telemetry_poll_loop(self):
+        sleep_interval = 1.0 / max(1, self.config.telemetry.poll_rate_hz)
+        while self._is_running:
+            self.latest_snapshot = self.telemetry_provider.get_snapshot()
+            time.sleep(sleep_interval)
+
+    def _proactive_watcher_loop(self):
+        while self._is_running:
+            time.sleep(0.5)
+            # Evaluate only when radio is IDLE and car is safe on straightaway
+            if self.coordinator.is_idle and self.safety_guard.is_safe(self.latest_snapshot):
+                alert = self.watcher.evaluate_telemetry(self.latest_snapshot, language=self.config.app.language)
+                if alert:
+                    self.coordinator.transition_to(RadioState.ALERT_SPEAKING)
+                    self.ducker.duck()
+                    self._add_log("Alert", alert.message_text)
+                    try:
+                        self._synthesize_and_play(alert.message_text)
+                    finally:
+                        self.coordinator.transition_to(RadioState.IDLE)
+                        self.ducker.restore()
+
+
+def main():
+    """Application CLI Entry Point."""
+    config = load_config("config.yaml")
+    app = PitVoiceApp(config=config, headless=False)
+    app.start()
+
+    print(f"\n{Fore.GREEN}Starting PitVoice Pro...{Style.RESET_ALL}\n")
+    try:
+        while True:
+            # Clear screen ANSI escape
+            sys.stdout.write("\033[H\033[J")
+            rendered = app.ui.render_tab_view(
+                tab_num=app.ui.active_tab,
+                snap=app.latest_snapshot,
+                coordinator=app.coordinator,
+                radio_logs=app.radio_logs,
+                ducker=app.ducker
+            )
+            print(rendered)
+            time.sleep(0.2)
+    except KeyboardInterrupt:
+        print(f"\n{Fore.YELLOW}Shutting down PitVoice Pro...{Style.RESET_ALL}")
+    finally:
+        app.stop()
+
+
+if __name__ == "__main__":
+    main()
