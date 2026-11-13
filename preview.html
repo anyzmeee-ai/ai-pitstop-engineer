@@ -184,8 +184,7 @@
 
     <!-- Bottom Sidebar: Engine Session Toggle (START / STOP) -->
     <div class="p-4 bg-[#13161C] border-t border-[#242933]">
-      <button onclick="toggleEngineStart()" id="btn-engine-toggle" class="w-full py-3 px-4 rounded-[6px] bg-gradient-to-r from-[#00E676] to-[#00D8FF] hover:from-[#00E676] hover:to-[#33E0FF] text-[#0B0D10] font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#00E676]/20 flex items-center justify-center gap-2.5 font-display">
-        <span id="engine-btn-indicator" class="w-2.5 h-2.5 rounded-full bg-[#0B0D10]"></span>
+      <button onclick="toggleEngineStart()" id="btn-engine-toggle" class="w-full py-3 px-4 rounded-[6px] bg-[#0066FF] hover:bg-[#0052D9] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-blue-600/25 flex items-center justify-center font-display">
         <span id="engine-btn-label">START</span>
       </button>
     </div>
@@ -1100,23 +1099,20 @@
       isEngineRunning = !isEngineRunning;
       const btn = document.getElementById('btn-engine-toggle');
       const label = document.getElementById('engine-btn-label');
-      const dot = document.getElementById('engine-btn-indicator');
 
       if (isEngineRunning) {
-        // Started state: Racing Red (#FF1E27)
-        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-gradient-to-r from-[#FF1E27] to-[#FF424A] hover:from-[#FF424A] hover:to-[#FF1E27] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF1E27]/25 flex items-center justify-center gap-2.5 font-display animate-pulse';
+        // Started state: Solid Red (#FF1E27)
+        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#FF1E27] hover:bg-[#FF424A] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF1E27]/30 flex items-center justify-center font-display animate-pulse';
         if (label) label.innerText = 'STOP';
-        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-white';
         setWaveformState('ai');
 
         // Voice feedback: Race Engineer online
         const clip = (VOICE_METADATA[currentSelectedVoice] || {}).sampleKey || 'ryan_sample';
         speakEngineerAudio("Radio check. Race engineer is online, telemetry synced, standing by.", clip);
       } else {
-        // Stopped state: Racing Optimal (#00E676 / #00D8FF)
-        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-gradient-to-r from-[#00E676] to-[#00D8FF] hover:from-[#00E676] hover:to-[#33E0FF] text-[#0B0D10] font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#00E676]/20 flex items-center justify-center gap-2.5 font-display';
+        // Stopped state: Solid Blue (#0066FF)
+        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#0066FF] hover:bg-[#0052D9] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-blue-600/25 flex items-center justify-center font-display';
         if (label) label.innerText = 'START';
-        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-[#0B0D10]';
         setWaveformState('idle');
 
         // Session stopped radio squelch

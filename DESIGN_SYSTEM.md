@@ -78,6 +78,11 @@ font-variant-numeric: tabular-nums;
 * Define depth using sharp `1px solid #242933` borders on `#13161C` surfaces over `#0B0D10` canvas.
 * Subtle ambient glows are reserved strictly for active states (`rgba(0, 216, 255, 0.15)` or `rgba(255, 30, 39, 0.15)`).
 
+### Primary Session Toggle Button (START / STOP)
+* **Idle / Standby (START):** Solid Racing Blue (`#0066FF`), clean uppercase text `START`, strictly **tanpa dot/indikator lingkaran**.
+* **Active / Running (STOP):** Solid Racing Red (`#FF1E27`), uppercase text `STOP`, pulsasi halus untuk mengindikasikan sesi Race AI aktif.
+* **Toggle Action:** Klik tombol START mengaktifkan sesi audio & telemetri; klik STOP menghentikan sesi dan mengembalikan warna tombol ke biru solid.
+
 ### Signature Audio Waveform Component
 * **Driver Speaking (Mic Live):** Animated vertical audio equalizer bars glowing in **Racing Red (`#FF1E27`)**.
 * **AI Race Engineer Speaking:** Animated vertical audio equalizer bars glowing in **Electric Cyan (`#00D8FF`)** or the dual **Red-to-Cyan Gradient**.
