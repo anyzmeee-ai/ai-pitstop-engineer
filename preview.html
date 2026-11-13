@@ -599,30 +599,32 @@
             </div>
           </div>
 
-          <!-- Kanan: Nama File JSON & Tombol Buka File -->
+          <!-- Kanan: Status Auto-Save Sesi & Tombol Buka File -->
           <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-start md:justify-end">
+            <!-- Auto-save Status Badge -->
+            <div class="px-2.5 py-1.5 rounded-[6px] bg-[#00E676]/10 border border-[#00E676]/30 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#00E676] pulse-glow"></span>
+              <span class="text-[10px] font-bold text-[#00E676] font-mono-telemetry uppercase tracking-wider">TERSIMPAN OTOMATIS (FINIS)</span>
+            </div>
+
             <!-- File Info Pill -->
             <div class="px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933] flex items-center gap-2">
               <span class="text-sm">📄</span>
               <div class="text-left font-mono-telemetry">
-                <span class="text-[9px] text-[#5A6270] block uppercase leading-none">BERKAS SESI AKTIF</span>
-                <span id="session-filename" class="text-xs font-bold text-[#00D8FF] block">monza_race_20261113_1430.json</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[9px] text-[#5A6270] block uppercase leading-none">BERKAS SESI TERAKHIR</span>
+                </div>
+                <span id="session-filename" class="text-xs font-bold text-[#00D8FF] block mt-0.5">monza_race_20261113_1430.json</span>
               </div>
             </div>
 
             <!-- Hidden File Input for JSON session file loading -->
             <input type="file" id="session-json-input" accept=".json" class="hidden" onchange="handleSessionJSONUpload(event)">
 
-            <!-- Tombol Buka File JSON -->
-            <button onclick="document.getElementById('session-json-input').click()" class="px-3.5 py-2 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#F4F6F9] hover:text-[#00D8FF] border border-[#00D8FF]/40 hover:border-[#00D8FF] text-xs font-bold font-display tracking-wider flex items-center gap-2 transition cursor-pointer">
+            <!-- Tombol Buka File JSON (Untuk Mempelajari Sesi Lainnya) -->
+            <button onclick="document.getElementById('session-json-input').click()" title="Buka berkas sesi balap JSON yang tersimpan di komputer" class="px-3.5 py-2 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#F4F6F9] hover:text-[#00D8FF] border border-[#00D8FF]/40 hover:border-[#00D8FF] text-xs font-bold font-display tracking-wider flex items-center gap-2 transition cursor-pointer">
               <svg class="w-3.5 h-3.5 text-[#00D8FF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
               <span>BUKA FILE JSON</span>
-            </button>
-
-            <!-- Tombol Simpan / Download JSON Sesi -->
-            <button onclick="downloadCurrentSessionJSON()" title="Simpan data sesi ini ke format JSON" class="px-3 py-2 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#949BA8] hover:text-[#00E676] border border-[#242933] hover:border-[#00E676]/40 text-xs font-bold font-display tracking-wider flex items-center gap-1.5 transition cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-              <span>SIMPAN JSON</span>
             </button>
           </div>
         </div>
@@ -2015,19 +2017,21 @@
       event.target.value = '';
     }
 
-    function downloadCurrentSessionJSON() {
-      const jsonStr = JSON.stringify(currentSessionData, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const filename = (currentSessionData.session && currentSessionData.session.filename) || 'race_session_analysis.json';
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showSessionToast(`Berkas sesi tersimpan: ${filename}`);
+    // Sesi balap disimpan otomatis oleh sistem setiap kali balapan selesai (Checkered Flag / Finis)
+    function autoSaveSessionOnFinish(sessionData = currentSessionData) {
+      const jsonStr = JSON.stringify(sessionData, null, 2);
+      const filename = (sessionData.session && sessionData.session.filename) || `session_${Date.now()}.json`;
+      
+      // Simpan otomatis ke localStorage sebagai backup riwayat sesi lokal
+      try {
+        localStorage.setItem(`pitvoice_session_${sessionData.session?.id || 'last'}`, jsonStr);
+      } catch (e) {
+        console.warn("LocalStorage auto-save:", e);
+      }
+      
+      // Tampilkan notifikasi auto-save kepada driver
+      showSessionToast(`🏁 Sesi selesai! Berkas telemetri otomatis tersimpan: ${filename}`);
+      return filename;
     }
 
     function showSessionToast(msg) {
