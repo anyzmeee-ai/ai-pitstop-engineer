@@ -636,18 +636,16 @@
               
               <!-- Pesan 1: Driver -->
               <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5">
-                <div class="flex items-center justify-between text-[#949BA8]">
-                  <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ 21:14:02]</span>
-                  <span class="text-[9px] bg-[#0B0D10] px-1.5 py-0.5 rounded font-mono-telemetry text-[#949BA8] border border-[#242933]">Wheel Button 2</span>
+                <div class="flex items-center text-[#949BA8]">
+                  <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • 21:14</span>
                 </div>
                 <div class="text-[#F4F6F9]">"Kondisi ban bagaimana?"</div>
               </div>
 
               <!-- Pesan 2: Race Engineer -->
               <div class="p-2 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5">
-                <div class="flex items-center justify-between text-[#949BA8]">
-                  <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ 21:14:02]</span>
-                  <span class="text-[9px] bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30 px-1.5 py-0.5 rounded font-mono-telemetry">0ms Fast-Path</span>
+                <div class="flex items-center text-[#949BA8]">
+                  <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • 21:14</span>
                 </div>
                 <div class="text-[#F4F6F9]">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil."</div>
               </div>
@@ -1695,15 +1693,14 @@
       initAudioContext();
       setWaveformState('driver');
       const comms = document.getElementById('comms-log');
-      const now = new Date().toTimeString().split(' ')[0];
+      const now = new Date().toTimeString().slice(0, 5);
 
       // Driver message
       const dDiv = document.createElement('div');
-      dDiv.className = 'p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5';
+      dDiv.className = 'p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5';
       dDiv.innerHTML = `
-        <div class="flex items-center justify-between text-[#949BA8]">
-          <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ ${now}]</span>
-          <span class="text-[9px] bg-[#0B0D10] px-1.5 py-0.5 rounded font-mono-telemetry text-[#949BA8] border border-[#242933]">PTT Wheel Button</span>
+        <div class="flex items-center text-[#949BA8]">
+          <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • ${now}</span>
         </div>
         <div class="text-[#F4F6F9]">"${driverText}"</div>
       `;
@@ -1712,7 +1709,6 @@
       // Engineer simulated reply
       let replyText = "";
       let isFast = true;
-      let latency = "0.2ms Local Fast-Path";
 
       const qLower = driverText.toLowerCase();
       let clipKey = null;
@@ -1732,18 +1728,16 @@
         clipKey = 'position';
       } else {
         isFast = false;
-        latency = "550ms Groq Llama 3.3";
         replyText = "Tyre wear and fuel pace are strong for another 4 laps. Stay out, we will use the pit window to overcut.";
         clipKey = 'strategy';
       }
 
       setTimeout(() => {
         const eDiv = document.createElement('div');
-        eDiv.className = 'p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5';
+        eDiv.className = 'p-2 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5';
         eDiv.innerHTML = `
-          <div class="flex items-center justify-between text-[#949BA8]">
-            <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ ${now}]</span>
-            <span class="text-[9px] ${isFast ? 'bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30' : 'bg-purple-900/30 text-purple-300 border border-purple-500/30'} px-1.5 py-0.5 rounded font-mono-telemetry font-bold">${latency}</span>
+          <div class="flex items-center text-[#949BA8]">
+            <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • ${now}</span>
           </div>
           <div class="text-[#F4F6F9]">"${replyText}"</div>
         `;
