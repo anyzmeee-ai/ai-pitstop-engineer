@@ -210,171 +210,91 @@
       <!-- ============================================================================== -->
       <div id="view-content-1" class="view-panel space-y-6">
         
-        <!-- 6 Main Status Cards Grid -->
+        <!-- Minimalist System Status Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           
           <!-- Card 1: Status Game -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
-              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">STATUS GAME</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">CONNECTED</span>
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#00D8FF]/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">STATUS GAME</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00E676] pulse-glow"></span>
+                CONNECTED
+              </span>
             </div>
-            <div>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Assetto Corsa Competizione</div>
-              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">Local\acpmf_physics (400 Hz)</div>
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+              Assetto Corsa Competizione
             </div>
-            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Sirkuit Aktif:</span>
-                <span class="text-[#F4F6F9] font-medium">Autodromo Nazionale Monza</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Mobil Balap:</span>
-                <span class="text-[#F4F6F9] font-medium">Ferrari 296 GT3 (#27)</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Shared Memory:</span>
-                <span class="text-[#00E676] font-mono-telemetry font-semibold">Live Synced (0 Dropped)</span>
-              </div>
-            </div>
-            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
           </div>
 
           <!-- Card 2: Microphone -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
-              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">MICROPHONE</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">STREAM ACTIVE</span>
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#00D8FF]/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">MICROPHONE</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00E676] pulse-glow"></span>
+                CONNECTED
+              </span>
             </div>
-            <div>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">sounddevice.InputStream</div>
-              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">16,000 Hz • Float32 PCM</div>
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+              Default Communications Mic
             </div>
-            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Perangkat Input:</span>
-                <span class="text-[#F4F6F9] font-medium">Default Communications Mic</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Pre-Roll Buffer:</span>
-                <span class="text-[#00E676] font-mono-telemetry font-semibold">300ms RAM Buffer</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Noise Filtering:</span>
-                <span class="text-[#F4F6F9] font-medium">180 - 7000 Hz Butterworth</span>
-              </div>
-            </div>
-            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
           </div>
 
           <!-- Card 3: Jenis Suara -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
-              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">JENIS SUARA</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold">EDGE-TTS</span>
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#00D8FF]/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">JENIS SUARA</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00E676] pulse-glow"></span>
+                CONNECTED
+              </span>
             </div>
-            <div>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Ryan (British Male)</div>
-              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">en-GB-RyanNeural</div>
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+              Ryan (British Male)
             </div>
-            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Karakteristik:</span>
-                <span class="text-[#F4F6F9] font-medium">Tenang, Lugas &amp; Berwibawa</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Inspirasi F1:</span>
-                <span class="text-[#FFB300] font-semibold">Peter "Bono" Bonnington</span>
-              </div>
-              <div class="pt-1">
-                <button onclick="playCurrentVoiceSample()" class="w-full py-1.5 px-3 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] border border-[#00D8FF] text-[#00D8FF] text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
-                  <span>🔊</span>
-                  <span>Dengar Suara AI</span>
-                </button>
-              </div>
-            </div>
-            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
           </div>
 
           <!-- Card 4: Radio Button -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
-              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">RADIO BUTTON (PTT)</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">BOUND</span>
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#00D8FF]/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">RADIO BUTTON</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00E676] pulse-glow"></span>
+                CONNECTED
+              </span>
             </div>
-            <div>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Wheel Button Index 2</div>
-              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">DirectInput Device [0]</div>
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+              Wheel Button Index 2
             </div>
-            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Hardware Wheel:</span>
-                <span class="text-[#F4F6F9] font-medium">Moza Racing R9 / Fanatec DD</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Mode Trigger:</span>
-                <span class="text-[#F4F6F9] font-medium">Single Button Hold</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Keyboard Fallback:</span>
-                <span class="text-[#FFB300] font-mono-telemetry font-semibold">[Spacebar] Siaga</span>
-              </div>
-            </div>
-            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
           </div>
 
           <!-- Card 5: Jenis AI -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
-              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">JENIS AI</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold">DUAL HYBRID</span>
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#00D8FF]/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">JENIS AI</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00E676] pulse-glow"></span>
+                CONNECTED
+              </span>
             </div>
-            <div>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Groq Llama 3.3 + Fast-Path</div>
-              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">70B Versatile &amp; Local Regex</div>
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+              Groq Llama 3.3 70B
             </div>
-            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Fast-Path Telemetri:</span>
-                <span class="text-[#00E676] font-mono-telemetry font-semibold">0ms Local Evaluation</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Reasoning Strategi:</span>
-                <span class="text-[#F4F6F9] font-medium">Llama 3.3 70B (&lt;500ms TTFT)</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Bahasa Dukungan:</span>
-                <span class="text-[#F4F6F9] font-medium">Bilingual (English &amp; Indonesia)</span>
-              </div>
-            </div>
-            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
           </div>
 
           <!-- Card 6: Nama Race Engineer -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
-              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">NAMA RACE ENGINEER</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">PIT WALL</span>
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#00D8FF]/40 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">NAMA RACE ENGINEER</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00E676] pulse-glow"></span>
+                CONNECTED
+              </span>
             </div>
-            <div>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Peter "Bono" Bonnington</div>
-              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">Lead Race Engineer / Strategist</div>
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+              Peter "Bono" Bonnington
             </div>
-            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Panggilan Radio:</span>
-                <span class="text-[#F4F6F9] font-medium">Bono / Pit Wall Lead</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Durasi Komunikasi:</span>
-                <span class="text-[#00E676] font-mono-telemetry font-semibold">Ultra-Ringkas (&lt;2 Detik)</span>
-              </div>
-              <div class="flex justify-between text-[#949BA8]">
-                <span>Proactive Radio:</span>
-                <span class="text-[#00E676] font-medium">Protected by Safety Guard</span>
-              </div>
-            </div>
-            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
           </div>
 
         </div>
