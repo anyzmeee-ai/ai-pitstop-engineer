@@ -196,56 +196,9 @@
 
     <!-- Top Header Bar -->
     <header class="h-16 px-6 bg-[#13161C] border-b border-[#242933] flex items-center justify-between shrink-0">
-      <div class="flex items-center gap-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-[16px] font-bold text-[#F4F6F9] tracking-[0.03em] uppercase font-display" id="car-model">Ferrari 296 GT3</span>
-            <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold tracking-[0.08em] bg-[#FFB300]/15 text-[#FFB300] border border-[#FFB300]/30 font-mono-telemetry">GT3 CLASS</span>
-          </div>
-          <p class="text-[12px] text-[#949BA8] flex items-center gap-2 mt-0.5">
-            <span class="text-[#00D8FF] font-semibold" id="track-name">Autodromo Nazionale Monza</span>
-            <span class="text-[#5A6270]">•</span>
-            <span>Dry Track (Air: 24°C, Track: 32°C)</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- CENTER SIGNATURE AUDIO WAVEFORM COMPONENT -->
-      <div class="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933]">
-        <div class="flex flex-col text-left">
-          <span class="text-[9px] uppercase tracking-[0.08em] text-[#5A6270] font-semibold">Radio Waveform</span>
-          <span id="waveform-state-label" class="text-[10px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry">STANDBY</span>
-        </div>
-        <div id="signature-waveform" class="flex items-center gap-1 h-5 px-1 wave-idle">
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 12px; animation-delay: 0.25s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 18px; animation-delay: 0.05s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 10px; animation-delay: 0.3s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 16px; animation-delay: 0.15s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 20px; animation-delay: 0.35s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 11px; animation-delay: 0.2s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 14px; animation-delay: 0.4s;"></span>
-          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
-        </div>
-      </div>
-
-      <!-- Live Header Telemetry Badges -->
-      <div class="flex items-center gap-2.5">
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933] text-[12px]">
-          <span class="text-[#949BA8]">Pos:</span>
-          <span class="font-bold text-[#FFB300] font-mono-telemetry">P2</span>
-          <span class="text-[#5A6270] text-[10px]">/ 24</span>
-        </div>
-
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933] text-[12px]">
-          <span class="text-[#949BA8]">Lap:</span>
-          <span class="font-bold text-[#F4F6F9] font-mono-telemetry">14 / 30</span>
-        </div>
-
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#00E676]/10 border border-[#00E676]/30 text-[11px] text-[#00E676] font-semibold tracking-[0.08em]">
-          <span class="w-2 h-2 rounded-full bg-[#00E676] pulse-glow"></span>
-          <span class="font-mono-telemetry">TELEMETRY SYNCED</span>
-        </div>
+      <div>
+        <h2 id="header-page-title" class="text-[18px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">System Dashboard</h2>
+        <p id="header-page-subtitle" class="text-[12px] text-[#949BA8] mt-0.5">Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap</p>
       </div>
     </header>
 
@@ -257,23 +210,6 @@
       <!-- ============================================================================== -->
       <div id="view-content-1" class="view-panel space-y-6">
         
-        <!-- Dashboard Header & Top Status Banner -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-wrap items-center justify-between gap-4 carbon-surface">
-          <div>
-            <h2 class="text-[18px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">SYSTEM DASHBOARD &amp; RIG STATUS</h2>
-            <p class="text-[12px] text-[#949BA8] mt-0.5">Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap terakhir</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="px-3 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em] flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#00E676] pulse-glow"></span>
-              ALL SYSTEMS ONLINE
-            </span>
-            <span class="px-3 py-1 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">
-              400Hz SHM ACTIVE
-            </span>
-          </div>
-        </div>
-
         <!-- 6 Main Status Cards Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           
@@ -760,12 +696,32 @@
 
         <!-- PERCAKAPAN RADIO (LIVE RADIO COMMS & TRANSCRIPTS STREAM) -->
         <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
             <div>
               <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">PERCAKAPAN RADIO PIT-WALL (LIVE RADIO COMMS)</h2>
               <p class="text-[12px] text-[#949BA8]">0ms Local Regex Evaluator + Groq Llama 3.3 70B Strategic Reasoning</p>
             </div>
-            <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold tracking-[0.08em]">BILINGUAL EN / ID</span>
+            <div class="flex items-center gap-3">
+              <!-- SIGNATURE AUDIO WAVEFORM COMPONENT INSIDE RADIO CARD -->
+              <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933]">
+                <div class="flex flex-col text-left">
+                  <span class="text-[9px] uppercase tracking-[0.08em] text-[#5A6270] font-semibold">Radio Waveform</span>
+                  <span id="waveform-state-label" class="text-[10px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry">STANDBY</span>
+                </div>
+                <div id="signature-waveform" class="flex items-center gap-1 h-5 px-1 wave-idle">
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 12px; animation-delay: 0.25s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 18px; animation-delay: 0.05s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 10px; animation-delay: 0.3s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 16px; animation-delay: 0.15s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 20px; animation-delay: 0.35s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 11px; animation-delay: 0.2s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 14px; animation-delay: 0.4s;"></span>
+                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
+                </div>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold tracking-[0.08em]">BILINGUAL EN / ID</span>
+            </div>
           </div>
 
           <!-- Preset Driver Radio Prompts -->
@@ -1430,8 +1386,37 @@
       }
     }
 
+    const TAB_HEADERS = {
+      1: {
+        title: 'System Dashboard',
+        subtitle: 'Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap'
+      },
+      2: {
+        title: 'Race',
+        subtitle: 'Informasi telemetri live dan transkrip percakapan radio pit-wall'
+      },
+      3: {
+        title: 'Analysis',
+        subtitle: 'Analisis performa balapan sedang berlangsung dan riwayat historis'
+      },
+      4: {
+        title: 'Setting',
+        subtitle: 'Konfigurasi kontroler, binding radio PTT, audio DSP, dan parameter AI'
+      }
+    };
+
     function switchTab(tabNum) {
       currentView = tabNum;
+
+      const headerTitle = document.getElementById('header-page-title');
+      const headerSubtitle = document.getElementById('header-page-subtitle');
+      if (headerTitle && TAB_HEADERS[tabNum]) {
+        headerTitle.innerText = TAB_HEADERS[tabNum].title;
+      }
+      if (headerSubtitle && TAB_HEADERS[tabNum]) {
+        headerSubtitle.innerText = TAB_HEADERS[tabNum].subtitle;
+      }
+
       for (let i = 1; i <= 4; i++) {
         const viewEl = document.getElementById('view-content-' + i);
         const tabEl = document.getElementById('side-tab-' + i);
