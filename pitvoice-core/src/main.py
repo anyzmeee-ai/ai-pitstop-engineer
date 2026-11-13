@@ -80,7 +80,7 @@ class TabbedTerminalUI:
         # 1. Top Header Bar
         sim_status = f"{Fore.GREEN}● ACC CONNECTED (LIVE){Style.RESET_ALL}" if snap.is_live else f"{Fore.YELLOW}○ STANDBY / DISCONNECTED{Style.RESET_ALL}"
         lines.append(f"{Fore.CYAN}================================================================================")
-        lines.append(f"{Fore.WHITE}{Style.BRIGHT}🏎️  PITVOICE PRO v1.0 | {Fore.YELLOW}{snap.car_model.upper()} @ {snap.track.upper()}{Style.RESET_ALL}   {sim_status}")
+        lines.append(f"{Fore.RED}🎧 {Fore.WHITE}{Style.BRIGHT}PITVOICE PRO v1.0{Style.RESET_ALL} | {Fore.YELLOW}{snap.car_model.upper()} @ {snap.track.upper()}{Style.RESET_ALL}   {sim_status}")
         lines.append(f"{Fore.CYAN}================================================================================")
 
         # 2. Navigation Tab Bar

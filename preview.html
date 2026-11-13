@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PitVoice Pro - AI Race Engineer Dashboard</title>
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="audio_samples/audio_data.js"></script>
   <style>
@@ -50,9 +51,7 @@
       
       <!-- Brand Logo & Version -->
       <div class="flex items-center gap-3 pb-3 border-b border-[#1e273d]">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-xl shadow-lg shadow-blue-500/20">
-          🏎️
-        </div>
+        <img src="assets/icon_128.png" alt="PitVoice Pro Official Logo" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-cyan-500/25 border border-cyan-500/40 ring-1 ring-white/10 hover:scale-105 transition">
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base font-black tracking-wider text-white">PITVOICE<span class="text-blue-500">PRO</span></h1>
@@ -644,6 +643,21 @@
           <p class="text-[11px] text-gray-400">
             Dilengkapi Web Audio API efek suara radio analog (klik squelch &amp; filter radio) + Web Speech Synthesis Bahasa Indonesia.
           </p>
+        </div>
+
+        <!-- OFFICIAL APP BRANDING CARD -->
+        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl flex flex-col sm:flex-row items-center gap-5">
+          <img src="assets/logo.png" alt="PitVoice Pro Official Emblem" class="w-20 h-20 rounded-2xl object-cover shadow-2xl shadow-cyan-500/25 border border-cyan-500/40 ring-1 ring-white/10 shrink-0">
+          <div class="space-y-1 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <h3 class="text-sm font-black text-white tracking-wider">PITVOICE PRO RACING COMMUNICATOR</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">OFFICIAL LOGO ACTIVE</span>
+            </div>
+            <p class="text-xs text-gray-400">
+              Logo resmi PitVoice Pro: Lambang headset balap pit-wall profesional dengan aksen sirkuit merah-cyan dan gelombang suara telemetri frekuensi tinggi.
+            </p>
+            <div class="text-[11px] text-gray-500 font-mono">Asset Master: assets/logo.png (1024x1024) • Icon: assets/favicon.ico</div>
+          </div>
         </div>
 
         <!-- GENERAL AI SETTINGS -->
