@@ -356,8 +356,42 @@
       <!-- ============================================================================== -->
       <div id="view-content-2" class="view-panel hidden h-full flex flex-col min-h-0 overflow-hidden">
         
-        <!-- 1 Screen, 2-Column Split Layout (Fixed No-Page-Scroll) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 lg:gap-4 h-full min-h-0 items-stretch">
+        <!-- TOP SUB-VIEW PILL SWITCHER (COCKPIT | MAP & STANDINGS | RADIO) -->
+        <div class="flex items-center justify-between shrink-0 mb-3">
+          <!-- Capsule Pill Switcher (Matching Design Spec Image) -->
+          <div class="inline-flex items-center bg-[#13161C] border border-[#242933] rounded-full p-1 gap-1">
+            <button id="race-pill-1" onclick="switchRaceSubTab(1)" class="px-5 py-1.5 rounded-full text-xs font-bold font-display tracking-wider bg-[#FFB300] text-[#0B0D10] transition-all shadow-sm">
+              Cockpit
+            </button>
+            <button id="race-pill-2" onclick="switchRaceSubTab(2)" class="px-5 py-1.5 rounded-full text-xs font-semibold font-display tracking-wider text-[#949BA8] hover:text-[#F4F6F9] transition-all">
+              Live map
+            </button>
+            <button id="race-pill-3" onclick="switchRaceSubTab(3)" class="px-5 py-1.5 rounded-full text-xs font-semibold font-display tracking-wider text-[#949BA8] hover:text-[#F4F6F9] transition-all">
+              Radio
+            </button>
+          </div>
+
+          <!-- Session Live Context Indicator -->
+          <div class="hidden sm:flex items-center gap-3 text-xs font-mono-telemetry text-[#949BA8]">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#00E676] animate-pulse"></span>
+              <span class="text-[#00E676] font-bold">SESSION LIVE</span>
+            </span>
+            <span class="text-[#242933]">|</span>
+            <span class="text-[#F4F6F9] font-bold">AUTODROMO NAZIONALE MONZA</span>
+            <span class="text-[#242933]">|</span>
+            <span>LAP <strong class="text-[#00D8FF]">28</strong>/28</span>
+            <span class="text-[#242933]">|</span>
+            <span class="text-[#FFB300] font-bold">POS P2 (+1.24s)</span>
+          </div>
+        </div>
+
+        <!-- ========================================================================== -->
+        <!-- SUB-PAGE 1: COCKPIT (TELEMETRY + SIMPLE TYRE BLOCKS + RADIO COMMS) -->
+        <!-- ========================================================================== -->
+        <div id="race-subview-cockpit" class="flex-1 min-h-0 flex flex-col h-full">
+          <!-- 1 Screen, 2-Column Split Layout (Fixed No-Page-Scroll) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 lg:gap-4 h-full min-h-0 items-stretch">
           
           <!-- ======================================================================== -->
           <!-- BAGIAN KIRI: TELEMETRI MOBIL & 4 BALOK BAN SIMPEL -->
@@ -572,6 +606,374 @@
 
             </div>
 
+          </div>
+
+        </div>
+        </div>
+
+        <!-- ========================================================================== -->
+        <!-- SUB-PAGE 2: MAP & STANDINGS (LIVE CIRCUIT MAP + GT3 PRO LEADERBOARD) -->
+        <!-- ========================================================================== -->
+        <div id="race-subview-map" class="hidden flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-4 h-full items-stretch">
+          
+          <!-- KIRI: SIRKUIT 2D DENGAN TITIK MOBIL LIVE (7 COLS) -->
+          <div class="lg:col-span-7 p-3.5 sm:p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex flex-col h-full min-h-0 justify-between">
+            
+            <!-- Map Header -->
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5 shrink-0">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-[14px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">AUTODROMO NAZIONALE MONZA</h2>
+                  <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">5.793 KM</span>
+                </div>
+                <p class="text-[10px] text-[#949BA8] font-mono-telemetry">Sector 1: <span class="text-[#D946EF]">27.420s</span> • Sector 2: <span class="text-[#D946EF]">36.180s</span> • Sector 3: <span class="text-[#00E676]">44.292s</span></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry text-[#00D8FF]">TRACK GRIP 98.4%</span>
+              </div>
+            </div>
+
+            <!-- Interactive Monza SVG Canvas with Moving / Pulsing Car Dots -->
+            <div class="flex-1 min-h-0 relative my-2 bg-[#0B0D10] border border-[#242933] rounded-[6px] overflow-hidden flex items-center justify-center p-2">
+              <svg viewBox="0 0 650 380" class="w-full h-full max-h-[340px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Track Glow Background -->
+                <path d="M 450,305 L 140,305 C 130,305 120,298 122,288 C 124,278 116,268 115,255 C 112,210 135,160 180,120 C 190,110 205,115 210,105 C 215,95 230,95 245,88 L 280,75 C 295,70 315,68 330,70 L 350,75 C 365,80 370,90 375,100 L 455,155 C 465,162 475,168 480,162 C 485,156 500,162 510,172 L 560,245 C 575,270 575,295 550,312 C 525,325 480,312 450,305 Z" 
+                      stroke="#00D8FF" stroke-width="16" stroke-opacity="0.12" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <!-- Track Base Gray Outline -->
+                <path d="M 450,305 L 140,305 C 130,305 120,298 122,288 C 124,278 116,268 115,255 C 112,210 135,160 180,120 C 190,110 205,115 210,105 C 215,95 230,95 245,88 L 280,75 C 295,70 315,68 330,70 L 350,75 C 365,80 370,90 375,100 L 455,155 C 465,162 475,168 480,162 C 485,156 500,162 510,172 L 560,245 C 575,270 575,295 550,312 C 525,325 480,312 450,305 Z" 
+                      stroke="#1E232D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <!-- Sector 1: S/F to Roggia (Cyan) -->
+                <path d="M 450,305 L 140,305 C 130,305 120,298 122,288 C 124,278 116,268 115,255 C 112,210 135,160 180,120 C 190,110 205,115 210,105" 
+                      stroke="#00D8FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <!-- Sector 2: Roggia through Lesmo and Ascari (Gold) -->
+                <path d="M 210,105 C 215,95 230,95 245,88 L 280,75 C 295,70 315,68 330,70 L 350,75 C 365,80 370,90 375,100 L 455,155 C 465,162 475,168 480,162 C 485,156 500,162 510,172" 
+                      stroke="#FFB300" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <!-- Sector 3: Back Straight through Parabolica (Green) -->
+                <path d="M 510,172 L 560,245 C 575,270 575,295 550,312 C 525,325 480,312 450,305" 
+                      stroke="#00E676" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Start / Finish Line -->
+                <line x1="330" y1="298" x2="330" y2="312" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2,2"/>
+                <text x="330" y="325" fill="#949BA8" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">START / FINISH</text>
+
+                <!-- Corner Labels -->
+                <text x="120" y="322" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T1-T2 Prima Variante</text>
+                <text x="105" y="195" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T3 Curva Grande</text>
+                <text x="175" y="85" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T4-T5 Della Roggia</text>
+                <text x="310" y="55" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T6-T7 Lesmo 1 &amp; 2</text>
+                <text x="445" y="140" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">Serraglio</text>
+                <text x="525" y="160" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T8-T10 Ascari</text>
+                <text x="585" y="275" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T11 Parabolica</text>
+
+                <!-- LIVE CAR MARKERS -->
+                <!-- Car P1: #51 Pier Guidi (Leader) -->
+                <g>
+                  <circle cx="560" cy="275" r="5.5" fill="#FFB300" stroke="#0B0D10" stroke-width="2"/>
+                  <rect x="572" y="267" width="56" height="15" rx="3" fill="#13161C" stroke="#FFB300" stroke-width="1"/>
+                  <text x="600" y="278" fill="#FFB300" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#51 P1</text>
+                </g>
+
+                <!-- Car P2: #27 PLAYER (YOU) with pulsing radar dot -->
+                <g>
+                  <circle cx="530" cy="205" r="12" fill="#00D8FF" fill-opacity="0.3" class="animate-ping"/>
+                  <circle cx="530" cy="205" r="6.5" fill="#00D8FF" stroke="#0B0D10" stroke-width="2"/>
+                  <rect x="442" y="197" width="76" height="16" rx="4" fill="#0B0D10" stroke="#00D8FF" stroke-width="1.5"/>
+                  <text x="480" y="209" fill="#00D8FF" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">YOU #27 (P2)</text>
+                </g>
+
+                <!-- Car P3: #99 Estre (Porsche) -->
+                <g>
+                  <circle cx="475" cy="162" r="5" fill="#D946EF" stroke="#0B0D10" stroke-width="1.5"/>
+                  <text x="475" y="152" fill="#D946EF" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#99 P3</text>
+                </g>
+
+                <!-- Car P4: #10 Marciello (BMW) -->
+                <g>
+                  <circle cx="340" cy="74" r="5" fill="#3B82F6" stroke="#0B0D10" stroke-width="1.5"/>
+                  <text x="340" y="64" fill="#3B82F6" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#10 P4</text>
+                </g>
+
+                <!-- Car P5: #63 Bortolotti (Lamborghini) -->
+                <g>
+                  <circle cx="145" cy="155" r="5" fill="#00E676" stroke="#0B0D10" stroke-width="1.5"/>
+                  <text x="145" y="145" fill="#00E676" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#63 P5</text>
+                </g>
+
+                <!-- Car P6: #88 Drudi (Audi) -->
+                <g>
+                  <circle cx="125" cy="285" r="5" fill="#F97316" stroke="#0B0D10" stroke-width="1.5"/>
+                  <text x="85" y="288" fill="#F97316" font-size="8" font-family="'JetBrains Mono', monospace" font-weight="bold">#88 P6</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Map Bottom Legend & Telemetry Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#242933] text-[10px] font-mono-telemetry text-[#949BA8] shrink-0">
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#00D8FF]"></span> <strong class="text-[#F4F6F9]">#27 Kamu (P2)</strong></span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FFB300]"></span> <strong class="text-[#F4F6F9]">#51 Leader (P1)</strong></span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D946EF]"></span> Lawan GT3</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span>ASPAL: <strong class="text-[#FFB300]">34.2°C</strong></span>
+                <span>•</span>
+                <span>UDARA: <strong class="text-[#F4F6F9]">24.8°C</strong></span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- KANAN: STANDINGS / DAFTAR PEMBALAP GT3 PRO (5 COLS) -->
+          <div class="lg:col-span-5 p-3.5 sm:p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex flex-col h-full min-h-0">
+            
+            <!-- Leaderboard Header -->
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5 shrink-0">
+              <div>
+                <h2 class="text-[14px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">LIVE STANDINGS • GT3 PRO</h2>
+                <p class="text-[10px] text-[#949BA8]">Lap 28 / 28 • Selisih Gap terhadap Pemimpin</p>
+              </div>
+              <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">INTERVAL</span>
+            </div>
+
+            <!-- Standings Table Column Header -->
+            <div class="grid grid-cols-12 text-[10px] font-semibold text-[#5A6270] uppercase tracking-[0.08em] px-2 py-1.5 mt-1 shrink-0 font-display border-b border-[#242933]/60">
+              <span class="col-span-2">POS</span>
+              <span class="col-span-4">DRIVER</span>
+              <span class="col-span-3">CAR</span>
+              <span class="col-span-3 text-right">GAP / LAP</span>
+            </div>
+
+            <!-- Standings Driver Rows (flex-1 min-h-0 overflow-y-auto) -->
+            <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5 mt-1.5 pr-1 font-mono-telemetry text-xs">
+              
+              <!-- P1: Leader -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#FFB300]/40 transition">
+                <div class="col-span-2 font-bold text-[#FFB300]">P1</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#51 Pier Guidi</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">296 GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#FFB300] font-bold leading-tight">LEADER</div>
+                  <div class="text-[10px] text-[#5A6270]">1:47.804</div>
+                </div>
+              </div>
+
+              <!-- P2: PLAYER (YOU) - Highlighted with Cyan Border & Glow -->
+              <div class="p-2 bg-[#00D8FF]/10 border border-[#00D8FF] rounded-[6px] grid grid-cols-12 items-center shadow-sm shadow-[#00D8FF]/20">
+                <div class="col-span-2 font-bold text-[#00D8FF] flex items-center gap-1">
+                  <span>P2</span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#00D8FF] animate-pulse"></span>
+                </div>
+                <div class="col-span-4 font-bold text-[#00D8FF] truncate">#27 Driver (YOU)</div>
+                <div class="col-span-3 text-[10px] text-[#F4F6F9] truncate">296 GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#00D8FF] font-bold leading-tight">+1.240s</div>
+                  <div class="text-[10px] text-[#00E676] font-bold">1:48.110</div>
+                </div>
+              </div>
+
+              <!-- P3: Estre -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#D946EF]/40 transition">
+                <div class="col-span-2 font-bold text-[#D946EF]">P3</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#99 K. Estre</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">992 GT3 R</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#F4F6F9] font-medium leading-tight">+2.650s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:48.220</div>
+                </div>
+              </div>
+
+              <!-- P4: Marciello -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#3B82F6]/40 transition">
+                <div class="col-span-2 font-bold text-[#3B82F6]">P4</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#10 R. Marciello</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">M4 GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#F4F6F9] font-medium leading-tight">+4.110s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:48.350</div>
+                </div>
+              </div>
+
+              <!-- P5: Bortolotti -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#00E676]/40 transition">
+                <div class="col-span-2 font-bold text-[#00E676]">P5</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#63 Bortolotti</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">Huracán</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#F4F6F9] font-medium leading-tight">+5.890s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:48.420</div>
+                </div>
+              </div>
+
+              <!-- P6: Drudi -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
+                <div class="col-span-2 font-bold text-[#949BA8]">P6</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#88 M. Drudi</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">R8 LMS</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#949BA8] font-medium leading-tight">+7.430s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:48.610</div>
+                </div>
+              </div>
+
+              <!-- P7: Engel -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
+                <div class="col-span-2 font-bold text-[#949BA8]">P7</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#777 M. Engel</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">AMG GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#949BA8] font-medium leading-tight">+8.920s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:48.770</div>
+                </div>
+              </div>
+
+              <!-- P8: Vanthoor -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
+                <div class="col-span-2 font-bold text-[#949BA8]">P8</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#32 D. Vanthoor</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">M4 GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#949BA8] font-medium leading-tight">+10.350s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:48.890</div>
+                </div>
+              </div>
+
+              <!-- P9: Gounon -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
+                <div class="col-span-2 font-bold text-[#949BA8]">P9</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#14 J. Gounon</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">AMG GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#949BA8] font-medium leading-tight">+12.100s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:49.020</div>
+                </div>
+              </div>
+
+              <!-- P10: Rossi -->
+              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
+                <div class="col-span-2 font-bold text-[#949BA8]">P10</div>
+                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#46 V. Rossi</div>
+                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">M4 GT3</div>
+                <div class="col-span-3 text-right">
+                  <div class="text-[#949BA8] font-medium leading-tight">+14.500s</div>
+                  <div class="text-[10px] text-[#5A6270]">1:49.250</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Standings Footer Status -->
+            <div class="pt-2 border-t border-[#242933] mt-2 flex items-center justify-between text-[10px] font-mono-telemetry text-[#949BA8] shrink-0">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#00E676]"></span> GREEN FLAG</span>
+              <span>PIT WINDOW: <span class="text-[#FF424A] font-bold">CLOSED</span></span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ========================================================================== -->
+        <!-- SUB-PAGE 3: RADIO (FULL DEDICATED RADIO TERMINAL & EXPANDED CHAT) -->
+        <!-- ========================================================================== -->
+        <div id="race-subview-radio" class="hidden flex-1 min-h-0 flex flex-col h-full bg-[#13161C] border border-[#242933] rounded-[8px] p-3.5 sm:p-4 carbon-surface">
+          
+          <!-- Full Radio Header (shrink-0) -->
+          <div class="shrink-0 border-b border-[#242933] pb-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-[15px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">RADIO COMMS PIT-WALL • DEDICATED FULL TERMINAL</h2>
+                <p class="text-[10px] text-[#949BA8] font-mono-telemetry">Fast-Path 0ms &amp; Groq Llama 3.3 70B • Channel 1 GT3 Pro (Direct Telemetry)</p>
+              </div>
+
+              <!-- Right: Waveform & Audio Mute Toggle -->
+              <div class="flex items-center gap-2">
+                <button onclick="toggleAudioMute()" id="radio-mute-btn" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] border border-[#242933] text-[10px] font-mono-telemetry text-[#949BA8] transition flex items-center gap-1.5">
+                  <span id="radio-mute-icon">🔊</span>
+                  <span id="radio-mute-text">AUDIO ON</span>
+                </button>
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[#1C2029] border border-[#242933]">
+                  <span id="waveform-state-label-full" class="text-[9px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry">STANDBY</span>
+                  <div id="signature-waveform-full" class="flex items-center gap-1 h-3.5 px-0.5 wave-idle">
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 4px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 10px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 14px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 8px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 12px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 15px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 9px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 11px;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 4px;"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Radio Check Chips Row -->
+            <div class="mt-2.5">
+              <div class="text-[10px] font-semibold text-[#949BA8] uppercase tracking-[0.08em] mb-1.5 font-display">Quick Radio Queries:</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="simulateQuery('Kondisi ban bagaimana?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Ban?
+                </button>
+                <button onclick="simulateQuery('Berapa sisa bensin dan lap?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Fuel?
+                </button>
+                <button onclick="simulateQuery('Berapa lap time terakhir?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Lap Time?
+                </button>
+                <button onclick="simulateQuery('Posisi berapa saat ini?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Posisi?
+                </button>
+                <button onclick="simulateQuery('Bagaimana gap depan ke pemimpin?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Gap Depan?
+                </button>
+                <button onclick="simulateQuery('Bagaimana gap mobil di belakang?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Gap Belakang?
+                </button>
+                <button onclick="simulateQuery('Berapa temperatur rem?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                  Suhu Rem?
+                </button>
+                <button onclick="simulateQuery('Box sekarang atau tetap out?')" class="px-2.5 py-1 rounded-[5px] bg-[#1C2029] hover:border-[#FF1E27] text-[#FF424A] border border-[#242933] text-[11px] font-medium transition">
+                  Box Sekarang?
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Width Comms Stream (flex-1 min-h-0 overflow-y-auto) -->
+          <div id="comms-log-full" class="flex-1 min-h-0 my-3 space-y-2.5 overflow-y-auto pr-2 bg-[#0B0D10] p-3.5 sm:p-4 rounded-[6px] border border-[#242933]">
+            <!-- Pesan 1: Driver -->
+            <div class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5">
+              <div class="flex items-center text-[#949BA8]">
+                <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • 21:14</span>
+              </div>
+              <div class="text-[#F4F6F9]">Kondisi ban bagaimana?</div>
+            </div>
+
+            <!-- Pesan 2: Race Engineer -->
+            <div class="p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5">
+              <div class="flex items-center text-[#949BA8]">
+                <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • 21:14</span>
+              </div>
+              <div class="text-[#F4F6F9]">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
+            </div>
+          </div>
+
+          <!-- Bottom Comms Input Bar (Interactive typing + PTT button) -->
+          <div class="shrink-0 flex items-center gap-2 pt-1 border-t border-[#242933]">
+            <input type="text" id="comms-full-input" placeholder="Tanyakan kondisi balap ke Race Engineer (misal: 'Kondisi ban bagaimana?', 'Gap depan?')..." class="flex-1 bg-[#1C2029] border border-[#242933] rounded-[6px] px-3.5 py-2.5 text-xs text-[#F4F6F9] placeholder-[#5A6270] focus:border-[#00D8FF] focus:outline-none font-mono-telemetry" onkeydown="if(event.key==='Enter') sendCommsFullMessage()">
+            
+            <button onclick="simulateQuery('Kondisi ban bagaimana?')" title="Simulasi PTT Mic" class="px-3.5 py-2.5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] border border-[#242933] text-xs font-bold text-[#F4F6F9] flex items-center gap-1.5 transition active:scale-95 font-mono-telemetry">
+              <span>🎙️</span>
+              <span class="hidden sm:inline">PTT</span>
+            </button>
+            
+            <button onclick="sendCommsFullMessage()" class="px-5 py-2.5 rounded-[6px] bg-[#00D8FF] hover:bg-[#00B8D9] text-[#0B0D10] font-bold text-xs uppercase tracking-wider transition active:scale-95 font-display shadow-md shadow-[#00D8FF]/20">
+              KIRIM
+            </button>
           </div>
 
         </div>
@@ -1226,28 +1628,36 @@
 
     function setWaveformState(state) {
       const container = document.getElementById('signature-waveform');
+      const containerFull = document.getElementById('signature-waveform-full');
       const label = document.getElementById('waveform-state-label');
-      if (!container) return;
-      container.classList.remove('wave-idle', 'wave-active-driver', 'wave-active-ai');
-      if (state === 'driver') {
-        container.classList.add('wave-active-driver');
-        if (label) {
-          label.innerText = 'DRIVER PTT LIVE';
-          label.className = 'text-[10px] font-bold tracking-wider text-[#FF1E27] font-mono-telemetry';
+      const labelFull = document.getElementById('waveform-state-label-full');
+
+      const applyState = (c, l) => {
+        if (!c) return;
+        c.classList.remove('wave-idle', 'wave-active-driver', 'wave-active-ai');
+        if (state === 'driver') {
+          c.classList.add('wave-active-driver');
+          if (l) {
+            l.innerText = 'DRIVER PTT LIVE';
+            l.className = 'text-[9px] font-bold tracking-wider text-[#FF1E27] font-mono-telemetry';
+          }
+        } else if (state === 'ai') {
+          c.classList.add('wave-active-ai');
+          if (l) {
+            l.innerText = 'AI ENGINEER LIVE';
+            l.className = 'text-[9px] font-bold tracking-wider text-[#00D8FF] font-mono-telemetry';
+          }
+        } else {
+          c.classList.add('wave-idle');
+          if (l) {
+            l.innerText = 'STANDBY';
+            l.className = 'text-[9px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry';
+          }
         }
-      } else if (state === 'ai') {
-        container.classList.add('wave-active-ai');
-        if (label) {
-          label.innerText = 'AI ENGINEER LIVE';
-          label.className = 'text-[10px] font-bold tracking-wider text-[#00D8FF] font-mono-telemetry';
-        }
-      } else {
-        container.classList.add('wave-idle');
-        if (label) {
-          label.innerText = 'STANDBY';
-          label.className = 'text-[10px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry';
-        }
-      }
+      };
+
+      applyState(container, label);
+      applyState(containerFull, labelFull);
     }
 
     const TAB_HEADERS = {
@@ -1304,6 +1714,60 @@
           viewEl.classList.add('hidden');
           tabEl.className = 'sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide';
         }
+      }
+
+      if (tabNum === 2) {
+        switchRaceSubTab(currentRaceSubTab);
+      }
+    }
+
+    // ============================================================================
+    // RACE SUB-VIEWS SWITCHER (1: COCKPIT, 2: MAP & STANDINGS, 3: RADIO)
+    // ============================================================================
+    let currentRaceSubTab = 1;
+
+    function switchRaceSubTab(subTabNum) {
+      currentRaceSubTab = subTabNum;
+      const cockpitView = document.getElementById('race-subview-cockpit');
+      const mapView = document.getElementById('race-subview-map');
+      const radioView = document.getElementById('race-subview-radio');
+
+      const pill1 = document.getElementById('race-pill-1');
+      const pill2 = document.getElementById('race-pill-2');
+      const pill3 = document.getElementById('race-pill-3');
+
+      const activeClasses = 'px-5 py-1.5 rounded-full text-xs font-bold font-display tracking-wider bg-[#FFB300] text-[#0B0D10] transition-all shadow-sm';
+      const inactiveClasses = 'px-5 py-1.5 rounded-full text-xs font-semibold font-display tracking-wider text-[#949BA8] hover:text-[#F4F6F9] transition-all';
+
+      if (cockpitView) cockpitView.classList.add('hidden');
+      if (mapView) mapView.classList.add('hidden');
+      if (radioView) radioView.classList.add('hidden');
+
+      if (pill1) pill1.className = inactiveClasses;
+      if (pill2) pill2.className = inactiveClasses;
+      if (pill3) pill3.className = inactiveClasses;
+
+      if (subTabNum === 1) {
+        if (cockpitView) cockpitView.classList.remove('hidden');
+        if (pill1) pill1.className = activeClasses;
+      } else if (subTabNum === 2) {
+        if (mapView) mapView.classList.remove('hidden');
+        if (pill2) pill2.className = activeClasses;
+      } else if (subTabNum === 3) {
+        if (radioView) radioView.classList.remove('hidden');
+        if (pill3) pill3.className = activeClasses;
+        const commsFull = document.getElementById('comms-log-full');
+        if (commsFull) commsFull.scrollTop = commsFull.scrollHeight;
+      }
+    }
+
+    function sendCommsFullMessage() {
+      const input = document.getElementById('comms-full-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (val) {
+        simulateQuery(val);
+        input.value = '';
       }
     }
 
@@ -1556,18 +2020,25 @@
       isAudioMuted = !isAudioMuted;
       const icon = document.getElementById('mute-icon');
       const label = document.getElementById('mute-label');
+      const rIcon = document.getElementById('radio-mute-icon');
+      const rText = document.getElementById('radio-mute-text');
+
       if (isAudioMuted) {
         if (activeAudioElem) {
           try { activeAudioElem.pause(); } catch(e) {}
           activeAudioElem = null;
         }
         if (window.speechSynthesis) window.speechSynthesis.cancel();
-        icon.innerText = '🔇';
-        label.innerText = 'Audio: Muted';
+        if (icon) icon.innerText = '🔇';
+        if (label) label.innerText = 'Audio: Muted';
+        if (rIcon) rIcon.innerText = '🔇';
+        if (rText) rText.innerText = 'MUTED';
         setWaveformState('idle');
       } else {
-        icon.innerText = '🔔';
-        label.innerText = 'Audio: On (Voice Active)';
+        if (icon) icon.innerText = '🔔';
+        if (label) label.innerText = 'Audio: On (Voice Active)';
+        if (rIcon) rIcon.innerText = '🔊';
+        if (rText) rText.innerText = 'AUDIO ON';
         testRadioVoiceAudio();
       }
     }
@@ -1678,22 +2149,36 @@
     }
 
     function simulateQuery(driverText) {
-      switchTab(2);
+      if (currentView !== 2) {
+        switchTab(2);
+      }
       initAudioContext();
       setWaveformState('driver');
       const comms = document.getElementById('comms-log');
+      const commsFull = document.getElementById('comms-log-full');
       const now = new Date().toTimeString().slice(0, 5);
 
-      // Driver message
-      const dDiv = document.createElement('div');
-      dDiv.className = 'p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5';
-      dDiv.innerHTML = `
-        <div class="flex items-center text-[#949BA8]">
-          <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • ${now}</span>
-        </div>
-        <div class="text-[#F4F6F9]">${driverText}</div>
-      `;
-      comms.appendChild(dDiv);
+      // Create Driver message DOM
+      const createDriverDiv = () => {
+        const dDiv = document.createElement('div');
+        dDiv.className = 'p-2 sm:p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5';
+        dDiv.innerHTML = `
+          <div class="flex items-center text-[#949BA8]">
+            <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • ${now}</span>
+          </div>
+          <div class="text-[#F4F6F9]">${driverText}</div>
+        `;
+        return dDiv;
+      };
+
+      if (comms) {
+        comms.appendChild(createDriverDiv());
+        comms.scrollTop = comms.scrollHeight;
+      }
+      if (commsFull) {
+        commsFull.appendChild(createDriverDiv());
+        commsFull.scrollTop = commsFull.scrollHeight;
+      }
 
       // Engineer simulated reply
       let replyText = "";
@@ -1705,16 +2190,28 @@
         replyText = "Tyre pressures are 27.1, 27.0 on the front; 26.9, 27.2 on the rear. All in the window, temperatures stable.";
         clipKey = 'tyres';
       } else if (qLower.includes("bensin") || qLower.includes("fuel")) {
-        const f = document.getElementById('metric-fuel').innerText;
-        const l = document.getElementById('metric-laps').innerText;
+        const f = document.getElementById('metric-fuel') ? document.getElementById('metric-fuel').innerText : "38.4";
+        const l = document.getElementById('metric-laps') ? document.getElementById('metric-laps').innerText : "11.8";
         replyText = `You have ${f} liters remaining, that is roughly ${l} laps.`;
         clipKey = 'fuel';
       } else if (qLower.includes("lap") || qLower.includes("waktu")) {
-        replyText = "Last lap was a 1:48.24, gap to the leader is 1.4 seconds.";
+        replyText = "Last lap was a 1:48.11, gap to the leader is 1.2 seconds.";
         clipKey = 'lap';
       } else if (qLower.includes("posisi") || qLower.includes("position")) {
-        replyText = "You are currently P2, 1.4 seconds behind the car ahead.";
+        replyText = "You are currently P2, 1.2 seconds behind the leader #51 Pier Guidi.";
         clipKey = 'position';
+      } else if (qLower.includes("depan") || qLower.includes("leader")) {
+        replyText = "Gap to leader Pier Guidi is 1.24 seconds. You gained two tenths in Sector 2.";
+        clipKey = 'position';
+      } else if (qLower.includes("belakang")) {
+        replyText = "Gap to Estre behind in P3 is 1.41 seconds. Healthy margin, maintain this rhythm.";
+        clipKey = 'position';
+      } else if (qLower.includes("rem") || qLower.includes("brake")) {
+        replyText = "Brake temperatures are 485°C front, 440°C rear. Optimal friction window.";
+        clipKey = 'tyres';
+      } else if (qLower.includes("box") || qLower.includes("pit")) {
+        replyText = "Box confirm this lap. Fuel 45 liters and fresh medium compound tyres ready.";
+        clipKey = 'strategy';
       } else {
         isFast = false;
         replyText = "Tyre wear and fuel pace are strong for another 4 laps. Stay out, we will use the pit window to overcut.";
@@ -1722,22 +2219,33 @@
       }
 
       setTimeout(() => {
-        const eDiv = document.createElement('div');
-        eDiv.className = 'p-2 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5';
-        eDiv.innerHTML = `
-          <div class="flex items-center text-[#949BA8]">
-            <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • ${now}</span>
-          </div>
-          <div class="text-[#F4F6F9]">${replyText}</div>
-        `;
-        comms.appendChild(eDiv);
-        comms.scrollTop = comms.scrollHeight;
+        const createEngineerDiv = () => {
+          const eDiv = document.createElement('div');
+          eDiv.className = 'p-2 sm:p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5';
+          eDiv.innerHTML = `
+            <div class="flex items-center text-[#949BA8]">
+              <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • ${now}</span>
+            </div>
+            <div class="text-[#F4F6F9]">${replyText}</div>
+          `;
+          return eDiv;
+        };
+
+        if (comms) {
+          comms.appendChild(createEngineerDiv());
+          comms.scrollTop = comms.scrollHeight;
+        }
+        if (commsFull) {
+          commsFull.appendChild(createEngineerDiv());
+          commsFull.scrollTop = commsFull.scrollHeight;
+        }
 
         // Play real neural voice and radio clicks!
         speakEngineerAudio(replyText, clipKey);
       }, isFast ? 120 : 600);
 
-      comms.scrollTop = comms.scrollHeight;
+      if (comms) comms.scrollTop = comms.scrollHeight;
+      if (commsFull) commsFull.scrollTop = commsFull.scrollHeight;
     }
 
     function updateControllerInfo() {
