@@ -434,241 +434,228 @@
       <!-- ============================================================================== -->
       <!-- VIEW 2: RACE (LIVE RACE TELEMETRY & RADIO TRANSCRIPT COMMS) -->
       <!-- ============================================================================== -->
-      <div id="view-content-2" class="view-panel hidden space-y-6">
+      <div id="view-content-2" class="view-panel hidden">
         
-        <!-- Live Gauges Strip (Speed, Gear, RPM, Fuel) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- 1 Screen, 2-Column Split Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
           
-          <!-- Speed -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
-            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>Speedometer</span>
-              <span class="text-[10px] text-[#00D8FF] font-mono-telemetry tracking-wide">GPS SPEED</span>
-            </div>
-            <div class="text-4xl sm:text-5xl font-bold text-[#F4F6F9] font-mono-telemetry mt-2 flex items-baseline gap-2 leading-[1.1]">
-              <span id="metric-speed">256</span>
-              <span class="text-[12px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">km/h</span>
-            </div>
-            <div class="text-[11px] text-[#5A6270] mt-1 font-mono-telemetry">Top speed lap: 278 km/h</div>
-            <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
-          </div>
-
-          <!-- Gear -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
-            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>Current Gear</span>
-              <span class="text-[10px] text-[#00E676] font-mono-telemetry tracking-wide">SEQUENTIAL</span>
-            </div>
-            <div class="text-4xl sm:text-5xl font-bold text-[#00E676] font-mono-telemetry mt-2 leading-[1.1]" id="metric-gear">
-              5
-            </div>
-            <div class="text-[11px] text-[#5A6270] mt-1 font-mono-telemetry">Shift Point: 7,800 RPM</div>
-            <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
-          </div>
-
-          <!-- RPM Bar -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
-            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>Engine RPM</span>
-              <span class="text-[#F4F6F9] font-mono-telemetry font-bold text-sm" id="metric-rpm">7,420</span>
-            </div>
-            <div class="w-full bg-[#0B0D10] h-2.5 rounded-full mt-3 overflow-hidden p-0.5 border border-[#242933]">
-              <div id="rpm-bar" class="bg-gradient-to-r from-[#00D8FF] via-[#00E676] to-[#FF1E27] h-full rounded-full transition-all duration-150" style="width: 82%"></div>
-            </div>
-            <div class="flex justify-between text-[10px] text-[#5A6270] font-mono-telemetry mt-2">
-              <span>0</span>
-              <span class="text-[#00E676]">SHIFT 7.8K</span>
-              <span class="text-[#FF1E27]">8,500</span>
-            </div>
-          </div>
-
-          <!-- Fuel -->
-          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
-            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>Fuel Tank</span>
-              <span class="text-[10px] text-[#FFB300] font-mono-telemetry tracking-wide">3.25 L/LAP</span>
-            </div>
-            <div class="text-3xl sm:text-4xl font-bold text-[#FFB300] font-mono-telemetry mt-2 flex items-baseline gap-2 leading-[1.1]">
-              <span id="metric-fuel">38.4</span>
-              <span class="text-[12px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Liters</span>
-            </div>
-            <div class="text-[11px] text-[#00E676] mt-1 font-medium font-mono-telemetry">Est. <span id="metric-laps" class="font-bold">11.8</span> Laps Remaining</div>
-          </div>
-        </div>
-
-        <!-- 4-Wheel Tyre Pressure & Brake Temperature Grid -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#242933] pb-3">
-            <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">TYRE PRESSURES &amp; BRAKE TEMPERATURE MATRIX</h2>
-              <p class="text-[12px] text-[#949BA8]">Target GT3 Dry Window: <span class="text-[#00E676] font-semibold font-mono-telemetry">26.8 - 27.2 PSI</span></p>
-            </div>
-            <div class="flex items-center gap-4 text-xs">
-              <span class="flex items-center gap-1.5 text-[#00E676] font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#00E676]"></span> Optimal</span>
-              <span class="flex items-center gap-1.5 text-[#00D8FF] font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#00D8FF]"></span> Cold (&lt;26.8)</span>
-              <span class="flex items-center gap-1.5 text-[#FF1E27] font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#FF1E27]"></span> Hot (&gt;27.2)</span>
-            </div>
-          </div>
-
-          <!-- The 4 Car Corners -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- ======================================================================== -->
+          <!-- BAGIAN KIRI: TELEMETRI MOBIL & 4 BALOK BAN SIMPEL -->
+          <!-- ======================================================================== -->
+          <div class="flex flex-col gap-4">
             
-            <!-- FL -->
-            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
-              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
-                <span class="font-bold tracking-[0.08em] uppercase">FRONT LEFT (FL)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
-              </div>
-              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-fl">27.1 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Tyre Core:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-fl">86°C</span>
+            <!-- 4 Indikator Utama (Speedometer, Gear, RPM, Fuel) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              
+              <!-- 1. Speedometer -->
+              <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
+                <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+                  <span>SPEED</span>
+                  <span class="text-[9px] text-[#00D8FF] font-mono-telemetry">GPS</span>
                 </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Brake Disc:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">485°C</span>
+                <div class="text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 flex items-baseline gap-1 leading-none">
+                  <span id="metric-speed">256</span>
+                  <span class="text-[11px] font-semibold text-[#949BA8]">KM/H</span>
                 </div>
+                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Top: 278 km/h</div>
               </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
+
+              <!-- 2. Current Gear -->
+              <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
+                <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+                  <span>GEAR</span>
+                  <span class="text-[9px] text-[#00E676] font-mono-telemetry">SEQ</span>
+                </div>
+                <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1 leading-none" id="metric-gear">
+                  5
+                </div>
+                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Shift: 7.8k</div>
+              </div>
+
+              <!-- 3. Engine RPM -->
+              <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
+                <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+                  <span>RPM</span>
+                  <span class="text-[#F4F6F9] font-mono-telemetry font-bold text-xs" id="metric-rpm">7,420</span>
+                </div>
+                <div class="w-full bg-[#0B0D10] h-2 rounded-full mt-2.5 overflow-hidden p-0.5 border border-[#242933]">
+                  <div id="rpm-bar" class="bg-gradient-to-r from-[#00D8FF] via-[#00E676] to-[#FF1E27] h-full rounded-full transition-all duration-150" style="width: 82%"></div>
+                </div>
+                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Limit: 8,500</div>
+              </div>
+
+              <!-- 4. Fuel Tank -->
+              <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
+                <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+                  <span>FUEL</span>
+                  <span class="text-[9px] text-[#FFB300] font-mono-telemetry">3.25L/L</span>
+                </div>
+                <div class="text-2xl font-bold text-[#FFB300] font-mono-telemetry mt-1 flex items-baseline gap-1 leading-none">
+                  <span id="metric-fuel">38.4</span>
+                  <span class="text-[11px] font-semibold text-[#949BA8]">L</span>
+                </div>
+                <div class="text-[10px] text-[#00E676] mt-1 font-mono-telemetry">Sisa <span id="metric-laps" class="font-bold">11.8</span> Lap</div>
+              </div>
+
             </div>
 
-            <!-- FR -->
-            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
-              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
-                <span class="font-bold tracking-[0.08em] uppercase">FRONT RIGHT (FR)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
+            <!-- 4 Balok Simpel Ban -->
+            <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-[#242933] pb-2.5 mb-3">
+                <span class="text-[12px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">TEKANAN &amp; SUHU BAN</span>
+                <span class="text-[10px] text-[#949BA8] font-mono-telemetry">Target: <span class="text-[#00E676] font-bold">26.8 - 27.2 PSI</span></span>
               </div>
-              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-fr">27.0 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Tyre Core:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-fr">84°C</span>
+
+              <!-- Grid 2x2: 4 Balok Simpel Ban (FL, FR / RL, RR) -->
+              <div class="grid grid-cols-2 gap-3 flex-1">
+                
+                <!-- Balok 1: FL -->
+                <div class="p-3 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold tracking-wider text-[#949BA8] font-display">FRONT LEFT (FL)</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-1" id="psi-fl">
+                    27.1 <span class="text-[11px] text-[#949BA8] font-medium">PSI</span>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-fl" class="text-[#F4F6F9]">86°C</strong></span>
+                    <span>Rem: <strong class="text-[#FFB300]">485°C</strong></span>
+                  </div>
+                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
                 </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Brake Disc:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">472°C</span>
+
+                <!-- Balok 2: FR -->
+                <div class="p-3 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold tracking-wider text-[#949BA8] font-display">FRONT RIGHT (FR)</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-1" id="psi-fr">
+                    27.0 <span class="text-[11px] text-[#949BA8] font-medium">PSI</span>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-fr" class="text-[#F4F6F9]">84°C</strong></span>
+                    <span>Rem: <strong class="text-[#FFB300]">472°C</strong></span>
+                  </div>
+                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
                 </div>
+
+                <!-- Balok 3: RL -->
+                <div class="p-3 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold tracking-wider text-[#949BA8] font-display">REAR LEFT (RL)</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-1" id="psi-rl">
+                    26.9 <span class="text-[11px] text-[#949BA8] font-medium">PSI</span>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-rl" class="text-[#F4F6F9]">89°C</strong></span>
+                    <span>Rem: <strong class="text-[#FFB300]">430°C</strong></span>
+                  </div>
+                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
+                </div>
+
+                <!-- Balok 4: RR -->
+                <div class="p-3 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold tracking-wider text-[#949BA8] font-display">REAR RIGHT (RR)</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-1" id="psi-rr">
+                    27.2 <span class="text-[11px] text-[#949BA8] font-medium">PSI</span>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-rr" class="text-[#F4F6F9]">88°C</strong></span>
+                    <span>Rem: <strong class="text-[#FFB300]">445°C</strong></span>
+                  </div>
+                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
+                </div>
+
               </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
             </div>
 
-            <!-- RL -->
-            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
-              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
-                <span class="font-bold tracking-[0.08em] uppercase">REAR LEFT (RL)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
-              </div>
-              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-rl">26.9 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Tyre Core:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-rl">89°C</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Brake Disc:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">430°C</span>
-                </div>
-              </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
-            </div>
-
-            <!-- RR -->
-            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
-              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
-                <span class="font-bold tracking-[0.08em] uppercase">REAR RIGHT (RR)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
-              </div>
-              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-rr">27.2 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Tyre Core:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-rr">88°C</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Brake Disc:</span>
-                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">445°C</span>
-                </div>
-              </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
-            </div>
           </div>
-        </div>
 
-
-
-        <!-- PERCAKAPAN RADIO (LIVE RADIO COMMS & TRANSCRIPTS STREAM) -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
+          <!-- ======================================================================== -->
+          <!-- BAGIAN KANAN: RADIO PIT-WALL -->
+          <!-- ======================================================================== -->
+          <div class="p-4 sm:p-5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex flex-col h-full justify-between">
+            
+            <!-- Radio Header -->
             <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">PERCAKAPAN RADIO PIT-WALL (LIVE RADIO COMMS)</h2>
-              <p class="text-[12px] text-[#949BA8]">0ms Local Regex Evaluator + Groq Llama 3.3 70B Strategic Reasoning</p>
-            </div>
-            <div class="flex items-center gap-3">
-              <!-- SIGNATURE AUDIO WAVEFORM COMPONENT INSIDE RADIO CARD -->
-              <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933]">
-                <div class="flex flex-col text-left">
-                  <span class="text-[9px] uppercase tracking-[0.08em] text-[#5A6270] font-semibold">Radio Waveform</span>
-                  <span id="waveform-state-label" class="text-[10px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry">STANDBY</span>
+              <div class="flex items-center justify-between border-b border-[#242933] pb-3">
+                <div>
+                  <h2 class="text-[15px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">RADIO COMMS PIT-WALL</h2>
+                  <p class="text-[11px] text-[#949BA8]">Fast-Path 0ms &amp; Groq Llama 3.3 70B</p>
                 </div>
-                <div id="signature-waveform" class="flex items-center gap-1 h-5 px-1 wave-idle">
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 12px; animation-delay: 0.25s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 18px; animation-delay: 0.05s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 10px; animation-delay: 0.3s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 16px; animation-delay: 0.15s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 20px; animation-delay: 0.35s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 11px; animation-delay: 0.2s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 14px; animation-delay: 0.4s;"></span>
-                  <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
+                
+                <!-- Waveform Component -->
+                <div class="flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[#1C2029] border border-[#242933]">
+                  <span id="waveform-state-label" class="text-[9px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry">STANDBY</span>
+                  <div id="signature-waveform" class="flex items-center gap-1 h-4 px-0.5 wave-idle">
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 4px; animation-delay: 0.1s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 10px; animation-delay: 0.25s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 15px; animation-delay: 0.05s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 8px; animation-delay: 0.3s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 13px; animation-delay: 0.15s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 16px; animation-delay: 0.35s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 9px; animation-delay: 0.2s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 12px; animation-delay: 0.4s;"></span>
+                    <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 4px; animation-delay: 0.1s;"></span>
+                  </div>
                 </div>
               </div>
-              <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold tracking-[0.08em]">BILINGUAL EN / ID</span>
-            </div>
-          </div>
 
-          <!-- Preset Driver Radio Prompts -->
-          <div class="space-y-2">
-            <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Quick Radio Checks (Klik untuk Test Suara Neural):</div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="simulateQuery('Check tyre pressures and temps')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
-                "Tyres and pressures?"
-              </button>
-              <button onclick="simulateQuery('How much fuel remaining?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
-                "Fuel and laps remaining?"
-              </button>
-              <button onclick="simulateQuery('What was my last lap time?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
-                "Last lap time?"
-              </button>
-              <button onclick="simulateQuery('What position are we currently in?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
-                "Current position?"
-              </button>
-              <button onclick="simulateQuery('Should we pit now or stay out for safety car?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#FF1E27] text-[#FF424A] border border-[#242933] text-[12px] font-medium transition">
-                "Box now or stay out?" (Deep LLM)
-              </button>
-            </div>
-          </div>
-
-          <!-- Comms Log Stream -->
-          <div id="comms-log" class="space-y-3 max-h-[480px] overflow-y-auto pr-2 bg-[#0B0D10] p-4 rounded-[8px] border border-[#242933]">
-            <!-- Message 1 -->
-            <div class="p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[14px] space-y-1">
-              <div class="flex items-center justify-between text-[#949BA8]">
-                <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ 21:14:02]</span>
-                <span class="text-[10px] bg-[#0B0D10] px-2 py-0.5 rounded-[4px] font-mono-telemetry text-[#949BA8] border border-[#242933]">Wheel Button 2</span>
+              <!-- Quick Radio Buttons (Singkat, Padat, Jelas) -->
+              <div class="mt-3">
+                <div class="text-[10px] font-semibold text-[#949BA8] uppercase tracking-[0.08em] mb-1.5">Quick Radio Check:</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="simulateQuery('Kondisi ban bagaimana?')" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                    "Ban?"
+                  </button>
+                  <button onclick="simulateQuery('Berapa sisa bensin dan lap?')" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                    "Fuel?"
+                  </button>
+                  <button onclick="simulateQuery('Berapa lap time terakhir?')" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                    "Lap Time?"
+                  </button>
+                  <button onclick="simulateQuery('Posisi berapa saat ini?')" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
+                    "Posisi?"
+                  </button>
+                  <button onclick="simulateQuery('Box sekarang atau tetap out?')" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:border-[#FF1E27] text-[#FF424A] border border-[#242933] text-[11px] font-medium transition">
+                    "Box Sekarang?"
+                  </button>
+                </div>
               </div>
-              <div class="text-[#F4F6F9]">"Kondisi ban bagaimana?"</div>
             </div>
 
-            <!-- Message 2 -->
-            <div class="p-3.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[14px] space-y-1">
-              <div class="flex items-center justify-between text-[#949BA8]">
-                <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ 21:14:02]</span>
-                <span class="text-[10px] bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30 px-2 py-0.5 rounded-[4px] font-mono-telemetry">0ms Local Fast-Path</span>
+            <!-- Transkrip Radio Stream -->
+            <div id="comms-log" class="flex-1 mt-3 space-y-2.5 overflow-y-auto max-h-[360px] lg:max-h-[420px] pr-1.5 bg-[#0B0D10] p-3 rounded-[6px] border border-[#242933]">
+              
+              <!-- Pesan 1: Driver -->
+              <div class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5">
+                <div class="flex items-center justify-between text-[#949BA8]">
+                  <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ 21:14:02]</span>
+                  <span class="text-[9px] bg-[#0B0D10] px-1.5 py-0.5 rounded font-mono-telemetry text-[#949BA8] border border-[#242933]">Wheel Button 2</span>
+                </div>
+                <div class="text-[#F4F6F9]">"Kondisi ban bagaimana?"</div>
               </div>
-              <div class="text-[#F4F6F9]">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil."</div>
+
+              <!-- Pesan 2: Race Engineer -->
+              <div class="p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5">
+                <div class="flex items-center justify-between text-[#949BA8]">
+                  <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ 21:14:02]</span>
+                  <span class="text-[9px] bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30 px-1.5 py-0.5 rounded font-mono-telemetry">0ms Fast-Path</span>
+                </div>
+                <div class="text-[#F4F6F9]">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil."</div>
+              </div>
+
             </div>
+
           </div>
+
         </div>
 
       </div>
@@ -1700,11 +1687,11 @@
 
       // Driver message
       const dDiv = document.createElement('div');
-      dDiv.className = 'p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[14px] space-y-1';
+      dDiv.className = 'p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5';
       dDiv.innerHTML = `
         <div class="flex items-center justify-between text-[#949BA8]">
           <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ ${now}]</span>
-          <span class="text-[10px] bg-[#0B0D10] px-2 py-0.5 rounded-[4px] font-mono-telemetry text-[#949BA8] border border-[#242933]">PTT Wheel Button</span>
+          <span class="text-[9px] bg-[#0B0D10] px-1.5 py-0.5 rounded font-mono-telemetry text-[#949BA8] border border-[#242933]">PTT Wheel Button</span>
         </div>
         <div class="text-[#F4F6F9]">"${driverText}"</div>
       `;
@@ -1713,7 +1700,7 @@
       // Engineer simulated reply
       let replyText = "";
       let isFast = true;
-      let latency = "0.2ms Local Regex";
+      let latency = "0.2ms Local Fast-Path";
 
       const qLower = driverText.toLowerCase();
       let clipKey = null;
@@ -1733,18 +1720,18 @@
         clipKey = 'position';
       } else {
         isFast = false;
-        latency = "550ms Groq Qwen 27B";
+        latency = "550ms Groq Llama 3.3";
         replyText = "Tyre wear and fuel pace are strong for another 4 laps. Stay out, we will use the pit window to overcut.";
         clipKey = 'strategy';
       }
 
       setTimeout(() => {
         const eDiv = document.createElement('div');
-        eDiv.className = 'p-3.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[14px] space-y-1';
+        eDiv.className = 'p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5';
         eDiv.innerHTML = `
           <div class="flex items-center justify-between text-[#949BA8]">
             <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ ${now}]</span>
-            <span class="text-[10px] ${isFast ? 'bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30' : 'bg-purple-900/30 text-purple-300 border border-purple-500/30'} px-2 py-0.5 rounded-[4px] font-mono-telemetry font-bold">${latency}</span>
+            <span class="text-[9px] ${isFast ? 'bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30' : 'bg-purple-900/30 text-purple-300 border border-purple-500/30'} px-1.5 py-0.5 rounded font-mono-telemetry font-bold">${latency}</span>
           </div>
           <div class="text-[#F4F6F9]">"${replyText}"</div>
         `;
