@@ -189,7 +189,7 @@
       </button>
       <div class="flex items-center justify-between text-[10px] text-[#5A6270] font-mono-telemetry px-0.5">
         <span>ENGINE STATUS:</span>
-        <span id="engine-status-subtext" class="text-[#5A6270] font-semibold">STANDBY (OFF)</span>
+        <span id="engine-status-subtext" class="text-[#5A6270] font-semibold">STOPPED</span>
       </div>
     </div>
   </aside>
@@ -1110,7 +1110,7 @@
         if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#FF1E27] hover:bg-[#FF424A] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF1E27]/30 flex items-center justify-center font-display animate-pulse';
         if (label) label.innerText = 'STOP';
         if (statusSubtext) {
-          statusSubtext.innerText = 'ONLINE (ACTIVE)';
+          statusSubtext.innerText = 'RUNNING';
           statusSubtext.className = 'text-[#00E676] font-semibold';
         }
         setWaveformState('ai');
@@ -1123,7 +1123,7 @@
         if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#0066FF] hover:bg-[#0052D9] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-blue-600/25 flex items-center justify-center font-display';
         if (label) label.innerText = 'START';
         if (statusSubtext) {
-          statusSubtext.innerText = 'STANDBY (OFF)';
+          statusSubtext.innerText = 'STOPPED';
           statusSubtext.className = 'text-[#5A6270] font-semibold';
         }
         setWaveformState('idle');
