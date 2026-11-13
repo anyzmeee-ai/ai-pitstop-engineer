@@ -586,22 +586,28 @@
             </div>
 
             <!-- Transkrip Radio Stream (flex-1 min-h-0 overflow-y-auto: ONLY SCROLLABLE AREA) -->
-            <div id="comms-log" class="flex-1 min-h-0 mt-2.5 space-y-2 overflow-y-auto pr-1.5 bg-[#0B0D10] p-2.5 rounded-[6px] border border-[#242933]">
+            <div id="comms-log" class="flex-1 min-h-0 mt-2.5 space-y-2.5 overflow-y-auto pr-1.5 bg-[#0B0D10] p-2.5 rounded-[6px] border border-[#242933] flex flex-col">
               
-              <!-- Pesan 1: Driver -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5">
-                <div class="flex items-center text-[#949BA8]">
-                  <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • 21:14</span>
+              <!-- Pesan 1: Driver (Pengirim - Kanan) -->
+              <div class="flex justify-end w-full">
+                <div class="max-w-[85%] p-2.5 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-sm">
+                  <div class="flex items-center justify-end gap-1.5 mb-1">
+                    <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px]">Driver</span>
+                    <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
+                  </div>
+                  <div class="text-[#F4F6F9] leading-relaxed">Kondisi ban bagaimana?</div>
                 </div>
-                <div class="text-[#F4F6F9]">Kondisi ban bagaimana?</div>
               </div>
 
-              <!-- Pesan 2: Race Engineer -->
-              <div class="p-2 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5">
-                <div class="flex items-center text-[#949BA8]">
-                  <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • 21:14</span>
+              <!-- Pesan 2: Race Engineer (Penerima - Kiri) -->
+              <div class="flex justify-start w-full">
+                <div class="max-w-[85%] p-2.5 bg-[#13161C] border border-[#00D8FF]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-sm">
+                  <div class="flex items-center justify-start gap-1.5 mb-1">
+                    <span class="font-bold text-[#00D8FF] font-mono-telemetry text-[11px]">Race Engineer</span>
+                    <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
+                  </div>
+                  <div class="text-[#F4F6F9] leading-relaxed">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
                 </div>
-                <div class="text-[#F4F6F9]">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
               </div>
 
             </div>
@@ -943,22 +949,28 @@
             </div>
           </div>
 
-          <!-- Full Width Comms Stream (flex-1 min-h-0 overflow-y-auto) -->
-          <div id="comms-log-full" class="flex-1 min-h-0 my-3 space-y-2.5 overflow-y-auto pr-2 bg-[#0B0D10] p-3.5 sm:p-4 rounded-[6px] border border-[#242933]">
-            <!-- Pesan 1: Driver -->
-            <div class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5">
-              <div class="flex items-center text-[#949BA8]">
-                <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • 21:14</span>
+          <!-- Full Width Comms Stream (flex-1 min-h-0 overflow-y-auto: Social Media Style) -->
+          <div id="comms-log-full" class="flex-1 min-h-0 my-3 space-y-3 overflow-y-auto pr-2 bg-[#0B0D10] p-3.5 sm:p-4 rounded-[6px] border border-[#242933] flex flex-col">
+            <!-- Pesan 1: Driver (Pengirim - Kanan) -->
+            <div class="flex justify-end w-full">
+              <div class="max-w-[80%] sm:max-w-[65%] p-3 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-md">
+                <div class="flex items-center justify-end gap-2 mb-1">
+                  <span class="font-bold text-[#FFB300] font-mono-telemetry text-xs">Driver</span>
+                  <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
+                </div>
+                <div class="text-[#F4F6F9] leading-relaxed">Kondisi ban bagaimana?</div>
               </div>
-              <div class="text-[#F4F6F9]">Kondisi ban bagaimana?</div>
             </div>
 
-            <!-- Pesan 2: Race Engineer -->
-            <div class="p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5">
-              <div class="flex items-center text-[#949BA8]">
-                <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • 21:14</span>
+            <!-- Pesan 2: Race Engineer (Penerima - Kiri) -->
+            <div class="flex justify-start w-full">
+              <div class="max-w-[80%] sm:max-w-[65%] p-3 bg-[#13161C] border border-[#00D8FF]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-md">
+                <div class="flex items-center justify-start gap-2 mb-1">
+                  <span class="font-bold text-[#00D8FF] font-mono-telemetry text-xs">Race Engineer</span>
+                  <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
+                </div>
+                <div class="text-[#F4F6F9] leading-relaxed">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
               </div>
-              <div class="text-[#F4F6F9]">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
             </div>
           </div>
 
@@ -2158,17 +2170,20 @@
       const commsFull = document.getElementById('comms-log-full');
       const now = new Date().toTimeString().slice(0, 5);
 
-      // Create Driver message DOM
+      // Create Driver message DOM (Sosmed style: Pengirim di KANAN)
       const createDriverDiv = () => {
-        const dDiv = document.createElement('div');
-        dDiv.className = 'p-2 sm:p-2.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[13px] space-y-0.5';
-        dDiv.innerHTML = `
-          <div class="flex items-center text-[#949BA8]">
-            <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • ${now}</span>
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-end w-full';
+        wrap.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-sm">
+            <div class="flex items-center justify-end gap-1.5 mb-1">
+              <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px] sm:text-xs">Driver</span>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${now}</span>
+            </div>
+            <div class="text-[#F4F6F9] leading-relaxed">${driverText}</div>
           </div>
-          <div class="text-[#F4F6F9]">${driverText}</div>
         `;
-        return dDiv;
+        return wrap;
       };
 
       if (comms) {
@@ -2219,16 +2234,20 @@
       }
 
       setTimeout(() => {
+        // Create Engineer message DOM (Sosmed style: Penerima di KIRI)
         const createEngineerDiv = () => {
-          const eDiv = document.createElement('div');
-          eDiv.className = 'p-2 sm:p-2.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[13px] space-y-0.5';
-          eDiv.innerHTML = `
-            <div class="flex items-center text-[#949BA8]">
-              <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • ${now}</span>
+          const wrap = document.createElement('div');
+          wrap.className = 'flex justify-start w-full';
+          wrap.innerHTML = `
+            <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#13161C] border border-[#00D8FF]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-sm">
+              <div class="flex items-center justify-start gap-1.5 mb-1">
+                <span class="font-bold text-[#00D8FF] font-mono-telemetry text-[11px] sm:text-xs">Race Engineer</span>
+                <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${now}</span>
+              </div>
+              <div class="text-[#F4F6F9] leading-relaxed">${replyText}</div>
             </div>
-            <div class="text-[#F4F6F9]">${replyText}</div>
           `;
-          return eDiv;
+          return wrap;
         };
 
         if (comms) {
