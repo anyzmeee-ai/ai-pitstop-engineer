@@ -577,347 +577,342 @@
       </div>
 
       <!-- ============================================================================== -->
-      <!-- VIEW 3: ANALYSIS (LIVE RACE ANALYSIS & HISTORICAL RACE ANALYSIS) -->
+      <!-- VIEW 3: ANALYSIS (TELEMETRY CHARTS & RACE PERFORMANCE) -->
       <!-- ============================================================================== -->
-      <div id="view-content-3" class="view-panel hidden space-y-6">
+      <div id="view-content-3" class="view-panel hidden space-y-4">
         
-        <!-- SECTION 1: ANALISIS TERHADAP RACE YANG SEDANG BERLANGSUNG -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-[16px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">ANALISIS RACE YANG SEDANG BERLANGSUNG (LIVE STINT ANALYSIS)</h2>
-                <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry">TELEMETRY LIVE</span>
-              </div>
-              <p class="text-[12px] text-[#949BA8] mt-0.5">Model telemetri langsung: degradasi ban, konsumsi bahan bakar, jendela pit stop, dan lateral G</p>
+        <!-- ROW 1: 4 RINGKASAN METRIK ANALISIS (KPI STRIP) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          
+          <!-- KPI 1: Pace Consistency -->
+          <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
+            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              <span>KONSISTENSI RITME</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00D8FF]/15 text-[#00D8FF] font-mono-telemetry font-bold">GRADE A+</span>
             </div>
-            <span class="text-[11px] text-[#00D8FF] font-mono-telemetry">Real-time Stint Model: Lap 14 / 30</span>
+            <div class="text-2xl sm:text-3xl font-bold text-[#00D8FF] font-mono-telemetry mt-1">98.4%</div>
+            <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Deviasi Pace: ±0.18s / Lap</div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            
-            <!-- Analysis 1: Tyre Degradation -->
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">THERMAL &amp; KEHAUSAN BAN (TYRE WEAR CURVE)</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">HEALTHY 93%</span>
-              </div>
-              
-              <div class="space-y-2 text-xs font-mono-telemetry">
-                <div>
-                  <div class="flex justify-between text-[#F4F6F9] mb-1">
-                    <span>Front Left (FL)</span>
-                    <span class="text-[#00E676]">94% Grip • 86°C (Optimal)</span>
-                  </div>
-                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
-                    <div class="bg-[#00E676] h-full rounded-full" style="width: 94%"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-[#F4F6F9] mb-1">
-                    <span>Front Right (FR)</span>
-                    <span class="text-[#00E676]">91% Grip • 84°C (Mild Scrub)</span>
-                  </div>
-                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
-                    <div class="bg-[#00E676] h-full rounded-full" style="width: 91%"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-[#F4F6F9] mb-1">
-                    <span>Rear Left (RL)</span>
-                    <span class="text-[#00E676]">95% Grip • 89°C (Clean Traction)</span>
-                  </div>
-                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
-                    <div class="bg-[#00E676] h-full rounded-full" style="width: 95%"></div>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="flex justify-between text-[#F4F6F9] mb-1">
-                    <span>Rear Right (RR)</span>
-                    <span class="text-[#00E676]">92% Grip • 88°C (High Drive)</span>
-                  </div>
-                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
-                    <div class="bg-[#00E676] h-full rounded-full" style="width: 92%"></div>
-                  </div>
-                </div>
-              </div>
-              <p class="text-[11px] text-[#949BA8] border-t border-[#242933] pt-2">
-                Pace degradation rate: <span class="text-[#00E676] font-mono-telemetry font-bold">+0.042 detik/lap</span>. Ban masih sanggup menuntaskan minimal 12 lap lagi tanpa cliff.
-              </p>
+          <!-- KPI 2: Tyre Health -->
+          <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
+            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              <span>KESEHATAN BAN</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00E676]/15 text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
             </div>
-
-            <!-- Analysis 2: Fuel Consumption vs Target -->
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">KONSUMSI BAHAN BAKAR VS TARGET</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#FFB300]/20 text-[#FFB300] font-mono-telemetry font-bold">DELTA +0.05 L</span>
-              </div>
-              
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
-                  <span class="text-[10px] text-[#949BA8] uppercase">Burn Rate Aktual:</span>
-                  <div class="text-2xl font-bold text-[#FFB300] font-mono-telemetry mt-0.5">3.25 L/lap</div>
-                  <span class="text-[10px] text-[#5A6270]">Rata-rata 5 lap</span>
-                </div>
-                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
-                  <span class="text-[10px] text-[#949BA8] uppercase">Target Optimal:</span>
-                  <div class="text-2xl font-bold text-[#00E676] font-mono-telemetry mt-0.5">3.20 L/lap</div>
-                  <span class="text-[10px] text-[#5A6270]">Strategi 1 Stop</span>
-                </div>
-              </div>
-
-              <div class="space-y-1 text-xs">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Sisa Bensin di Tangki:</span>
-                  <span class="text-[#F4F6F9] font-mono-telemetry font-bold">38.4 Liters (11.8 Laps)</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Cadangan Bensin saat Finis:</span>
-                  <span class="text-[#00E676] font-mono-telemetry font-bold">+0.8 Liters (Aman)</span>
-                </div>
-              </div>
-
-              <p class="text-[11px] text-[#949BA8] border-t border-[#242933] pt-2">
-                Saran AI: Lakukan <span class="text-[#00D8FF] font-semibold">lift-and-coast 50m</span> sebelum Variante Ascari untuk menambah cadangan bensin +1.5L hingga finis.
-              </p>
-            </div>
-
-            <!-- Analysis 3: Pit Window Strategy -->
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">JENDELA PIT STOP (PIT WINDOW ESTIMATOR)</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/20 text-[#00D8FF] font-mono-telemetry font-bold">OPENS LAP 15</span>
-              </div>
-              <div class="text-3xl font-bold text-[#FFB300] font-mono-telemetry">OPENS IN 4 LAPS</div>
-              <div class="space-y-1.5 text-xs">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Jendela Wajib Pit Stop:</span>
-                  <span class="text-[#F4F6F9] font-mono-telemetry font-medium">Lap 15 s/d Lap 28</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Rekomendasi Optimal Box:</span>
-                  <span class="text-[#00E676] font-mono-telemetry font-bold">Lap 18 (Overcut Strategy)</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Volume Refuel yang Disarankan:</span>
-                  <span class="text-[#00E676] font-mono-telemetry font-bold">+45.0 Liters</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Estimasi Pit Lane Delta:</span>
-                  <span class="text-[#949BA8] font-mono-telemetry">29.4 detik (Monza Pit Loss)</span>
-                </div>
-              </div>
-              <p class="text-[11px] text-[#5A6270] border-t border-[#242933] pt-2">
-                Strategi Overcut di Lap 18 memungkinkan Anda keluar di lintasan bersih tanpa tertahan oleh rombongan P5.
-              </p>
-            </div>
-
-            <!-- Analysis 4: Lateral G-Force Profile -->
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">PROFIL G-FORCE MENIKUNG &amp; REM</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">STABLE DYNAMICS</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
-                  <span class="text-[10px] text-[#949BA8] uppercase">Peak Lateral G:</span>
-                  <div class="text-2xl font-bold text-[#00D8FF] font-mono-telemetry mt-0.5">2.45 G</div>
-                  <span class="text-[10px] text-[#5A6270]">Curva Parabolica</span>
-                </div>
-                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
-                  <span class="text-[10px] text-[#949BA8] uppercase">Peak Braking G:</span>
-                  <div class="text-2xl font-bold text-[#FF1E27] font-mono-telemetry mt-0.5">-3.80 G</div>
-                  <span class="text-[10px] text-[#5A6270]">Turn 1 Prima Variante</span>
-                </div>
-              </div>
-              <div class="space-y-1 text-xs">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Safety Guard Radio Silenced:</span>
-                  <span class="text-[#00E676] font-mono-telemetry font-bold">14 Apex Events Handled</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Distribusi Beban Belok:</span>
-                  <span class="text-[#F4F6F9]">52% Kanan / 48% Kiri (Monza Setup)</span>
-                </div>
-              </div>
-              <p class="text-[11px] text-[#5A6270] border-t border-[#242933] pt-2">
-                Sistem secara otomatis menunda transmisi suara saat beban lateral &gt;1.20G agar fokus driver tidak terganggu.
-              </p>
-            </div>
-
+            <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1">93% Avg</div>
+            <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Sisa Usia Ban: ~12 Lap</div>
           </div>
+
+          <!-- KPI 3: Fuel Delta -->
+          <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
+            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              <span>KONSUMSI BENSIN</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#FFB300]/15 text-[#FFB300] font-mono-telemetry font-bold">TARGET 3.20</span>
+            </div>
+            <div class="text-2xl sm:text-3xl font-bold text-[#FFB300] font-mono-telemetry mt-1">3.25 L/L</div>
+            <div class="text-[10px] text-[#00E676] mt-1 font-mono-telemetry">Margin Finis: +0.8 L (Aman)</div>
+          </div>
+
+          <!-- KPI 4: Pit Strategy -->
+          <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
+            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              <span>JENDELA PIT STOP</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#00D8FF]/15 text-[#00D8FF] font-mono-telemetry font-bold">OVERCUT</span>
+            </div>
+            <div class="text-2xl sm:text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1">Lap 18</div>
+            <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Jendela: Lap 15 - 28 (+45L)</div>
+          </div>
+
         </div>
 
-        <!-- SECTION 2: ANALISIS HISTORY RACE (HISTORICAL BENCHMARK & CONSISTENCY) -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-[16px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">ANALISIS HISTORY RACE &amp; SECTOR BENCHMARK</h2>
-                <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry">HISTORICAL DATA</span>
+        <!-- ROW 2: DUA GRAFIK UTAMA (LAP PACE & TYRE DEGRADATION) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          
+          <!-- GRAFIK 1: LAP TIME & PACE TREND -->
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2 mb-3">
+              <div>
+                <span class="text-[12px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">TREN LAP TIME &amp; DELTA PACE</span>
+                <span class="text-[10px] text-[#949BA8] block">Stint 1 &amp; Stint 2 (28 Laps)</span>
               </div>
-              <p class="text-[12px] text-[#949BA8] mt-0.5">Analisis sektor terbaik, theoretical best lap, dan skor konsistensi ritme balap sesi lalu</p>
-            </div>
-            <span class="text-[11px] text-[#5A6270] font-mono-telemetry">28 Laps Analisis Komprehensif</span>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            
-            <!-- Comparison 1: Theoretical Best Lap vs Actual Best -->
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">SECTOR BREAKDOWN &amp; THEORETICAL BEST</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">POTENSI -0.168s</span>
-              </div>
-
-              <div class="space-y-2 text-xs font-mono-telemetry">
-                <div class="p-2.5 bg-[#0B0D10] rounded-[6px] border border-[#242933] flex justify-between items-center">
-                  <div>
-                    <span class="text-[#949BA8] block text-[10px]">SECTOR 1 (Prima Variante + Curva Grande)</span>
-                    <span class="text-[#F4F6F9] font-bold text-sm">27.420s</span>
-                  </div>
-                  <div class="text-right">
-                    <span class="text-[#5A6270] block text-[10px]">Actual Best: 27.510s</span>
-                    <span class="text-[#00E676] font-semibold text-[11px]">Δ -0.090s</span>
-                  </div>
-                </div>
-
-                <div class="p-2.5 bg-[#0B0D10] rounded-[6px] border border-[#242933] flex justify-between items-center">
-                  <div>
-                    <span class="text-[#949BA8] block text-[10px]">SECTOR 2 (Variante della Roggia + Lesmo 1 &amp; 2)</span>
-                    <span class="text-[#F4F6F9] font-bold text-sm">36.180s</span>
-                  </div>
-                  <div class="text-right">
-                    <span class="text-[#5A6270] block text-[10px]">Actual Best: 36.240s</span>
-                    <span class="text-[#00E676] font-semibold text-[11px]">Δ -0.060s</span>
-                  </div>
-                </div>
-
-                <div class="p-2.5 bg-[#0B0D10] rounded-[6px] border border-[#242933] flex justify-between items-center">
-                  <div>
-                    <span class="text-[#949BA8] block text-[10px]">SECTOR 3 (Variante Ascari + Curva Parabolica)</span>
-                    <span class="text-[#F4F6F9] font-bold text-sm">44.292s</span>
-                  </div>
-                  <div class="text-right">
-                    <span class="text-[#5A6270] block text-[10px]">Actual Best: 44.310s</span>
-                    <span class="text-[#00E676] font-semibold text-[11px]">Δ -0.018s</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="pt-2 border-t border-[#242933] flex justify-between items-center">
-                <div>
-                  <span class="text-[10px] text-[#949BA8] uppercase block">Theoretical Best Lap:</span>
-                  <span class="text-xl font-bold text-[#00E676] font-mono-telemetry">1:47.892</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-[10px] text-[#949BA8] uppercase block">Actual Best Lap:</span>
-                  <span class="text-xl font-bold text-[#F4F6F9] font-mono-telemetry">1:48.060</span>
-                </div>
+              <div class="flex items-center gap-3 text-[10px] font-mono-telemetry">
+                <span class="flex items-center gap-1 text-[#00D8FF]"><span class="w-2 h-0.5 bg-[#00D8FF]"></span> Actual</span>
+                <span class="flex items-center gap-1 text-[#00E676]"><span class="w-2 h-0.5 bg-[#00E676] border-dashed"></span> Target</span>
+                <span class="flex items-center gap-1 text-[#A855F7]"><span class="w-1.5 h-1.5 rounded-full bg-[#A855F7]"></span> PB Lap 24</span>
               </div>
             </div>
 
-            <!-- Comparison 2: Lap Consistency Index -->
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">SKOR KONSISTENSI RITME BALAP</span>
-                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/20 text-[#00D8FF] font-mono-telemetry font-bold">GRADE A+</span>
-              </div>
-              <div class="text-4xl font-bold text-[#00D8FF] font-mono-telemetry">98.4%</div>
-              <p class="text-[12px] text-[#949BA8]">
-                Deviasi waktu putaran hanya <span class="text-[#00E676] font-mono-telemetry font-bold">0.184 detik</span> pada 27 lap tanpa gangguan traffic. Ritme balap sangat stabil setara pembalap pabrikan GT3.
-              </p>
+            <!-- SVG Line Chart: Lap Time Trend -->
+            <div class="w-full h-40">
+              <svg viewBox="0 0 500 150" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="lapPaceGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#00D8FF" stop-opacity="0.3"></stop>
+                    <stop offset="100%" stop-color="#00D8FF" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                </defs>
 
-              <div class="space-y-1.5 text-xs pt-2 border-t border-[#242933]">
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Total Laps Teranalisis:</span>
-                  <span class="text-[#F4F6F9] font-mono-telemetry font-medium">28 Laps</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Laps Sempurna (&lt;0.3s deviasi):</span>
-                  <span class="text-[#00E676] font-mono-telemetry font-bold">25 Laps (89.3%)</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Outlier Lap:</span>
-                  <span class="text-[#FFB300] font-mono-telemetry">Lap 16 (In-Lap Pit Stop 2:18.420)</span>
-                </div>
-                <div class="flex justify-between text-[#949BA8]">
-                  <span>Pace Rata-rata Bersih:</span>
-                  <span class="text-[#F4F6F9] font-mono-telemetry font-semibold">1:48.100</span>
-                </div>
-              </div>
+                <!-- Grid Horizontal Lines -->
+                <line x1="30" y1="20" x2="490" y2="20" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+                <line x1="30" y1="55" x2="490" y2="55" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+                <line x1="30" y1="90" x2="490" y2="90" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+                <line x1="30" y1="125" x2="490" y2="125" stroke="#242933" stroke-width="1"></line>
+
+                <!-- Y-Axis Labels -->
+                <text x="25" y="23" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:47.5</text>
+                <text x="25" y="58" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:48.0</text>
+                <text x="25" y="93" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:48.5</text>
+                <text x="25" y="128" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:49.0</text>
+
+                <!-- Target Pace Baseline (Dashed Green: 1:48.000 at y=55) -->
+                <line x1="30" y1="55" x2="490" y2="55" stroke="#00E676" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.6"></line>
+
+                <!-- Stint 1 Area & Line (Laps 1-15) -->
+                <path d="M 40 85 L 60 82 L 80 80 L 100 76 L 120 74 L 140 70 L 160 68 L 180 65 L 200 66 L 220 68 L 240 70 L 260 74 L 280 135 L 280 145 L 40 145 Z" fill="url(#lapPaceGrad)"></path>
+                <path d="M 40 85 Q 90 78, 140 70 T 240 70 L 260 74 L 280 135" fill="none" stroke="#00D8FF" stroke-width="2"></path>
+
+                <!-- Pit Stop Vertical Indicator (Lap 16: x=280) -->
+                <line x1="280" y1="15" x2="280" y2="140" stroke="#FF1E27" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"></line>
+                <circle cx="280" cy="135" r="3.5" fill="#FF1E27"></circle>
+                <text x="280" y="12" fill="#FF424A" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="bold">PIT (2:18s)</text>
+
+                <!-- Stint 2 Area & Line (Laps 17-28) -->
+                <path d="M 295 110 L 315 65 L 335 60 L 355 58 L 375 56 L 395 55 L 415 35 L 435 52 L 455 54 L 475 55 L 490 56 L 490 145 L 295 145 Z" fill="url(#lapPaceGrad)"></path>
+                <path d="M 295 110 L 315 65 L 355 58 L 395 55 L 415 35 L 435 52 L 475 55 L 490 56" fill="none" stroke="#00D8FF" stroke-width="2"></path>
+
+                <!-- PB Highlight (Lap 24 at x=415, y=35) -->
+                <circle cx="415" cy="35" r="5" fill="#A855F7" stroke="#F4F6F9" stroke-width="1.5"></circle>
+                <text x="415" y="24" fill="#A855F7" font-size="9" text-anchor="middle" font-family="JetBrains Mono" font-weight="bold">PB 1:47.892</text>
+
+                <!-- X-Axis Labels (Laps) -->
+                <text x="40" y="142" fill="#5A6270" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Lap 1</text>
+                <text x="160" y="142" fill="#5A6270" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Lap 8</text>
+                <text x="280" y="142" fill="#FF424A" font-size="9" text-anchor="middle" font-family="JetBrains Mono">L16 (Box)</text>
+                <text x="415" y="142" fill="#A855F7" font-size="9" text-anchor="middle" font-family="JetBrains Mono">L24 (PB)</text>
+                <text x="485" y="142" fill="#5A6270" font-size="9" text-anchor="middle" font-family="JetBrains Mono">L28</text>
+              </svg>
             </div>
 
-          </div>
-
-          <!-- Stint Comparison Historical Table -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>Sampel Telemetri Stint 1 vs Stint 2 (Konteks Pit Stop Lap 15 - 17):</span>
-              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Telemetry Logged by Core</span>
-            </div>
-            <div class="overflow-x-auto rounded-[6px] border border-[#242933]">
-              <table class="w-full text-left text-xs font-mono-telemetry">
-                <thead class="bg-[#1C2029] text-[#949BA8] border-b border-[#242933]">
-                  <tr>
-                    <th class="py-2.5 px-3">LAP</th>
-                    <th class="py-2.5 px-3">SECTOR 1</th>
-                    <th class="py-2.5 px-3">SECTOR 2</th>
-                    <th class="py-2.5 px-3">SECTOR 3</th>
-                    <th class="py-2.5 px-3">LAP TIME</th>
-                    <th class="py-2.5 px-3">TYRE WEAR (AVG)</th>
-                    <th class="py-2.5 px-3">FUEL REMAINING</th>
-                    <th class="py-2.5 px-3">CATATAN STRATEGI</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-[#242933] bg-[#0B0D10] text-[#F4F6F9]">
-                  <tr class="hover:bg-[#1C2029]/50 transition">
-                    <td class="py-2 px-3 text-[#00D8FF]">Lap 15</td>
-                    <td class="py-2 px-3 text-[#949BA8]">27.590s</td>
-                    <td class="py-2 px-3 text-[#949BA8]">36.320s</td>
-                    <td class="py-2 px-3 text-[#949BA8]">44.410s</td>
-                    <td class="py-2 px-3 font-semibold text-[#F4F6F9]">1:48.320</td>
-                    <td class="py-2 px-3 text-[#FFB300]">88% Grip</td>
-                    <td class="py-2 px-3 text-[#FF1E27]">4.8 Liters</td>
-                    <td class="py-2 px-3 text-[#949BA8]">Pit Window Dibuka • Sisa Bensin Kritis</td>
-                  </tr>
-                  <tr class="bg-[#FF1E27]/10 hover:bg-[#FF1E27]/15 transition border-l-2 border-[#FF1E27]">
-                    <td class="py-2 px-3 font-bold text-[#FF424A]">Lap 16</td>
-                    <td class="py-2 px-3 text-[#FF424A]">27.650s</td>
-                    <td class="py-2 px-3 text-[#FF424A]">36.410s</td>
-                    <td class="py-2 px-3 text-[#FF424A]">1:14.360</td>
-                    <td class="py-2 px-3 font-bold text-[#FF424A]">2:18.420</td>
-                    <td class="py-2 px-3 text-[#00E676]">100% (Fresh)</td>
-                    <td class="py-2 px-3 text-[#00E676]">+45.0 L Refuel</td>
-                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#FF1E27]/20 text-[#FF424A] text-[10px] font-bold">BOX BOX (PIT SERVICE)</span></td>
-                  </tr>
-                  <tr class="hover:bg-[#1C2029]/50 transition">
-                    <td class="py-2 px-3 text-[#00D8FF]">Lap 17</td>
-                    <td class="py-2 px-3 text-[#949BA8]">48.120s</td>
-                    <td class="py-2 px-3 text-[#949BA8]">36.450s</td>
-                    <td class="py-2 px-3 text-[#949BA8]">44.380s</td>
-                    <td class="py-2 px-3 font-semibold text-[#F4F6F9]">2:08.950</td>
-                    <td class="py-2 px-3 text-[#00E676]">99% Grip</td>
-                    <td class="py-2 px-3 text-[#00E676]">46.4 Liters</td>
-                    <td class="py-2 px-3 text-[#00D8FF]">Out-Lap Bersih • Posisi Keluar P2</td>
-                  </tr>
-                  <tr class="hover:bg-[#1C2029]/50 transition">
-                    <td class="py-2 px-3 text-[#00D8FF]">Lap 18</td>
-                    <td class="py-2 px-3 text-[#949BA8]">27.460s</td>
-                    <td class="py-2 px-3 text-[#949BA8]">36.210s</td>
-                    <td class="py-2 px-3 text-[#949BA8]">44.310s</td>
-                    <td class="py-2 px-3 font-semibold text-[#F4F6F9]">1:47.980</td>
-                    <td class="py-2 px-3 text-[#00E676]">98% Grip</td>
-                    <td class="py-2 px-3 text-[#00E676]">43.1 Liters</td>
-                    <td class="py-2 px-3 text-[#00E676]">Ban Dingin Mencapai Target 27.0 PSI</td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- Footer Note -->
+            <div class="flex items-center justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-2 mt-2 font-mono-telemetry">
+              <span>Best Stint 2: <strong class="text-[#00E676]">1:47.892</strong></span>
+              <span>Avg Clean Pace: <strong class="text-[#F4F6F9]">1:48.100</strong></span>
+              <span>Konsistensi: <strong class="text-[#00D8FF]">±0.184s</strong></span>
             </div>
           </div>
+
+          <!-- GRAFIK 2: TYRE WEAR & DEGRADATION CURVE -->
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2 mb-3">
+              <div>
+                <span class="text-[12px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">KURVA DEGRADASI KEHAUSAN BAN</span>
+                <span class="text-[10px] text-[#949BA8] block">Penurunan Grip 4 Roda vs Batas Kritis Cliff</span>
+              </div>
+              <div class="flex items-center gap-2.5 text-[10px] font-mono-telemetry">
+                <span class="flex items-center gap-1 text-[#00D8FF]"><span class="w-1.5 h-1.5 rounded-full bg-[#00D8FF]"></span> FL 94%</span>
+                <span class="flex items-center gap-1 text-[#38BDF8]"><span class="w-1.5 h-1.5 rounded-full bg-[#38BDF8]"></span> FR 91%</span>
+                <span class="flex items-center gap-1 text-[#00E676]"><span class="w-1.5 h-1.5 rounded-full bg-[#00E676]"></span> RL 95%</span>
+                <span class="flex items-center gap-1 text-[#34D399]"><span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span> RR 92%</span>
+              </div>
+            </div>
+
+            <!-- SVG Line Chart: Tyre Degradation -->
+            <div class="w-full h-40">
+              <svg viewBox="0 0 500 150" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                <!-- Grid Horizontal Lines -->
+                <line x1="30" y1="20" x2="490" y2="20" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+                <line x1="30" y1="55" x2="490" y2="55" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+                <line x1="30" y1="90" x2="490" y2="90" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+                <line x1="30" y1="125" x2="490" y2="125" stroke="#242933" stroke-width="1"></line>
+
+                <!-- Y-Axis Labels -->
+                <text x="25" y="23" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">100%</text>
+                <text x="25" y="58" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">90%</text>
+                <text x="25" y="93" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">80%</text>
+                <text x="25" y="128" fill="#FF424A" font-size="9" text-anchor="end" font-family="JetBrains Mono">70% Cliff</text>
+
+                <!-- Critical Cliff Line (Red Dashed: 70% at y=125) -->
+                <line x1="30" y1="125" x2="490" y2="125" stroke="#FF1E27" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.6"></line>
+
+                <!-- Stint 1 Curves (Laps 1-15: 100% down to ~88%) -->
+                <path d="M 40 20 Q 150 40, 270 65" fill="none" stroke="#00D8FF" stroke-width="1.5" opacity="0.4"></path>
+                <path d="M 40 20 Q 150 45, 270 72" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.4"></path>
+                <path d="M 40 20 Q 150 35, 270 60" fill="none" stroke="#00E676" stroke-width="1.5" opacity="0.4"></path>
+                <path d="M 40 20 Q 150 42, 270 68" fill="none" stroke="#34D399" stroke-width="1.5" opacity="0.4"></path>
+
+                <!-- Pit Stop Fresh Tyres Reset (Lap 16 at x=280) -->
+                <line x1="280" y1="15" x2="280" y2="140" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></line>
+
+                <!-- Stint 2 Curves (Laps 17-28: Fresh 100% down to Current Grip) -->
+                <!-- RL: 100% -> 95% (y=38) -->
+                <path d="M 290 20 L 490 38" fill="none" stroke="#00E676" stroke-width="2.5"></path>
+                <circle cx="490" cy="38" r="3.5" fill="#00E676"></circle>
+
+                <!-- FL: 100% -> 94% (y=42) -->
+                <path d="M 290 20 L 490 42" fill="none" stroke="#00D8FF" stroke-width="2.5"></path>
+                <circle cx="490" cy="42" r="3.5" fill="#00D8FF"></circle>
+
+                <!-- RR: 100% -> 92% (y=48) -->
+                <path d="M 290 20 L 490 48" fill="none" stroke="#34D399" stroke-width="2.5"></path>
+                <circle cx="490" cy="48" r="3.5" fill="#34D399"></circle>
+
+                <!-- FR: 100% -> 91% (y=52) -->
+                <path d="M 290 20 L 490 52" fill="none" stroke="#38BDF8" stroke-width="2.5"></path>
+                <circle cx="490" cy="52" r="3.5" fill="#38BDF8"></circle>
+
+                <!-- X-Axis Labels -->
+                <text x="40" y="142" fill="#5A6270" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Lap 1</text>
+                <text x="160" y="142" fill="#5A6270" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Lap 8</text>
+                <text x="280" y="142" fill="#00E676" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Fresh Tyres</text>
+                <text x="390" y="142" fill="#5A6270" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Lap 22</text>
+                <text x="485" y="142" fill="#00D8FF" font-size="9" text-anchor="middle" font-family="JetBrains Mono">Saat Ini (L28)</text>
+              </svg>
+            </div>
+
+            <!-- Footer Note -->
+            <div class="flex items-center justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-2 mt-2 font-mono-telemetry">
+              <span>Laju Aus: <strong class="text-[#00E676]">+0.04s/Lap</strong></span>
+              <span>Beban Terberat: <strong class="text-[#38BDF8]">FR (Monza CW)</strong></span>
+              <span>Jarak ke Cliff: <strong class="text-[#00E676]">+21% Margin</strong></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ROW 3: SECTOR BREAKDOWN & G-FORCE ENVELOPE -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          
+          <!-- SECTOR BREAKDOWN -->
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface space-y-3">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2">
+              <span class="text-[12px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">BENCHMARK SEKTOR &amp; THEORETICAL BEST</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#00E676]/15 text-[#00E676] font-mono-telemetry font-bold">POTENSI -0.168s</span>
+            </div>
+
+            <!-- S1 Bar -->
+            <div class="space-y-1 text-xs font-mono-telemetry">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>S1 (Prima Variante + Curva Grande)</span>
+                <span><strong class="text-[#F4F6F9]">27.420s</strong> <span class="text-[#00E676]">(Δ -0.090s)</span></span>
+              </div>
+              <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden p-0.5 border border-[#242933]">
+                <div class="bg-gradient-to-r from-[#00D8FF] to-[#00E676] h-full rounded-full" style="width: 95%"></div>
+              </div>
+            </div>
+
+            <!-- S2 Bar -->
+            <div class="space-y-1 text-xs font-mono-telemetry">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>S2 (Variante della Roggia + Lesmo 1 &amp; 2)</span>
+                <span><strong class="text-[#F4F6F9]">36.180s</strong> <span class="text-[#00E676]">(Δ -0.060s)</span></span>
+              </div>
+              <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden p-0.5 border border-[#242933]">
+                <div class="bg-gradient-to-r from-[#00D8FF] to-[#00E676] h-full rounded-full" style="width: 92%"></div>
+              </div>
+            </div>
+
+            <!-- S3 Bar -->
+            <div class="space-y-1 text-xs font-mono-telemetry">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>S3 (Variante Ascari + Curva Parabolica)</span>
+                <span><strong class="text-[#F4F6F9]">44.292s</strong> <span class="text-[#00E676]">(Δ -0.018s)</span></span>
+              </div>
+              <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden p-0.5 border border-[#242933]">
+                <div class="bg-gradient-to-r from-[#00D8FF] to-[#00E676] h-full rounded-full" style="width: 98%"></div>
+              </div>
+            </div>
+
+            <!-- Sector Summary -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#242933] text-center font-mono-telemetry">
+              <div class="p-2 bg-[#1C2029] rounded-[6px]">
+                <span class="text-[9px] uppercase text-[#949BA8] block">Theoretical</span>
+                <span class="text-sm font-bold text-[#00E676]">1:47.892</span>
+              </div>
+              <div class="p-2 bg-[#1C2029] rounded-[6px]">
+                <span class="text-[9px] uppercase text-[#949BA8] block">Actual Best</span>
+                <span class="text-sm font-bold text-[#F4F6F9]">1:48.060</span>
+              </div>
+              <div class="p-2 bg-[#1C2029] rounded-[6px]">
+                <span class="text-[9px] uppercase text-[#949BA8] block">Selisih Potensi</span>
+                <span class="text-sm font-bold text-[#00D8FF]">-0.168s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- G-FORCE TRACTION CIRCLE -->
+          <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface flex flex-col justify-between">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2 mb-2">
+              <span class="text-[12px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">DIAGRAM G-FORCE &amp; TRAKSI DINAMIS</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#00E676]/15 text-[#00E676] font-mono-telemetry font-bold">STABIL</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-4">
+              <!-- SVG G-G Diagram -->
+              <div class="w-36 h-36 shrink-0 relative flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                  <!-- Concentric Circles (1G, 2G, 3G) -->
+                  <circle cx="80" cy="80" r="22" fill="none" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></circle>
+                  <circle cx="80" cy="80" r="44" fill="none" stroke="#242933" stroke-width="1" stroke-dasharray="2,2"></circle>
+                  <circle cx="80" cy="80" r="66" fill="none" stroke="#242933" stroke-width="1"></circle>
+
+                  <!-- Cross Axes -->
+                  <line x1="80" y1="10" x2="80" y2="150" stroke="#242933" stroke-width="1"></line>
+                  <line x1="10" y1="80" x2="150" y2="80" stroke="#242933" stroke-width="1"></line>
+
+                  <!-- Axis Labels -->
+                  <text x="80" y="8" fill="#5A6270" font-size="7" text-anchor="middle" font-family="JetBrains Mono">+ACCEL</text>
+                  <text x="80" y="158" fill="#FF424A" font-size="7" text-anchor="middle" font-family="JetBrains Mono">-BRAKE</text>
+                  <text x="5" y="82" fill="#5A6270" font-size="7" text-anchor="start" font-family="JetBrains Mono">L</text>
+                  <text x="155" y="82" fill="#5A6270" font-size="7" text-anchor="end" font-family="JetBrains Mono">R</text>
+
+                  <!-- Scatter Dots Envelope (Friction Circle Data Points) -->
+                  <circle cx="80" cy="40" r="2" fill="#00D8FF" opacity="0.6"></circle>
+                  <circle cx="75" cy="50" r="2" fill="#00D8FF" opacity="0.5"></circle>
+                  <circle cx="88" cy="48" r="2" fill="#00D8FF" opacity="0.5"></circle>
+                  <circle cx="50" cy="82" r="2" fill="#00E676" opacity="0.7"></circle>
+                  <circle cx="42" cy="80" r="2.5" fill="#00E676" opacity="0.8"></circle>
+                  <circle cx="115" cy="78" r="2" fill="#00E676" opacity="0.7"></circle>
+                  <circle cx="128" cy="80" r="2.5" fill="#00D8FF" opacity="0.9"></circle>
+                  <circle cx="132" cy="82" r="3" fill="#00D8FF"></circle>
+                  <!-- Trail Cornering + Braking -->
+                  <circle cx="60" cy="115" r="2" fill="#FFB300" opacity="0.6"></circle>
+                  <circle cx="105" cy="118" r="2.5" fill="#FFB300" opacity="0.6"></circle>
+                  <circle cx="80" cy="135" r="2.5" fill="#FF1E27" opacity="0.8"></circle>
+                  <circle cx="80" cy="148" r="3.5" fill="#FF1E27"></circle>
+
+                  <!-- Peak Callout Rings -->
+                  <circle cx="132" cy="82" r="5" fill="none" stroke="#00D8FF" stroke-width="1"></circle>
+                  <circle cx="80" cy="148" r="5" fill="none" stroke="#FF1E27" stroke-width="1"></circle>
+                </svg>
+              </div>
+
+              <!-- G-Force Key Metrics List -->
+              <div class="flex-1 space-y-2 text-xs font-mono-telemetry">
+                <div class="flex justify-between p-1.5 bg-[#1C2029] rounded-[6px]">
+                  <span class="text-[#949BA8]">Peak Braking:</span>
+                  <span class="font-bold text-[#FF1E27]">-3.80 G (T1)</span>
+                </div>
+                <div class="flex justify-between p-1.5 bg-[#1C2029] rounded-[6px]">
+                  <span class="text-[#949BA8]">Peak Lateral:</span>
+                  <span class="font-bold text-[#00D8FF]">2.45 G (Parabolica)</span>
+                </div>
+                <div class="flex justify-between p-1.5 bg-[#1C2029] rounded-[6px]">
+                  <span class="text-[#949BA8]">Safety Guard:</span>
+                  <span class="font-bold text-[#00E676]">14 Apex Silenced</span>
+                </div>
+                <div class="flex justify-between p-1.5 bg-[#1C2029] rounded-[6px]">
+                  <span class="text-[#949BA8]">Beban Belok:</span>
+                  <span class="font-bold text-[#F4F6F9]">52% R / 48% L</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[10px] text-[#5A6270] border-t border-[#242933] pt-1.5 mt-2 font-mono-telemetry">
+              Traksi stabil, beban rem dan lateral berada dalam toleransi grip optimal ban GT3.
+            </div>
+          </div>
+
         </div>
 
       </div>
@@ -1190,7 +1185,7 @@
       },
       3: {
         title: 'Analysis',
-        subtitle: 'Analisis performa balapan sedang berlangsung dan riwayat historis'
+        subtitle: 'Grafik telemetri, tren lap pace, degradasi ban, dan analisis traksi'
       },
       4: {
         title: 'Setting',
