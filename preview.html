@@ -61,68 +61,41 @@
         </div>
       </div>
 
-      <!-- Navigation Menu Links (Vertical Sidebar) -->
-      <nav class="space-y-1.5">
-        <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-3 mb-2">TELEMETRY & VIEWS</div>
-        
+      <!-- Navigation Menu Links (Vertical Sidebar - Clean Minimalist) -->
+      <nav class="space-y-1.5 pt-2">
         <!-- Tab 1 -->
-        <button onclick="switchTab(1)" id="side-tab-1" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition bg-blue-600 text-white shadow-md shadow-blue-600/30">
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-          <span class="flex-1 text-left">[1] Live Dashboard</span>
-          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-glow"></span>
+        <button onclick="switchTab(1)" id="side-tab-1" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/30 tracking-wide">
+          Live Dashboard
         </button>
 
         <!-- Tab 2 -->
-        <button onclick="switchTab(2)" id="side-tab-2" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33]">
-          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-          <span class="flex-1 text-left">[2] Comms History</span>
-          <span class="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded font-mono">0ms AI</span>
+        <button onclick="switchTab(2)" id="side-tab-2" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+          Comms History
         </button>
 
         <!-- Tab 3 -->
-        <button onclick="switchTab(3)" id="side-tab-3" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33]">
-          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-          <span class="flex-1 text-left">[3] Pit Strategy</span>
+        <button onclick="switchTab(3)" id="side-tab-3" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+          Pit Strategy
         </button>
 
         <!-- Tab 4 -->
-        <button onclick="switchTab(4)" id="side-tab-4" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33]">
-          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-          <span class="flex-1 text-left">[4] Hardware & Audio</span>
+        <button onclick="switchTab(4)" id="side-tab-4" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+          Hardware & Audio
         </button>
 
         <!-- Tab 5 -->
-        <button onclick="switchTab(5)" id="side-tab-5" class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33]">
-          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-          <span class="flex-1 text-left">[5] Settings</span>
+        <button onclick="switchTab(5)" id="side-tab-5" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+          Settings
         </button>
       </nav>
     </div>
 
-    <!-- Bottom Sidebar: Radio Status & Quick Driver PTT -->
-    <div class="p-4 bg-[#0a0f1c] border-t border-[#1e273d] space-y-3">
-      
-      <!-- Radio Status Pill -->
-      <div class="p-3 rounded-xl bg-[#121829] border border-[#1e273d]">
-        <div class="flex items-center justify-between text-[11px] mb-1">
-          <span class="text-gray-400 font-medium">Radio Channel:</span>
-          <span class="text-emerald-400 font-bold font-mono" id="sidebar-radio-status">IDLE</span>
-        </div>
-        <div class="flex items-center justify-between text-[11px]">
-          <span class="text-gray-400 font-medium">Game Ducking:</span>
-          <span class="text-blue-400 font-bold font-mono">acc.exe (35%)</span>
-        </div>
-      </div>
-
-      <!-- Quick Push-To-Talk Button -->
-      <button onclick="triggerQuickPtt()" id="btn-quick-ptt" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-blue-600/30">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
-        <span id="ptt-btn-label">Push to Talk (Space)</span>
+    <!-- Bottom Sidebar: Engine Session Toggle (START / STOP) -->
+    <div class="p-4 bg-[#0a0f1c] border-t border-[#1e273d]">
+      <button onclick="toggleEngineStart()" id="btn-engine-toggle" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm tracking-widest uppercase transition active:scale-95 shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2.5">
+        <span id="engine-btn-indicator" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+        <span id="engine-btn-label">START</span>
       </button>
-
-      <div class="text-[10px] text-gray-500 text-center">
-        Shared Memory: <span class="text-emerald-400 font-mono">Local\acpmf_*</span>
-      </div>
     </div>
   </aside>
 
@@ -705,16 +678,13 @@
       for (let i = 1; i <= 5; i++) {
         const viewEl = document.getElementById('view-content-' + i);
         const tabEl = document.getElementById('side-tab-' + i);
+        if (!viewEl || !tabEl) continue;
         if (i === tabNum) {
           viewEl.classList.remove('hidden');
-          tabEl.className = 'sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition bg-blue-600 text-white shadow-md shadow-blue-600/30';
-          const icon = tabEl.querySelector('svg');
-          if (icon) icon.className = 'w-4 h-4 text-white';
+          tabEl.className = 'sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/30 tracking-wide';
         } else {
           viewEl.classList.add('hidden');
-          tabEl.className = 'sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33]';
-          const icon = tabEl.querySelector('svg');
-          if (icon) icon.className = 'w-4 h-4 text-gray-400';
+          tabEl.className = 'sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide';
         }
       }
     }
@@ -957,38 +927,82 @@
       }
     }
 
+    // ============================================================================
+    // RACE ENGINEER SESSION ENGINE (START / STOP TOGGLE)
+    // ============================================================================
+    let isEngineRunning = false;
+
+    function toggleEngineStart() {
+      initAudioContext();
+      isEngineRunning = !isEngineRunning;
+      const btn = document.getElementById('btn-engine-toggle');
+      const label = document.getElementById('engine-btn-label');
+      const dot = document.getElementById('engine-btn-indicator');
+
+      if (isEngineRunning) {
+        // Started state
+        if (btn) btn.className = 'w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white font-black text-sm tracking-widest uppercase transition active:scale-95 shadow-xl shadow-rose-600/30 flex items-center justify-center gap-2.5 animate-pulse';
+        if (label) label.innerText = 'STOP';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-white';
+
+        // Voice feedback: Race Engineer online
+        const clip = (VOICE_METADATA[currentSelectedVoice] || {}).sampleKey || 'ryan_sample';
+        speakEngineerAudio("Radio check. Race engineer is online, telemetry synced, standing by.", clip);
+      } else {
+        // Stopped state
+        if (btn) btn.className = 'w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm tracking-widest uppercase transition active:scale-95 shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2.5';
+        if (label) label.innerText = 'START';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-white';
+
+        // Session stopped radio squelch
+        playRadioSquelch(true);
+        setTimeout(() => {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          playRadioSquelch(false);
+        }, 200);
+      }
+    }
+
     function triggerQuickPtt() {
       const btn = document.getElementById('btn-quick-ptt');
       const label = document.getElementById('ptt-btn-label');
       const status = document.getElementById('sidebar-radio-status');
       
       initAudioContext();
-      btn.className = 'w-full py-2.5 px-3 rounded-xl bg-red-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-red-600/30';
-      label.innerText = 'LISTENING... (Mic Active)';
-      status.innerText = 'LISTENING';
-      status.className = 'text-yellow-400 font-bold font-mono';
+      if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-red-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-red-600/30';
+      if (label) label.innerText = 'LISTENING... (Mic Active)';
+      if (status) {
+        status.innerText = 'LISTENING';
+        status.className = 'text-yellow-400 font-bold font-mono';
+      }
 
       setTimeout(() => {
-        btn.className = 'w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-purple-600/30';
-        label.innerText = 'THINKING...';
-        status.innerText = 'THINKING';
-        status.className = 'text-purple-400 font-bold font-mono';
+        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-purple-600/30';
+        if (label) label.innerText = 'THINKING...';
+        if (status) {
+          status.innerText = 'THINKING';
+          status.className = 'text-purple-400 font-bold font-mono';
+        }
 
         setTimeout(() => {
-          btn.className = 'w-full py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-emerald-600/30';
-          label.innerText = 'ENGINEER SPEAKING...';
-          status.innerText = 'SPEAKING';
-          status.className = 'text-cyan-400 font-bold font-mono';
+          if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-emerald-600/30';
+          if (label) label.innerText = 'ENGINEER SPEAKING...';
+          if (status) {
+            status.innerText = 'SPEAKING';
+            status.className = 'text-cyan-400 font-bold font-mono';
+          }
 
           // Race engineer speaks in English
           const clip = (VOICE_METADATA[currentSelectedVoice] || {}).sampleKey || 'ryan_sample';
           speakEngineerAudio("Radio check, car telemetry is nominal. Tyres and fuel are in the window, keep pushing.", clip);
 
           setTimeout(() => {
-            btn.className = 'w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-blue-600/30';
-            label.innerText = 'Push to Talk (Space)';
-            status.innerText = 'IDLE';
-            status.className = 'text-emerald-400 font-bold font-mono';
+            if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-blue-600/30';
+            if (label) label.innerText = 'Push to Talk (Space)';
+            if (status) {
+              status.innerText = 'IDLE';
+              status.className = 'text-emerald-400 font-bold font-mono';
+            }
           }, 2500);
         }, 500);
       }, 1000);
