@@ -153,31 +153,26 @@
         </div>
       </div>
 
-      <!-- Navigation Menu Links (Vertical Sidebar - Strict Design System) -->
+      <!-- Navigation Menu Links (Vertical Sidebar - Strict Design System: 4 Menus) -->
       <nav class="space-y-1.5 pt-2">
-        <!-- Tab 1 -->
+        <!-- Tab 1: Dashboard -->
         <button onclick="switchTab(1)" id="side-tab-1" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-semibold transition bg-[#1C2029] border border-[#00D8FF] text-[#00D8FF] tracking-wide shadow-sm shadow-[#00D8FF]/15">
-          Live Dashboard
+          Dashboard
         </button>
 
-        <!-- Tab 2 -->
+        <!-- Tab 2: Race -->
         <button onclick="switchTab(2)" id="side-tab-2" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
-          Comms History
+          Race
         </button>
 
-        <!-- Tab 3 -->
+        <!-- Tab 3: Analysis -->
         <button onclick="switchTab(3)" id="side-tab-3" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
-          Pit Strategy
+          Analysis
         </button>
 
-        <!-- Tab 4 -->
+        <!-- Tab 4: Setting -->
         <button onclick="switchTab(4)" id="side-tab-4" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
-          Hardware & Audio
-        </button>
-
-        <!-- Tab 5 -->
-        <button onclick="switchTab(5)" id="side-tab-5" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
-          Settings
+          Setting
         </button>
       </nav>
     </div>
@@ -258,9 +253,332 @@
     <div class="flex-1 overflow-y-auto p-6 space-y-6">
 
       <!-- ============================================================================== -->
-      <!-- VIEW 1: LIVE DASHBOARD -->
+      <!-- VIEW 1: DASHBOARD (RIG STATUS & LAST SESSION HISTORY) -->
       <!-- ============================================================================== -->
       <div id="view-content-1" class="view-panel space-y-6">
+        
+        <!-- Dashboard Header & Top Status Banner -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-wrap items-center justify-between gap-4 carbon-surface">
+          <div>
+            <h2 class="text-[18px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">SYSTEM DASHBOARD &amp; RIG STATUS</h2>
+            <p class="text-[12px] text-[#949BA8] mt-0.5">Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap terakhir</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#00E676] pulse-glow"></span>
+              ALL SYSTEMS ONLINE
+            </span>
+            <span class="px-3 py-1 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">
+              400Hz SHM ACTIVE
+            </span>
+          </div>
+        </div>
+
+        <!-- 6 Main Status Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          
+          <!-- Card 1: Status Game -->
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">STATUS GAME</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">CONNECTED</span>
+            </div>
+            <div>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Assetto Corsa Competizione</div>
+              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">Local\acpmf_physics (400 Hz)</div>
+            </div>
+            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Sirkuit Aktif:</span>
+                <span class="text-[#F4F6F9] font-medium">Autodromo Nazionale Monza</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Mobil Balap:</span>
+                <span class="text-[#F4F6F9] font-medium">Ferrari 296 GT3 (#27)</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Shared Memory:</span>
+                <span class="text-[#00E676] font-mono-telemetry font-semibold">Live Synced (0 Dropped)</span>
+              </div>
+            </div>
+            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
+          </div>
+
+          <!-- Card 2: Microphone -->
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">MICROPHONE</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">STREAM ACTIVE</span>
+            </div>
+            <div>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">sounddevice.InputStream</div>
+              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">16,000 Hz • Float32 PCM</div>
+            </div>
+            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Perangkat Input:</span>
+                <span class="text-[#F4F6F9] font-medium">Default Communications Mic</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Pre-Roll Buffer:</span>
+                <span class="text-[#00E676] font-mono-telemetry font-semibold">300ms RAM Buffer</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Noise Filtering:</span>
+                <span class="text-[#F4F6F9] font-medium">180 - 7000 Hz Butterworth</span>
+              </div>
+            </div>
+            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
+          </div>
+
+          <!-- Card 3: Jenis Suara -->
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">JENIS SUARA</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold">EDGE-TTS</span>
+            </div>
+            <div>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Ryan (British Male)</div>
+              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">en-GB-RyanNeural</div>
+            </div>
+            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Karakteristik:</span>
+                <span class="text-[#F4F6F9] font-medium">Tenang, Lugas &amp; Berwibawa</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Inspirasi F1:</span>
+                <span class="text-[#FFB300] font-semibold">Peter "Bono" Bonnington</span>
+              </div>
+              <div class="pt-1">
+                <button onclick="playCurrentVoiceSample()" class="w-full py-1.5 px-3 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] border border-[#00D8FF] text-[#00D8FF] text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+                  <span>🔊</span>
+                  <span>Dengar Suara AI</span>
+                </button>
+              </div>
+            </div>
+            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
+          </div>
+
+          <!-- Card 4: Radio Button -->
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">RADIO BUTTON (PTT)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">BOUND</span>
+            </div>
+            <div>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Wheel Button Index 2</div>
+              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">DirectInput Device [0]</div>
+            </div>
+            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Hardware Wheel:</span>
+                <span class="text-[#F4F6F9] font-medium">Moza Racing R9 / Fanatec DD</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Mode Trigger:</span>
+                <span class="text-[#F4F6F9] font-medium">Single Button Hold</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Keyboard Fallback:</span>
+                <span class="text-[#FFB300] font-mono-telemetry font-semibold">[Spacebar] Siaga</span>
+              </div>
+            </div>
+            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
+          </div>
+
+          <!-- Card 5: Jenis AI -->
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">JENIS AI</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold">DUAL HYBRID</span>
+            </div>
+            <div>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Groq Llama 3.3 + Fast-Path</div>
+              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">70B Versatile &amp; Local Regex</div>
+            </div>
+            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Fast-Path Telemetri:</span>
+                <span class="text-[#00E676] font-mono-telemetry font-semibold">0ms Local Evaluation</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Reasoning Strategi:</span>
+                <span class="text-[#F4F6F9] font-medium">Llama 3.3 70B (&lt;500ms TTFT)</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Bahasa Dukungan:</span>
+                <span class="text-[#F4F6F9] font-medium">Bilingual (English &amp; Indonesia)</span>
+              </div>
+            </div>
+            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
+          </div>
+
+          <!-- Card 6: Nama Race Engineer -->
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-3 carbon-surface relative overflow-hidden group">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">NAMA RACE ENGINEER</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">PIT WALL</span>
+            </div>
+            <div>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">Peter "Bono" Bonnington</div>
+              <div class="text-[12px] text-[#00D8FF] font-medium mt-0.5 font-mono-telemetry">Lead Race Engineer / Strategist</div>
+            </div>
+            <div class="space-y-1.5 text-[12px] pt-1 border-t border-[#242933]/60">
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Panggilan Radio:</span>
+                <span class="text-[#F4F6F9] font-medium">Bono / Pit Wall Lead</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Durasi Komunikasi:</span>
+                <span class="text-[#00E676] font-mono-telemetry font-semibold">Ultra-Ringkas (&lt;2 Detik)</span>
+              </div>
+              <div class="flex justify-between text-[#949BA8]">
+                <span>Proactive Radio:</span>
+                <span class="text-[#00E676] font-medium">Protected by Safety Guard</span>
+              </div>
+            </div>
+            <div class="absolute -right-3 -bottom-3 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
+          </div>
+
+        </div>
+
+        <!-- History Last Session (Ringkasan Sesi Terakhir) -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-[16px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">HISTORY LAST SESSION (RINGKASAN SESI TERAKHIR)</h3>
+                <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-[#FFB300]/15 text-[#FFB300] border border-[#FFB300]/30 font-mono-telemetry">FINISH P2</span>
+              </div>
+              <p class="text-[12px] text-[#949BA8] mt-0.5">Sesi Balap 60 Menit • Autodromo Nazionale Monza • Ferrari 296 GT3 • Selesai 28 Laps</p>
+            </div>
+            <span class="text-[11px] text-[#5A6270] font-mono-telemetry">Selesai 25 menit yang lalu</span>
+          </div>
+
+          <!-- Key Metrics Tiles (6 Tiles) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Best Lap Time</span>
+              <div class="text-[18px] font-bold text-[#00E676] font-mono-telemetry mt-1">1:47.892</div>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Lap 24 (PB)</span>
+            </div>
+            <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Avg Lap Pace</span>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1">1:48.450</div>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Δ +0.558s deviasi</span>
+            </div>
+            <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Total Laps</span>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1">28 Laps</div>
+              <span class="text-[10px] text-[#00E676] font-mono-telemetry">100% Selesai</span>
+            </div>
+            <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Total Bensin</span>
+              <div class="text-[18px] font-bold text-[#FFB300] font-mono-telemetry mt-1">91.0 L</div>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Rata-rata 3.25 L/lap</span>
+            </div>
+            <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Pit Stop</span>
+              <div class="text-[18px] font-bold text-[#00D8FF] font-mono-telemetry mt-1">1 Stop</div>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Lap 16 (+45.0 L)</span>
+            </div>
+            <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Top Speed</span>
+              <div class="text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1">284 km/h</div>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Prima Variante</span>
+            </div>
+          </div>
+
+          <!-- Recent Laps Table (Last 5 Laps) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              <span>Rincian 5 Lap Terakhir Sesi (Stint 2 Finale):</span>
+              <span class="text-[10px] text-[#00E676] font-mono-telemetry">Selesai Posisi 2 (Podium)</span>
+            </div>
+            <div class="overflow-x-auto rounded-[6px] border border-[#242933]">
+              <table class="w-full text-left text-xs font-mono-telemetry">
+                <thead class="bg-[#1C2029] text-[#949BA8] border-b border-[#242933]">
+                  <tr>
+                    <th class="py-2.5 px-3">LAP</th>
+                    <th class="py-2.5 px-3">SECTOR 1</th>
+                    <th class="py-2.5 px-3">SECTOR 2</th>
+                    <th class="py-2.5 px-3">SECTOR 3</th>
+                    <th class="py-2.5 px-3">LAP TIME</th>
+                    <th class="py-2.5 px-3">DELTA</th>
+                    <th class="py-2.5 px-3">TYRES (FL/FR/RL/RR)</th>
+                    <th class="py-2.5 px-3">FUEL</th>
+                    <th class="py-2.5 px-3">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#242933] bg-[#0B0D10] text-[#F4F6F9]">
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2.5 px-3 font-bold text-[#00D8FF]">Lap 28</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">27.520s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">36.210s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">44.380s</td>
+                    <td class="py-2.5 px-3 font-semibold text-[#F4F6F9]">1:48.110</td>
+                    <td class="py-2.5 px-3 text-[#FFB300]">+0.218s</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">27.1 / 27.0 / 26.9 / 27.2</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">38.4 L</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] text-[10px] font-bold">FINISH P2</span></td>
+                  </tr>
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2.5 px-3 font-bold text-[#00D8FF]">Lap 27</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">27.480s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">36.190s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">44.310s</td>
+                    <td class="py-2.5 px-3 font-semibold text-[#F4F6F9]">1:47.980</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">+0.088s</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">27.1 / 27.0 / 26.9 / 27.2</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">41.6 L</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] text-[10px] font-bold">CLEAN PACE</span></td>
+                  </tr>
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2.5 px-3 font-bold text-[#00D8FF]">Lap 26</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">27.610s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">36.350s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">44.450s</td>
+                    <td class="py-2.5 px-3 font-semibold text-[#F4F6F9]">1:48.410</td>
+                    <td class="py-2.5 px-3 text-[#FFB300]">+0.518s</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">27.0 / 27.0 / 26.8 / 27.1</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">44.9 L</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#FFB300]/10 text-[#FFB300] text-[10px] font-bold">TRAFFIC T1</span></td>
+                  </tr>
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2.5 px-3 font-bold text-[#00D8FF]">Lap 25</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">27.500s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">36.220s</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">44.330s</td>
+                    <td class="py-2.5 px-3 font-semibold text-[#F4F6F9]">1:48.050</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">+0.158s</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">27.0 / 26.9 / 26.8 / 27.1</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">48.1 L</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] text-[10px] font-bold">CLEAN PACE</span></td>
+                  </tr>
+                  <tr class="bg-[#00E676]/10 hover:bg-[#00E676]/15 transition border-l-2 border-[#00E676]">
+                    <td class="py-2.5 px-3 font-bold text-[#00E676]">Lap 24</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">27.420s</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">36.180s</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">44.292s</td>
+                    <td class="py-2.5 px-3 font-bold text-[#00E676]">1:47.892</td>
+                    <td class="py-2.5 px-3 text-[#00E676] font-bold">PB (PURPLE)</td>
+                    <td class="py-2.5 px-3 text-[#00E676]">27.0 / 26.9 / 26.8 / 27.1</td>
+                    <td class="py-2.5 px-3 text-[#949BA8]">51.4 L</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#00E676]/25 text-[#00E676] text-[10px] font-extrabold">BEST LAP</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================================================== -->
+      <!-- VIEW 2: RACE (LIVE RACE TELEMETRY & RADIO TRANSCRIPT COMMS) -->
+      <!-- ============================================================================== -->
+      <div id="view-content-2" class="view-panel hidden space-y-6">
         
         <!-- Live Gauges Strip (Speed, Gear, RPM, Fuel) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -326,7 +644,7 @@
         <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">TYRE PRESSURES & BRAKE TEMPERATURE MATRIX</h2>
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">TYRE PRESSURES &amp; BRAKE TEMPERATURE MATRIX</h2>
               <p class="text-[12px] text-[#949BA8]">Target GT3 Dry Window: <span class="text-[#00E676] font-semibold font-mono-telemetry">26.8 - 27.2 PSI</span></p>
             </div>
             <div class="flex items-center gap-4 text-xs">
@@ -440,16 +758,11 @@
           </button>
         </div>
 
-      </div>
-
-      <!-- ============================================================================== -->
-      <!-- VIEW 2: COMMS HISTORY & INTERACTIVE RADIO TEST -->
-      <!-- ============================================================================== -->
-      <div id="view-content-2" class="view-panel hidden space-y-6">
+        <!-- PERCAKAPAN RADIO (LIVE RADIO COMMS & TRANSCRIPTS STREAM) -->
         <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">INTERACTIVE RADIO TRANSCRIPTS & HYBRID ROUTER</h2>
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">PERCAKAPAN RADIO PIT-WALL (LIVE RADIO COMMS)</h2>
               <p class="text-[12px] text-[#949BA8]">0ms Local Regex Evaluator + Groq Llama 3.3 70B Strategic Reasoning</p>
             </div>
             <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold tracking-[0.08em]">BILINGUAL EN / ID</span>
@@ -457,7 +770,7 @@
 
           <!-- Preset Driver Radio Prompts -->
           <div class="space-y-2">
-            <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Quick Radio Checks (Click to Test English Voice):</div>
+            <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Quick Radio Checks (Klik untuk Test Suara Neural):</div>
             <div class="flex flex-wrap gap-2">
               <button onclick="simulateQuery('Check tyre pressures and temps')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
                 "Tyres and pressures?"
@@ -498,81 +811,366 @@
             </div>
           </div>
         </div>
+
       </div>
 
       <!-- ============================================================================== -->
-      <!-- VIEW 3: PIT STRATEGY -->
+      <!-- VIEW 3: ANALYSIS (LIVE RACE ANALYSIS & HISTORICAL RACE ANALYSIS) -->
       <!-- ============================================================================== -->
       <div id="view-content-3" class="view-panel hidden space-y-6">
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">PIT STOP ESTIMATOR & FUEL MANAGEMENT</h2>
-          
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px]">
-              <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Konsumsi Bahan Bakar</div>
-              <div class="text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1">3.25 L/lap</div>
-              <p class="text-[11px] text-[#5A6270] mt-2">Dihitung otomatis rata-rata konsumsi 5 lap terakhir.</p>
+        
+        <!-- SECTION 1: ANALISIS TERHADAP RACE YANG SEDANG BERLANGSUNG -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-[16px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">ANALISIS RACE YANG SEDANG BERLANGSUNG (LIVE STINT ANALYSIS)</h2>
+                <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry">TELEMETRY LIVE</span>
+              </div>
+              <p class="text-[12px] text-[#949BA8] mt-0.5">Model telemetri langsung: degradasi ban, konsumsi bahan bakar, jendela pit stop, dan lateral G</p>
             </div>
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px]">
-              <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Jendela Pit Stop (Pit Window)</div>
-              <div class="text-3xl font-bold text-[#FFB300] font-mono-telemetry mt-1">OPENS IN 4 LAPS</div>
-              <p class="text-[11px] text-[#5A6270] mt-2">Jendela wajib pit stop dibuka dari Lap 15 sampai Lap 28.</p>
+            <span class="text-[11px] text-[#00D8FF] font-mono-telemetry">Real-time Stint Model: Lap 14 / 30</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Analysis 1: Tyre Degradation -->
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">THERMAL &amp; KEHAUSAN BAN (TYRE WEAR CURVE)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">HEALTHY 93%</span>
+              </div>
+              
+              <div class="space-y-2 text-xs font-mono-telemetry">
+                <div>
+                  <div class="flex justify-between text-[#F4F6F9] mb-1">
+                    <span>Front Left (FL)</span>
+                    <span class="text-[#00E676]">94% Grip • 86°C (Optimal)</span>
+                  </div>
+                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
+                    <div class="bg-[#00E676] h-full rounded-full" style="width: 94%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[#F4F6F9] mb-1">
+                    <span>Front Right (FR)</span>
+                    <span class="text-[#00E676]">91% Grip • 84°C (Mild Scrub)</span>
+                  </div>
+                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
+                    <div class="bg-[#00E676] h-full rounded-full" style="width: 91%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[#F4F6F9] mb-1">
+                    <span>Rear Left (RL)</span>
+                    <span class="text-[#00E676]">95% Grip • 89°C (Clean Traction)</span>
+                  </div>
+                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
+                    <div class="bg-[#00E676] h-full rounded-full" style="width: 95%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-[#F4F6F9] mb-1">
+                    <span>Rear Right (RR)</span>
+                    <span class="text-[#00E676]">92% Grip • 88°C (High Drive)</span>
+                  </div>
+                  <div class="w-full bg-[#0B0D10] h-2 rounded-full overflow-hidden">
+                    <div class="bg-[#00E676] h-full rounded-full" style="width: 92%"></div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-[11px] text-[#949BA8] border-t border-[#242933] pt-2">
+                Pace degradation rate: <span class="text-[#00E676] font-mono-telemetry font-bold">+0.042 detik/lap</span>. Ban masih sanggup menuntaskan minimal 12 lap lagi tanpa cliff.
+              </p>
             </div>
-            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px]">
-              <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Rekomendasi Refuel</div>
-              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1">+45.0 Liters</div>
-              <p class="text-[11px] text-[#5A6270] mt-2">Cukup untuk menyelesaikan sisa 14 lap ditambah 1 lap safety margin.</p>
+
+            <!-- Analysis 2: Fuel Consumption vs Target -->
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">KONSUMSI BAHAN BAKAR VS TARGET</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#FFB300]/20 text-[#FFB300] font-mono-telemetry font-bold">DELTA +0.05 L</span>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
+                  <span class="text-[10px] text-[#949BA8] uppercase">Burn Rate Aktual:</span>
+                  <div class="text-2xl font-bold text-[#FFB300] font-mono-telemetry mt-0.5">3.25 L/lap</div>
+                  <span class="text-[10px] text-[#5A6270]">Rata-rata 5 lap</span>
+                </div>
+                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
+                  <span class="text-[10px] text-[#949BA8] uppercase">Target Optimal:</span>
+                  <div class="text-2xl font-bold text-[#00E676] font-mono-telemetry mt-0.5">3.20 L/lap</div>
+                  <span class="text-[10px] text-[#5A6270]">Strategi 1 Stop</span>
+                </div>
+              </div>
+
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Sisa Bensin di Tangki:</span>
+                  <span class="text-[#F4F6F9] font-mono-telemetry font-bold">38.4 Liters (11.8 Laps)</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Cadangan Bensin saat Finis:</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold">+0.8 Liters (Aman)</span>
+                </div>
+              </div>
+
+              <p class="text-[11px] text-[#949BA8] border-t border-[#242933] pt-2">
+                Saran AI: Lakukan <span class="text-[#00D8FF] font-semibold">lift-and-coast 50m</span> sebelum Variante Ascari untuk menambah cadangan bensin +1.5L hingga finis.
+              </p>
+            </div>
+
+            <!-- Analysis 3: Pit Window Strategy -->
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">JENDELA PIT STOP (PIT WINDOW ESTIMATOR)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/20 text-[#00D8FF] font-mono-telemetry font-bold">OPENS LAP 15</span>
+              </div>
+              <div class="text-3xl font-bold text-[#FFB300] font-mono-telemetry">OPENS IN 4 LAPS</div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Jendela Wajib Pit Stop:</span>
+                  <span class="text-[#F4F6F9] font-mono-telemetry font-medium">Lap 15 s/d Lap 28</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Rekomendasi Optimal Box:</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold">Lap 18 (Overcut Strategy)</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Volume Refuel yang Disarankan:</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold">+45.0 Liters</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Estimasi Pit Lane Delta:</span>
+                  <span class="text-[#949BA8] font-mono-telemetry">29.4 detik (Monza Pit Loss)</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-[#5A6270] border-t border-[#242933] pt-2">
+                Strategi Overcut di Lap 18 memungkinkan Anda keluar di lintasan bersih tanpa tertahan oleh rombongan P5.
+              </p>
+            </div>
+
+            <!-- Analysis 4: Lateral G-Force Profile -->
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">PROFIL G-FORCE MENIKUNG &amp; REM</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">STABLE DYNAMICS</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
+                  <span class="text-[10px] text-[#949BA8] uppercase">Peak Lateral G:</span>
+                  <div class="text-2xl font-bold text-[#00D8FF] font-mono-telemetry mt-0.5">2.45 G</div>
+                  <span class="text-[10px] text-[#5A6270]">Curva Parabolica</span>
+                </div>
+                <div class="p-3 bg-[#0B0D10] rounded-[6px] border border-[#242933]">
+                  <span class="text-[10px] text-[#949BA8] uppercase">Peak Braking G:</span>
+                  <div class="text-2xl font-bold text-[#FF1E27] font-mono-telemetry mt-0.5">-3.80 G</div>
+                  <span class="text-[10px] text-[#5A6270]">Turn 1 Prima Variante</span>
+                </div>
+              </div>
+              <div class="space-y-1 text-xs">
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Safety Guard Radio Silenced:</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold">14 Apex Events Handled</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Distribusi Beban Belok:</span>
+                  <span class="text-[#F4F6F9]">52% Kanan / 48% Kiri (Monza Setup)</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-[#5A6270] border-t border-[#242933] pt-2">
+                Sistem secara otomatis menunda transmisi suara saat beban lateral &gt;1.20G agar fokus driver tidak terganggu.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION 2: ANALISIS HISTORY RACE (HISTORICAL BENCHMARK & CONSISTENCY) -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#242933] pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-[16px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">ANALISIS HISTORY RACE &amp; SECTOR BENCHMARK</h2>
+                <span class="px-2 py-0.5 rounded-[4px] text-[10px] font-bold bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry">HISTORICAL DATA</span>
+              </div>
+              <p class="text-[12px] text-[#949BA8] mt-0.5">Analisis sektor terbaik, theoretical best lap, dan skor konsistensi ritme balap sesi lalu</p>
+            </div>
+            <span class="text-[11px] text-[#5A6270] font-mono-telemetry">28 Laps Analisis Komprehensif</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Comparison 1: Theoretical Best Lap vs Actual Best -->
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">SECTOR BREAKDOWN &amp; THEORETICAL BEST</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">POTENSI -0.168s</span>
+              </div>
+
+              <div class="space-y-2 text-xs font-mono-telemetry">
+                <div class="p-2.5 bg-[#0B0D10] rounded-[6px] border border-[#242933] flex justify-between items-center">
+                  <div>
+                    <span class="text-[#949BA8] block text-[10px]">SECTOR 1 (Prima Variante + Curva Grande)</span>
+                    <span class="text-[#F4F6F9] font-bold text-sm">27.420s</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[#5A6270] block text-[10px]">Actual Best: 27.510s</span>
+                    <span class="text-[#00E676] font-semibold text-[11px]">Δ -0.090s</span>
+                  </div>
+                </div>
+
+                <div class="p-2.5 bg-[#0B0D10] rounded-[6px] border border-[#242933] flex justify-between items-center">
+                  <div>
+                    <span class="text-[#949BA8] block text-[10px]">SECTOR 2 (Variante della Roggia + Lesmo 1 &amp; 2)</span>
+                    <span class="text-[#F4F6F9] font-bold text-sm">36.180s</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[#5A6270] block text-[10px]">Actual Best: 36.240s</span>
+                    <span class="text-[#00E676] font-semibold text-[11px]">Δ -0.060s</span>
+                  </div>
+                </div>
+
+                <div class="p-2.5 bg-[#0B0D10] rounded-[6px] border border-[#242933] flex justify-between items-center">
+                  <div>
+                    <span class="text-[#949BA8] block text-[10px]">SECTOR 3 (Variante Ascari + Curva Parabolica)</span>
+                    <span class="text-[#F4F6F9] font-bold text-sm">44.292s</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[#5A6270] block text-[10px]">Actual Best: 44.310s</span>
+                    <span class="text-[#00E676] font-semibold text-[11px]">Δ -0.018s</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-[#242933] flex justify-between items-center">
+                <div>
+                  <span class="text-[10px] text-[#949BA8] uppercase block">Theoretical Best Lap:</span>
+                  <span class="text-xl font-bold text-[#00E676] font-mono-telemetry">1:47.892</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] text-[#949BA8] uppercase block">Actual Best Lap:</span>
+                  <span class="text-xl font-bold text-[#F4F6F9] font-mono-telemetry">1:48.060</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comparison 2: Lap Consistency Index -->
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px] space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#949BA8]">SKOR KONSISTENSI RITME BALAP</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-[4px] bg-[#00D8FF]/20 text-[#00D8FF] font-mono-telemetry font-bold">GRADE A+</span>
+              </div>
+              <div class="text-4xl font-bold text-[#00D8FF] font-mono-telemetry">98.4%</div>
+              <p class="text-[12px] text-[#949BA8]">
+                Deviasi waktu putaran hanya <span class="text-[#00E676] font-mono-telemetry font-bold">0.184 detik</span> pada 27 lap tanpa gangguan traffic. Ritme balap sangat stabil setara pembalap pabrikan GT3.
+              </p>
+
+              <div class="space-y-1.5 text-xs pt-2 border-t border-[#242933]">
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Total Laps Teranalisis:</span>
+                  <span class="text-[#F4F6F9] font-mono-telemetry font-medium">28 Laps</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Laps Sempurna (&lt;0.3s deviasi):</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold">25 Laps (89.3%)</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Outlier Lap:</span>
+                  <span class="text-[#FFB300] font-mono-telemetry">Lap 16 (In-Lap Pit Stop 2:18.420)</span>
+                </div>
+                <div class="flex justify-between text-[#949BA8]">
+                  <span>Pace Rata-rata Bersih:</span>
+                  <span class="text-[#F4F6F9] font-mono-telemetry font-semibold">1:48.100</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Stint Comparison Historical Table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              <span>Sampel Telemetri Stint 1 vs Stint 2 (Konteks Pit Stop Lap 15 - 17):</span>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">Telemetry Logged by Core</span>
+            </div>
+            <div class="overflow-x-auto rounded-[6px] border border-[#242933]">
+              <table class="w-full text-left text-xs font-mono-telemetry">
+                <thead class="bg-[#1C2029] text-[#949BA8] border-b border-[#242933]">
+                  <tr>
+                    <th class="py-2.5 px-3">LAP</th>
+                    <th class="py-2.5 px-3">SECTOR 1</th>
+                    <th class="py-2.5 px-3">SECTOR 2</th>
+                    <th class="py-2.5 px-3">SECTOR 3</th>
+                    <th class="py-2.5 px-3">LAP TIME</th>
+                    <th class="py-2.5 px-3">TYRE WEAR (AVG)</th>
+                    <th class="py-2.5 px-3">FUEL REMAINING</th>
+                    <th class="py-2.5 px-3">CATATAN STRATEGI</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#242933] bg-[#0B0D10] text-[#F4F6F9]">
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2 px-3 text-[#00D8FF]">Lap 15</td>
+                    <td class="py-2 px-3 text-[#949BA8]">27.590s</td>
+                    <td class="py-2 px-3 text-[#949BA8]">36.320s</td>
+                    <td class="py-2 px-3 text-[#949BA8]">44.410s</td>
+                    <td class="py-2 px-3 font-semibold text-[#F4F6F9]">1:48.320</td>
+                    <td class="py-2 px-3 text-[#FFB300]">88% Grip</td>
+                    <td class="py-2 px-3 text-[#FF1E27]">4.8 Liters</td>
+                    <td class="py-2 px-3 text-[#949BA8]">Pit Window Dibuka • Sisa Bensin Kritis</td>
+                  </tr>
+                  <tr class="bg-[#FF1E27]/10 hover:bg-[#FF1E27]/15 transition border-l-2 border-[#FF1E27]">
+                    <td class="py-2 px-3 font-bold text-[#FF424A]">Lap 16</td>
+                    <td class="py-2 px-3 text-[#FF424A]">27.650s</td>
+                    <td class="py-2 px-3 text-[#FF424A]">36.410s</td>
+                    <td class="py-2 px-3 text-[#FF424A]">1:14.360</td>
+                    <td class="py-2 px-3 font-bold text-[#FF424A]">2:18.420</td>
+                    <td class="py-2 px-3 text-[#00E676]">100% (Fresh)</td>
+                    <td class="py-2 px-3 text-[#00E676]">+45.0 L Refuel</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-[4px] bg-[#FF1E27]/20 text-[#FF424A] text-[10px] font-bold">BOX BOX (PIT SERVICE)</span></td>
+                  </tr>
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2 px-3 text-[#00D8FF]">Lap 17</td>
+                    <td class="py-2 px-3 text-[#949BA8]">48.120s</td>
+                    <td class="py-2 px-3 text-[#949BA8]">36.450s</td>
+                    <td class="py-2 px-3 text-[#949BA8]">44.380s</td>
+                    <td class="py-2 px-3 font-semibold text-[#F4F6F9]">2:08.950</td>
+                    <td class="py-2 px-3 text-[#00E676]">99% Grip</td>
+                    <td class="py-2 px-3 text-[#00E676]">46.4 Liters</td>
+                    <td class="py-2 px-3 text-[#00D8FF]">Out-Lap Bersih • Posisi Keluar P2</td>
+                  </tr>
+                  <tr class="hover:bg-[#1C2029]/50 transition">
+                    <td class="py-2 px-3 text-[#00D8FF]">Lap 18</td>
+                    <td class="py-2 px-3 text-[#949BA8]">27.460s</td>
+                    <td class="py-2 px-3 text-[#949BA8]">36.210s</td>
+                    <td class="py-2 px-3 text-[#949BA8]">44.310s</td>
+                    <td class="py-2 px-3 font-semibold text-[#F4F6F9]">1:47.980</td>
+                    <td class="py-2 px-3 text-[#00E676]">98% Grip</td>
+                    <td class="py-2 px-3 text-[#00E676]">43.1 Liters</td>
+                    <td class="py-2 px-3 text-[#00E676]">Ban Dingin Mencapai Target 27.0 PSI</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
+
       </div>
 
       <!-- ============================================================================== -->
-      <!-- VIEW 4: HARDWARE & AUDIO -->
+      <!-- VIEW 4: SETTING (CONTROLLER PTT, VOICE SELECTION & SYSTEM SETTINGS) -->
       <!-- ============================================================================== -->
       <div id="view-content-4" class="view-panel hidden space-y-6">
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">CONNECTED HARDWARE & AUDIO PIPELINE</h2>
-          
-          <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933]">
-              <div>
-                <div class="font-bold text-[#F4F6F9] text-[14px]">Wheel / Gamepad Input Device</div>
-                <div class="text-[#949BA8] mt-0.5 text-[12px]">Moza Racing R9 / Fanatec Direct Drive (PTT Button Index: 2)</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">CONNECTED</span>
-            </div>
-
-            <div class="flex items-center justify-between p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933]">
-              <div>
-                <div class="font-bold text-[#F4F6F9] text-[14px]">Real Microphone Capture Stream</div>
-                <div class="text-[#949BA8] mt-0.5 text-[12px]">sounddevice.InputStream (16 kHz, 16-bit Float32 PCM, 300ms Pre-Roll RAM)</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">STREAM ACTIVE</span>
-            </div>
-
-            <div class="flex items-center justify-between p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933]">
-              <div>
-                <div class="font-bold text-[#F4F6F9] text-[14px]">Radio DSP Filter & Squelch FX</div>
-                <div class="text-[#949BA8] mt-0.5 text-[12px]">Wideband SOS Butterworth (180 - 7000 Hz) + Tanh Saturation (1.05) + Mic Clicks</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">ACTIVE (IN-RAM)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ============================================================================== -->
-      <!-- VIEW 5: SETTINGS & CONTROLLER PTT BINDING -->
-      <!-- ============================================================================== -->
-      <div id="view-content-5" class="view-panel hidden space-y-6">
         
         <!-- CONTROLLER & RADIO PTT BINDING CARD -->
         <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
               <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
-                <span>🎮</span> CONTROLLER & RADIO PTT BUTTON CONFIGURATION
+                <span>🎮</span> CONTROLLER &amp; RADIO PTT BUTTON CONFIGURATION
               </h2>
               <p class="text-[12px] text-[#949BA8]">Atur setir balap (steering wheel) atau gamepad untuk tombol Push-to-Talk radio</p>
             </div>
@@ -657,7 +1255,7 @@
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-3">
-              <span>Mendukung: Moza, Fanatec, Logitech G29, Thrustmaster, Gamepad Xbox / PS, & Keyboard</span>
+              <span>Mendukung: Moza, Fanatec, Logitech G29, Thrustmaster, Gamepad Xbox / PS, &amp; Keyboard</span>
               <span class="text-[#00E676] font-mono-telemetry">Direct Input Sync Active</span>
             </div>
           </div>
@@ -710,7 +1308,7 @@
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
               <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
-                <span>🔊</span> AUDIO OUTPUT & RADIO VOICE TEST
+                <span>🔊</span> AUDIO OUTPUT &amp; RADIO VOICE TEST
               </h2>
               <p class="text-[12px] text-[#949BA8]">Uji suara balap pit radio langsung melalui speaker atau headphone Anda</p>
             </div>
@@ -727,9 +1325,27 @@
               <span id="mute-label">Audio: Nyala (Suara Aktif)</span>
             </button>
           </div>
-          <p class="text-[11px] text-[#5A6270]">
-            Dilengkapi Web Audio API efek suara radio analog (klik squelch &amp; filter radio) + Web Speech Synthesis.
-          </p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
+            <div class="p-3 bg-[#1C2029] rounded-[6px] border border-[#242933] space-y-1.5">
+              <div class="flex justify-between items-center text-[#949BA8]">
+                <span>Game Ducking Volume:</span>
+                <span class="text-[#00D8FF] font-mono-telemetry font-bold">Turunkan 35%</span>
+              </div>
+              <input type="range" min="10" max="60" value="35" class="w-full accent-[#00D8FF] cursor-pointer">
+              <span class="text-[10px] text-[#5A6270]">Menurunkan volume mesin mobil otomatis saat radio bersuara</span>
+            </div>
+
+            <div class="p-3 bg-[#1C2029] rounded-[6px] border border-[#242933] space-y-1.5">
+              <div class="flex justify-between items-center text-[#949BA8]">
+                <span>Squelch &amp; Radio Click FX:</span>
+                <span class="text-[#00E676] font-mono-telemetry font-bold">AKTIF</span>
+              </div>
+              <div class="text-[11px] text-[#949BA8]">
+                Menghasilkan nada klik radio VHF analog sebelum dan sesudah race engineer berbicara.
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- OFFICIAL APP BRANDING CARD -->
@@ -747,7 +1363,7 @@
           </div>
         </div>
 
-        <!-- GENERAL AI SETTINGS -->
+        <!-- GENERAL AI & TELEMETRY SETTINGS -->
         <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
           <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">AI RACE ENGINEER CONFIGURATION</h2>
           
@@ -762,6 +1378,7 @@
             </div>
           </div>
         </div>
+
       </div>
 
     </div>
@@ -815,7 +1432,7 @@
 
     function switchTab(tabNum) {
       currentView = tabNum;
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 4; i++) {
         const viewEl = document.getElementById('view-content-' + i);
         const tabEl = document.getElementById('side-tab-' + i);
         if (!viewEl || !tabEl) continue;

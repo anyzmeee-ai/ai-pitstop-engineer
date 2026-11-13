@@ -94,3 +94,32 @@ font-variant-numeric: tabular-nums;
 * Dashboard cards require a minimum `16px` padding.
 * Every metric pairs a muted `11px` uppercase label (`#949BA8` or `#5A6270`) on top with a prominent bold `#F4F6F9` numeric value below.
 * Zero horizontal jitter on live updates via `font-variant-numeric: tabular-nums;`.
+
+---
+
+## 4. Sidebar Information Architecture (Strict 4-Menu Layout)
+Sidebar aplikasi dirancang minimalis tanpa icon, tanpa nomor, dan tanpa elemen dekoratif berlebih. Terdiri dari tepat 4 menu navigasi:
+
+1. **`Dashboard`**:
+   * **Status Game:** Koneksi Assetto Corsa Competizione via Shared Memory (`Local\acpmf_physics`, 400Hz), nama sirkuit aktif (*Monza*), dan mobil balap (*Ferrari 296 GT3*).
+   * **Microphone:** Input stream audio (`sounddevice.InputStream` 16 kHz Float32 PCM), 300ms pre-roll RAM buffer, dan status aktif.
+   * **Jenis Suara:** Profil suara neural Edge-TTS aktif (misal `en-GB-RyanNeural`), karakter suara, dan tombol interaktif "Dengar Suara AI".
+   * **Radio Button (PTT):** Penugasan tombol PTT fisik aktif (misal *Wheel Button Index 2* pada Moza/Fanatec), mode single hold, dan keyboard fallback.
+   * **Jenis AI:** Mesin penalaran ganda (0ms Local Regex Fast-Path + Groq Llama 3.3 70B Versatile, latensi <500ms).
+   * **Nama Race Engineer:** Identitas race engineer (misal *Peter "Bono" Bonnington / Ryan*), style respons singkat <2 detik, dan team radio channel.
+   * **History Last Session:** Ringkasan lengkap sesi balap sebelumnya (Best lap, average pace, total laps, bensin terpakai, pit stop, top speed) dan tabel telemetri 5 lap terakhir.
+
+2. **`Race`**:
+   * **Informasi Race Sedang Berlangsung:** Speedometer GPS, Sequential Gear, Dynamic RPM bar, Fuel tank & lap estimator, 4-wheel tyre pressure & brake temperature matrix (FL/FR/RL/RR dengan GT3 dry window 26.8–27.2 PSI), dan Driver Safety Guard indicator.
+   * **Percakapan Radio:** Transkrip percakapan radio real-time antara Driver dan Race Engineer, quick prompt buttons untuk tes cepat suara radio, serta visualisasi latensi dan audio playback neural.
+
+3. **`Analysis`**:
+   * **Analisis Race Sedang Berlangsung:** Kurva degradasi & suhu ban, konsumsi bahan bakar aktual vs target stint, jendela pit stop dinamis & rekomendasi overcut, serta profil lateral G-force dan beban pengereman.
+   * **Analisis History Race:** Evaluasi sektor (S1, S2, S3) dan perbandingan *Theoretical Best Lap* vs *Actual Best Lap*, skor konsistensi ritme balap (98.4% Grade A+), serta tabel telemetri historis komparasi pit stop stint.
+
+4. **`Setting`**:
+   * **Controller & PTT Binding:** Deteksi tombol setir/gamepad interaktif (*Direct Hardware Listening Mode*), pemilihan controller device, dan trigger mode.
+   * **Karakter Suara:** Dropdown pemilih suara race engineer (Ryan, Thomas, Christopher, Brian) dan tombol preview audio.
+   * **Audio DSP & Ducking:** Slider game ducking volume (penurunan volume game saat radio berbicara), efek suara klik squelch radio analog VHF, dan tombol tes audio.
+   * **AI & Telemetry Config:** Pengaturan Groq Llama 3.3 70B, saklar 0ms Local Fast-Path, ambang batas Driver Safety Guard (G-force & rem), dan preferensi bahasa (English / Bilingual ID).
+
