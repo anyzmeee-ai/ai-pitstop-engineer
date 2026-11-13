@@ -613,19 +613,19 @@
                 <div class="text-[10px] font-semibold text-[#949BA8] uppercase tracking-[0.08em] mb-1.5">Quick Radio Check:</div>
                 <div class="flex flex-wrap gap-1.5">
                   <button onclick="simulateQuery('Kondisi ban bagaimana?')" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
-                    "Ban?"
+                    Ban?
                   </button>
                   <button onclick="simulateQuery('Berapa sisa bensin dan lap?')" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
-                    "Fuel?"
+                    Fuel?
                   </button>
                   <button onclick="simulateQuery('Berapa lap time terakhir?')" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
-                    "Lap Time?"
+                    Lap Time?
                   </button>
                   <button onclick="simulateQuery('Posisi berapa saat ini?')" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[11px] font-medium transition">
-                    "Posisi?"
+                    Posisi?
                   </button>
                   <button onclick="simulateQuery('Box sekarang atau tetap out?')" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] hover:border-[#FF1E27] text-[#FF424A] border border-[#242933] text-[11px] font-medium transition">
-                    "Box Sekarang?"
+                    Box Sekarang?
                   </button>
                 </div>
               </div>
@@ -639,7 +639,7 @@
                 <div class="flex items-center text-[#949BA8]">
                   <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • 21:14</span>
                 </div>
-                <div class="text-[#F4F6F9]">"Kondisi ban bagaimana?"</div>
+                <div class="text-[#F4F6F9]">Kondisi ban bagaimana?</div>
               </div>
 
               <!-- Pesan 2: Race Engineer -->
@@ -647,7 +647,7 @@
                 <div class="flex items-center text-[#949BA8]">
                   <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • 21:14</span>
                 </div>
-                <div class="text-[#F4F6F9]">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil."</div>
+                <div class="text-[#F4F6F9]">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
               </div>
 
             </div>
@@ -1702,7 +1702,7 @@
         <div class="flex items-center text-[#949BA8]">
           <span class="font-bold text-[#FFB300] font-mono-telemetry">Driver • ${now}</span>
         </div>
-        <div class="text-[#F4F6F9]">"${driverText}"</div>
+        <div class="text-[#F4F6F9]">${driverText}</div>
       `;
       comms.appendChild(dDiv);
 
@@ -1739,7 +1739,7 @@
           <div class="flex items-center text-[#949BA8]">
             <span class="font-bold text-[#00D8FF] font-mono-telemetry">Race Engineer • ${now}</span>
           </div>
-          <div class="text-[#F4F6F9]">"${replyText}"</div>
+          <div class="text-[#F4F6F9]">${replyText}</div>
         `;
         comms.appendChild(eDiv);
         comms.scrollTop = comms.scrollHeight;
