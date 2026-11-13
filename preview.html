@@ -281,51 +281,22 @@
 
         </div>
 
-        <!-- QUICK ACTION BUTTONS STRIP -->
+        <!-- QUICK ACTION BUTTONS STRIP (MINIMALIST) -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           
           <!-- Tombol 1: Go to Race -->
-          <button onclick="switchTab(2)" class="p-3.5 bg-[#13161C] hover:bg-[#1C2029] border border-[#00D8FF]/40 hover:border-[#00D8FF] rounded-[8px] flex items-center justify-between gap-3 group transition carbon-surface cursor-pointer shadow-sm hover:shadow-[#00D8FF]/10">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-[6px] bg-[#00D8FF]/10 border border-[#00D8FF]/20 flex items-center justify-center text-base group-hover:scale-105 transition">
-                🏎️
-              </div>
-              <div class="text-left">
-                <span class="text-[13px] font-bold text-[#F4F6F9] group-hover:text-[#00D8FF] font-display uppercase tracking-wider block transition">GO TO RACE</span>
-                <span class="text-[11px] text-[#949BA8] font-mono-telemetry block">Masuk ke Halaman Race</span>
-              </div>
-            </div>
-            <svg class="w-4 h-4 text-[#949BA8] group-hover:text-[#00D8FF] group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+          <button onclick="switchTab(2)" class="py-3 px-4 bg-[#13161C] hover:bg-[#1C2029] border border-[#00D8FF]/40 hover:border-[#00D8FF] rounded-[8px] flex items-center justify-center transition carbon-surface cursor-pointer shadow-sm hover:shadow-[#00D8FF]/10 text-center">
+            <span class="text-[13px] font-bold text-[#F4F6F9] hover:text-[#00D8FF] font-display uppercase tracking-wider transition">GO TO RACE</span>
           </button>
 
           <!-- Tombol 2: Test Voice -->
-          <button onclick="testRadioVoiceAudio()" class="p-3.5 bg-[#13161C] hover:bg-[#1C2029] border border-[#00E676]/40 hover:border-[#00E676] rounded-[8px] flex items-center justify-between gap-3 group transition carbon-surface cursor-pointer shadow-sm hover:shadow-[#00E676]/10">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-[6px] bg-[#00E676]/10 border border-[#00E676]/20 flex items-center justify-center text-base group-hover:scale-105 transition">
-                🔊
-              </div>
-              <div class="text-left">
-                <span class="text-[13px] font-bold text-[#F4F6F9] group-hover:text-[#00E676] font-display uppercase tracking-wider block transition">TEST VOICE</span>
-                <span class="text-[11px] text-[#949BA8] font-mono-telemetry block">Uji Suara Radio AI</span>
-              </div>
-            </div>
-            <svg class="w-4 h-4 text-[#949BA8] group-hover:text-[#00E676] group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path></svg>
+          <button onclick="testRadioVoiceAudio()" class="py-3 px-4 bg-[#13161C] hover:bg-[#1C2029] border border-[#00E676]/40 hover:border-[#00E676] rounded-[8px] flex items-center justify-center transition carbon-surface cursor-pointer shadow-sm hover:shadow-[#00E676]/10 text-center">
+            <span class="text-[13px] font-bold text-[#F4F6F9] hover:text-[#00E676] font-display uppercase tracking-wider transition">TEST VOICE</span>
           </button>
 
           <!-- Tombol 3: Edit Layout -->
-          <button onclick="showSessionToast('Fitur Edit Layout akan dikerjakan pada tahap berikutnya.')" class="p-3.5 bg-[#13161C] hover:bg-[#1C2029] border border-[#242933] hover:border-[#949BA8] rounded-[8px] flex items-center justify-between gap-3 group transition carbon-surface cursor-pointer">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-[6px] bg-[#1C2029] border border-[#242933] flex items-center justify-center text-base group-hover:scale-105 transition">
-                ✏️
-              </div>
-              <div class="text-left">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[13px] font-bold text-[#F4F6F9] group-hover:text-[#F4F6F9] font-display uppercase tracking-wider block transition">EDIT LAYOUT</span>
-                </div>
-                <span class="text-[11px] text-[#5A6270] font-mono-telemetry block">Akan dikerjakan nanti</span>
-              </div>
-            </div>
-            <span class="text-[10px] text-[#5A6270] font-mono-telemetry uppercase tracking-wider">STANDBY</span>
+          <button onclick="showSessionToast('Fitur Edit Layout akan dikerjakan pada tahap berikutnya.')" class="py-3 px-4 bg-[#13161C] hover:bg-[#1C2029] border border-[#242933] hover:border-[#949BA8] rounded-[8px] flex items-center justify-center transition carbon-surface cursor-pointer text-center">
+            <span class="text-[13px] font-bold text-[#949BA8] hover:text-[#F4F6F9] font-display uppercase tracking-wider transition">EDIT LAYOUT</span>
           </button>
 
         </div>
