@@ -5,16 +5,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RaceEng AI - AI Race Engineer Dashboard</title>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <!-- Google Fonts: Inter, Rajdhani, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="audio_samples/audio_data.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'canvas': '#0B0D10',
+            'surface': '#13161C',
+            'elevated': '#1C2029',
+            'border-subtle': '#242933',
+            'accent-cyan': '#00D8FF',
+            'accent-cyan-hover': '#33E0FF',
+            'accent-red': '#FF1E27',
+            'accent-red-hover': '#FF424A',
+            'text-primary': '#F4F6F9',
+            'text-secondary': '#949BA8',
+            'text-muted': '#5A6270',
+            'status-optimal': '#00E676',
+            'status-warning': '#FFB300',
+            'status-danger': '#FF1E27',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          borderRadius: {
+            'card': '8px',
+            'elem': '6px',
+            'micro': '4px',
+          }
+        }
+      }
+    }
+  </script>
   <style>
     :root {
-      --bg: #090d16;
-      --sidebar-bg: #0d121f;
-      --card-bg: #121829;
-      --card-border: #1f293d;
-      --accent-blue: #3b82f6;
+      --bg-canvas: #0B0D10;
+      --bg-surface: #13161C;
+      --bg-elevated: #1C2029;
+      --border-subtle: #242933;
+      --accent-cyan: #00D8FF;
+      --accent-red: #FF1E27;
+      --text-primary: #F4F6F9;
+      --text-secondary: #949BA8;
+      --text-muted: #5A6270;
+      --status-optimal: #00E676;
+      --status-warning: #FFB300;
+      --status-danger: #FF1E27;
+      --brand-gradient: linear-gradient(90deg, #FF1E27 0%, #00D8FF 100%);
     }
+
+    body {
+      background-color: #0B0D10;
+      color: #F4F6F9;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    .font-mono-telemetry {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle 3% carbon weave texture */
+    .carbon-surface {
+      background-color: #13161C;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 8px 8px;
+    }
+
+    /* Waveform vertical equalizer bar animations */
+    @keyframes wave-bounce {
+      0%, 100% { height: 4px; }
+      50% { height: 22px; }
+    }
+    .wave-bar {
+      transition: height 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wave-active-ai .wave-bar {
+      animation: wave-bounce 0.8s ease-in-out infinite;
+      background-color: #00D8FF !important;
+      box-shadow: 0 0 8px rgba(0, 216, 255, 0.4);
+    }
+    .wave-active-driver .wave-bar {
+      animation: wave-bounce 0.6s ease-in-out infinite;
+      background-color: #FF1E27 !important;
+      box-shadow: 0 0 8px rgba(255, 30, 39, 0.4);
+    }
+    .wave-idle .wave-bar {
+      height: 5px !important;
+      background-color: #242933 !important;
+      box-shadow: none !important;
+    }
+
     .pulse-glow {
       animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
@@ -28,71 +121,71 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0d121f;
+      background: #0B0D10;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1f293d;
+      background: #242933;
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3b82f6;
+      background: #00D8FF;
     }
   </style>
 </head>
-<body class="bg-[#080c14] text-gray-100 font-sans h-screen flex flex-col md:flex-row overflow-hidden antialiased selection:bg-blue-600 selection:text-white">
+<body class="bg-[#0B0D10] text-[#F4F6F9] font-sans h-screen flex flex-col md:flex-row overflow-hidden antialiased selection:bg-[#00D8FF] selection:text-[#0B0D10]">
 
   <!-- ============================================================================== -->
   <!-- LEFT SIDEBAR -->
   <!-- ============================================================================== -->
-  <aside class="w-full md:w-64 bg-[#0d1322] border-r border-[#1e273d] flex flex-col justify-between shrink-0 h-auto md:h-screen">
+  <aside class="w-full md:w-64 bg-[#13161C] border-r border-[#242933] flex flex-col justify-between shrink-0 h-auto md:h-screen carbon-surface">
     
     <!-- Top Branding & Navigation -->
     <div class="p-4 space-y-6">
       
-      <!-- Brand Logo & Version -->
-      <div class="flex items-center gap-3 pb-3 border-b border-[#1e273d]">
-        <img src="assets/icon_128.png" alt="RaceEng AI Official Logo" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-cyan-500/25 border border-cyan-500/40 ring-1 ring-white/10 hover:scale-105 transition">
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-3 pb-3 border-b border-[#242933]">
+        <img src="assets/icon_128.png" alt="RaceEng AI Official Logo" class="w-10 h-10 rounded-[8px] object-cover border border-[#242933] hover:scale-105 transition shadow-sm">
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base font-black tracking-wider text-white">RaceEng<span class="text-blue-500"> AI</span></h1>
+            <h1 class="text-[22px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">RaceEng<span class="text-[#00D8FF]"> AI</span></h1>
           </div>
-          <p class="text-[11px] text-gray-400 font-medium">AI Race Engineer</p>
+          <p class="text-[12px] text-[#949BA8] font-medium tracking-wide">AI Race Engineer</p>
         </div>
       </div>
 
-      <!-- Navigation Menu Links (Vertical Sidebar - Clean Minimalist) -->
+      <!-- Navigation Menu Links (Vertical Sidebar - Strict Design System) -->
       <nav class="space-y-1.5 pt-2">
         <!-- Tab 1 -->
-        <button onclick="switchTab(1)" id="side-tab-1" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/30 tracking-wide">
+        <button onclick="switchTab(1)" id="side-tab-1" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-semibold transition bg-[#1C2029] border border-[#00D8FF] text-[#00D8FF] tracking-wide shadow-sm shadow-[#00D8FF]/15">
           Live Dashboard
         </button>
 
         <!-- Tab 2 -->
-        <button onclick="switchTab(2)" id="side-tab-2" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+        <button onclick="switchTab(2)" id="side-tab-2" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
           Comms History
         </button>
 
         <!-- Tab 3 -->
-        <button onclick="switchTab(3)" id="side-tab-3" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+        <button onclick="switchTab(3)" id="side-tab-3" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
           Pit Strategy
         </button>
 
         <!-- Tab 4 -->
-        <button onclick="switchTab(4)" id="side-tab-4" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+        <button onclick="switchTab(4)" id="side-tab-4" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
           Hardware & Audio
         </button>
 
         <!-- Tab 5 -->
-        <button onclick="switchTab(5)" id="side-tab-5" class="sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide">
+        <button onclick="switchTab(5)" id="side-tab-5" class="sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide">
           Settings
         </button>
       </nav>
     </div>
 
     <!-- Bottom Sidebar: Engine Session Toggle (START / STOP) -->
-    <div class="p-4 bg-[#0a0f1c] border-t border-[#1e273d]">
-      <button onclick="toggleEngineStart()" id="btn-engine-toggle" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm tracking-widest uppercase transition active:scale-95 shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2.5">
-        <span id="engine-btn-indicator" class="w-2.5 h-2.5 rounded-full bg-white"></span>
+    <div class="p-4 bg-[#13161C] border-t border-[#242933]">
+      <button onclick="toggleEngineStart()" id="btn-engine-toggle" class="w-full py-3 px-4 rounded-[6px] bg-gradient-to-r from-[#00E676] to-[#00D8FF] hover:from-[#00E676] hover:to-[#33E0FF] text-[#0B0D10] font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#00E676]/20 flex items-center justify-center gap-2.5 font-display">
+        <span id="engine-btn-indicator" class="w-2.5 h-2.5 rounded-full bg-[#0B0D10]"></span>
         <span id="engine-btn-label">START</span>
       </button>
     </div>
@@ -101,40 +194,59 @@
   <!-- ============================================================================== -->
   <!-- MAIN CONTENT AREA -->
   <!-- ============================================================================== -->
-  <main class="flex-1 flex flex-col h-screen overflow-hidden bg-[#080c14]">
+  <main class="flex-1 flex flex-col h-screen overflow-hidden bg-[#0B0D10]">
 
     <!-- Top Header Bar -->
-    <header class="h-16 px-6 bg-[#0c111e] border-b border-[#1e273d] flex items-center justify-between shrink-0">
+    <header class="h-16 px-6 bg-[#13161C] border-b border-[#242933] flex items-center justify-between shrink-0">
       <div class="flex items-center gap-4">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-white tracking-wide" id="car-model">Ferrari 296 GT3</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">GT3 CLASS</span>
+            <span class="text-[16px] font-bold text-[#F4F6F9] tracking-[0.03em] uppercase font-display" id="car-model">Ferrari 296 GT3</span>
+            <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-semibold tracking-[0.08em] bg-[#FFB300]/15 text-[#FFB300] border border-[#FFB300]/30 font-mono-telemetry">GT3 CLASS</span>
           </div>
-          <p class="text-xs text-gray-400 flex items-center gap-2 mt-0.5">
-            <span class="text-blue-400 font-semibold" id="track-name">Autodromo Nazionale Monza</span>
-            <span class="text-gray-600">•</span>
+          <p class="text-[12px] text-[#949BA8] flex items-center gap-2 mt-0.5">
+            <span class="text-[#00D8FF] font-semibold" id="track-name">Autodromo Nazionale Monza</span>
+            <span class="text-[#5A6270]">•</span>
             <span>Dry Track (Air: 24°C, Track: 32°C)</span>
           </p>
         </div>
       </div>
 
+      <!-- CENTER SIGNATURE AUDIO WAVEFORM COMPONENT -->
+      <div class="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933]">
+        <div class="flex flex-col text-left">
+          <span class="text-[9px] uppercase tracking-[0.08em] text-[#5A6270] font-semibold">Radio Waveform</span>
+          <span id="waveform-state-label" class="text-[10px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry">STANDBY</span>
+        </div>
+        <div id="signature-waveform" class="flex items-center gap-1 h-5 px-1 wave-idle">
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 12px; animation-delay: 0.25s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 18px; animation-delay: 0.05s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 10px; animation-delay: 0.3s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 16px; animation-delay: 0.15s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 20px; animation-delay: 0.35s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 11px; animation-delay: 0.2s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 14px; animation-delay: 0.4s;"></span>
+          <span class="wave-bar w-1 rounded-full bg-[#242933]" style="height: 6px; animation-delay: 0.1s;"></span>
+        </div>
+      </div>
+
       <!-- Live Header Telemetry Badges -->
-      <div class="flex items-center gap-3">
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#121829] border border-[#1e273d] text-xs">
-          <span class="text-gray-400">Position:</span>
-          <span class="font-extrabold text-yellow-400 font-mono">P2</span>
-          <span class="text-gray-500 text-[10px]">/ 24 Cars</span>
+      <div class="flex items-center gap-2.5">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933] text-[12px]">
+          <span class="text-[#949BA8]">Pos:</span>
+          <span class="font-bold text-[#FFB300] font-mono-telemetry">P2</span>
+          <span class="text-[#5A6270] text-[10px]">/ 24</span>
         </div>
 
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#121829] border border-[#1e273d] text-xs">
-          <span class="text-gray-400">Lap:</span>
-          <span class="font-bold text-white font-mono">14 / 30</span>
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933] text-[12px]">
+          <span class="text-[#949BA8]">Lap:</span>
+          <span class="font-bold text-[#F4F6F9] font-mono-telemetry">14 / 30</span>
         </div>
 
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-400 font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-glow"></span>
-          SHARED MEMORY SYNCED
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-[#00E676]/10 border border-[#00E676]/30 text-[11px] text-[#00E676] font-semibold tracking-[0.08em]">
+          <span class="w-2 h-2 rounded-full bg-[#00E676] pulse-glow"></span>
+          <span class="font-mono-telemetry">TELEMETRY SYNCED</span>
         </div>
       </div>
     </header>
@@ -151,73 +263,73 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           <!-- Speed -->
-          <div class="p-4 bg-[#0e1424] border border-[#1e273d] rounded-2xl relative overflow-hidden group">
-            <div class="flex items-center justify-between text-xs text-gray-400 font-semibold tracking-wider uppercase">
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               <span>Speedometer</span>
-              <span class="text-[10px] text-blue-400 font-mono">GPS SPEED</span>
+              <span class="text-[10px] text-[#00D8FF] font-mono-telemetry tracking-wide">GPS SPEED</span>
             </div>
-            <div class="text-4xl font-black text-white font-mono mt-2 flex items-baseline gap-2">
+            <div class="text-4xl sm:text-5xl font-bold text-[#F4F6F9] font-mono-telemetry mt-2 flex items-baseline gap-2 leading-[1.1]">
               <span id="metric-speed">256</span>
-              <span class="text-sm font-normal text-gray-400">km/h</span>
+              <span class="text-[12px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">km/h</span>
             </div>
-            <div class="text-[11px] text-gray-500 mt-1">Top speed lap: 278 km/h</div>
-            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-600/5 rounded-full blur-xl group-hover:bg-blue-600/10 transition"></div>
+            <div class="text-[11px] text-[#5A6270] mt-1 font-mono-telemetry">Top speed lap: 278 km/h</div>
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-[#00D8FF]/5 rounded-full blur-xl group-hover:bg-[#00D8FF]/10 transition"></div>
           </div>
 
           <!-- Gear -->
-          <div class="p-4 bg-[#0e1424] border border-[#1e273d] rounded-2xl relative overflow-hidden group">
-            <div class="flex items-center justify-between text-xs text-gray-400 font-semibold tracking-wider uppercase">
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               <span>Current Gear</span>
-              <span class="text-[10px] text-emerald-400 font-mono">SEQUENTIAL</span>
+              <span class="text-[10px] text-[#00E676] font-mono-telemetry tracking-wide">SEQUENTIAL</span>
             </div>
-            <div class="text-4xl font-black text-emerald-400 font-mono mt-2" id="metric-gear">
+            <div class="text-4xl sm:text-5xl font-bold text-[#00E676] font-mono-telemetry mt-2 leading-[1.1]" id="metric-gear">
               5
             </div>
-            <div class="text-[11px] text-gray-500 mt-1">Optimal Shift Point: 7,800 RPM</div>
-            <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-600/5 rounded-full blur-xl group-hover:bg-emerald-600/10 transition"></div>
+            <div class="text-[11px] text-[#5A6270] mt-1 font-mono-telemetry">Shift Point: 7,800 RPM</div>
+            <div class="absolute -right-4 -bottom-4 w-16 h-16 bg-[#00E676]/5 rounded-full blur-xl group-hover:bg-[#00E676]/10 transition"></div>
           </div>
 
           <!-- RPM Bar -->
-          <div class="p-4 bg-[#0e1424] border border-[#1e273d] rounded-2xl relative overflow-hidden group">
-            <div class="flex items-center justify-between text-xs text-gray-400 font-semibold tracking-wider uppercase">
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               <span>Engine RPM</span>
-              <span class="text-white font-mono font-bold" id="metric-rpm">7,420</span>
+              <span class="text-[#F4F6F9] font-mono-telemetry font-bold text-sm" id="metric-rpm">7,420</span>
             </div>
-            <div class="w-full bg-gray-900 h-3 rounded-full mt-3 overflow-hidden p-0.5 border border-[#1e273d]">
-              <div id="rpm-bar" class="bg-gradient-to-r from-blue-500 via-emerald-400 to-red-500 h-full rounded-full transition-all duration-150" style="width: 82%"></div>
+            <div class="w-full bg-[#0B0D10] h-2.5 rounded-full mt-3 overflow-hidden p-0.5 border border-[#242933]">
+              <div id="rpm-bar" class="bg-gradient-to-r from-[#00D8FF] via-[#00E676] to-[#FF1E27] h-full rounded-full transition-all duration-150" style="width: 82%"></div>
             </div>
-            <div class="flex justify-between text-[10px] text-gray-500 font-mono mt-2">
+            <div class="flex justify-between text-[10px] text-[#5A6270] font-mono-telemetry mt-2">
               <span>0</span>
-              <span class="text-emerald-400">SHIFT</span>
-              <span class="text-red-400">8,500</span>
+              <span class="text-[#00E676]">SHIFT 7.8K</span>
+              <span class="text-[#FF1E27]">8,500</span>
             </div>
           </div>
 
           <!-- Fuel -->
-          <div class="p-4 bg-[#0e1424] border border-[#1e273d] rounded-2xl relative overflow-hidden group">
-            <div class="flex items-center justify-between text-xs text-gray-400 font-semibold tracking-wider uppercase">
+          <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden group carbon-surface">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               <span>Fuel Tank</span>
-              <span class="text-[10px] text-yellow-400 font-mono">3.25 L/LAP</span>
+              <span class="text-[10px] text-[#FFB300] font-mono-telemetry tracking-wide">3.25 L/LAP</span>
             </div>
-            <div class="text-3xl font-black text-yellow-400 font-mono mt-2 flex items-baseline gap-2">
+            <div class="text-3xl sm:text-4xl font-bold text-[#FFB300] font-mono-telemetry mt-2 flex items-baseline gap-2 leading-[1.1]">
               <span id="metric-fuel">38.4</span>
-              <span class="text-sm font-normal text-gray-400">Liters</span>
+              <span class="text-[12px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Liters</span>
             </div>
-            <div class="text-[11px] text-emerald-400 mt-1 font-medium">Est. <span id="metric-laps" class="font-bold">11.8</span> Laps Remaining</div>
+            <div class="text-[11px] text-[#00E676] mt-1 font-medium font-mono-telemetry">Est. <span id="metric-laps" class="font-bold">11.8</span> Laps Remaining</div>
           </div>
         </div>
 
         <!-- 4-Wheel Tyre Pressure & Brake Temperature Grid -->
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e273d] pb-3">
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-sm font-bold text-white tracking-wide">TYRE PRESSURES & BRAKE TEMPERATURE MATRIX</h2>
-              <p class="text-xs text-gray-400">Target GT3 Dry Window: <span class="text-emerald-400 font-semibold font-mono">26.8 - 27.3 PSI</span></p>
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">TYRE PRESSURES & BRAKE TEMPERATURE MATRIX</h2>
+              <p class="text-[12px] text-[#949BA8]">Target GT3 Dry Window: <span class="text-[#00E676] font-semibold font-mono-telemetry">26.8 - 27.2 PSI</span></p>
             </div>
             <div class="flex items-center gap-4 text-xs">
-              <span class="flex items-center gap-1.5 text-emerald-400 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Optimal</span>
-              <span class="flex items-center gap-1.5 text-cyan-400 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Cold (&lt;26.8)</span>
-              <span class="flex items-center gap-1.5 text-red-400 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span> Hot (&gt;27.3)</span>
+              <span class="flex items-center gap-1.5 text-[#00E676] font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#00E676]"></span> Optimal</span>
+              <span class="flex items-center gap-1.5 text-[#00D8FF] font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#00D8FF]"></span> Cold (&lt;26.8)</span>
+              <span class="flex items-center gap-1.5 text-[#FF1E27] font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#FF1E27]"></span> Hot (&gt;27.2)</span>
             </div>
           </div>
 
@@ -225,102 +337,102 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
             <!-- FL -->
-            <div class="p-4 bg-[#12192d] border border-emerald-500/40 rounded-xl relative overflow-hidden">
-              <div class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                <span class="font-bold">FRONT LEFT (FL)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">IN WINDOW</span>
+            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
+              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
+                <span class="font-bold tracking-[0.08em] uppercase">FRONT LEFT (FL)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
               </div>
-              <div class="text-3xl font-black text-emerald-400 font-mono mt-1" id="psi-fl">27.1 <span class="text-xs font-normal text-gray-400">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#1e273d] pt-2">
-                <div class="flex justify-between text-gray-300">
+              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-fl">27.1 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
+              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Tyre Core:</span>
-                  <span class="font-mono font-semibold text-white" id="temp-fl">86°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-fl">86°C</span>
                 </div>
-                <div class="flex justify-between text-gray-400">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Brake Disc:</span>
-                  <span class="font-mono font-semibold text-yellow-400">485°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">485°C</span>
                 </div>
               </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
             </div>
 
             <!-- FR -->
-            <div class="p-4 bg-[#12192d] border border-emerald-500/40 rounded-xl relative overflow-hidden">
-              <div class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                <span class="font-bold">FRONT RIGHT (FR)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">IN WINDOW</span>
+            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
+              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
+                <span class="font-bold tracking-[0.08em] uppercase">FRONT RIGHT (FR)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
               </div>
-              <div class="text-3xl font-black text-emerald-400 font-mono mt-1" id="psi-fr">27.0 <span class="text-xs font-normal text-gray-400">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#1e273d] pt-2">
-                <div class="flex justify-between text-gray-300">
+              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-fr">27.0 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
+              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Tyre Core:</span>
-                  <span class="font-mono font-semibold text-white" id="temp-fr">84°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-fr">84°C</span>
                 </div>
-                <div class="flex justify-between text-gray-400">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Brake Disc:</span>
-                  <span class="font-mono font-semibold text-yellow-400">472°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">472°C</span>
                 </div>
               </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
             </div>
 
             <!-- RL -->
-            <div class="p-4 bg-[#12192d] border border-emerald-500/40 rounded-xl relative overflow-hidden">
-              <div class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                <span class="font-bold">REAR LEFT (RL)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">IN WINDOW</span>
+            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
+              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
+                <span class="font-bold tracking-[0.08em] uppercase">REAR LEFT (RL)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
               </div>
-              <div class="text-3xl font-black text-emerald-400 font-mono mt-1" id="psi-rl">26.9 <span class="text-xs font-normal text-gray-400">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#1e273d] pt-2">
-                <div class="flex justify-between text-gray-300">
+              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-rl">26.9 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
+              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Tyre Core:</span>
-                  <span class="font-mono font-semibold text-white" id="temp-rl">89°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-rl">89°C</span>
                 </div>
-                <div class="flex justify-between text-gray-400">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Brake Disc:</span>
-                  <span class="font-mono font-semibold text-yellow-400">430°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">430°C</span>
                 </div>
               </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
             </div>
 
             <!-- RR -->
-            <div class="p-4 bg-[#12192d] border border-emerald-500/40 rounded-xl relative overflow-hidden">
-              <div class="flex justify-between items-center text-xs text-gray-400 mb-1">
-                <span class="font-bold">REAR RIGHT (RR)</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono">IN WINDOW</span>
+            <div class="p-4 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative overflow-hidden">
+              <div class="flex justify-between items-center text-[11px] text-[#949BA8] mb-1">
+                <span class="font-bold tracking-[0.08em] uppercase">REAR RIGHT (RR)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-[4px] bg-[#00E676]/20 text-[#00E676] font-mono-telemetry font-bold">IN WINDOW</span>
               </div>
-              <div class="text-3xl font-black text-emerald-400 font-mono mt-1" id="psi-rr">27.2 <span class="text-xs font-normal text-gray-400">PSI</span></div>
-              <div class="mt-3 space-y-1 text-xs border-t border-[#1e273d] pt-2">
-                <div class="flex justify-between text-gray-300">
+              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1" id="psi-rr">27.2 <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">PSI</span></div>
+              <div class="mt-3 space-y-1 text-xs border-t border-[#242933] pt-2">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Tyre Core:</span>
-                  <span class="font-mono font-semibold text-white" id="temp-rr">88°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#F4F6F9]" id="temp-rr">88°C</span>
                 </div>
-                <div class="flex justify-between text-gray-400">
+                <div class="flex justify-between text-[#949BA8]">
                   <span>Brake Disc:</span>
-                  <span class="font-mono font-semibold text-yellow-400">445°C</span>
+                  <span class="font-mono-telemetry font-semibold text-[#FFB300]">445°C</span>
                 </div>
               </div>
-              <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-400"></div>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676]"></div>
             </div>
           </div>
         </div>
 
         <!-- Driver Safety Guard Indicator Strip -->
-        <div class="p-4 bg-[#0e1424] border border-[#1e273d] rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-wrap items-center justify-between gap-4 carbon-surface">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <div class="w-8 h-8 rounded-[6px] bg-[#00E676]/15 border border-[#00E676]/30 flex items-center justify-center text-[#00E676]">
               🛡️
             </div>
             <div>
-              <div class="text-xs font-bold text-white flex items-center gap-2">
-                <span>DRIVER SAFETY GUARD:</span>
-                <span id="guard-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[11px]">SAFE (Straightaway)</span>
+              <div class="text-xs font-bold text-[#F4F6F9] flex items-center gap-2">
+                <span class="tracking-[0.04em] uppercase font-display text-[13px]">DRIVER SAFETY GUARD:</span>
+                <span id="guard-badge" class="px-2.5 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry text-[11px] font-semibold tracking-[0.08em]">SAFE (Straightaway)</span>
               </div>
-              <p class="text-[11px] text-gray-400 mt-0.5">Menahan pesan radio proaktif saat pengereman berat (&gt;0.40) atau lateral G tajam (&gt;1.20G).</p>
+              <p class="text-[12px] text-[#949BA8] mt-0.5">Menahan pesan radio proaktif saat pengereman berat (&gt;0.40) atau lateral G tajam (&gt;1.20G).</p>
             </div>
           </div>
-          <button onclick="toggleCornerLoad()" class="px-3 py-1.5 rounded-lg bg-[#141b2e] hover:bg-[#1a233b] text-xs font-semibold text-blue-400 border border-blue-500/30 transition">
+          <button onclick="toggleCornerLoad()" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[12px] font-semibold text-[#00D8FF] border border-[#242933] transition">
             Simulate Cornering Apex Load
           </button>
         </div>
@@ -331,55 +443,55 @@
       <!-- VIEW 2: COMMS HISTORY & INTERACTIVE RADIO TEST -->
       <!-- ============================================================================== -->
       <div id="view-content-2" class="view-panel hidden space-y-6">
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-sm font-bold text-white">INTERACTIVE RADIO TRANSCRIPTS & HYBRID ROUTER</h2>
-              <p class="text-xs text-gray-400">0ms Local Regex Evaluator + Groq Llama 3.3 70B Strategic Reasoning</p>
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">INTERACTIVE RADIO TRANSCRIPTS & HYBRID ROUTER</h2>
+              <p class="text-[12px] text-[#949BA8]">0ms Local Regex Evaluator + Groq Llama 3.3 70B Strategic Reasoning</p>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30 font-mono">BILINGUAL EN / ID</span>
+            <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/10 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold tracking-[0.08em]">BILINGUAL EN / ID</span>
           </div>
 
           <!-- Preset Driver Radio Prompts -->
           <div class="space-y-2">
-            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider">Quick Radio Checks (Click to Test English Voice):</div>
+            <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Quick Radio Checks (Click to Test English Voice):</div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="simulateQuery('Check tyre pressures and temps')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+              <button onclick="simulateQuery('Check tyre pressures and temps')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
                 "Tyres and pressures?"
               </button>
-              <button onclick="simulateQuery('How much fuel remaining?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+              <button onclick="simulateQuery('How much fuel remaining?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
                 "Fuel and laps remaining?"
               </button>
-              <button onclick="simulateQuery('What was my last lap time?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+              <button onclick="simulateQuery('What was my last lap time?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
                 "Last lap time?"
               </button>
-              <button onclick="simulateQuery('What position are we currently in?')" class="px-3 py-1.5 rounded-xl bg-[#141b2e] hover:bg-blue-600/20 text-blue-300 border border-blue-500/30 text-xs font-medium transition">
+              <button onclick="simulateQuery('What position are we currently in?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#00D8FF] text-[#F4F6F9] border border-[#242933] text-[12px] font-medium transition">
                 "Current position?"
               </button>
-              <button onclick="simulateQuery('Should we pit now or stay out for safety car?')" class="px-3 py-1.5 rounded-xl bg-purple-900/30 hover:bg-purple-800/40 text-purple-300 border border-purple-500/40 text-xs font-medium transition">
+              <button onclick="simulateQuery('Should we pit now or stay out for safety car?')" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:border-[#FF1E27] text-[#FF424A] border border-[#242933] text-[12px] font-medium transition">
                 "Box now or stay out?" (Deep LLM)
               </button>
             </div>
           </div>
 
           <!-- Comms Log Stream -->
-          <div id="comms-log" class="space-y-3 max-h-[480px] overflow-y-auto pr-2 bg-[#090d16] p-4 rounded-xl border border-[#1e273d]">
+          <div id="comms-log" class="space-y-3 max-h-[480px] overflow-y-auto pr-2 bg-[#0B0D10] p-4 rounded-[8px] border border-[#242933]">
             <!-- Message 1 -->
-            <div class="p-3 bg-[#121829] border border-[#1e273d] rounded-xl text-xs space-y-1">
-              <div class="flex items-center justify-between text-gray-400">
-                <span class="font-bold text-yellow-400">[Driver @ 21:14:02]</span>
-                <span class="text-[10px] bg-gray-800 px-2 py-0.5 rounded font-mono">Wheel Button 2</span>
+            <div class="p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[14px] space-y-1">
+              <div class="flex items-center justify-between text-[#949BA8]">
+                <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ 21:14:02]</span>
+                <span class="text-[10px] bg-[#0B0D10] px-2 py-0.5 rounded-[4px] font-mono-telemetry text-[#949BA8] border border-[#242933]">Wheel Button 2</span>
               </div>
-              <div class="text-gray-200">"Kondisi ban bagaimana?"</div>
+              <div class="text-[#F4F6F9]">"Kondisi ban bagaimana?"</div>
             </div>
 
             <!-- Message 2 -->
-            <div class="p-3 bg-blue-950/40 border border-blue-900/40 rounded-xl text-xs space-y-1">
-              <div class="flex items-center justify-between text-gray-400">
-                <span class="font-bold text-blue-400">[Race Engineer @ 21:14:02]</span>
-                <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-2 py-0.5 rounded font-mono">0ms Local Fast-Path</span>
+            <div class="p-3.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[14px] space-y-1">
+              <div class="flex items-center justify-between text-[#949BA8]">
+                <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ 21:14:02]</span>
+                <span class="text-[10px] bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30 px-2 py-0.5 rounded-[4px] font-mono-telemetry">0ms Local Fast-Path</span>
               </div>
-              <div class="text-gray-200">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil."</div>
+              <div class="text-[#F4F6F9]">"Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil."</div>
             </div>
           </div>
         </div>
@@ -389,24 +501,24 @@
       <!-- VIEW 3: PIT STRATEGY -->
       <!-- ============================================================================== -->
       <div id="view-content-3" class="view-panel hidden space-y-6">
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <h2 class="text-sm font-bold text-white border-b border-[#1e273d] pb-3">PIT STOP ESTIMATOR & FUEL MANAGEMENT</h2>
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">PIT STOP ESTIMATOR & FUEL MANAGEMENT</h2>
           
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="p-4 bg-[#12192d] border border-[#1e273d] rounded-xl">
-              <div class="text-xs text-gray-400 font-semibold uppercase">Konsumsi Bahan Bakar</div>
-              <div class="text-3xl font-bold text-white font-mono mt-1">3.25 L/lap</div>
-              <p class="text-[11px] text-gray-500 mt-2">Dihitung otomatis rata-rata konsumsi 5 lap terakhir.</p>
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px]">
+              <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Konsumsi Bahan Bakar</div>
+              <div class="text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1">3.25 L/lap</div>
+              <p class="text-[11px] text-[#5A6270] mt-2">Dihitung otomatis rata-rata konsumsi 5 lap terakhir.</p>
             </div>
-            <div class="p-4 bg-[#12192d] border border-[#1e273d] rounded-xl">
-              <div class="text-xs text-gray-400 font-semibold uppercase">Jendela Pit Stop (Pit Window)</div>
-              <div class="text-3xl font-bold text-yellow-400 font-mono mt-1">OPENS IN 4 LAPS</div>
-              <p class="text-[11px] text-gray-500 mt-2">Jendela wajib pit stop dibuka dari Lap 15 sampai Lap 28.</p>
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px]">
+              <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Jendela Pit Stop (Pit Window)</div>
+              <div class="text-3xl font-bold text-[#FFB300] font-mono-telemetry mt-1">OPENS IN 4 LAPS</div>
+              <p class="text-[11px] text-[#5A6270] mt-2">Jendela wajib pit stop dibuka dari Lap 15 sampai Lap 28.</p>
             </div>
-            <div class="p-4 bg-[#12192d] border border-[#1e273d] rounded-xl">
-              <div class="text-xs text-gray-400 font-semibold uppercase">Rekomendasi Refuel</div>
-              <div class="text-3xl font-bold text-emerald-400 font-mono mt-1">+45.0 Liters</div>
-              <p class="text-[11px] text-gray-500 mt-2">Cukup untuk menyelesaikan sisa 14 lap ditambah 1 lap safety margin.</p>
+            <div class="p-4 bg-[#1C2029] border border-[#242933] rounded-[8px]">
+              <div class="text-[11px] font-semibold text-[#949BA8] uppercase tracking-[0.08em]">Rekomendasi Refuel</div>
+              <div class="text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1">+45.0 Liters</div>
+              <p class="text-[11px] text-[#5A6270] mt-2">Cukup untuk menyelesaikan sisa 14 lap ditambah 1 lap safety margin.</p>
             </div>
           </div>
         </div>
@@ -416,32 +528,32 @@
       <!-- VIEW 4: HARDWARE & AUDIO -->
       <!-- ============================================================================== -->
       <div id="view-content-4" class="view-panel hidden space-y-6">
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <h2 class="text-sm font-bold text-white border-b border-[#1e273d] pb-3">CONNECTED HARDWARE & AUDIO PIPELINE</h2>
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">CONNECTED HARDWARE & AUDIO PIPELINE</h2>
           
           <div class="space-y-3 text-xs">
-            <div class="flex items-center justify-between p-3.5 bg-[#12192d] rounded-xl border border-[#1e273d]">
+            <div class="flex items-center justify-between p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933]">
               <div>
-                <div class="font-bold text-white text-sm">Wheel / Gamepad Input Device</div>
-                <div class="text-gray-400 mt-0.5">Moza Racing R9 / Fanatec Direct Drive (PTT Button Index: 2)</div>
+                <div class="font-bold text-[#F4F6F9] text-[14px]">Wheel / Gamepad Input Device</div>
+                <div class="text-[#949BA8] mt-0.5 text-[12px]">Moza Racing R9 / Fanatec Direct Drive (PTT Button Index: 2)</div>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-mono font-bold">CONNECTED</span>
+              <span class="px-2.5 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">CONNECTED</span>
             </div>
 
-            <div class="flex items-center justify-between p-3.5 bg-[#12192d] rounded-xl border border-[#1e273d]">
+            <div class="flex items-center justify-between p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933]">
               <div>
-                <div class="font-bold text-white text-sm">Real Microphone Capture Stream</div>
-                <div class="text-gray-400 mt-0.5">sounddevice.InputStream (16 kHz, 16-bit Float32 PCM, 300ms Pre-Roll RAM)</div>
+                <div class="font-bold text-[#F4F6F9] text-[14px]">Real Microphone Capture Stream</div>
+                <div class="text-[#949BA8] mt-0.5 text-[12px]">sounddevice.InputStream (16 kHz, 16-bit Float32 PCM, 300ms Pre-Roll RAM)</div>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-mono font-bold">STREAM ACTIVE</span>
+              <span class="px-2.5 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">STREAM ACTIVE</span>
             </div>
 
-            <div class="flex items-center justify-between p-3.5 bg-[#12192d] rounded-xl border border-[#1e273d]">
+            <div class="flex items-center justify-between p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933]">
               <div>
-                <div class="font-bold text-white text-sm">Radio DSP Filter & Squelch FX</div>
-                <div class="text-gray-400 mt-0.5">4th-order SOS Butterworth Bandpass (300 - 3400 Hz) + Tanh Saturation + Mic Clicks</div>
+                <div class="font-bold text-[#F4F6F9] text-[14px]">Radio DSP Filter & Squelch FX</div>
+                <div class="text-[#949BA8] mt-0.5 text-[12px]">Wideband SOS Butterworth (180 - 7000 Hz) + Tanh Saturation (1.05) + Mic Clicks</div>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-blue-500/20 text-blue-400 font-mono font-bold">ACTIVE (IN-RAM)</span>
+              <span class="px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold text-[11px] tracking-[0.08em]">ACTIVE (IN-RAM)</span>
             </div>
           </div>
         </div>
@@ -453,120 +565,120 @@
       <div id="view-content-5" class="view-panel hidden space-y-6">
         
         <!-- CONTROLLER & RADIO PTT BINDING CARD -->
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
                 <span>🎮</span> CONTROLLER & RADIO PTT BUTTON CONFIGURATION
               </h2>
-              <p class="text-xs text-gray-400">Atur setir balap (steering wheel) atau gamepad untuk tombol Push-to-Talk radio</p>
+              <p class="text-[12px] text-[#949BA8]">Atur setir balap (steering wheel) atau gamepad untuk tombol Push-to-Talk radio</p>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono font-bold">JOYSTICK SUB-SYSTEM READY</span>
+            <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold tracking-[0.08em]">JOYSTICK READY</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             
             <!-- Select Connected Controller Device -->
-            <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d] space-y-2">
-              <label class="font-bold text-white text-xs block">Pilih Perangkat Controller / Wheel:</label>
-              <select id="select-controller" onchange="updateControllerInfo()" class="w-full bg-[#090d16] border border-[#1e273d] rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Pilih Perangkat Controller / Wheel:</label>
+              <select id="select-controller" onchange="updateControllerInfo()" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#00D8FF]">
                 <option value="0">Moza Racing R9 / R5 Wheel Base (16 buttons, 4 axes)</option>
                 <option value="1">Logitech G29 / G923 Steering Wheel (24 buttons, 3 axes)</option>
                 <option value="2">Fanatec ClubSport / CSL DD (18 buttons, 4 axes)</option>
                 <option value="3">Xbox Wireless / Elite Controller (14 buttons, 6 axes)</option>
                 <option value="4">PlayStation DualSense / DualShock 4 (16 buttons, 4 axes)</option>
               </select>
-              <div class="text-[11px] text-gray-400 mt-1">Status: <span class="text-emerald-400 font-semibold" id="controller-status-txt">Device [0] Connected via USB (Active)</span></div>
+              <div class="text-[11px] text-[#949BA8] mt-1">Status: <span class="text-[#00E676] font-semibold" id="controller-status-txt">Device [0] Connected via USB (Active)</span></div>
             </div>
 
             <!-- PTT Trigger Mode -->
-            <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d] space-y-2">
-              <label class="font-bold text-white text-xs block">Mode Aktivasi PTT Radio:</label>
-              <select id="select-ptt-mode" class="w-full bg-[#090d16] border border-[#1e273d] rounded-lg px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-500">
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Mode Aktivasi PTT Radio:</label>
+              <select id="select-ptt-mode" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#00D8FF]">
                 <option value="single">Single Button (Tahan tombol saat bicara, lepas saat selesai)</option>
                 <option value="chord">Chording Combo (Dua tombol ditekan bersamaan, misal Button 4 + 5)</option>
                 <option value="long_press">Long-Press Filter (Tahan &gt;300ms untuk cegah tersenggol saat belok)</option>
               </select>
-              <div class="text-[11px] text-gray-400 mt-1">Keyboard Fallback: <span class="text-yellow-400 font-mono font-semibold">Tombol Space</span> tetap aktif kapan saja.</div>
+              <div class="text-[11px] text-[#949BA8] mt-1">Keyboard Fallback: <span class="text-[#FFB300] font-mono-telemetry font-semibold">Tombol Space</span> tetap aktif kapan saja.</div>
             </div>
 
           </div>
 
           <!-- DIRECT HARDWARE BUTTON ASSIGNMENT -->
-          <div class="p-5 bg-[#12192d] rounded-2xl border border-[#1e273d] space-y-4">
-            <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+          <div class="p-5 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-4">
+            <div class="flex items-center justify-between border-b border-[#242933] pb-3">
               <div>
-                <span class="font-bold text-white text-sm flex items-center gap-2">
+                <span class="font-bold text-[#F4F6F9] text-[14px] flex items-center gap-2 font-display uppercase tracking-[0.03em]">
                   <span>🎯</span> PENETAPAN TOMBOL RADIO PTT LANGSUNG
                 </span>
-                <p class="text-xs text-gray-400 mt-0.5">
+                <p class="text-[12px] text-[#949BA8] mt-0.5">
                   Klik tombol di bawah, lalu langsung tekan tombol apa saja pada setir balap, gamepad, atau keyboard Anda.
                 </p>
               </div>
-              <span id="current-button-badge" class="px-3 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-extrabold text-xs">
+              <span id="current-button-badge" class="px-3 py-1.5 rounded-[6px] bg-[#00D8FF]/15 border border-[#00D8FF]/30 text-[#00D8FF] font-mono-telemetry font-extrabold text-[11px]">
                 Tombol Aktif: Button Index 2 (Wheel Face Button)
               </span>
             </div>
 
             <!-- The Big Interactive Assign Button -->
             <div class="space-y-3">
-              <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-blue-600/20 transition active:scale-[0.98]">
-                <span class="text-lg">🎯</span>
+              <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-3.5 px-6 rounded-[6px] bg-[#13161C] hover:bg-[#1C2029] border border-[#00D8FF] text-[#F4F6F9] font-bold text-[14px] flex items-center justify-center gap-3 shadow-lg shadow-[#00D8FF]/10 transition active:scale-[0.99] font-display uppercase tracking-wider">
+                <span class="text-base">🎯</span>
                 <span id="btn-assign-text">KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT</span>
               </button>
 
-              <!-- Waiting State Banner (Visible when active) -->
-              <div id="listening-state-card" class="hidden p-4 rounded-2xl bg-yellow-950/40 border border-yellow-500/60 text-yellow-200 flex items-center justify-between animate-pulse">
+              <!-- Waiting State Banner -->
+              <div id="listening-state-card" class="hidden p-4 rounded-[6px] bg-[#FF1E27]/15 border border-[#FF1E27]/50 text-[#F4F6F9] flex items-center justify-between animate-pulse">
                 <div class="flex items-center gap-3">
-                  <div class="w-3 h-3 rounded-full bg-yellow-400 pulse-glow"></div>
+                  <div class="w-3 h-3 rounded-full bg-[#FF1E27] pulse-glow"></div>
                   <div>
-                    <div class="font-bold text-xs uppercase tracking-wider text-yellow-300">MENUNGGU INPUT TOMBOL ANDA...</div>
-                    <div class="text-xs text-gray-300 mt-0.5">
-                      Silakan tekan tombol mana pun pada <b>Setir Balap (Paddle / Tombol Wajah)</b>, <b>Gamepad</b>, atau <b>Keyboard</b> Anda sekarang!
+                    <div class="font-bold text-[11px] uppercase tracking-[0.08em] text-[#FF424A] font-display">MENUNGGU INPUT TOMBOL ANDA...</div>
+                    <div class="text-[12px] text-[#949BA8] mt-0.5">
+                      Silakan tekan tombol mana pun pada <b>Setir Balap (Paddle / Face Button)</b>, <b>Gamepad</b>, atau <b>Keyboard</b> Anda sekarang!
                     </div>
                   </div>
                 </div>
-                <button onclick="cancelHardwareListeningMode()" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 border border-gray-600">
+                <button onclick="cancelHardwareListeningMode()" class="px-3 py-1.5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[11px] text-[#F4F6F9] border border-[#242933]">
                   Batalkan (ESC)
                 </button>
               </div>
 
               <!-- Success Alert Box -->
-              <div id="save-success-box" class="hidden p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-xs text-emerald-300 flex items-center justify-between">
+              <div id="save-success-box" class="hidden p-3 rounded-[6px] bg-[#00E676]/15 border border-[#00E676]/40 text-xs text-[#00E676] flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span>✅</span>
                   <span id="save-success-text">Tombol baru berhasil dideteksi dan ditetapkan sebagai Radio PTT!</span>
                 </div>
-                <span class="text-[10px] text-gray-400 font-mono">Disimpan ke config.yaml</span>
+                <span class="text-[10px] text-[#949BA8] font-mono-telemetry">Disimpan ke config.yaml</span>
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-[11px] text-gray-400 border-t border-[#1e273d] pt-3">
+            <div class="flex items-center justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-3">
               <span>Mendukung: Moza, Fanatec, Logitech G29, Thrustmaster, Gamepad Xbox / PS, & Keyboard</span>
-              <span class="text-emerald-400 font-mono">Direct Input Sync Active</span>
+              <span class="text-[#00E676] font-mono-telemetry">Direct Input Sync Active</span>
             </div>
           </div>
 
         </div>
 
         <!-- VOICE SELECTION & RACE ENGINEER TONE DROPDOWN -->
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
                 <span>🎙️</span> PILIH KARAKTER SUARA RACE ENGINEER (DROPDOWN)
               </h2>
-              <p class="text-xs text-gray-400">Pilih profil suara pit-wall AI yang paling sesuai dengan preferensi Anda</p>
+              <p class="text-[12px] text-[#949BA8]">Pilih profil suara pit-wall AI yang paling sesuai dengan preferensi Anda</p>
             </div>
-            <span id="active-voice-badge" class="text-xs px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-mono font-bold">
+            <span id="active-voice-badge" class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00D8FF]/15 text-[#00D8FF] border border-[#00D8FF]/30 font-mono-telemetry font-bold">
               en-GB-RyanNeural (Bono/GP Style)
             </span>
           </div>
 
           <div class="space-y-3">
             <div>
-              <label class="font-bold text-white text-xs block mb-1.5">Pilih Profil Suara Melalui Dropdown:</label>
-              <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="w-full bg-[#090d16] border border-[#1e273d] rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-blue-500 font-semibold cursor-pointer">
+              <label class="font-semibold text-[#F4F6F9] text-[12px] block mb-1.5">Pilih Profil Suara Melalui Dropdown:</label>
+              <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-4 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#00D8FF] font-semibold cursor-pointer">
                 <option value="en-GB-RyanNeural" selected>⭐ Ryan (British Male) — Calm &amp; Authoritative (Bono / GP F1 Style)</option>
                 <option value="en-GB-ThomasNeural">Thomas (British Male) — Crisp &amp; Dynamic (McLaren / Aston Martin GT3)</option>
                 <option value="en-US-ChristopherNeural">Christopher (American Male) — Direct &amp; Firm (IMSA Crew Chief)</option>
@@ -575,14 +687,14 @@
             </div>
 
             <!-- Voice Character Details Card -->
-            <div id="voice-detail-box" class="p-3.5 bg-[#12192d] rounded-xl border border-[#1e273d] flex items-center justify-between text-xs">
+            <div id="voice-detail-box" class="p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933] flex items-center justify-between text-xs">
               <div>
-                <div class="font-bold text-white text-xs" id="voice-detail-title">⭐ Ryan (British Male) • Rekomendasi Utama</div>
-                <div class="text-gray-400 text-[11px] mt-0.5" id="voice-detail-desc">
+                <div class="font-bold text-[#F4F6F9] text-[13px]" id="voice-detail-title">⭐ Ryan (British Male) • Rekomendasi Utama</div>
+                <div class="text-[#949BA8] text-[12px] mt-0.5" id="voice-detail-desc">
                   Sangat tenang, lugas, dan berwibawa di kokpit bising. Karakter mirip Peter Bonnington (Bono) &amp; Gianpiero Lambiase (GP).
                 </div>
               </div>
-              <button onclick="playCurrentVoiceSample()" class="shrink-0 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5 transition shadow-md shadow-blue-600/20">
+              <button onclick="playCurrentVoiceSample()" class="shrink-0 px-3.5 py-2 rounded-[6px] bg-[#13161C] hover:bg-[#242933] border border-[#00D8FF] text-[#00D8FF] font-semibold text-[12px] flex items-center gap-1.5 transition shadow-sm">
                 <span>🔊</span>
                 <span>Dengar Contoh</span>
               </button>
@@ -591,59 +703,59 @@
         </div>
 
         <!-- AUDIO TEST & VOICE SIMULATOR CARD -->
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <div class="flex items-center justify-between border-b border-[#1e273d] pb-3">
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
             <div>
-              <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
                 <span>🔊</span> AUDIO OUTPUT & RADIO VOICE TEST
               </h2>
-              <p class="text-xs text-gray-400">Uji suara balap pit radio langsung melalui speaker atau headphone Anda</p>
+              <p class="text-[12px] text-[#949BA8]">Uji suara balap pit radio langsung melalui speaker atau headphone Anda</p>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono font-bold">WEB AUDIO &amp; TTS READY</span>
+            <span class="text-[11px] px-2.5 py-1 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry font-bold">READY</span>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">
-            <button onclick="testRadioVoiceAudio()" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition active:scale-95">
+            <button onclick="testRadioVoiceAudio()" class="flex-1 py-3 px-5 rounded-[6px] bg-gradient-to-r from-[#00E676] to-[#00D8FF] hover:from-[#00E676] hover:to-[#33E0FF] text-[#0B0D10] font-bold text-[12px] tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-[#00E676]/15 transition active:scale-95 font-display uppercase">
               <span>🔊</span>
               <span>UJI SUARA RADIO PIT STOP (KLIK UNTUK TES SUARA)</span>
             </button>
-            <button onclick="toggleAudioMute()" id="btn-toggle-mute" class="py-3 px-5 rounded-xl bg-[#141b2e] hover:bg-[#1c2742] text-gray-300 font-bold text-xs border border-[#1e273d] flex items-center justify-center gap-2 transition">
+            <button onclick="toggleAudioMute()" id="btn-toggle-mute" class="py-3 px-5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#F4F6F9] font-bold text-[12px] border border-[#242933] flex items-center justify-center gap-2 transition font-display">
               <span id="mute-icon">🔔</span>
               <span id="mute-label">Audio: Nyala (Suara Aktif)</span>
             </button>
           </div>
-          <p class="text-[11px] text-gray-400">
-            Dilengkapi Web Audio API efek suara radio analog (klik squelch &amp; filter radio) + Web Speech Synthesis Bahasa Indonesia.
+          <p class="text-[11px] text-[#5A6270]">
+            Dilengkapi Web Audio API efek suara radio analog (klik squelch &amp; filter radio) + Web Speech Synthesis.
           </p>
         </div>
 
         <!-- OFFICIAL APP BRANDING CARD -->
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl flex flex-col sm:flex-row items-center gap-5">
-          <img src="assets/logo.png" alt="RaceEng AI Official Emblem" class="w-20 h-20 rounded-2xl object-cover shadow-2xl shadow-cyan-500/25 border border-cyan-500/40 ring-1 ring-white/10 shrink-0">
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-col sm:flex-row items-center gap-5 carbon-surface">
+          <img src="assets/logo.png" alt="RaceEng AI Official Emblem" class="w-20 h-20 rounded-[8px] object-cover border border-[#242933] shrink-0">
           <div class="space-y-1 text-center sm:text-left">
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h3 class="text-sm font-black text-white tracking-wider">RaceEng AI RACING COMMUNICATOR</h3>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold">OFFICIAL LOGO ACTIVE</span>
+              <h3 class="text-[14px] font-bold text-[#F4F6F9] tracking-[0.04em] uppercase font-display">RaceEng AI RACING COMMUNICATOR</h3>
+              <span class="text-[10px] font-mono-telemetry px-2 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-bold">OFFICIAL LOGO ACTIVE</span>
             </div>
-            <p class="text-xs text-gray-400">
+            <p class="text-[12px] text-[#949BA8]">
               Logo resmi RaceEng AI: Lambang headset balap pit-wall profesional dengan aksen sirkuit merah-cyan dan gelombang suara telemetri frekuensi tinggi.
             </p>
-            <div class="text-[11px] text-gray-500 font-mono">Asset Master: assets/logo.png (1024x1024) • Icon: assets/favicon.ico</div>
+            <div class="text-[11px] text-[#5A6270] font-mono-telemetry">Asset Master: assets/logo.png (1024x1024) • Icon: assets/favicon.ico</div>
           </div>
         </div>
 
         <!-- GENERAL AI SETTINGS -->
-        <div class="p-5 bg-[#0e1424] border border-[#1e273d] rounded-2xl space-y-4">
-          <h2 class="text-sm font-bold text-white border-b border-[#1e273d] pb-3">AI RACE ENGINEER CONFIGURATION</h2>
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">AI RACE ENGINEER CONFIGURATION</h2>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d]">
-              <span class="font-bold text-white text-sm">Bahasa Suara (Edge-TTS)</span>
-              <p class="text-gray-400 mt-1">Bahasa Indonesia (`id-ID-ArdiNeural`) / English (`en-GB-RyanNeural`). Respons ringkas &lt;2 detik khas race engineer F1/WEC.</p>
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933]">
+              <span class="font-bold text-[#F4F6F9] text-[13px]">Bahasa Suara (Edge-TTS)</span>
+              <p class="text-[#949BA8] mt-1 text-[12px]">English (`en-GB-RyanNeural`) / Bilingual (`id-ID-ArdiNeural`). Respons ringkas &lt;2 detik khas race engineer F1/WEC.</p>
             </div>
-            <div class="p-4 bg-[#12192d] rounded-xl border border-[#1e273d]">
-              <span class="font-bold text-white text-sm">Model LLM Groq</span>
-              <p class="text-gray-400 mt-1">Llama 3.3 70B Versatile via Groq Cloud API. Ultra-low latency (&lt;500ms time to first token).</p>
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933]">
+              <span class="font-bold text-[#F4F6F9] text-[13px]">Model LLM Groq</span>
+              <p class="text-[#949BA8] mt-1 text-[12px]">Llama 3.3 70B Versatile via Groq Cloud API. Ultra-low latency (&lt;500ms time to first token).</p>
             </div>
           </div>
         </div>
@@ -652,16 +764,16 @@
     </div>
 
     <!-- Bottom Action Bar / Simulation Controls -->
-    <footer class="h-14 px-6 bg-[#0c111e] border-t border-[#1e273d] flex items-center justify-between shrink-0 text-xs text-gray-400">
+    <footer class="h-14 px-6 bg-[#13161C] border-t border-[#242933] flex items-center justify-between shrink-0 text-[12px] text-[#949BA8]">
       <div class="flex items-center gap-3">
-        <button onclick="simulateNextLap()" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition flex items-center gap-2">
+        <button onclick="simulateNextLap()" class="px-3.5 py-1.5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#00D8FF] border border-[#242933] font-semibold transition flex items-center gap-2">
           <span>⚡</span>
           <span>Simulate Telemetry Update</span>
         </button>
-        <span class="text-gray-600">|</span>
-        <span class="text-gray-400">Navigasi: Klik menu sidebar di kiri untuk berganti tampilan.</span>
+        <span class="text-[#242933]">|</span>
+        <span class="text-[#949BA8]">Navigasi: Klik menu sidebar di kiri untuk berganti tampilan.</span>
       </div>
-      <div class="text-[11px] text-gray-500 font-mono hidden sm:block">
+      <div class="text-[11px] text-[#5A6270] font-mono-telemetry hidden sm:block">
         RaceEng AI UI Framework • Ready for PyQt / Tauri Desktop Wrapper
       </div>
     </footer>
@@ -672,6 +784,32 @@
     let currentView = 1;
     let isCornering = false;
 
+    function setWaveformState(state) {
+      const container = document.getElementById('signature-waveform');
+      const label = document.getElementById('waveform-state-label');
+      if (!container) return;
+      container.classList.remove('wave-idle', 'wave-active-driver', 'wave-active-ai');
+      if (state === 'driver') {
+        container.classList.add('wave-active-driver');
+        if (label) {
+          label.innerText = 'DRIVER PTT LIVE';
+          label.className = 'text-[10px] font-bold tracking-wider text-[#FF1E27] font-mono-telemetry';
+        }
+      } else if (state === 'ai') {
+        container.classList.add('wave-active-ai');
+        if (label) {
+          label.innerText = 'AI ENGINEER LIVE';
+          label.className = 'text-[10px] font-bold tracking-wider text-[#00D8FF] font-mono-telemetry';
+        }
+      } else {
+        container.classList.add('wave-idle');
+        if (label) {
+          label.innerText = 'STANDBY';
+          label.className = 'text-[10px] font-bold tracking-wider text-[#5A6270] font-mono-telemetry';
+        }
+      }
+    }
+
     function switchTab(tabNum) {
       currentView = tabNum;
       for (let i = 1; i <= 5; i++) {
@@ -680,10 +818,10 @@
         if (!viewEl || !tabEl) continue;
         if (i === tabNum) {
           viewEl.classList.remove('hidden');
-          tabEl.className = 'sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition bg-blue-600 text-white shadow-md shadow-blue-600/30 tracking-wide';
+          tabEl.className = 'sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-semibold transition bg-[#1C2029] border border-[#00D8FF] text-[#00D8FF] tracking-wide shadow-sm shadow-[#00D8FF]/15';
         } else {
           viewEl.classList.add('hidden');
-          tabEl.className = 'sidebar-item w-full text-left px-4 py-3 rounded-xl text-xs font-semibold transition text-gray-400 hover:text-white hover:bg-[#151d33] tracking-wide';
+          tabEl.className = 'sidebar-item w-full text-left px-4 py-2.5 rounded-[6px] text-[14px] font-medium transition text-[#949BA8] hover:text-[#F4F6F9] hover:bg-[#1C2029] border border-transparent tracking-wide';
         }
       }
     }
@@ -692,10 +830,10 @@
       isCornering = !isCornering;
       const badge = document.getElementById('guard-badge');
       if (isCornering) {
-        badge.className = 'px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 font-mono text-[11px]';
+        badge.className = 'px-2.5 py-0.5 rounded-[4px] bg-[#FFB300]/15 text-[#FFB300] border border-[#FFB300]/30 font-mono-telemetry text-[11px] font-semibold tracking-[0.08em]';
         badge.innerText = 'HIGH LOAD (Apex 1.45G - Comms Held)';
       } else {
-        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[11px]';
+        badge.className = 'px-2.5 py-0.5 rounded-[4px] bg-[#00E676]/15 text-[#00E676] border border-[#00E676]/30 font-mono-telemetry text-[11px] font-semibold tracking-[0.08em]';
         badge.innerText = 'SAFE (Straightaway)';
       }
     }
@@ -864,9 +1002,19 @@
         try {
           const audio = new Audio(window.AUDIO_SAMPLES[clipKey]);
           activeAudioElem = audio;
-          audio.onended = () => playRadioTailClick();
-          audio.onerror = () => fallbackSpeech(fallbackText);
-          audio.play().catch(() => fallbackSpeech(fallbackText));
+          audio.onplay = () => setWaveformState('ai');
+          audio.onended = () => {
+            playRadioTailClick();
+            setWaveformState('idle');
+          };
+          audio.onerror = () => {
+            setWaveformState('idle');
+            fallbackSpeech(fallbackText);
+          };
+          audio.play().catch(() => {
+            setWaveformState('idle');
+            fallbackSpeech(fallbackText);
+          });
           return;
         } catch(e) {}
       }
@@ -875,9 +1023,19 @@
       try {
         const audio = new Audio(`audio_samples/${clipKey}.mp3`);
         activeAudioElem = audio;
-        audio.onended = () => playRadioTailClick();
-        audio.onerror = () => fallbackSpeech(fallbackText);
-        audio.play().catch(() => fallbackSpeech(fallbackText));
+        audio.onplay = () => setWaveformState('ai');
+        audio.onended = () => {
+          playRadioTailClick();
+          setWaveformState('idle');
+        };
+        audio.onerror = () => {
+          setWaveformState('idle');
+          fallbackSpeech(fallbackText);
+        };
+        audio.play().catch(() => {
+          setWaveformState('idle');
+          fallbackSpeech(fallbackText);
+        });
         return;
       } catch(e) {}
 
@@ -891,7 +1049,12 @@
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 1.05;
       utterance.pitch = 0.95;
-      utterance.onend = () => playRadioTailClick();
+      utterance.onstart = () => setWaveformState('ai');
+      utterance.onend = () => {
+        playRadioTailClick();
+        setWaveformState('idle');
+      };
+      utterance.onerror = () => setWaveformState('idle');
       window.speechSynthesis.speak(utterance);
     }
 
@@ -919,6 +1082,7 @@
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         icon.innerText = '🔇';
         label.innerText = 'Audio: Muted';
+        setWaveformState('idle');
       } else {
         icon.innerText = '🔔';
         label.innerText = 'Audio: On (Voice Active)';
@@ -939,19 +1103,21 @@
       const dot = document.getElementById('engine-btn-indicator');
 
       if (isEngineRunning) {
-        // Started state
-        if (btn) btn.className = 'w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white font-black text-sm tracking-widest uppercase transition active:scale-95 shadow-xl shadow-rose-600/30 flex items-center justify-center gap-2.5 animate-pulse';
+        // Started state: Racing Red (#FF1E27)
+        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-gradient-to-r from-[#FF1E27] to-[#FF424A] hover:from-[#FF424A] hover:to-[#FF1E27] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF1E27]/25 flex items-center justify-center gap-2.5 font-display animate-pulse';
         if (label) label.innerText = 'STOP';
         if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-white';
+        setWaveformState('ai');
 
         // Voice feedback: Race Engineer online
         const clip = (VOICE_METADATA[currentSelectedVoice] || {}).sampleKey || 'ryan_sample';
         speakEngineerAudio("Radio check. Race engineer is online, telemetry synced, standing by.", clip);
       } else {
-        // Stopped state
-        if (btn) btn.className = 'w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm tracking-widest uppercase transition active:scale-95 shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2.5';
+        // Stopped state: Racing Optimal (#00E676 / #00D8FF)
+        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-gradient-to-r from-[#00E676] to-[#00D8FF] hover:from-[#00E676] hover:to-[#33E0FF] text-[#0B0D10] font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#00E676]/20 flex items-center justify-center gap-2.5 font-display';
         if (label) label.innerText = 'START';
-        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-white';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-[#0B0D10]';
+        setWaveformState('idle');
 
         // Session stopped radio squelch
         playRadioSquelch(true);
@@ -968,27 +1134,28 @@
       const status = document.getElementById('sidebar-radio-status');
       
       initAudioContext();
-      if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-red-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-red-600/30';
+      setWaveformState('driver');
+      if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-[#FF1E27] text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-[#FF1E27]/30';
       if (label) label.innerText = 'LISTENING... (Mic Active)';
       if (status) {
         status.innerText = 'LISTENING';
-        status.className = 'text-yellow-400 font-bold font-mono';
+        status.className = 'text-[#FFB300] font-bold font-mono-telemetry';
       }
 
       setTimeout(() => {
-        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-purple-600/30';
+        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-purple-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-purple-600/30';
         if (label) label.innerText = 'THINKING...';
         if (status) {
           status.innerText = 'THINKING';
-          status.className = 'text-purple-400 font-bold font-mono';
+          status.className = 'text-purple-400 font-bold font-mono-telemetry';
         }
 
         setTimeout(() => {
-          if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-emerald-600/30';
+          if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-[#00E676] text-[#0B0D10] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-[#00E676]/30';
           if (label) label.innerText = 'ENGINEER SPEAKING...';
           if (status) {
             status.innerText = 'SPEAKING';
-            status.className = 'text-cyan-400 font-bold font-mono';
+            status.className = 'text-[#00D8FF] font-bold font-mono-telemetry';
           }
 
           // Race engineer speaks in English
@@ -996,11 +1163,11 @@
           speakEngineerAudio("Radio check, car telemetry is nominal. Tyres and fuel are in the window, keep pushing.", clip);
 
           setTimeout(() => {
-            if (btn) btn.className = 'w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-blue-600/30';
+            if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#F4F6F9] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 border border-[#242933]';
             if (label) label.innerText = 'Push to Talk (Space)';
             if (status) {
               status.innerText = 'IDLE';
-              status.className = 'text-emerald-400 font-bold font-mono';
+              status.className = 'text-[#00E676] font-bold font-mono-telemetry';
             }
           }, 2500);
         }, 500);
@@ -1025,18 +1192,19 @@
     function simulateQuery(driverText) {
       switchTab(2);
       initAudioContext();
+      setWaveformState('driver');
       const comms = document.getElementById('comms-log');
       const now = new Date().toTimeString().split(' ')[0];
 
       // Driver message
       const dDiv = document.createElement('div');
-      dDiv.className = 'p-3 bg-[#121829] border border-[#1e273d] rounded-xl text-xs space-y-1';
+      dDiv.className = 'p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] text-[14px] space-y-1';
       dDiv.innerHTML = `
-        <div class="flex items-center justify-between text-gray-400">
-          <span class="font-bold text-yellow-400">[Driver @ ${now}]</span>
-          <span class="text-[10px] bg-gray-800 px-2 py-0.5 rounded font-mono">PTT Wheel Button</span>
+        <div class="flex items-center justify-between text-[#949BA8]">
+          <span class="font-bold text-[#FFB300] font-mono-telemetry">[Driver @ ${now}]</span>
+          <span class="text-[10px] bg-[#0B0D10] px-2 py-0.5 rounded-[4px] font-mono-telemetry text-[#949BA8] border border-[#242933]">PTT Wheel Button</span>
         </div>
-        <div class="text-gray-200">"${driverText}"</div>
+        <div class="text-[#F4F6F9]">"${driverText}"</div>
       `;
       comms.appendChild(dDiv);
 
@@ -1070,13 +1238,13 @@
 
       setTimeout(() => {
         const eDiv = document.createElement('div');
-        eDiv.className = 'p-3 bg-blue-950/40 border border-blue-900/40 rounded-xl text-xs space-y-1';
+        eDiv.className = 'p-3.5 bg-[#13161C] border border-[#00D8FF]/30 rounded-[6px] text-[14px] space-y-1';
         eDiv.innerHTML = `
-          <div class="flex items-center justify-between text-gray-400">
-            <span class="font-bold text-blue-400">[Race Engineer @ ${now}]</span>
-            <span class="text-[10px] ${isFast ? 'bg-emerald-900/60 text-emerald-300' : 'bg-purple-900/60 text-purple-300'} px-2 py-0.5 rounded font-mono">${latency}</span>
+          <div class="flex items-center justify-between text-[#949BA8]">
+            <span class="font-bold text-[#00D8FF] font-mono-telemetry">[Race Engineer @ ${now}]</span>
+            <span class="text-[10px] ${isFast ? 'bg-[#00E676]/10 text-[#00E676] border border-[#00E676]/30' : 'bg-purple-900/30 text-purple-300 border border-purple-500/30'} px-2 py-0.5 rounded-[4px] font-mono-telemetry font-bold">${latency}</span>
           </div>
-          <div class="text-gray-200">"${replyText}"</div>
+          <div class="text-[#F4F6F9]">"${replyText}"</div>
         `;
         comms.appendChild(eDiv);
         comms.scrollTop = comms.scrollHeight;
@@ -1104,6 +1272,7 @@
     function enterHardwareListeningMode() {
       if (isListeningForHardware) return;
       isListeningForHardware = true;
+      setWaveformState('driver');
 
       const btn = document.getElementById('btn-assign-direct');
       const btnText = document.getElementById('btn-assign-text');
@@ -1112,7 +1281,7 @@
 
       successBox.classList.add('hidden');
       listeningCard.classList.remove('hidden');
-      btn.className = 'w-full py-4 px-6 rounded-2xl bg-yellow-600 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-yellow-600/30 transition animate-pulse';
+      btn.className = 'w-full py-3.5 px-6 rounded-[6px] bg-[#FF1E27] text-white font-bold text-[14px] flex items-center justify-center gap-3 shadow-lg shadow-[#FF1E27]/30 transition animate-pulse font-display uppercase tracking-wider';
       btnText.innerText = '⚡ MENUNGGU INPUT: TEKAN TOMBOL PADA SETIR, GAMEPAD, ATAU KEYBOARD...';
 
       // 1. Keyboard event listener
@@ -1129,7 +1298,6 @@
 
       // 2. Web Gamepad API Polling (Steering Wheel / Gamepad)
       let initialPressed = new Set();
-      // Record any currently held down buttons so we only trigger on a fresh press
       const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
       for (const gp of gamepads) {
         if (!gp) continue;
@@ -1161,6 +1329,7 @@
 
     function cancelHardwareListeningMode() {
       isListeningForHardware = false;
+      setWaveformState('idle');
       if (gamepadPollInterval) {
         cancelAnimationFrame(gamepadPollInterval);
         gamepadPollInterval = null;
@@ -1175,7 +1344,7 @@
       const listeningCard = document.getElementById('listening-state-card');
 
       listeningCard.classList.add('hidden');
-      btn.className = 'w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl shadow-blue-600/20 transition active:scale-[0.98]';
+      btn.className = 'w-full py-3.5 px-6 rounded-[6px] bg-[#13161C] hover:bg-[#1C2029] border border-[#00D8FF] text-[#F4F6F9] font-bold text-[14px] flex items-center justify-center gap-3 shadow-lg shadow-[#00D8FF]/10 transition active:scale-[0.99] font-display uppercase tracking-wider';
       btnText.innerText = 'KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT';
     }
 
@@ -1185,9 +1354,9 @@
       // Update badge
       const badge = document.getElementById('current-button-badge');
       badge.innerText = `Tombol Aktif: ${label}`;
-      badge.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-mono font-extrabold text-xs animate-bounce';
+      badge.className = 'px-3 py-1.5 rounded-[6px] bg-[#00E676]/20 border border-[#00E676]/40 text-[#00E676] font-mono-telemetry font-bold text-[11px] animate-bounce';
       setTimeout(() => {
-        badge.className = 'px-3 py-1.5 rounded-xl bg-blue-600/20 border border-blue-500/40 text-blue-300 font-mono font-extrabold text-xs';
+        badge.className = 'px-3 py-1.5 rounded-[6px] bg-[#00D8FF]/15 border border-[#00D8FF]/30 text-[#00D8FF] font-mono-telemetry font-extrabold text-[11px]';
       }, 2000);
 
       // Show success
