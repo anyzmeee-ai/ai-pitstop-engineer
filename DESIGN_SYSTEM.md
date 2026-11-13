@@ -78,10 +78,12 @@ font-variant-numeric: tabular-nums;
 * Define depth using sharp `1px solid #242933` borders on `#13161C` surfaces over `#0B0D10` canvas.
 * Subtle ambient glows are reserved strictly for active states (`rgba(0, 216, 255, 0.15)` or `rgba(255, 30, 39, 0.15)`).
 
-### Primary Session Toggle Button (START / STOP)
-* **Idle / Standby (START):** Solid Racing Blue (`#0066FF`), clean uppercase text `START`, strictly **tanpa dot/indikator lingkaran**.
-* **Active / Running (STOP):** Solid Racing Red (`#FF1E27`), uppercase text `STOP`, pulsasi halus untuk mengindikasikan sesi Race AI aktif.
-* **Toggle Action:** Klik tombol START mengaktifkan sesi audio & telemetri; klik STOP menghentikan sesi dan mengembalikan warna tombol ke biru solid.
+### Master System Switch (START / STOP) vs Push-to-Talk (PTT)
+* **Peran Tombol START / STOP:** Merupakan **Master Switch** untuk menyalakan/mematikan seluruh *sub-system* Race AI (Shared Memory provider, Telemetry processing, LLM reasoning engine, Proactive safety guard, audio output stream). Tombol ini **BUKAN** tombol PTT.
+* **Peran Push-to-Talk (PTT):** Mengaktifkan mikrofon pengemudi untuk bertanya ke Race Engineer. PTT dioperasikan secara terpisah lewat tombol fisik roda setir (*steering wheel face button / paddle*), controller gamepad, atau Spacebar keyboard seperti yang dikonfigurasi pada menu *Settings*.
+* **Status Visual Master Switch:**
+  * **Standby / Off (START):** Warna Solid Racing Blue (`#0066FF`), teks tebal `START`, tanpa dot/lingkaran. Subtext `ENGINE STATUS: STANDBY (OFF)`.
+  * **Active / Online (STOP):** Warna Solid Racing Red (`#FF1E27`), teks tebal `STOP` dengan animasi pulsasi aktif. Subtext `ENGINE STATUS: ONLINE (ACTIVE)`. Sesi AI aktif menerima komando radio dan membaca telemetri secara live.
 
 ### Signature Audio Waveform Component
 * **Driver Speaking (Mic Live):** Animated vertical audio equalizer bars glowing in **Racing Red (`#FF1E27`)**.

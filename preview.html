@@ -182,11 +182,15 @@
       </nav>
     </div>
 
-    <!-- Bottom Sidebar: Engine Session Toggle (START / STOP) -->
-    <div class="p-4 bg-[#13161C] border-t border-[#242933]">
+    <!-- Bottom Sidebar: Engine Master Switch (START / STOP) -->
+    <div class="p-4 bg-[#13161C] border-t border-[#242933] space-y-2">
       <button onclick="toggleEngineStart()" id="btn-engine-toggle" class="w-full py-3 px-4 rounded-[6px] bg-[#0066FF] hover:bg-[#0052D9] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-blue-600/25 flex items-center justify-center font-display">
         <span id="engine-btn-label">START</span>
       </button>
+      <div class="flex items-center justify-between text-[10px] text-[#5A6270] font-mono-telemetry px-0.5">
+        <span>ENGINE STATUS:</span>
+        <span id="engine-status-subtext" class="text-[#5A6270] font-semibold">STANDBY (OFF)</span>
+      </div>
     </div>
   </aside>
 
@@ -1099,11 +1103,16 @@
       isEngineRunning = !isEngineRunning;
       const btn = document.getElementById('btn-engine-toggle');
       const label = document.getElementById('engine-btn-label');
+      const statusSubtext = document.getElementById('engine-status-subtext');
 
       if (isEngineRunning) {
         // Started state: Solid Red (#FF1E27)
         if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#FF1E27] hover:bg-[#FF424A] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF1E27]/30 flex items-center justify-center font-display animate-pulse';
         if (label) label.innerText = 'STOP';
+        if (statusSubtext) {
+          statusSubtext.innerText = 'ONLINE (ACTIVE)';
+          statusSubtext.className = 'text-[#00E676] font-semibold';
+        }
         setWaveformState('ai');
 
         // Voice feedback: Race Engineer online
@@ -1113,6 +1122,10 @@
         // Stopped state: Solid Blue (#0066FF)
         if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#0066FF] hover:bg-[#0052D9] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-blue-600/25 flex items-center justify-center font-display';
         if (label) label.innerText = 'START';
+        if (statusSubtext) {
+          statusSubtext.innerText = 'STANDBY (OFF)';
+          statusSubtext.className = 'text-[#5A6270] font-semibold';
+        }
         setWaveformState('idle');
 
         // Session stopped radio squelch
