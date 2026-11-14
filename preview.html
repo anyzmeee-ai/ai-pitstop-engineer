@@ -197,7 +197,7 @@
     <!-- Top Header Bar -->
     <header class="h-16 px-6 bg-[#13161C] border-b border-[#242933] flex items-center justify-between shrink-0">
       <div>
-        <h2 id="header-page-title" class="text-[18px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">System Dashboard</h2>
+        <h2 id="header-page-title" class="text-[18px] font-bold tracking-[0.02em] text-[#F4F6F9] font-display">Hi <span id="header-user-callsign" class="text-[#00D8FF]">Zidane</span>, ready for the next race?</h2>
         <p id="header-page-subtitle" class="text-[12px] text-[#949BA8] mt-0.5">Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap</p>
       </div>
     </header>
@@ -688,7 +688,7 @@
                   <circle cx="530" cy="205" r="12" fill="#00D8FF" fill-opacity="0.3" class="animate-ping"/>
                   <circle cx="530" cy="205" r="6.5" fill="#00D8FF" stroke="#0B0D10" stroke-width="2"/>
                   <rect x="442" y="197" width="76" height="16" rx="4" fill="#0B0D10" stroke="#00D8FF" stroke-width="1.5"/>
-                  <text x="480" y="209" fill="#00D8FF" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">YOU #27 (P2)</text>
+                  <text x="480" y="209" fill="#00D8FF" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold" id="map-player-tag">ZIDANE #27 (P2)</text>
                 </g>
 
                 <!-- Car P3: #99 Estre (Porsche) -->
@@ -773,7 +773,7 @@
                   <span>P2</span>
                   <span class="w-1.5 h-1.5 rounded-full bg-[#00D8FF] animate-pulse"></span>
                 </div>
-                <div class="col-span-4 font-bold text-[#00D8FF] truncate">#27 Driver (YOU)</div>
+                <div class="col-span-4 font-bold text-[#00D8FF] truncate" id="standings-player-name">#27 Zidane (YOU)</div>
                 <div class="col-span-3 text-[10px] text-[#F4F6F9] truncate">296 GT3</div>
                 <div class="col-span-3 text-right">
                   <div class="text-[#00D8FF] font-bold leading-tight">+1.240s</div>
@@ -1412,6 +1412,50 @@
       <!-- ============================================================================== -->
       <div id="view-content-4" class="view-panel hidden space-y-6">
         
+        <!-- DRIVER PROFILE & CALLSIGN SETTING CARD -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
+            <div>
+              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
+                <span>👤</span> PROFIL PEMBALAP &amp; NAMA PANGGILAN AI
+              </h2>
+              <p class="text-[12px] text-[#949BA8]">Atur nama panggilan Anda yang digunakan oleh AI Race Engineer di radio dan salam dashboard</p>
+            </div>
+            <span class="text-[11px] text-[#00D8FF] font-mono-telemetry font-bold tracking-[0.08em]" id="callsign-badge">ACTIVE: ZIDANE</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Input Nama Panggilan / Callsign -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Nama Panggilan Pengguna (Driver Callsign):</label>
+              <div class="flex gap-2">
+                <input type="text" id="input-driver-name" value="Zidane" placeholder="Masukkan nama..." 
+                  oninput="updateDriverCallsign(this.value)" 
+                  class="flex-1 bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[13px] text-[#F4F6F9] focus:outline-none focus:border-[#00D8FF] font-mono-telemetry font-bold">
+                <button onclick="saveDriverCallsignAlert()" class="px-4 py-2 bg-[#00D8FF] hover:bg-[#00B8D9] text-[#0B0D10] font-bold rounded-[6px] text-xs font-display uppercase tracking-wider transition active:scale-95 shadow-md shadow-[#00D8FF]/20">
+                  Simpan
+                </button>
+              </div>
+              <div class="text-[11px] text-[#949BA8] mt-1">
+                Contoh sapaan radio pit-wall: <span class="text-[#00D8FF] font-mono-telemetry font-bold" id="callsign-preview-txt">"Copy that, Zidane."</span>
+              </div>
+            </div>
+
+            <!-- Penjelasan Integrasi Suara & Dashboard -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-1.5 flex flex-col justify-between">
+              <div>
+                <span class="font-semibold text-[#F4F6F9] text-[12px] block">Sapaan Otomatis &amp; Radio Comms:</span>
+                <p class="text-[12px] text-[#949BA8] mt-1 leading-relaxed">
+                  Nama ini otomatis mengganti ucapan salam di header Dashboard ("Hi [Nama], ready for the next race?") dan dipanggil oleh AI Race Engineer ketika melaporkan telemetri.
+                </p>
+              </div>
+              <div class="text-[11px] text-[#5A6270] font-mono-telemetry">
+                Tersimpan otomatis di memori browser (localStorage).
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- CONTROLLER & RADIO PTT BINDING CARD -->
         <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
@@ -1638,6 +1682,52 @@
     let currentView = 1;
     let isCornering = false;
 
+    // DRIVER PROFILE & CALLSIGN (PERSISTENT VIA LOCALSTORAGE)
+    let userCallsign = 'Zidane';
+    try {
+      const savedCallsign = localStorage.getItem('raceeng_driver_callsign');
+      if (savedCallsign && savedCallsign.trim()) {
+        userCallsign = savedCallsign.trim();
+      }
+    } catch(e) {}
+
+    function initDriverCallsign() {
+      const input = document.getElementById('input-driver-name');
+      if (input) input.value = userCallsign;
+
+      const headerCallsign = document.getElementById('header-user-callsign');
+      if (headerCallsign) headerCallsign.innerText = userCallsign;
+
+      const badge = document.getElementById('callsign-badge');
+      if (badge) badge.innerText = 'ACTIVE: ' + userCallsign.toUpperCase();
+
+      const previewTxt = document.getElementById('callsign-preview-txt');
+      if (previewTxt) previewTxt.innerText = `"Copy that, ${userCallsign}."`;
+
+      const standingsPlayer = document.getElementById('standings-player-name');
+      if (standingsPlayer) standingsPlayer.innerText = `#27 ${userCallsign} (YOU)`;
+
+      const mapTag = document.getElementById('map-player-tag');
+      if (mapTag) mapTag.innerText = `${userCallsign.toUpperCase()} #27 (P2)`;
+    }
+
+    function updateDriverCallsign(newName) {
+      if (!newName || !newName.trim()) return;
+      userCallsign = newName.trim();
+      try {
+        localStorage.setItem('raceeng_driver_callsign', userCallsign);
+      } catch(e) {}
+      initDriverCallsign();
+    }
+
+    function saveDriverCallsignAlert() {
+      const input = document.getElementById('input-driver-name');
+      if (input && input.value.trim()) {
+        updateDriverCallsign(input.value);
+        showSessionToast(`Nama panggilan driver diperbarui: "${userCallsign}"`);
+      }
+    }
+
     function setWaveformState(state) {
       const container = document.getElementById('signature-waveform');
       const containerFull = document.getElementById('signature-waveform-full');
@@ -1674,7 +1764,7 @@
 
     const TAB_HEADERS = {
       1: {
-        title: 'System Dashboard',
+        title: 'Hi ' + userCallsign + ', ready for the next race?',
         subtitle: 'Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap'
       },
       2: {
@@ -1696,8 +1786,14 @@
 
       const headerTitle = document.getElementById('header-page-title');
       const headerSubtitle = document.getElementById('header-page-subtitle');
-      if (headerTitle && TAB_HEADERS[tabNum]) {
-        headerTitle.innerText = TAB_HEADERS[tabNum].title;
+      if (headerTitle) {
+        if (tabNum === 1) {
+          headerTitle.innerHTML = `Hi <span id="header-user-callsign" class="text-[#00D8FF]">${userCallsign}</span>, ready for the next race?`;
+          headerTitle.classList.remove('uppercase');
+        } else if (TAB_HEADERS[tabNum]) {
+          headerTitle.innerText = TAB_HEADERS[tabNum].title;
+          headerTitle.classList.add('uppercase');
+        }
       }
       if (headerSubtitle && TAB_HEADERS[tabNum]) {
         headerSubtitle.innerText = TAB_HEADERS[tabNum].subtitle;
@@ -1940,7 +2036,7 @@
 
     function playCurrentVoiceSample() {
       const meta = VOICE_METADATA[currentSelectedVoice] || VOICE_METADATA['en-GB-RyanNeural'];
-      playNeuralAudio(meta.sampleKey, "Radio check, pit to car. Race engineer communications loud and clear.");
+      playNeuralAudio(meta.sampleKey, `Radio check, ${userCallsign}. Pit to car communications loud and clear.`);
     }
 
     let activeAudioElem = null;
@@ -2177,7 +2273,7 @@
         wrap.innerHTML = `
           <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-sm">
             <div class="flex items-center justify-end gap-1.5 mb-1">
-              <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px] sm:text-xs">Driver</span>
+              <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px] sm:text-xs">Driver (${userCallsign})</span>
               <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${now}</span>
             </div>
             <div class="text-[#F4F6F9] leading-relaxed">${driverText}</div>
@@ -2195,41 +2291,41 @@
         commsFull.scrollTop = commsFull.scrollHeight;
       }
 
-      // Engineer simulated reply
+      // Engineer simulated reply (Memanggil nama panggilan driver)
       let replyText = "";
       let isFast = true;
 
       const qLower = driverText.toLowerCase();
       let clipKey = null;
       if (qLower.includes("ban") || qLower.includes("tyre") || qLower.includes("pressure")) {
-        replyText = "Tyre pressures are 27.1, 27.0 on the front; 26.9, 27.2 on the rear. All in the window, temperatures stable.";
+        replyText = `Tyre pressures are 27.1, 27.0 on the front; 26.9, 27.2 on the rear, ${userCallsign}. All in the window, temperatures stable.`;
         clipKey = 'tyres';
       } else if (qLower.includes("bensin") || qLower.includes("fuel")) {
         const f = document.getElementById('metric-fuel') ? document.getElementById('metric-fuel').innerText : "38.4";
         const l = document.getElementById('metric-laps') ? document.getElementById('metric-laps').innerText : "11.8";
-        replyText = `You have ${f} liters remaining, that is roughly ${l} laps.`;
+        replyText = `You have ${f} liters remaining, that is roughly ${l} laps, ${userCallsign}.`;
         clipKey = 'fuel';
       } else if (qLower.includes("lap") || qLower.includes("waktu")) {
-        replyText = "Last lap was a 1:48.11, gap to the leader is 1.2 seconds.";
+        replyText = `Last lap was a 1:48.11, ${userCallsign}. Gap to the leader is 1.2 seconds.`;
         clipKey = 'lap';
       } else if (qLower.includes("posisi") || qLower.includes("position")) {
-        replyText = "You are currently P2, 1.2 seconds behind the leader #51 Pier Guidi.";
+        replyText = `You are currently P2, ${userCallsign}, 1.2 seconds behind the leader #51 Pier Guidi.`;
         clipKey = 'position';
       } else if (qLower.includes("depan") || qLower.includes("leader")) {
-        replyText = "Gap to leader Pier Guidi is 1.24 seconds. You gained two tenths in Sector 2.";
+        replyText = `Gap to leader Pier Guidi is 1.24 seconds, ${userCallsign}. You gained two tenths in Sector 2.`;
         clipKey = 'position';
       } else if (qLower.includes("belakang")) {
-        replyText = "Gap to Estre behind in P3 is 1.41 seconds. Healthy margin, maintain this rhythm.";
+        replyText = `Gap to Estre behind in P3 is 1.41 seconds, ${userCallsign}. Healthy margin, maintain this rhythm.`;
         clipKey = 'position';
       } else if (qLower.includes("rem") || qLower.includes("brake")) {
-        replyText = "Brake temperatures are 485°C front, 440°C rear. Optimal friction window.";
+        replyText = `Brake temperatures are 485°C front, 440°C rear, ${userCallsign}. Optimal friction window.`;
         clipKey = 'tyres';
       } else if (qLower.includes("box") || qLower.includes("pit")) {
-        replyText = "Box confirm this lap. Fuel 45 liters and fresh medium compound tyres ready.";
+        replyText = `Box confirm this lap, ${userCallsign}. Fuel 45 liters and fresh medium compound tyres ready.`;
         clipKey = 'strategy';
       } else {
         isFast = false;
-        replyText = "Tyre wear and fuel pace are strong for another 4 laps. Stay out, we will use the pit window to overcut.";
+        replyText = `Tyre wear and fuel pace are strong for another 4 laps, ${userCallsign}. Stay out, we will use the pit window to overcut.`;
         clipKey = 'strategy';
       }
 
@@ -2574,6 +2670,9 @@
         setTimeout(() => toast.style.display = 'none', 300);
       }, 3500);
     }
+
+    // Inisialisasi awal profil pembalap dan callsign
+    initDriverCallsign();
 
   </script>
 </body>
