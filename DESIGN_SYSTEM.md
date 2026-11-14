@@ -1,7 +1,7 @@
 # UI/UX DESIGN SYSTEM & VISUAL RULES: "PITVOICE" / RACEENG AI
 
 > **Motorsport Precision Dark Design System**  
-> Tailored for Sim-Rig Environments, Overlay HUD, Desktop Launcher, and Second-Screen Web Dashboards. Designed to perfectly harmonize with the official headset squircle emblem (Racing Red & Electric Cyan with audio waveform).
+> Tailored for Sim-Rig Environments, Overlay HUD, Desktop Launcher, and Second-Screen Web Dashboards. Designed to perfectly harmonize with the official headset squircle emblem (Racing Red on dark carbon fiber with audio waveform).
 
 ---
 
