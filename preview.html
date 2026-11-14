@@ -198,7 +198,7 @@
     <header class="h-16 px-6 bg-[#13161C] border-b border-[#242933] flex items-center justify-between shrink-0">
       <div>
         <h2 id="header-page-title" class="text-[18px] font-bold tracking-[0.02em] text-[#F4F6F9] font-display">Hi <span id="header-user-callsign" class="text-[#00D8FF]">Zidane</span>, ready for the next race?</h2>
-        <p id="header-page-subtitle" class="text-[12px] text-[#949BA8] mt-0.5">Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap</p>
+        <p id="header-page-subtitle" class="text-[12px] text-[#949BA8] mt-0.5 hidden"></p>
       </div>
     </header>
 
@@ -1755,7 +1755,7 @@
     const TAB_HEADERS = {
       1: {
         title: 'Hi ' + userCallsign + ', ready for the next race?',
-        subtitle: 'Monitoring status perangkat keras simulasi, profil AI, dan ringkasan sesi balap'
+        subtitle: ''
       },
       2: {
         title: 'Race',
@@ -1787,6 +1787,11 @@
       }
       if (headerSubtitle && TAB_HEADERS[tabNum]) {
         headerSubtitle.innerText = TAB_HEADERS[tabNum].subtitle;
+        if (!TAB_HEADERS[tabNum].subtitle) {
+          headerSubtitle.classList.add('hidden');
+        } else {
+          headerSubtitle.classList.remove('hidden');
+        }
       }
 
       // Strict Scroll Boundary: On Race view, no outer page scrolling; only the Radio Log stream scrolls
