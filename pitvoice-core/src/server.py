@@ -27,7 +27,7 @@ if str(_CORE_DIR) not in sys.path:
 
 from pydantic import BaseModel
 
-from src.config import load_config, AppConfig
+from src.config import load_config, save_config, AppConfig
 from src.telemetry import (
     BaseTelemetryProvider,
     TelemetrySnapshot,
@@ -282,6 +282,56 @@ async def get_status():
         "track": snap.track,
         "active_clients": len(telemetry_hub.active_connections),
         "timestamp": time.time()
+    }
+
+
+@app.get("/api/settings")
+async def get_settings():
+    cfg = telemetry_hub.config
+    return {
+        "name": cfg.app.name,
+        "language": cfg.app.language,
+        "tts_voice_en": cfg.ai.tts_voice_en,
+        "tts_voice_id": cfg.ai.tts_voice_id,
+        "groq_stt_model": cfg.ai.groq_stt_model,
+        "groq_llm_model": cfg.ai.groq_llm_model,
+        "groq_api_key": cfg.ai.groq_api_key or "",
+        "poll_rate_hz": cfg.telemetry.poll_rate_hz,
+        "mock_telemetry_enabled": cfg.telemetry.mock_telemetry_enabled,
+        "keyboard_ptt_key": cfg.input.keyboard_ptt_key
+    }
+
+
+@app.post("/api/settings")
+async def post_settings(payload: dict):
+    cfg = telemetry_hub.config
+    if "language" in payload:
+        cfg.app.language = payload["language"]
+    if "tts_voice_en" in payload:
+        cfg.ai.tts_voice_en = payload["tts_voice_en"]
+    if "tts_voice_id" in payload:
+        cfg.ai.tts_voice_id = payload["tts_voice_id"]
+    if "groq_api_key" in payload:
+        cfg.ai.groq_api_key = payload["groq_api_key"]
+    if "poll_rate_hz" in payload:
+        cfg.telemetry.poll_rate_hz = int(payload["poll_rate_hz"])
+    if "mock_telemetry_enabled" in payload:
+        cfg.telemetry.mock_telemetry_enabled = bool(payload["mock_telemetry_enabled"])
+    
+    # Save back to config.yaml
+    try:
+        save_config(cfg)
+    except Exception:
+        pass
+
+    return {
+        "status": "ok",
+        "settings": {
+            "language": cfg.app.language,
+            "tts_voice_en": cfg.ai.tts_voice_en,
+            "tts_voice_id": cfg.ai.tts_voice_id,
+            "mock_telemetry_enabled": cfg.telemetry.mock_telemetry_enabled
+        }
     }
 
 
