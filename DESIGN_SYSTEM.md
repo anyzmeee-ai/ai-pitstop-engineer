@@ -83,7 +83,7 @@ font-variant-numeric: tabular-nums;
 * **Peran Push-to-Talk (PTT):** Mengaktifkan mikrofon pengemudi untuk bertanya ke Race Engineer. PTT dioperasikan secara terpisah lewat tombol fisik roda setir (*steering wheel face button / paddle*), controller gamepad, atau Spacebar keyboard seperti yang dikonfigurasi pada menu *Settings*.
 * **Status Visual Master Switch:**
   * **Standby / Off (START):** Warna Solid Crimson Red (`#d40000`), teks tebal `START`, tanpa dot/lingkaran. Subtext `ENGINE STATUS: STOPPED`.
-  * **Active / Online (STOP):** Warna Solid Racing Red (`#FF1E27`), teks tebal `STOP` dengan animasi pulsasi aktif. Subtext `ENGINE STATUS: RUNNING`. Sesi AI aktif menerima komando radio dan membaca telemetri secara live.
+  * **Active / Online (STOP):** Warna Solid Industrial Gray (`#242933` / border `#3E4659`), teks tebal `STOP`. Subtext `ENGINE STATUS: RUNNING`. Sesi AI aktif menerima komando radio dan membaca telemetri secara live.
 
 ### Signature Audio Waveform Component
 * **Driver Speaking (Mic Live):** Animated vertical audio equalizer bars glowing in **Racing Red (`#FF1E27`)**.

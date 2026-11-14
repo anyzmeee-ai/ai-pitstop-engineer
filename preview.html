@@ -2159,8 +2159,8 @@
       const statusSubtext = document.getElementById('engine-status-subtext');
 
       if (isEngineRunning) {
-        // Started state: Solid Red (#FF1E27)
-        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#FF1E27] hover:bg-[#FF424A] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF1E27]/30 flex items-center justify-center font-display animate-pulse';
+        // Started state: Button becomes STOP (Industrial Gunmetal Gray)
+        if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#242933] hover:bg-[#2E3542] text-[#F4F6F9] border border-[#3E4659] font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-md flex items-center justify-center font-display';
         if (label) label.innerText = 'STOP';
         if (statusSubtext) {
           statusSubtext.innerText = 'RUNNING';
