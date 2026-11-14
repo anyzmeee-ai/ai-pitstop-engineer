@@ -1049,7 +1049,7 @@
               BEST LAP
             </div>
             <div id="kpi-bestlap-val" class="text-2xl sm:text-3xl font-bold text-[#A855F7] font-mono-telemetry mt-1">1:47.892</div>
-            <div id="kpi-bestlap-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate"><span class="text-[#A855F7] font-semibold">Lap 24</span> • PB (Purple Lap)</div>
+            <div id="kpi-bestlap-sub" class="text-[10px] text-[#A855F7] font-semibold mt-1 font-mono-telemetry truncate">Lap 24</div>
           </div>
 
           <!-- KPI 2: Total Laps -->
@@ -1076,7 +1076,7 @@
               START — FINISH
             </div>
             <div id="kpi-pos-val" class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1">P4 → P2</div>
-            <div id="kpi-pos-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate"><span class="text-[#00E676] font-semibold">+2 Gain</span> • Podium P2 (24 Mobil)</div>
+            <div id="kpi-pos-sub" class="text-[10px] text-[#00E676] font-semibold mt-1 font-mono-telemetry truncate">+2 Gain</div>
           </div>
 
           <!-- KPI 5: Stop / Penalty -->
@@ -2485,16 +2485,16 @@
       },
       kpis: {
         bestLap: "1:47.892",
-        bestLapNumber: "LAP 24",
-        bestLapSub: "PB (Purple Lap)",
+        bestLapNumber: "Lap 24",
+        bestLapSub: "",
         totalLaps: "28 Laps",
         totalDistance: "Total: 162.2 km",
         consistency: "98.4%",
         consistencyGrade: "GRADE A+",
         consistencySub: "Deviasi: ±0.18s / Lap",
         startFinish: "P4 → P2",
-        positionGain: "+2 GAIN",
-        positionSub: "Podium P2 (24 Mobil)",
+        positionGain: "+2 Gain",
+        positionSub: "",
         stopPenalty: "1 Stop / 0 Pen",
         penaltyBadge: "BERSIH",
         penaltySub: "Pit Lap 16 (28.4s)"
@@ -2540,10 +2540,13 @@
           const el = document.getElementById('kpi-bestlap-val');
           if (el) el.innerText = k.bestLap;
         }
-        if (k.bestLapSub || k.bestLapNumber) {
+        if (k.bestLapNumber || k.bestLapSub) {
           const el = document.getElementById('kpi-bestlap-sub');
-          const lapPrefix = k.bestLapNumber ? `<span class="text-[#A855F7] font-semibold">${k.bestLapNumber}</span> • ` : '';
-          if (el) el.innerHTML = `${lapPrefix}${k.bestLapSub || 'PB (Purple Lap)'}`;
+          let text = k.bestLapNumber || '';
+          if (k.bestLapSub && !k.bestLapSub.toLowerCase().includes('purple') && !k.bestLapSub.toLowerCase().includes('pb')) {
+            text = text ? `${text} • ${k.bestLapSub}` : k.bestLapSub;
+          }
+          if (el) el.innerHTML = `<span class="text-[#A855F7] font-semibold">${text || 'Lap 24'}</span>`;
         }
 
         if (k.totalLaps) {
@@ -2568,10 +2571,13 @@
           const el = document.getElementById('kpi-pos-val');
           if (el) el.innerText = k.startFinish;
         }
-        if (k.positionSub || k.positionGain) {
+        if (k.positionGain || k.positionSub) {
           const el = document.getElementById('kpi-pos-sub');
-          const gainPrefix = k.positionGain ? `<span class="text-[#00E676] font-semibold">${k.positionGain}</span> • ` : '';
-          if (el) el.innerHTML = `${gainPrefix}${k.positionSub || ''}`;
+          let text = k.positionGain || '';
+          if (k.positionSub && !k.positionSub.toLowerCase().includes('podium')) {
+            text = text ? `${text} • ${k.positionSub}` : k.positionSub;
+          }
+          if (el) el.innerHTML = `<span class="text-[#00E676] font-semibold">${text || '+2 Gain'}</span>`;
         }
 
         if (k.stopPenalty) {
