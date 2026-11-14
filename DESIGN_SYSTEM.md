@@ -19,9 +19,9 @@ Never use light mode or pure `#FFFFFF` backgrounds. Use deep carbon tones to eli
 ### Brand & Interactive Accents (Sampled directly from Logo)
 | Token | Hex Value | Hover / Glow | Purpose |
 | :--- | :--- | :--- | :--- |
-| `accent-red` | `#d40000` | Hover: `#ff2e2e`<br>Glow: `rgba(212, 0, 0, 0.2)` | Primary AI state, telemetry highlights, active nav, master START switch. |
+| `accent-orange` | `#FF8000` | Hover: `#FFA033`<br>Glow: `rgba(255, 128, 0, 0.2)` | Primary AI state, telemetry highlights, active nav, master START switch. |
 | `accent-alarm` | `#FF1E27` | Hover: `#FF424A`<br>Glow: `rgba(255, 30, 39, 0.15)` | PTT live microphone, critical alarms, "BOX BOX" alert. |
-| `brand-gradient` | `linear-gradient(90deg, #FF1E27 0%, #d40000 100%)` | Center audio waveform, active progress & RPM meters. |
+| `brand-gradient` | `linear-gradient(90deg, #FF1E27 0%, #FF8000 100%)` | Center audio waveform, active progress & RPM meters. |
 
 ### Typography Colors
 | Token | Hex Value | Role |
@@ -82,12 +82,12 @@ font-variant-numeric: tabular-nums;
 * **Peran Tombol START / STOP:** Merupakan **Master Switch** untuk menyalakan/mematikan seluruh *sub-system* Race AI (Shared Memory provider, Telemetry processing, LLM reasoning engine, Proactive safety guard, audio output stream). Tombol ini **BUKAN** tombol PTT.
 * **Peran Push-to-Talk (PTT):** Mengaktifkan mikrofon pengemudi untuk bertanya ke Race Engineer. PTT dioperasikan secara terpisah lewat tombol fisik roda setir (*steering wheel face button / paddle*), controller gamepad, atau Spacebar keyboard seperti yang dikonfigurasi pada menu *Settings*.
 * **Status Visual Master Switch:**
-  * **Standby / Off (START):** Warna Solid Crimson Red (`#d40000`), teks tebal `START`, tanpa dot/lingkaran. Subtext `ENGINE STATUS: STOPPED`.
+  * **Standby / Off (START):** Warna Solid Racing Orange (`#FF8000`), teks tebal `START`, tanpa dot/lingkaran. Subtext `ENGINE STATUS: STOPPED`.
   * **Active / Online (STOP):** Warna Solid Industrial Gray (`#242933` / border `#3E4659`), teks tebal `STOP`. Subtext `ENGINE STATUS: RUNNING`. Sesi AI aktif menerima komando radio dan membaca telemetri secara live.
 
 ### Signature Audio Waveform Component
 * **Driver Speaking (Mic Live):** Animated vertical audio equalizer bars glowing in **Racing Red (`#FF1E27`)**.
-* **AI Race Engineer Speaking:** Animated vertical audio equalizer bars glowing in **Racing Crimson (`#d40000`)** or the dual **Red Gradient**.
+* **AI Race Engineer Speaking:** Animated vertical audio equalizer bars glowing in **Racing Orange (`#FF8000`)** or the dual **Red-to-Orange Gradient**.
 * **Idle State:** Muted subtle static bars in `rgba(90, 98, 112, 0.3)`.
 
 ### High-Contrast Telemetry Scannability
