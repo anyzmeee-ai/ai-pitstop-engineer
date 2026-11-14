@@ -1443,9 +1443,8 @@
                   <span>Dengar Contoh</span>
                 </button>
               </div>
-              <div id="voice-detail-box" class="p-2.5 bg-[#13161C] rounded-[6px] border border-[#242933] text-[11px] text-[#949BA8] flex items-center justify-between">
+              <div id="voice-detail-box" class="p-2.5 bg-[#13161C] rounded-[6px] border border-[#242933] text-[11px] text-[#949BA8]">
                 <span id="voice-detail-desc">Sangat tenang, lugas, dan berwibawa di kokpit bising. Karakter mirip Peter Bonnington (Bono) &amp; Gianpiero Lambiase (GP).</span>
-                <span class="text-[#FF8000] font-mono-telemetry font-bold ml-2 shrink-0">Edge Neural Audio</span>
               </div>
             </div>
 
@@ -1513,7 +1512,6 @@
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
               <div class="flex justify-between items-center">
                 <label class="font-semibold text-[#F4F6F9] text-[12px]">Nama Pengguna (Driver Callsign):</label>
-                <span class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold" id="callsign-badge">ACTIVE: ZIDANE</span>
               </div>
               <div class="flex gap-2">
                 <input type="text" id="input-driver-name" value="Zidane" placeholder="Masukkan nama panggilan Anda..." 
@@ -1563,10 +1561,9 @@
                 <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
                   <span>2. CONTROLS</span>
                 </h2>
-                <p class="text-[12px] text-[#949BA8]">Konfigurasi tombol transmisi radio button (Push-to-Talk PTT), input microphone, dan speech recognition</p>
+                <p class="text-[12px] text-[#949BA8]">Konfigurasi tombol transmisi radio button (Push-to-Talk PTT) dan input microphone</p>
               </div>
             </div>
-            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20">HARDWARE READY</span>
           </div>
 
           <!-- Section 2 Grid -->
@@ -1587,7 +1584,7 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <!-- Select Controller / Device -->
                 <div class="space-y-1.5">
-                  <span class="text-[#949BA8] text-[11px]">Perangkat Controller / Wheel Terhubung:</span>
+                  <span class="text-[#949BA8] text-[11px]">Perangkat Terhubung:</span>
                   <select id="select-controller" onchange="updateControllerInfo()" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
                     <option value="0">Moza Racing R9 / R5 Wheel Base (16 buttons, 4 axes)</option>
                     <option value="1">Logitech G29 / G923 Steering Wheel (24 buttons, 3 axes)</option>
@@ -1595,7 +1592,6 @@
                     <option value="3">Xbox Wireless / Elite Controller (14 buttons, 6 axes)</option>
                     <option value="4">PlayStation DualSense / DualShock 4 (16 buttons, 4 axes)</option>
                   </select>
-                  <div class="text-[10px] text-[#00E676] font-mono-telemetry" id="controller-status-txt">Device Connected via USB (Active)</div>
                 </div>
 
                 <!-- PTT Trigger Mode -->
@@ -1607,14 +1603,12 @@
                     <option value="chord">Chording Combo (Dua tombol bersamaan, misal Button 4 + 5)</option>
                     <option value="long_press">Long-Press Filter (&gt;250ms untuk cegah salah tekan di tikungan)</option>
                   </select>
-                  <div class="text-[10px] text-[#949BA8]">Keyboard fallback: <span class="text-[#FF8000] font-mono-telemetry font-bold">Spacebar</span> selalu siap.</div>
                 </div>
               </div>
 
               <!-- Direct Hardware Capture Button -->
               <div class="space-y-2 pt-1">
                 <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-3 px-5 rounded-[6px] bg-[#13161C] hover:bg-[#1C2029] border border-[#FF8000] text-[#F4F6F9] font-bold text-[13px] flex items-center justify-center gap-2.5 shadow-md shadow-[#FF8000]/10 transition active:scale-[0.99] font-display uppercase tracking-wider">
-                  <span>🎯</span>
                   <span id="btn-assign-text">KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT LANGSUNG</span>
                 </button>
 
@@ -1646,13 +1640,12 @@
             </div>
 
             <!-- 2.2 Microphone Selection & Level Meter -->
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5">
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5 md:col-span-2">
               <div class="flex justify-between items-center">
-                <label class="font-semibold text-[#F4F6F9] text-[12px]">Microphone (Input Suara Kokpit):</label>
-                <span class="text-[#00E676] font-mono-telemetry font-bold text-[11px]" id="mic-status-badge">CONNECTED</span>
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Microphone:</label>
               </div>
               <select id="select-mic-device" onchange="onMicDeviceChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
-                <option value="Default Communications Mic" selected>Default Communications Mic (Cockpit Headset)</option>
+                <option value="Default Communications Mic" selected>Default Communications Mic</option>
                 <option value="HyperX Cloud II Wireless Mic">HyperX Cloud II Wireless Headset Mic</option>
                 <option value="Logitech G PRO X Headset Mic">Logitech G PRO X Headset Microphone</option>
                 <option value="USB Condenser Desktop Mic">USB Condenser Desktop Mic (Noise-filtered)</option>
@@ -1662,7 +1655,7 @@
               <!-- Visual Mic Level Meter Bar -->
               <div class="space-y-1 pt-1">
                 <div class="flex justify-between text-[10px] text-[#949BA8]">
-                  <span>Cockpit Noise Gate &amp; Input Level:</span>
+                  <span>Test Mic:</span>
                   <span class="text-[#00E676] font-mono-telemetry font-bold" id="mic-level-val">-24 dB (Optimal)</span>
                 </div>
                 <div class="w-full h-2 bg-[#0B0D10] rounded-full overflow-hidden border border-[#242933] flex">
@@ -1674,31 +1667,6 @@
                   <span>0 dB (Peak)</span>
                 </div>
               </div>
-              <p class="text-[11px] text-[#949BA8]">Noise gate menyaring suara transmisi mesin GT3 dan hembusan angin agar suara driver terdengar bersih di radio.</p>
-            </div>
-
-            <!-- 2.3 Speech Recognition (Drop Down dari Fast ke Akurasi) -->
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5">
-              <div class="flex justify-between items-center">
-                <label class="font-semibold text-[#F4F6F9] text-[12px]">Speech Recognition (Drop Down dari Fast ke Akurasi):</label>
-                <span class="text-[#FF8000] font-mono-telemetry font-bold text-[11px]" id="stt-speed-badge">LATENCY: ~120ms</span>
-              </div>
-              <select id="select-stt-engine" onchange="onSpeechEngineChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
-                <option value="fast" selected>⚡ Fast — Vosk / Whisper Tiny (~120ms latency, hemat CPU &amp; offline)</option>
-                <option value="balanced">⚖️ Balanced — Whisper Base (~320ms latency, seimbang untuk kokpit bising)</option>
-                <option value="accurate">🎯 Accurate — Whisper Small / Cloud ASR (~750ms latency, akurasi tertinggi)</option>
-              </select>
-
-              <div class="p-2.5 bg-[#13161C] rounded-[6px] border border-[#242933] text-[11px] text-[#949BA8] space-y-1">
-                <div class="flex items-center justify-between text-[11px] font-bold text-[#F4F6F9]" id="stt-info-title">
-                  <span>⚡ Vosk / Whisper Tiny (Fast Profile)</span>
-                  <span class="text-[#00E676] font-mono-telemetry font-bold">100% OFFLINE</span>
-                </div>
-                <div id="stt-info-desc" class="text-[11px] leading-relaxed">
-                  Dirancang untuk kecepatan respons real-time tertinggi. Transkripsi suara driver diproses dalam &lt;150ms tanpa membebani performa frame rate (FPS) game balap.
-                </div>
-              </div>
-              <p class="text-[11px] text-[#5A6270] font-mono-telemetry">Pilihan disusun dari yang paling cepat (ultra-low latency) hingga yang paling presisi (high accuracy).</p>
             </div>
 
           </div>
@@ -2530,8 +2498,10 @@
         if (savedSTT) {
           speechRecognitionEngine = savedSTT;
           const selSTT = document.getElementById('select-stt-engine');
-          if (selSTT) selSTT.value = savedSTT;
-          onSpeechEngineChange(savedSTT);
+          if (selSTT) {
+            selSTT.value = savedSTT;
+            onSpeechEngineChange(savedSTT);
+          }
         }
       } catch(e) {}
 
@@ -2903,7 +2873,9 @@
     function updateControllerInfo() {
       const sel = document.getElementById('select-controller');
       const txt = document.getElementById('controller-status-txt');
-      txt.innerText = sel.options[sel.selectedIndex].text + " (Active USB)";
+      if (sel && txt) {
+        txt.innerText = sel.options[sel.selectedIndex].text + " (Active USB)";
+      }
     }
 
     // ============================================================================
