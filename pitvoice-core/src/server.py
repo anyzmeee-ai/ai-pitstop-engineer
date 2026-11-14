@@ -1,0 +1,222 @@
+"""
+PitVoice Pro: Web Bridge Server & Real-Time Telemetry Streaming.
+FastAPI and WebSocket bridge connecting ACC Shared Memory to the Web Dashboard.
+"""
+
+import asyncio
+from contextlib import asynccontextmanager
+import json
+import os
+from pathlib import Path
+from typing import Dict, List, Optional, Set
+import time
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+# Resolve project directories
+_SRC_DIR = Path(__file__).resolve().parent
+_CORE_DIR = _SRC_DIR.parent
+_PROJECT_ROOT = _CORE_DIR.parent
+
+import sys
+if str(_CORE_DIR) not in sys.path:
+    sys.path.insert(0, str(_CORE_DIR))
+
+from src.config import load_config, AppConfig
+from src.telemetry import (
+    BaseTelemetryProvider,
+    TelemetrySnapshot,
+    create_telemetry_provider,
+    MockTelemetryProvider,
+    LiveSharedMemoryProvider
+)
+
+
+class TelemetryHub:
+    """
+    Coordinates reading telemetry from ACC Shared Memory (or Mock provider)
+    and broadcasting updates to connected WebSockets.
+    """
+    def __init__(self, provider: Optional[BaseTelemetryProvider] = None, config: Optional[AppConfig] = None):
+        self.config: AppConfig = config or load_config()
+        self.provider: BaseTelemetryProvider = provider or create_telemetry_provider(self.config)
+        self.active_connections: Set[WebSocket] = set()
+        self.latest_snapshot: TelemetrySnapshot = self.provider.get_snapshot()
+        self.is_running: bool = False
+        self._task: Optional[asyncio.Task] = None
+        self.poll_interval: float = 1.0 / max(1, self.config.telemetry.poll_rate_hz)
+
+        # Rolling circuit trace buffer for the circuit telemetry view
+        self.trace_history: List[dict] = []
+        self._max_trace_points: int = 200
+
+    def set_provider(self, provider: BaseTelemetryProvider):
+        """Allows injecting a mock or live provider during runtime/testing."""
+        self.provider = provider
+        self.latest_snapshot = self.provider.get_snapshot()
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.add(websocket)
+        # Immediately send the latest snapshot upon connection
+        await websocket.send_json(self.serialize_snapshot(self.latest_snapshot))
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.discard(websocket)
+
+    def serialize_snapshot(self, snap: TelemetrySnapshot) -> dict:
+        data = {
+            "speed_kmh": round(snap.speed_kmh, 1),
+            "gear": snap.gear,
+            "gear_str": snap.gear_str,
+            "rpm": int(snap.rpm),
+            "fuel_liters": round(snap.fuel_liters, 2),
+            "fuel_per_lap": round(snap.fuel_per_lap, 2),
+            "laps_remaining": round(snap.laps_remaining, 1),
+            "tyres_psi": [round(p, 1) for p in snap.tyres_psi],
+            "tyres_temp": [round(t, 1) for t in snap.tyres_temp],
+            "brake_temps": [round(b, 1) for b in snap.brake_temps],
+            "brake_input": round(snap.brake_input, 2),
+            "lateral_g": round(snap.lateral_g, 2),
+            "longitudinal_g": round(snap.longitudinal_g, 2),
+            "flag": snap.flag,
+            "completed_laps": snap.completed_laps,
+            "total_laps": snap.total_laps,
+            "position": snap.position,
+            "last_lap_time": snap.last_lap_time,
+            "best_lap_time": snap.best_lap_time,
+            "car_model": snap.car_model,
+            "track": snap.track,
+            "is_live": snap.is_live,
+            "is_in_pit": snap.is_in_pit,
+            "pit_window_status": snap.pit_window_status,
+            "gap_ahead": round(snap.gap_ahead, 2),
+            "gap_behind": round(snap.gap_behind, 2),
+            "timestamp": snap.timestamp,
+            "circuit_trace": self.trace_history[-50:] if self.trace_history else []
+        }
+        return data
+
+    async def broadcast_loop(self):
+        """Asynchronous broadcast loop reading snapshots and notifying clients."""
+        while self.is_running:
+            try:
+                snap = self.provider.get_snapshot()
+                self.latest_snapshot = snap
+
+                # Update circuit trace data point
+                # If provider is mock or live, approximate throttle & brake
+                throttle = 0.95 if snap.speed_kmh > 100 and snap.brake_input < 0.1 else 0.2
+                self.trace_history.append({
+                    "speed": round(snap.speed_kmh, 1),
+                    "throttle": round(throttle * 100, 1),
+                    "brake": round(snap.brake_input * 100, 1)
+                })
+                if len(self.trace_history) > self._max_trace_points:
+                    self.trace_history.pop(0)
+
+                if self.active_connections:
+                    payload = self.serialize_snapshot(snap)
+                    dead_sockets = set()
+                    for ws in list(self.active_connections):
+                        try:
+                            await ws.send_json(payload)
+                        except Exception:
+                            dead_sockets.add(ws)
+                    for dead in dead_sockets:
+                        self.active_connections.discard(dead)
+
+            except Exception as e:
+                # Keep loop alive even on transient read errors
+                pass
+
+            await asyncio.sleep(self.poll_interval)
+
+    def start(self):
+        if not self.is_running:
+            self.is_running = True
+            loop = asyncio.get_event_loop()
+            self._task = loop.create_task(self.broadcast_loop())
+
+    def stop(self):
+        self.is_running = False
+        if self._task and not self._task.done():
+            self._task.cancel()
+
+
+# Global telemetry hub
+telemetry_hub = TelemetryHub()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    telemetry_hub.start()
+    yield
+    # Shutdown
+    telemetry_hub.stop()
+
+
+app = FastAPI(
+    title="PitVoice Pro Web Bridge",
+    description="Real-time telemetry and AI radio bridge for Assetto Corsa Competizione",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+# Enable CORS for local dev & dashboard access
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount static asset folders if they exist
+assets_path = _PROJECT_ROOT / "assets"
+if assets_path.exists():
+    app.mount("/assets", StaticFiles(directory=str(assets_path)), name="assets")
+
+audio_samples_path = _PROJECT_ROOT / "audio_samples"
+if audio_samples_path.exists():
+    app.mount("/audio_samples", StaticFiles(directory=str(audio_samples_path)), name="audio_samples")
+
+
+@app.get("/")
+async def get_index():
+    preview_file = _PROJECT_ROOT / "preview.html"
+    if preview_file.exists():
+        return FileResponse(str(preview_file), media_type="text/html")
+    return JSONResponse({"status": "ok", "message": "PitVoice Pro Server running. preview.html not found."})
+
+
+@app.get("/api/status")
+async def get_status():
+    snap = telemetry_hub.latest_snapshot
+    provider_name = "live" if snap.is_live else ("mock" if isinstance(telemetry_hub.provider, MockTelemetryProvider) else "standby")
+    return {
+        "status": provider_name,
+        "is_live": snap.is_live,
+        "provider": telemetry_hub.provider.__class__.__name__,
+        "car_model": snap.car_model,
+        "track": snap.track,
+        "active_clients": len(telemetry_hub.active_connections),
+        "timestamp": time.time()
+    }
+
+
+@app.websocket("/ws/telemetry")
+async def websocket_telemetry(websocket: WebSocket):
+    await telemetry_hub.connect(websocket)
+    try:
+        while True:
+            # Keep socket alive and receive client messages/pings
+            _ = await websocket.receive_text()
+    except WebSocketDisconnect:
+        telemetry_hub.disconnect(websocket)
+    except Exception:
+        telemetry_hub.disconnect(websocket)
