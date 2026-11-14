@@ -25,6 +25,8 @@ import sys
 if str(_CORE_DIR) not in sys.path:
     sys.path.insert(0, str(_CORE_DIR))
 
+from pydantic import BaseModel
+
 from src.config import load_config, AppConfig
 from src.telemetry import (
     BaseTelemetryProvider,
@@ -33,6 +35,79 @@ from src.telemetry import (
     MockTelemetryProvider,
     LiveSharedMemoryProvider
 )
+from src.engineer import RaceEngineer
+from src.speech import EdgeTTSWrapper
+from src.proactive_watcher import RadioState, RadioCoordinator
+
+
+class RadioQueryRequest(BaseModel):
+    query: str
+    language: str = "en"
+    driver_name: str = "Driver"
+    generate_audio: bool = True
+
+
+class RadioHub:
+    """
+    Manages push-to-talk states, driver queries, and AI race engineer voice synthesis.
+    """
+    def __init__(self, config: Optional[AppConfig] = None):
+        self.config: AppConfig = config or load_config()
+        self.engineer: RaceEngineer = RaceEngineer(self.config)
+        self.tts: EdgeTTSWrapper = EdgeTTSWrapper()
+        self.active_connections: Set[WebSocket] = set()
+        self.current_state: str = "IDLE"
+
+    async def connect(self, ws: WebSocket):
+        await ws.accept()
+        self.active_connections.add(ws)
+
+    def disconnect(self, ws: WebSocket):
+        self.active_connections.discard(ws)
+
+    async def broadcast(self, message: dict):
+        dead = set()
+        for ws in list(self.active_connections):
+            try:
+                await ws.send_json(message)
+            except Exception:
+                dead.add(ws)
+        for d in dead:
+            self.active_connections.discard(d)
+
+    async def handle_ptt(self, action: str):
+        if action == "ptt_start":
+            self.current_state = "DRIVER_SPEAKING"
+            await self.broadcast({"type": "ptt_state", "state": "DRIVER_SPEAKING"})
+        elif action == "ptt_stop":
+            self.current_state = "PROCESSING"
+            await self.broadcast({"type": "ptt_state", "state": "PROCESSING"})
+            self.current_state = "IDLE"
+            await self.broadcast({"type": "ptt_state", "state": "IDLE"})
+
+    async def process_query(self, query: str, language: str = "en", driver_name: str = "Driver", generate_audio: bool = True) -> dict:
+        snap = telemetry_hub.latest_snapshot
+        if language:
+            self.config.app.language = language
+        reply_text, is_fast, stats = self.engineer.process_query(query, snap)
+        
+        audio_base64 = None
+        if generate_audio and reply_text:
+            try:
+                voice = self.config.ai.tts_voice_id if language == "id" else self.config.ai.tts_voice_en
+                mp3_bytes = await self.tts._stream_edge_tts_mp3(reply_text, voice)
+                if mp3_bytes:
+                    import base64
+                    audio_base64 = "data:audio/mp3;base64," + base64.b64encode(mp3_bytes).decode("utf-8")
+            except Exception:
+                audio_base64 = None
+
+        return {
+            "reply": reply_text,
+            "is_fast": is_fast,
+            "stats": stats,
+            "audio_base64": audio_base64
+        }
 
 
 class TelemetryHub:
@@ -147,8 +222,9 @@ class TelemetryHub:
             self._task.cancel()
 
 
-# Global telemetry hub
+# Global telemetry and radio hubs
 telemetry_hub = TelemetryHub()
+radio_hub = RadioHub()
 
 
 @asynccontextmanager
@@ -220,3 +296,45 @@ async def websocket_telemetry(websocket: WebSocket):
         telemetry_hub.disconnect(websocket)
     except Exception:
         telemetry_hub.disconnect(websocket)
+
+
+@app.post("/api/radio/query")
+async def post_radio_query(req: RadioQueryRequest):
+    res = await radio_hub.process_query(
+        query=req.query,
+        language=req.language,
+        driver_name=req.driver_name,
+        generate_audio=req.generate_audio
+    )
+    return res
+
+
+@app.websocket("/ws/radio")
+async def websocket_radio(websocket: WebSocket):
+    await radio_hub.connect(websocket)
+    try:
+        while True:
+            raw = await websocket.receive_text()
+            try:
+                msg = json.loads(raw)
+                action = msg.get("type")
+                if action in ["ptt_start", "ptt_stop"]:
+                    await radio_hub.handle_ptt(action)
+                elif action == "query":
+                    query_text = msg.get("query", "")
+                    lang = msg.get("language", "en")
+                    driver = msg.get("driver_name", "Driver")
+                    res = await radio_hub.process_query(query_text, language=lang, driver_name=driver)
+                    await websocket.send_json({
+                        "type": "engineer_reply",
+                        "query": query_text,
+                        "reply": res["reply"],
+                        "audio_base64": res.get("audio_base64"),
+                        "is_fast": res.get("is_fast", True)
+                    })
+            except Exception:
+                pass
+    except WebSocketDisconnect:
+        radio_hub.disconnect(websocket)
+    except Exception:
+        radio_hub.disconnect(websocket)
