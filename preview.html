@@ -1688,106 +1688,50 @@
                 <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
                   <span>3. AI CONFIGURATION</span>
                 </h2>
-                <p class="text-[12px] text-[#949BA8]">Toggle use AI, pemilihan AI runs (Groq, Gemini, Local), dan kolom konfigurasi API Key</p>
+                <p class="text-[12px] text-[#949BA8]">Pemilihan AI runs (Groq, Gemini, Local) dan kolom konfigurasi API Key</p>
               </div>
             </div>
-            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20" id="ai-active-status-badge">AI ACTIVE</span>
           </div>
 
           <!-- Section 3 Content -->
           <div class="space-y-4 text-xs">
             
-            <!-- 3.1 Toggle Use AI -->
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-[#F4F6F9] text-[13px]">Toggle Use AI (Gunakan AI Race Engineer)</span>
-                  <span id="ai-mode-pill" class="px-2 py-0.5 rounded text-[10px] font-mono-telemetry font-bold bg-[#FF8000]/20 text-[#FF8000] border border-[#FF8000]/40">LLM REASONING ENABLED</span>
-                </div>
-                <p class="text-[12px] text-[#949BA8] max-w-2xl leading-relaxed">
-                  Aktifkan untuk percakapan radio cerdas dengan LLM dan analisis strategi dinamis. Jika dimatikan, sistem akan beroperasi dalam mode <b>Deterministic / Rules Engine</b> murni (hemat kuota &amp; 100% offline).
-                </p>
-              </div>
-              <!-- Toggle Switch -->
-              <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                <input type="checkbox" id="toggle-use-ai" checked onchange="toggleUseAI(this.checked)" class="sr-only peer">
-                <div class="w-13 h-7 bg-[#0B0D10] border border-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[4px] after:bg-white after:border-[#242933] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] peer-checked:border-[#FF8000]"></div>
-              </label>
-            </div>
-
-            <!-- 3.2 AI Runs (Groq, Gemini, Local) -->
+            <!-- 3.1 AI Runs (Groq, Gemini, Local) -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-3" id="ai-provider-container">
-              <div class="flex items-center justify-between">
-                <label class="font-semibold text-[#F4F6F9] text-[12px]">AI Runs (Pilihan Backend AI: Groq, Gemini, atau Local):</label>
-                <span class="text-[#00E676] font-mono-telemetry font-bold text-[11px]" id="ai-provider-badge">GROQ CLOUD (RECOMMENDED)</span>
+              <div>
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">AI Runs:</label>
               </div>
 
               <!-- Selection Cards -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <!-- Provider 1: Groq -->
-                <label class="p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card" id="card-ai-groq">
-                  <div class="flex items-start justify-between">
-                    <div>
-                      <div class="font-bold text-[#F4F6F9] text-[12px] flex items-center gap-1.5">
-                        <span>⚡</span> Groq Cloud
-                      </div>
-                      <span class="text-[10px] text-[#FF8000] font-mono-telemetry font-bold">Llama 3.3 70B</span>
-                    </div>
-                    <input type="radio" name="ai_provider" value="groq" checked onchange="onAIProviderChange('groq')" class="accent-[#FF8000] mt-1 cursor-pointer">
-                  </div>
-                  <p class="text-[11px] text-[#949BA8] leading-tight">
-                    Ultra-fast inference (&lt;400ms). Pilihan terbaik untuk kecepatan respons pit radio selama balapan ketat.
-                  </p>
-                  <span class="text-[9px] text-[#00E676] font-mono-telemetry font-semibold">Latency ~380ms • Cloud API</span>
+                <label class="p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card shadow-md shadow-[#FF8000]/10" id="card-ai-groq">
+                  <span class="font-bold text-[#F4F6F9] text-[13px]">Groq Cloud</span>
+                  <input type="radio" name="ai_provider" value="groq" checked onchange="onAIProviderChange('groq')" class="accent-[#FF8000] cursor-pointer">
                 </label>
 
                 <!-- Provider 2: Gemini -->
-                <label class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card hover:border-[#FF8000]/50" id="card-ai-gemini">
-                  <div class="flex items-start justify-between">
-                    <div>
-                      <div class="font-bold text-[#F4F6F9] text-[12px] flex items-center gap-1.5">
-                        <span>✨</span> Google Gemini
-                      </div>
-                      <span class="text-[10px] text-[#949BA8] font-mono-telemetry font-bold">Gemini 2.5 Flash / 1.5 Pro</span>
-                    </div>
-                    <input type="radio" name="ai_provider" value="gemini" onchange="onAIProviderChange('gemini')" class="accent-[#FF8000] mt-1 cursor-pointer">
-                  </div>
-                  <p class="text-[11px] text-[#949BA8] leading-tight">
-                    Analisis strategi ban, cuaca, &amp; data telemetri komprehensif dengan penalaran konteks tinggi.
-                  </p>
-                  <span class="text-[9px] text-[#949BA8] font-mono-telemetry font-semibold">Deep Reasoning • Google AI</span>
+                <label class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card hover:border-[#FF8000]/50" id="card-ai-gemini">
+                  <span class="font-bold text-[#F4F6F9] text-[13px]">Google Gemini</span>
+                  <input type="radio" name="ai_provider" value="gemini" onchange="onAIProviderChange('gemini')" class="accent-[#FF8000] cursor-pointer">
                 </label>
 
                 <!-- Provider 3: Local -->
-                <label class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card hover:border-[#FF8000]/50" id="card-ai-local">
-                  <div class="flex items-start justify-between">
-                    <div>
-                      <div class="font-bold text-[#F4F6F9] text-[12px] flex items-center gap-1.5">
-                        <span>💻</span> Local LLM
-                      </div>
-                      <span class="text-[10px] text-[#949BA8] font-mono-telemetry font-bold">Ollama / vLLM (Offline)</span>
-                    </div>
-                    <input type="radio" name="ai_provider" value="local" onchange="onAIProviderChange('local')" class="accent-[#FF8000] mt-1 cursor-pointer">
-                  </div>
-                  <p class="text-[11px] text-[#949BA8] leading-tight">
-                    100% offline di PC lokal via Ollama (Llama 3 / Mistral). Bebas biaya API &amp; privasi telemetri total.
-                  </p>
-                  <span class="text-[9px] text-[#949BA8] font-mono-telemetry font-semibold">Zero Internet Required • Private</span>
+                <label class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card hover:border-[#FF8000]/50" id="card-ai-local">
+                  <span class="font-bold text-[#F4F6F9] text-[13px]">Local LLM</span>
+                  <input type="radio" name="ai_provider" value="local" onchange="onAIProviderChange('local')" class="accent-[#FF8000] cursor-pointer">
                 </label>
               </div>
 
-              <!-- 3.3 Kolom API Key -->
+              <!-- 3.2 Kolom API Key -->
               <div class="pt-3 border-t border-[#242933] space-y-2.5" id="api-key-section">
-                <div class="flex items-center justify-between">
-                  <label class="font-semibold text-[#F4F6F9] text-[12px] flex items-center gap-1.5" id="api-key-label">
-                    <span>🔑</span> Kolom API Key (<span id="api-key-provider-name" class="text-[#FF8000]">Groq Cloud API Key</span>):
-                  </label>
-                  <span class="text-[11px] text-[#949BA8] font-mono-telemetry" id="api-key-status">Status: Tersimpan Lokal</span>
+                <div>
+                  <label class="font-semibold text-[#F4F6F9] text-[12px]" id="api-key-label">API Key:</label>
                 </div>
 
                 <div class="flex gap-2">
                   <div class="relative flex-1">
-                    <input type="password" id="input-api-key" value="gsk_live_99f2b847a1c890de4568" placeholder="Masukkan API Key Anda..." class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] pl-3.5 pr-10 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry">
+                    <input type="password" id="input-api-key" value="gsk_live_99f2b847a1c890de4568" placeholder="Masukkan API Key..." class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] pl-3.5 pr-10 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry">
                     <button type="button" onclick="toggleAPIKeyVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#949BA8] hover:text-[#F4F6F9] cursor-pointer" title="Lihat/Sembunyikan API Key">
                       <span id="eye-icon">👁️</span>
                     </button>
@@ -1796,32 +1740,10 @@
                     Simpan API Key
                   </button>
                 </div>
-
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#949BA8]">
-                  <span id="api-key-hint">Dapatkan API Key gratis di <a href="https://console.groq.com/keys" target="_blank" class="text-[#FF8000] underline hover:text-[#FFA033]">console.groq.com</a></span>
-                  <span class="text-[#5A6270] font-mono-telemetry">🔒 Disimpan aman di browser (localStorage) / .env</span>
-                </div>
               </div>
 
             </div>
 
-          </div>
-        </div>
-
-        <!-- OFFICIAL APP BRANDING STRIP (FOOTER) -->
-        <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-col sm:flex-row items-center justify-between gap-4 carbon-surface">
-          <div class="flex items-center gap-3.5">
-            <img src="assets/logo.png" alt="RaceEng AI Official Emblem" class="w-11 h-11 rounded-[6px] object-cover border border-[#242933] shrink-0">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-[13px] font-bold text-[#F4F6F9] tracking-[0.04em] uppercase font-display">RaceEng AI RACING COMMUNICATOR</h3>
-                <span class="text-[10px] font-mono-telemetry text-[#00E676] font-bold bg-[#00E676]/10 px-2 py-0.5 rounded border border-[#00E676]/20">v1.4.0 ACTIVE</span>
-              </div>
-              <p class="text-[11px] text-[#949BA8] mt-0.5">Assetto Corsa Competizione • Low Latency Pitstop Audio Communicator</p>
-            </div>
-          </div>
-          <div class="text-[11px] text-[#5A6270] font-mono-telemetry shrink-0 text-center sm:text-right">
-            <span>Config: </span><span class="text-[#FF8000]">config.yaml</span> • <span>Telemetry: </span><span class="text-[#00E676]">Active Shared Memory</span>
           </div>
         </div>
 
@@ -2333,39 +2255,27 @@
       const cardGroq = document.getElementById('card-ai-groq');
       const cardGemini = document.getElementById('card-ai-gemini');
       const cardLocal = document.getElementById('card-ai-local');
-      const badge = document.getElementById('ai-provider-badge');
       const dashAI = document.getElementById('dash-ai-name');
-      const keyLabel = document.getElementById('api-key-provider-name');
-      const keyHint = document.getElementById('api-key-hint');
       const keyInput = document.getElementById('input-api-key');
 
       // Reset border styles
       [cardGroq, cardGemini, cardLocal].forEach(c => {
         if (c) {
-          c.className = 'p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card hover:border-[#FF8000]/50';
+          c.className = 'p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card hover:border-[#FF8000]/50';
         }
       });
 
       if (provider === 'groq') {
-        if (cardGroq) cardGroq.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card shadow-md shadow-[#FF8000]/10';
-        if (badge) badge.innerText = 'GROQ CLOUD (RECOMMENDED)';
+        if (cardGroq) cardGroq.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card shadow-md shadow-[#FF8000]/10';
         if (dashAI && useAIEnabled) dashAI.innerText = 'Groq Llama 3.3 70B';
-        if (keyLabel) keyLabel.innerText = 'Groq Cloud API Key';
-        if (keyHint) keyHint.innerHTML = 'Dapatkan API Key gratis di <a href="https://console.groq.com/keys" target="_blank" class="text-[#FF8000] underline hover:text-[#FFA033]">console.groq.com</a>';
         if (keyInput) keyInput.placeholder = 'gsk_...';
       } else if (provider === 'gemini') {
-        if (cardGemini) cardGemini.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card shadow-md shadow-[#FF8000]/10';
-        if (badge) badge.innerText = 'GOOGLE GEMINI FLASH / PRO';
+        if (cardGemini) cardGemini.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card shadow-md shadow-[#FF8000]/10';
         if (dashAI && useAIEnabled) dashAI.innerText = 'Google Gemini 2.5 Flash';
-        if (keyLabel) keyLabel.innerText = 'Google Gemini API Key';
-        if (keyHint) keyHint.innerHTML = 'Dapatkan API Key di <a href="https://aistudio.google.com/" target="_blank" class="text-[#FF8000] underline hover:text-[#FFA033]">aistudio.google.com</a>';
         if (keyInput) keyInput.placeholder = 'AIzaSy...';
       } else if (provider === 'local') {
-        if (cardLocal) cardLocal.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card shadow-md shadow-[#FF8000]/10';
-        if (badge) badge.innerText = 'LOCAL LLM (OLLAMA / VLLM)';
+        if (cardLocal) cardLocal.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex items-center justify-between transition group ai-provider-card shadow-md shadow-[#FF8000]/10';
         if (dashAI && useAIEnabled) dashAI.innerText = 'Local Ollama Llama 3';
-        if (keyLabel) keyLabel.innerText = 'Local Endpoint URL / Port';
-        if (keyHint) keyHint.innerHTML = 'Endpoint lokal default: <code class="text-[#00E676] bg-[#0B0D10] px-1 py-0.5 rounded">http://127.0.0.1:11434</code> (Ollama)';
         if (keyInput) keyInput.placeholder = 'http://127.0.0.1:11434';
       }
       try { localStorage.setItem('pitvoice_ai_provider', provider); } catch(e) {}
