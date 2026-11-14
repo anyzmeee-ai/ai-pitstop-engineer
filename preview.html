@@ -1045,19 +1045,17 @@
           
           <!-- KPI 1: Best Lap -->
           <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
-            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>BEST LAP</span>
-              <span id="kpi-bestlap-badge" class="text-[10px] text-[#A855F7] font-mono-telemetry font-bold">LAP 24</span>
+            <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              BEST LAP
             </div>
             <div id="kpi-bestlap-val" class="text-2xl sm:text-3xl font-bold text-[#A855F7] font-mono-telemetry mt-1">1:47.892</div>
-            <div id="kpi-bestlap-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate">PB (Purple Lap)</div>
+            <div id="kpi-bestlap-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate"><span class="text-[#A855F7] font-semibold">Lap 24</span> • PB (Purple Lap)</div>
           </div>
 
           <!-- KPI 2: Total Laps -->
           <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
-            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>JUMLAH LAP RACE</span>
-              <span id="kpi-laps-badge" class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">COMPLETE</span>
+            <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              JUMLAH LAP RACE
             </div>
             <div id="kpi-laps-val" class="text-2xl sm:text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1">28 Laps</div>
             <div id="kpi-laps-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate">Total: 162.2 km</div>
@@ -1065,9 +1063,8 @@
 
           <!-- KPI 3: Konsistensi -->
           <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
-            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>KONSISTENSI</span>
-              <span id="kpi-cons-badge" class="text-[10px] text-[#00D8FF] font-mono-telemetry font-bold">GRADE A+</span>
+            <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              KONSISTENSI
             </div>
             <div id="kpi-cons-val" class="text-2xl sm:text-3xl font-bold text-[#00D8FF] font-mono-telemetry mt-1">98.4%</div>
             <div id="kpi-cons-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate">Deviasi: ±0.18s / Lap</div>
@@ -1075,19 +1072,17 @@
 
           <!-- KPI 4: Start - Finish -->
           <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface">
-            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>START — FINISH</span>
-              <span id="kpi-pos-badge" class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">+2 GAIN</span>
+            <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              START — FINISH
             </div>
             <div id="kpi-pos-val" class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry mt-1">P4 → P2</div>
-            <div id="kpi-pos-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate">Podium P2 (24 Mobil)</div>
+            <div id="kpi-pos-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate"><span class="text-[#00E676] font-semibold">+2 Gain</span> • Podium P2 (24 Mobil)</div>
           </div>
 
           <!-- KPI 5: Stop / Penalty -->
           <div class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[8px] carbon-surface col-span-2 sm:col-span-1">
-            <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
-              <span>STOP / PENALTY</span>
-              <span id="kpi-pen-badge" class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">BERSIH</span>
+            <div class="text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
+              STOP / PENALTY
             </div>
             <div id="kpi-pen-val" class="text-2xl sm:text-3xl font-bold text-[#FFB300] font-mono-telemetry mt-1">1 Stop / 0 Pen</div>
             <div id="kpi-pen-sub" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry truncate">Pit Lap 16 (28.4s)</div>
@@ -2545,13 +2540,10 @@
           const el = document.getElementById('kpi-bestlap-val');
           if (el) el.innerText = k.bestLap;
         }
-        if (k.bestLapNumber) {
-          const el = document.getElementById('kpi-bestlap-badge');
-          if (el) el.innerText = k.bestLapNumber;
-        }
-        if (k.bestLapSub) {
+        if (k.bestLapSub || k.bestLapNumber) {
           const el = document.getElementById('kpi-bestlap-sub');
-          if (el) el.innerText = k.bestLapSub;
+          const lapPrefix = k.bestLapNumber ? `<span class="text-[#A855F7] font-semibold">${k.bestLapNumber}</span> • ` : '';
+          if (el) el.innerHTML = `${lapPrefix}${k.bestLapSub || 'PB (Purple Lap)'}`;
         }
 
         if (k.totalLaps) {
@@ -2567,10 +2559,6 @@
           const el = document.getElementById('kpi-cons-val');
           if (el) el.innerText = k.consistency;
         }
-        if (k.consistencyGrade) {
-          const el = document.getElementById('kpi-cons-badge');
-          if (el) el.innerText = k.consistencyGrade;
-        }
         if (k.consistencySub) {
           const el = document.getElementById('kpi-cons-sub');
           if (el) el.innerText = k.consistencySub;
@@ -2580,22 +2568,15 @@
           const el = document.getElementById('kpi-pos-val');
           if (el) el.innerText = k.startFinish;
         }
-        if (k.positionGain) {
-          const el = document.getElementById('kpi-pos-badge');
-          if (el) el.innerText = k.positionGain;
-        }
-        if (k.positionSub) {
+        if (k.positionSub || k.positionGain) {
           const el = document.getElementById('kpi-pos-sub');
-          if (el) el.innerText = k.positionSub;
+          const gainPrefix = k.positionGain ? `<span class="text-[#00E676] font-semibold">${k.positionGain}</span> • ` : '';
+          if (el) el.innerHTML = `${gainPrefix}${k.positionSub || ''}`;
         }
 
         if (k.stopPenalty) {
           const el = document.getElementById('kpi-pen-val');
           if (el) el.innerText = k.stopPenalty;
-        }
-        if (k.penaltyBadge) {
-          const el = document.getElementById('kpi-pen-badge');
-          if (el) el.innerText = k.penaltyBadge;
         }
         if (k.penaltySub) {
           const el = document.getElementById('kpi-pen-sub');
