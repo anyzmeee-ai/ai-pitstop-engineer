@@ -228,9 +228,9 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">MICROPHONE</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">CONNECTED</span>
+              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-mic-status">CONNECTED</span>
             </div>
-            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-mic-name">
               Default Communications Mic
             </div>
           </div>
@@ -239,9 +239,9 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">JENIS SUARA</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">CONNECTED</span>
+              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-voice-status">CONNECTED</span>
             </div>
-            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-voice-name">
               Ryan (British Male)
             </div>
           </div>
@@ -250,9 +250,9 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">RADIO BUTTON</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">CONNECTED</span>
+              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-radio-status">CONNECTED</span>
             </div>
-            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-radio-btn">
               Wheel Button Index 2
             </div>
           </div>
@@ -261,9 +261,9 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">JENIS AI</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">CONNECTED</span>
+              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-ai-status">CONNECTED</span>
             </div>
-            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-ai-name">
               Groq Llama 3.3 70B
             </div>
           </div>
@@ -272,9 +272,9 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">NAMA RACE ENGINEER</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">CONNECTED</span>
+              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-engineer-status">CONNECTED</span>
             </div>
-            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-engineer-name">
               Peter "Bono" Bonnington
             </div>
           </div>
@@ -1401,261 +1401,467 @@
       <!-- ============================================================================== -->
       <div id="view-content-4" class="view-panel hidden space-y-6">
         
-        <!-- DRIVER PROFILE & CALLSIGN SETTING CARD -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+        <!-- ============================================================================== -->
+        <!-- SECTION 1: VOICE & RADIO -->
+        <!-- ============================================================================== -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
+          <!-- Section 1 Header -->
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
-            <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
-                <span>👤</span> PROFIL PEMBALAP &amp; NAMA PANGGILAN AI
-              </h2>
-              <p class="text-[12px] text-[#949BA8]">Atur nama panggilan Anda yang digunakan oleh AI Race Engineer di radio dan salam dashboard</p>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-[6px] bg-[#FF8000]/10 border border-[#FF8000]/40 flex items-center justify-center text-[#FF8000]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
+                  <span>1. VOICE &amp; RADIO</span>
+                </h2>
+                <p class="text-[12px] text-[#949BA8]">Pilihan profil suara engineer, speaking speed, volume, engineer's name, naming opponents, profil driver, dan sapaan radio</p>
+              </div>
             </div>
-            <span class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold tracking-[0.08em]" id="callsign-badge">ACTIVE: ZIDANE</span>
+            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20">RADIO V1.4 ONLINE</span>
           </div>
 
+          <!-- Section 1 Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <!-- Input Nama Panggilan / Callsign -->
+            
+            <!-- 1.1 Memilih Jenis Voice & Sample Test -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5 md:col-span-2">
+              <div class="flex items-center justify-between">
+                <label class="font-semibold text-[#F4F6F9] text-[12px] block">Pilih Jenis Voice (Karakter Suara AI Pit-Wall):</label>
+                <span id="active-voice-badge" class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold">en-GB-RyanNeural (Bono/GP Style)</span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="flex-1 bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+                  <option value="en-GB-RyanNeural" selected>⭐ Ryan (British Male) — Calm &amp; Authoritative (Bono / GP F1 Style)</option>
+                  <option value="en-GB-ThomasNeural">Thomas (British Male) — Crisp &amp; Dynamic (McLaren / Aston Martin GT3)</option>
+                  <option value="en-US-ChristopherNeural">Christopher (American Male) — Direct &amp; Firm (IMSA Crew Chief)</option>
+                  <option value="en-US-BrianNeural">Brian (American Male) — Deep Baritone Radio</option>
+                  <option value="en-GB-SoniaNeural">Sonia (British Female) — Crisp &amp; Concise (WEC Pit-Wall)</option>
+                  <option value="en-US-JennyNeural">Jenny (American Female) — Clear Spotter Tone</option>
+                </select>
+                <button onclick="playCurrentVoiceSample()" class="shrink-0 px-4 py-2.5 rounded-[6px] bg-[#13161C] hover:bg-[#242933] border border-[#FF8000] text-[#FF8000] font-bold text-[12px] flex items-center justify-center gap-2 transition shadow-sm active:scale-95 font-display uppercase tracking-wider">
+                  <span>🔊</span>
+                  <span>Dengar Contoh</span>
+                </button>
+              </div>
+              <div id="voice-detail-box" class="p-2.5 bg-[#13161C] rounded-[6px] border border-[#242933] text-[11px] text-[#949BA8] flex items-center justify-between">
+                <span id="voice-detail-desc">Sangat tenang, lugas, dan berwibawa di kokpit bising. Karakter mirip Peter Bonnington (Bono) &amp; Gianpiero Lambiase (GP).</span>
+                <span class="text-[#FF8000] font-mono-telemetry font-bold ml-2 shrink-0">Edge Neural Audio</span>
+              </div>
+            </div>
+
+            <!-- 1.2 Speaking Speed -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
-              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Nama Panggilan Pengguna (Driver Callsign):</label>
+              <div class="flex justify-between items-center">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Speaking Speed (Kecepatan Bicara):</label>
+                <span id="speaking-speed-val" class="text-[#FF8000] font-mono-telemetry font-bold text-[12px]">1.05x (Cepat &amp; Efisien)</span>
+              </div>
+              <input type="range" id="slider-speaking-speed" min="0.8" max="1.5" step="0.05" value="1.05" oninput="updateSpeakingSpeed(this.value)" class="w-full accent-[#FF8000] cursor-pointer">
+              <div class="flex justify-between text-[10px] text-[#5A6270] font-mono-telemetry">
+                <span>0.80x (Santai)</span>
+                <span>1.00x (Normal)</span>
+                <span>1.50x (Ultra Cepat)</span>
+              </div>
+              <p class="text-[11px] text-[#949BA8]">Kecepatan bicara tinggi memastikan pesan radio pitstop selesai disampaikan sebelum mobil memasuki zona titik pengereman.</p>
+            </div>
+
+            <!-- 1.3 Volume -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Volume (Tingkat Suara Radio):</label>
+                <span id="radio-volume-val" class="text-[#FF8000] font-mono-telemetry font-bold text-[12px]">85%</span>
+              </div>
+              <input type="range" id="slider-radio-volume" min="0" max="100" step="5" value="85" oninput="updateRadioVolume(this.value)" class="w-full accent-[#FF8000] cursor-pointer">
+              <div class="flex justify-between text-[10px] text-[#5A6270] font-mono-telemetry">
+                <span>0% (Mute)</span>
+                <span>50%</span>
+                <span>100% (Maksimal)</span>
+              </div>
+              <p class="text-[11px] text-[#949BA8]">Volume audio radio engineer yang disalurkan ke headset atau speaker pembalap. Otomatis dilengkapi efek VHF click.</p>
+            </div>
+
+            <!-- 1.4 Engineer's Name -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Engineer's Name (Pilihan Nama Race Engineer):</label>
+                <span id="engineer-name-badge" class="text-[#00E676] font-mono-telemetry font-bold text-[11px]">ACTIVE IN DASHBOARD</span>
+              </div>
+              <select id="select-engineer-name" onchange="onEngineerNameChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+                <option value="Peter \"Bono\" Bonnington" selected>Peter "Bono" Bonnington (Mercedes F1 — "Hammertime")</option>
+                <option value="Gianpiero \"GP\" Lambiase">Gianpiero "GP" Lambiase (Red Bull Racing)</option>
+                <option value="Riccardo Adami">Riccardo Adami (Scuderia Ferrari)</option>
+                <option value="Bryan Bozzi">Bryan Bozzi (Scuderia Ferrari)</option>
+                <option value="Hugh Bird">Hugh Bird (Red Bull Racing)</option>
+                <option value="Tom Stallard">Tom Stallard (McLaren F1)</option>
+                <option value="Andrea Stella">Andrea Stella (Race Director / Engineer)</option>
+              </select>
+              <p class="text-[11px] text-[#949BA8]">Nama engineer yang tampil di kartu status dashboard, riwayat transkrip radio, dan avatar komunikasi pit-wall.</p>
+            </div>
+
+            <!-- 1.5 Naming Opponents -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Naming Opponents (Format Panggilan Lawan):</label>
+              <select id="select-opponent-naming" onchange="onOpponentNamingChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+                <option value="car_position" selected>Berdasarkan Mobil &amp; Posisi (e.g. "Porsche P3", "Ferrari behind")</option>
+                <option value="driver_name">Berdasarkan Nama Pembalap (e.g. "Estre behind", "Pier Guidi ahead")</option>
+                <option value="both">Kombinasi Keduanya (e.g. "#51 Pier Guidi (Ferrari) P1")</option>
+              </select>
+              <div class="text-[11px] text-[#949BA8] mt-1">
+                Contoh radio callout: <span class="text-[#FF8000] font-mono-telemetry font-bold" id="opponent-preview-txt">"Gap to Porsche in P3 is 1.4 seconds."</span>
+              </div>
+            </div>
+
+            <!-- 1.6 Nama Pengguna (Driver Callsign) -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Nama Pengguna (Driver Callsign):</label>
+                <span class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold" id="callsign-badge">ACTIVE: ZIDANE</span>
+              </div>
               <div class="flex gap-2">
-                <input type="text" id="input-driver-name" value="Zidane" placeholder="Masukkan nama..." 
+                <input type="text" id="input-driver-name" value="Zidane" placeholder="Masukkan nama panggilan Anda..." 
                   oninput="updateDriverCallsign(this.value)" 
                   class="flex-1 bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[13px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry font-bold">
                 <button onclick="saveDriverCallsignAlert()" class="px-4 py-2 bg-[#FF8000] hover:bg-[#E67300] text-white font-bold rounded-[6px] text-xs font-display uppercase tracking-wider transition active:scale-95 shadow-md shadow-[#FF8000]/20">
                   Simpan
                 </button>
               </div>
-              <div class="text-[11px] text-[#949BA8] mt-1">
-                Contoh sapaan radio pit-wall: <span class="text-[#FF8000] font-mono-telemetry font-bold" id="callsign-preview-txt">"Copy that, Zidane."</span>
+              <div class="text-[11px] text-[#949BA8]">
+                Contoh sapaan radio: <span class="text-[#FF8000] font-mono-telemetry font-bold" id="callsign-preview-txt">"Copy that, Zidane."</span>
               </div>
             </div>
 
-            <!-- Penjelasan Integrasi Suara & Dashboard -->
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-1.5 flex flex-col justify-between">
+            <!-- 1.7 Checklist Greeting (Saat Pertama Kali Menyalakan Sistem) -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2 flex flex-col justify-between">
               <div>
-                <span class="font-semibold text-[#F4F6F9] text-[12px] block">Sapaan Otomatis &amp; Radio Comms:</span>
-                <p class="text-[12px] text-[#949BA8] mt-1 leading-relaxed">
-                  Nama ini otomatis mengganti ucapan salam di header Dashboard ("Hi [Nama], ready for the next race?") dan dipanggil oleh AI Race Engineer ketika melaporkan telemetri.
-                </p>
+                <label class="font-semibold text-[#F4F6F9] text-[12px] block mb-2">Checklist Greeting (Saat Pertama Kali Menyalakan Sistem):</label>
+                <label class="flex items-start gap-3 cursor-pointer group">
+                  <input type="checkbox" id="check-startup-greeting" checked onchange="toggleStartupGreeting(this.checked)" class="mt-0.5 w-4 h-4 rounded border-[#242933] text-[#FF8000] accent-[#FF8000] cursor-pointer">
+                  <div class="text-[12px] text-[#F4F6F9] leading-tight">
+                    <span class="font-semibold text-[#F4F6F9] group-hover:text-[#FF8000] transition">Aktifkan Voice Greeting saat pertama kali menyalakan sistem</span>
+                    <p class="text-[11px] text-[#949BA8] mt-1 leading-relaxed">
+                      Engineer otomatis melakukan radio check suara saat sistem dinyalakan: <i class="text-[#00E676]">"Radio check, Zidane. Loud and clear, let's have a good session."</i>
+                    </p>
+                  </div>
+                </label>
               </div>
-              <div class="text-[11px] text-[#5A6270] font-mono-telemetry">
-                Tersimpan otomatis di memori browser (localStorage).
+              <div class="text-[10px] text-[#5A6270] font-mono-telemetry pt-1 border-t border-[#242933]/60 flex items-center justify-between">
+                <span>Status Greeting:</span>
+                <span id="startup-greeting-status" class="text-[#00E676] font-bold">ENABLED (Auto-Radio Check Aktif)</span>
               </div>
             </div>
+
           </div>
         </div>
 
-        <!-- CONTROLLER & RADIO PTT BINDING CARD -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+        <!-- ============================================================================== -->
+        <!-- SECTION 2: CONTROLS -->
+        <!-- ============================================================================== -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
+          <!-- Section 2 Header -->
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
-            <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
-                <span>🎮</span> CONTROLLER &amp; RADIO PTT BUTTON CONFIGURATION
-              </h2>
-              <p class="text-[12px] text-[#949BA8]">Atur setir balap (steering wheel) atau gamepad untuk tombol Push-to-Talk radio</p>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-[6px] bg-[#FF8000]/10 border border-[#FF8000]/40 flex items-center justify-center text-[#FF8000]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
+                  <span>2. CONTROLS</span>
+                </h2>
+                <p class="text-[12px] text-[#949BA8]">Konfigurasi tombol transmisi radio button (Push-to-Talk PTT), input microphone, dan speech recognition</p>
+              </div>
             </div>
-            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em]">JOYSTICK READY</span>
+            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20">HARDWARE READY</span>
           </div>
 
+          <!-- Section 2 Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             
-            <!-- Select Connected Controller Device -->
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
-              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Pilih Perangkat Controller / Wheel:</label>
-              <select id="select-controller" onchange="updateControllerInfo()" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
-                <option value="0">Moza Racing R9 / R5 Wheel Base (16 buttons, 4 axes)</option>
-                <option value="1">Logitech G29 / G923 Steering Wheel (24 buttons, 3 axes)</option>
-                <option value="2">Fanatec ClubSport / CSL DD (18 buttons, 4 axes)</option>
-                <option value="3">Xbox Wireless / Elite Controller (14 buttons, 6 axes)</option>
-                <option value="4">PlayStation DualSense / DualShock 4 (16 buttons, 4 axes)</option>
-              </select>
-              <div class="text-[11px] text-[#949BA8] mt-1">Status: <span class="text-[#00E676] font-semibold" id="controller-status-txt">Device [0] Connected via USB (Active)</span></div>
-            </div>
-
-            <!-- PTT Trigger Mode -->
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
-              <label class="font-semibold text-[#F4F6F9] text-[12px] block">Mode Aktivasi PTT Radio:</label>
-              <select id="select-ptt-mode" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
-                <option value="single">Single Button (Tahan tombol saat bicara, lepas saat selesai)</option>
-                <option value="chord">Chording Combo (Dua tombol ditekan bersamaan, misal Button 4 + 5)</option>
-                <option value="long_press">Long-Press Filter (Tahan &gt;300ms untuk cegah tersenggol saat belok)</option>
-              </select>
-              <div class="text-[11px] text-[#949BA8] mt-1">Keyboard Fallback: <span class="text-[#FFB300] font-mono-telemetry font-semibold">Tombol Space</span> tetap aktif kapan saja.</div>
-            </div>
-
-          </div>
-
-          <!-- DIRECT HARDWARE BUTTON ASSIGNMENT -->
-          <div class="p-5 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-4">
-            <div class="flex items-center justify-between border-b border-[#242933] pb-3">
-              <div>
-                <span class="font-bold text-[#F4F6F9] text-[14px] flex items-center gap-2 font-display uppercase tracking-[0.03em]">
-                  <span>🎯</span> PENETAPAN TOMBOL RADIO PTT LANGSUNG
+            <!-- 2.1 Radio Button (Push-to-Talk PTT Mapping) -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-3 md:col-span-2">
+              <div class="flex items-center justify-between border-b border-[#242933] pb-2">
+                <div>
+                  <label class="font-bold text-[#F4F6F9] text-[13px] block">Radio Button (Tombol Push-to-Talk PTT):</label>
+                  <p class="text-[11px] text-[#949BA8]">Tetapkan tombol setir balap (wheel paddle / face button), gamepad, atau shortcut keyboard</p>
+                </div>
+                <span id="current-button-badge" class="text-[#FF8000] font-mono-telemetry font-bold text-[12px]">
+                  Tombol Aktif: Wheel Button Index 2
                 </span>
-                <p class="text-[12px] text-[#949BA8] mt-0.5">
-                  Klik tombol di bawah, lalu langsung tekan tombol apa saja pada setir balap, gamepad, atau keyboard Anda.
-                </p>
               </div>
-              <span id="current-button-badge" class="text-[#FF8000] font-mono-telemetry font-extrabold text-[12px]">
-                Tombol Aktif: Button Index 2 (Wheel Face Button)
-              </span>
-            </div>
 
-            <!-- The Big Interactive Assign Button -->
-            <div class="space-y-3">
-              <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-3.5 px-6 rounded-[6px] bg-[#13161C] hover:bg-[#1C2029] border border-[#FF8000] text-[#F4F6F9] font-bold text-[14px] flex items-center justify-center gap-3 shadow-lg shadow-[#FF8000]/10 transition active:scale-[0.99] font-display uppercase tracking-wider">
-                <span class="text-base">🎯</span>
-                <span id="btn-assign-text">KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT</span>
-              </button>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Select Controller / Device -->
+                <div class="space-y-1.5">
+                  <span class="text-[#949BA8] text-[11px]">Perangkat Controller / Wheel Terhubung:</span>
+                  <select id="select-controller" onchange="updateControllerInfo()" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
+                    <option value="0">Moza Racing R9 / R5 Wheel Base (16 buttons, 4 axes)</option>
+                    <option value="1">Logitech G29 / G923 Steering Wheel (24 buttons, 3 axes)</option>
+                    <option value="2">Fanatec ClubSport / CSL DD (18 buttons, 4 axes)</option>
+                    <option value="3">Xbox Wireless / Elite Controller (14 buttons, 6 axes)</option>
+                    <option value="4">PlayStation DualSense / DualShock 4 (16 buttons, 4 axes)</option>
+                  </select>
+                  <div class="text-[10px] text-[#00E676] font-mono-telemetry" id="controller-status-txt">Device Connected via USB (Active)</div>
+                </div>
 
-              <!-- Waiting State Banner -->
-              <div id="listening-state-card" class="hidden p-4 rounded-[6px] bg-[#FF1E27]/15 border border-[#FF1E27]/50 text-[#F4F6F9] flex items-center justify-between animate-pulse">
-                <div class="flex items-center gap-3">
-                  <div class="w-3 h-3 rounded-full bg-[#FF1E27] pulse-glow"></div>
-                  <div>
-                    <div class="font-bold text-[11px] uppercase tracking-[0.08em] text-[#FF424A] font-display">MENUNGGU INPUT TOMBOL ANDA...</div>
-                    <div class="text-[12px] text-[#949BA8] mt-0.5">
-                      Silakan tekan tombol mana pun pada <b>Setir Balap (Paddle / Face Button)</b>, <b>Gamepad</b>, atau <b>Keyboard</b> Anda sekarang!
+                <!-- PTT Trigger Mode -->
+                <div class="space-y-1.5">
+                  <span class="text-[#949BA8] text-[11px]">Mode Aktivasi Radio PTT:</span>
+                  <select id="select-ptt-mode" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
+                    <option value="single">Single Button (Tahan tombol saat bicara, lepas saat selesai)</option>
+                    <option value="toggle">Toggle On/Off (Tekan sekali untuk bicara, tekan lagi untuk selesai)</option>
+                    <option value="chord">Chording Combo (Dua tombol bersamaan, misal Button 4 + 5)</option>
+                    <option value="long_press">Long-Press Filter (&gt;250ms untuk cegah salah tekan di tikungan)</option>
+                  </select>
+                  <div class="text-[10px] text-[#949BA8]">Keyboard fallback: <span class="text-[#FF8000] font-mono-telemetry font-bold">Spacebar</span> selalu siap.</div>
+                </div>
+              </div>
+
+              <!-- Direct Hardware Capture Button -->
+              <div class="space-y-2 pt-1">
+                <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-3 px-5 rounded-[6px] bg-[#13161C] hover:bg-[#1C2029] border border-[#FF8000] text-[#F4F6F9] font-bold text-[13px] flex items-center justify-center gap-2.5 shadow-md shadow-[#FF8000]/10 transition active:scale-[0.99] font-display uppercase tracking-wider">
+                  <span>🎯</span>
+                  <span id="btn-assign-text">KLIK DI SINI UNTUK GANTI TOMBOL RADIO PTT LANGSUNG</span>
+                </button>
+
+                <!-- Waiting State Banner -->
+                <div id="listening-state-card" class="hidden p-3.5 rounded-[6px] bg-[#FF1E27]/15 border border-[#FF1E27]/50 text-[#F4F6F9] flex items-center justify-between animate-pulse">
+                  <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-[#FF1E27] pulse-glow"></div>
+                    <div>
+                      <div class="font-bold text-[11px] uppercase tracking-[0.08em] text-[#FF424A] font-display">MENUNGGU INPUT TOMBOL ANDA...</div>
+                      <div class="text-[12px] text-[#949BA8] mt-0.5">
+                        Silakan tekan tombol mana pun pada <b>Setir Balap (Paddle / Face Button)</b>, <b>Gamepad</b>, atau <b>Keyboard</b> sekarang!
+                      </div>
                     </div>
                   </div>
+                  <button onclick="cancelHardwareListeningMode()" class="px-3 py-1.5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[11px] text-[#F4F6F9] border border-[#242933]">
+                    Batalkan (ESC)
+                  </button>
                 </div>
-                <button onclick="cancelHardwareListeningMode()" class="px-3 py-1.5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[11px] text-[#F4F6F9] border border-[#242933]">
-                  Batalkan (ESC)
-                </button>
-              </div>
 
-              <!-- Success Alert Box -->
-              <div id="save-success-box" class="hidden p-3 rounded-[6px] bg-[#00E676]/15 border border-[#00E676]/40 text-xs text-[#00E676] flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span>✅</span>
-                  <span id="save-success-text">Tombol baru berhasil dideteksi dan ditetapkan sebagai Radio PTT!</span>
+                <!-- Success Alert Box -->
+                <div id="save-success-box" class="hidden p-3 rounded-[6px] bg-[#00E676]/15 border border-[#00E676]/40 text-xs text-[#00E676] flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span>✅</span>
+                    <span id="save-success-text">Tombol baru berhasil dideteksi dan ditetapkan sebagai Radio PTT!</span>
+                  </div>
+                  <span class="text-[10px] text-[#949BA8] font-mono-telemetry">Disimpan ke config.yaml</span>
                 </div>
-                <span class="text-[10px] text-[#949BA8] font-mono-telemetry">Disimpan ke config.yaml</span>
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-[11px] text-[#949BA8] border-t border-[#242933] pt-3">
-              <span>Mendukung: Moza, Fanatec, Logitech G29, Thrustmaster, Gamepad Xbox / PS, &amp; Keyboard</span>
-              <span class="text-[#00E676] font-mono-telemetry">Direct Input Sync Active</span>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- VOICE SELECTION & RACE ENGINEER TONE DROPDOWN -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <div class="flex items-center justify-between border-b border-[#242933] pb-3">
-            <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
-                <span>🎙️</span> PILIH KARAKTER SUARA RACE ENGINEER (DROPDOWN)
-              </h2>
-              <p class="text-[12px] text-[#949BA8]">Pilih profil suara pit-wall AI yang paling sesuai dengan preferensi Anda</p>
-            </div>
-            <span id="active-voice-badge" class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold">
-              en-GB-RyanNeural (Bono/GP Style)
-            </span>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <label class="font-semibold text-[#F4F6F9] text-[12px] block mb-1.5">Pilih Profil Suara Melalui Dropdown:</label>
-              <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-4 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
-                <option value="en-GB-RyanNeural" selected>⭐ Ryan (British Male) — Calm &amp; Authoritative (Bono / GP F1 Style)</option>
-                <option value="en-GB-ThomasNeural">Thomas (British Male) — Crisp &amp; Dynamic (McLaren / Aston Martin GT3)</option>
-                <option value="en-US-ChristopherNeural">Christopher (American Male) — Direct &amp; Firm (IMSA Crew Chief)</option>
-                <option value="en-US-BrianNeural">Brian (American Male) — Deep Baritone Radio</option>
+            <!-- 2.2 Microphone Selection & Level Meter -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5">
+              <div class="flex justify-between items-center">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Microphone (Input Suara Kokpit):</label>
+                <span class="text-[#00E676] font-mono-telemetry font-bold text-[11px]" id="mic-status-badge">CONNECTED</span>
+              </div>
+              <select id="select-mic-device" onchange="onMicDeviceChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+                <option value="Default Communications Mic" selected>Default Communications Mic (Cockpit Headset)</option>
+                <option value="HyperX Cloud II Wireless Mic">HyperX Cloud II Wireless Headset Mic</option>
+                <option value="Logitech G PRO X Headset Mic">Logitech G PRO X Headset Microphone</option>
+                <option value="USB Condenser Desktop Mic">USB Condenser Desktop Mic (Noise-filtered)</option>
+                <option value="Realtek High Definition Audio Mic">Realtek High Definition Audio Mic Input</option>
               </select>
-            </div>
 
-            <!-- Voice Character Details Card -->
-            <div id="voice-detail-box" class="p-3.5 bg-[#1C2029] rounded-[8px] border border-[#242933] flex items-center justify-between text-xs">
-              <div>
-                <div class="font-bold text-[#F4F6F9] text-[13px]" id="voice-detail-title">⭐ Ryan (British Male) • Rekomendasi Utama</div>
-                <div class="text-[#949BA8] text-[12px] mt-0.5" id="voice-detail-desc">
-                  Sangat tenang, lugas, dan berwibawa di kokpit bising. Karakter mirip Peter Bonnington (Bono) &amp; Gianpiero Lambiase (GP).
+              <!-- Visual Mic Level Meter Bar -->
+              <div class="space-y-1 pt-1">
+                <div class="flex justify-between text-[10px] text-[#949BA8]">
+                  <span>Cockpit Noise Gate &amp; Input Level:</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold" id="mic-level-val">-24 dB (Optimal)</span>
+                </div>
+                <div class="w-full h-2 bg-[#0B0D10] rounded-full overflow-hidden border border-[#242933] flex">
+                  <div class="h-full bg-gradient-to-r from-[#00E676] via-[#FF8000] to-[#FF1E27] w-[65%] rounded-full transition-all duration-300"></div>
+                </div>
+                <div class="flex justify-between text-[9px] text-[#5A6270] font-mono-telemetry">
+                  <span>-60 dB (Silent)</span>
+                  <span>Threshold Gate (-32 dB)</span>
+                  <span>0 dB (Peak)</span>
                 </div>
               </div>
-              <button onclick="playCurrentVoiceSample()" class="shrink-0 px-3.5 py-2 rounded-[6px] bg-[#13161C] hover:bg-[#242933] border border-[#FF8000] text-[#FF8000] font-semibold text-[12px] flex items-center gap-1.5 transition shadow-sm">
-                <span>🔊</span>
-                <span>Dengar Contoh</span>
-              </button>
+              <p class="text-[11px] text-[#949BA8]">Noise gate menyaring suara transmisi mesin GT3 dan hembusan angin agar suara driver terdengar bersih di radio.</p>
             </div>
+
+            <!-- 2.3 Speech Recognition (Drop Down dari Fast ke Akurasi) -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5">
+              <div class="flex justify-between items-center">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Speech Recognition (Drop Down dari Fast ke Akurasi):</label>
+                <span class="text-[#FF8000] font-mono-telemetry font-bold text-[11px]" id="stt-speed-badge">LATENCY: ~120ms</span>
+              </div>
+              <select id="select-stt-engine" onchange="onSpeechEngineChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+                <option value="fast" selected>⚡ Fast — Vosk / Whisper Tiny (~120ms latency, hemat CPU &amp; offline)</option>
+                <option value="balanced">⚖️ Balanced — Whisper Base (~320ms latency, seimbang untuk kokpit bising)</option>
+                <option value="accurate">🎯 Accurate — Whisper Small / Cloud ASR (~750ms latency, akurasi tertinggi)</option>
+              </select>
+
+              <div class="p-2.5 bg-[#13161C] rounded-[6px] border border-[#242933] text-[11px] text-[#949BA8] space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-bold text-[#F4F6F9]" id="stt-info-title">
+                  <span>⚡ Vosk / Whisper Tiny (Fast Profile)</span>
+                  <span class="text-[#00E676] font-mono-telemetry font-bold">100% OFFLINE</span>
+                </div>
+                <div id="stt-info-desc" class="text-[11px] leading-relaxed">
+                  Dirancang untuk kecepatan respons real-time tertinggi. Transkripsi suara driver diproses dalam &lt;150ms tanpa membebani performa frame rate (FPS) game balap.
+                </div>
+              </div>
+              <p class="text-[11px] text-[#5A6270] font-mono-telemetry">Pilihan disusun dari yang paling cepat (ultra-low latency) hingga yang paling presisi (high accuracy).</p>
+            </div>
+
           </div>
         </div>
 
-        <!-- AUDIO TEST & VOICE SIMULATOR CARD -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
+        <!-- ============================================================================== -->
+        <!-- SECTION 3: AI -->
+        <!-- ============================================================================== -->
+        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-5 carbon-surface">
+          <!-- Section 3 Header -->
           <div class="flex items-center justify-between border-b border-[#242933] pb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-[6px] bg-[#FF8000]/10 border border-[#FF8000]/40 flex items-center justify-center text-[#FF8000]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
+                  <span>3. AI CONFIGURATION</span>
+                </h2>
+                <p class="text-[12px] text-[#949BA8]">Toggle use AI, pemilihan AI runs (Groq, Gemini, Local), dan kolom konfigurasi API Key</p>
+              </div>
+            </div>
+            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20" id="ai-active-status-badge">AI ACTIVE</span>
+          </div>
+
+          <!-- Section 3 Content -->
+          <div class="space-y-4 text-xs">
+            
+            <!-- 3.1 Toggle Use AI -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-[#F4F6F9] text-[13px]">Toggle Use AI (Gunakan AI Race Engineer)</span>
+                  <span id="ai-mode-pill" class="px-2 py-0.5 rounded text-[10px] font-mono-telemetry font-bold bg-[#FF8000]/20 text-[#FF8000] border border-[#FF8000]/40">LLM REASONING ENABLED</span>
+                </div>
+                <p class="text-[12px] text-[#949BA8] max-w-2xl leading-relaxed">
+                  Aktifkan untuk percakapan radio cerdas dengan LLM dan analisis strategi dinamis. Jika dimatikan, sistem akan beroperasi dalam mode <b>Deterministic / Rules Engine</b> murni (hemat kuota &amp; 100% offline).
+                </p>
+              </div>
+              <!-- Toggle Switch -->
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="toggle-use-ai" checked onchange="toggleUseAI(this.checked)" class="sr-only peer">
+                <div class="w-13 h-7 bg-[#0B0D10] border border-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[4px] after:bg-white after:border-[#242933] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] peer-checked:border-[#FF8000]"></div>
+              </label>
+            </div>
+
+            <!-- 3.2 AI Runs (Groq, Gemini, Local) -->
+            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-3" id="ai-provider-container">
+              <div class="flex items-center justify-between">
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">AI Runs (Pilihan Backend AI: Groq, Gemini, atau Local):</label>
+                <span class="text-[#00E676] font-mono-telemetry font-bold text-[11px]" id="ai-provider-badge">GROQ CLOUD (RECOMMENDED)</span>
+              </div>
+
+              <!-- Selection Cards -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Provider 1: Groq -->
+                <label class="p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card" id="card-ai-groq">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="font-bold text-[#F4F6F9] text-[12px] flex items-center gap-1.5">
+                        <span>⚡</span> Groq Cloud
+                      </div>
+                      <span class="text-[10px] text-[#FF8000] font-mono-telemetry font-bold">Llama 3.3 70B</span>
+                    </div>
+                    <input type="radio" name="ai_provider" value="groq" checked onchange="onAIProviderChange('groq')" class="accent-[#FF8000] mt-1 cursor-pointer">
+                  </div>
+                  <p class="text-[11px] text-[#949BA8] leading-tight">
+                    Ultra-fast inference (&lt;400ms). Pilihan terbaik untuk kecepatan respons pit radio selama balapan ketat.
+                  </p>
+                  <span class="text-[9px] text-[#00E676] font-mono-telemetry font-semibold">Latency ~380ms • Cloud API</span>
+                </label>
+
+                <!-- Provider 2: Gemini -->
+                <label class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card hover:border-[#FF8000]/50" id="card-ai-gemini">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="font-bold text-[#F4F6F9] text-[12px] flex items-center gap-1.5">
+                        <span>✨</span> Google Gemini
+                      </div>
+                      <span class="text-[10px] text-[#949BA8] font-mono-telemetry font-bold">Gemini 2.5 Flash / 1.5 Pro</span>
+                    </div>
+                    <input type="radio" name="ai_provider" value="gemini" onchange="onAIProviderChange('gemini')" class="accent-[#FF8000] mt-1 cursor-pointer">
+                  </div>
+                  <p class="text-[11px] text-[#949BA8] leading-tight">
+                    Analisis strategi ban, cuaca, &amp; data telemetri komprehensif dengan penalaran konteks tinggi.
+                  </p>
+                  <span class="text-[9px] text-[#949BA8] font-mono-telemetry font-semibold">Deep Reasoning • Google AI</span>
+                </label>
+
+                <!-- Provider 3: Local -->
+                <label class="p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card hover:border-[#FF8000]/50" id="card-ai-local">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="font-bold text-[#F4F6F9] text-[12px] flex items-center gap-1.5">
+                        <span>💻</span> Local LLM
+                      </div>
+                      <span class="text-[10px] text-[#949BA8] font-mono-telemetry font-bold">Ollama / vLLM (Offline)</span>
+                    </div>
+                    <input type="radio" name="ai_provider" value="local" onchange="onAIProviderChange('local')" class="accent-[#FF8000] mt-1 cursor-pointer">
+                  </div>
+                  <p class="text-[11px] text-[#949BA8] leading-tight">
+                    100% offline di PC lokal via Ollama (Llama 3 / Mistral). Bebas biaya API &amp; privasi telemetri total.
+                  </p>
+                  <span class="text-[9px] text-[#949BA8] font-mono-telemetry font-semibold">Zero Internet Required • Private</span>
+                </label>
+              </div>
+
+              <!-- 3.3 Kolom API Key -->
+              <div class="pt-3 border-t border-[#242933] space-y-2.5" id="api-key-section">
+                <div class="flex items-center justify-between">
+                  <label class="font-semibold text-[#F4F6F9] text-[12px] flex items-center gap-1.5" id="api-key-label">
+                    <span>🔑</span> Kolom API Key (<span id="api-key-provider-name" class="text-[#FF8000]">Groq Cloud API Key</span>):
+                  </label>
+                  <span class="text-[11px] text-[#949BA8] font-mono-telemetry" id="api-key-status">Status: Tersimpan Lokal</span>
+                </div>
+
+                <div class="flex gap-2">
+                  <div class="relative flex-1">
+                    <input type="password" id="input-api-key" value="gsk_live_99f2b847a1c890de4568" placeholder="Masukkan API Key Anda..." class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] pl-3.5 pr-10 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry">
+                    <button type="button" onclick="toggleAPIKeyVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#949BA8] hover:text-[#F4F6F9] cursor-pointer" title="Lihat/Sembunyikan API Key">
+                      <span id="eye-icon">👁️</span>
+                    </button>
+                  </div>
+                  <button onclick="saveAPIKey()" class="px-5 py-2.5 bg-[#FF8000] hover:bg-[#E67300] text-white font-bold rounded-[6px] text-xs font-display uppercase tracking-wider transition active:scale-95 shadow-md shadow-[#FF8000]/20 shrink-0">
+                    Simpan API Key
+                  </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#949BA8]">
+                  <span id="api-key-hint">Dapatkan API Key gratis di <a href="https://console.groq.com/keys" target="_blank" class="text-[#FF8000] underline hover:text-[#FFA033]">console.groq.com</a></span>
+                  <span class="text-[#5A6270] font-mono-telemetry">🔒 Disimpan aman di browser (localStorage) / .env</span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- OFFICIAL APP BRANDING STRIP (FOOTER) -->
+        <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-col sm:flex-row items-center justify-between gap-4 carbon-surface">
+          <div class="flex items-center gap-3.5">
+            <img src="assets/logo.png" alt="RaceEng AI Official Emblem" class="w-11 h-11 rounded-[6px] object-cover border border-[#242933] shrink-0">
             <div>
-              <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display flex items-center gap-2">
-                <span>🔊</span> AUDIO OUTPUT &amp; RADIO VOICE TEST
-              </h2>
-              <p class="text-[12px] text-[#949BA8]">Uji suara balap pit radio langsung melalui speaker atau headphone Anda</p>
-            </div>
-            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">READY</span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-3">
-            <button onclick="testRadioVoiceAudio()" class="flex-1 py-3 px-5 rounded-[6px] bg-gradient-to-r from-[#00E676] to-[#FF8000] hover:from-[#00E676] hover:to-[#FFA033] text-[#0B0D10] font-bold text-[12px] tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-[#00E676]/15 transition active:scale-95 font-display uppercase">
-              <span>🔊</span>
-              <span>UJI SUARA RADIO PIT STOP (KLIK UNTUK TES SUARA)</span>
-            </button>
-            <button onclick="toggleAudioMute()" id="btn-toggle-mute" class="py-3 px-5 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#F4F6F9] font-bold text-[12px] border border-[#242933] flex items-center justify-center gap-2 transition font-display">
-              <span id="mute-icon">🔔</span>
-              <span id="mute-label">Audio: Nyala (Suara Aktif)</span>
-            </button>
-          </div>
-          
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
-            <div class="p-3 bg-[#1C2029] rounded-[6px] border border-[#242933] space-y-1.5">
-              <div class="flex justify-between items-center text-[#949BA8]">
-                <span>Game Ducking Volume:</span>
-                <span class="text-[#FF8000] font-mono-telemetry font-bold">Turunkan 35%</span>
+              <div class="flex items-center gap-2">
+                <h3 class="text-[13px] font-bold text-[#F4F6F9] tracking-[0.04em] uppercase font-display">RaceEng AI RACING COMMUNICATOR</h3>
+                <span class="text-[10px] font-mono-telemetry text-[#00E676] font-bold bg-[#00E676]/10 px-2 py-0.5 rounded border border-[#00E676]/20">v1.4.0 ACTIVE</span>
               </div>
-              <input type="range" min="10" max="60" value="35" class="w-full accent-[#FF8000] cursor-pointer">
-              <span class="text-[10px] text-[#5A6270]">Menurunkan volume mesin mobil otomatis saat radio bersuara</span>
-            </div>
-
-            <div class="p-3 bg-[#1C2029] rounded-[6px] border border-[#242933] space-y-1.5">
-              <div class="flex justify-between items-center text-[#949BA8]">
-                <span>Squelch &amp; Radio Click FX:</span>
-                <span class="text-[#00E676] font-mono-telemetry font-bold">AKTIF</span>
-              </div>
-              <div class="text-[11px] text-[#949BA8]">
-                Menghasilkan nada klik radio VHF analog sebelum dan sesudah race engineer berbicara.
-              </div>
+              <p class="text-[11px] text-[#949BA8] mt-0.5">Assetto Corsa Competizione • Low Latency Pitstop Audio Communicator</p>
             </div>
           </div>
-        </div>
-
-        <!-- OFFICIAL APP BRANDING CARD -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] flex flex-col sm:flex-row items-center gap-5 carbon-surface">
-          <img src="assets/logo.png" alt="RaceEng AI Official Emblem" class="w-20 h-20 rounded-[8px] object-cover border border-[#242933] shrink-0">
-          <div class="space-y-1 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <h3 class="text-[14px] font-bold text-[#F4F6F9] tracking-[0.04em] uppercase font-display">RaceEng AI RACING COMMUNICATOR</h3>
-              <span class="text-[11px] font-mono-telemetry text-[#00E676] font-bold">OFFICIAL LOGO ACTIVE</span>
-            </div>
-            <p class="text-[12px] text-[#949BA8]">
-              Logo resmi RaceEng AI: Lambang headset balap pit-wall profesional dengan aksen oranye balap dan gelombang suara telemetri di atas tekstur carbon fiber.
-            </p>
-            <div class="text-[11px] text-[#5A6270] font-mono-telemetry">Asset Master: assets/logo.png (1024x1024) • Icon: assets/favicon.ico</div>
-          </div>
-        </div>
-
-        <!-- GENERAL AI & TELEMETRY SETTINGS -->
-        <div class="p-5 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-4 carbon-surface">
-          <h2 class="text-[16px] font-semibold tracking-[0.03em] uppercase text-[#F4F6F9] font-display border-b border-[#242933] pb-3">AI RACE ENGINEER CONFIGURATION</h2>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933]">
-              <span class="font-bold text-[#F4F6F9] text-[13px]">Bahasa Suara (Edge-TTS)</span>
-              <p class="text-[#949BA8] mt-1 text-[12px]">English (`en-GB-RyanNeural`) / Bilingual (`id-ID-ArdiNeural`). Respons ringkas &lt;2 detik khas race engineer F1/WEC.</p>
-            </div>
-            <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933]">
-              <span class="font-bold text-[#F4F6F9] text-[13px]">Model LLM Groq</span>
-              <p class="text-[#949BA8] mt-1 text-[12px]">Llama 3.3 70B Versatile via Groq Cloud API. Ultra-low latency (&lt;500ms time to first token).</p>
-            </div>
+          <div class="text-[11px] text-[#5A6270] font-mono-telemetry shrink-0 text-center sm:text-right">
+            <span>Config: </span><span class="text-[#FF8000]">config.yaml</span> • <span>Telemetry: </span><span class="text-[#00E676]">Active Shared Memory</span>
           </div>
         </div>
 
@@ -2008,8 +2214,36 @@
         sampleKey: 'brian_sample',
         title: 'Brian (American Male) • Baritone Radio',
         desc: 'Suara bariton santai dan berat, sangat nyaman didengar di telinga selama stint balap panjang.'
+      },
+      'en-GB-SoniaNeural': {
+        name: 'Sonia (British Female)',
+        badge: 'en-GB-SoniaNeural (WEC Pit-Wall)',
+        sampleKey: 'ryan_sample',
+        title: 'Sonia (British Female) • WEC Style',
+        desc: 'Fokus, presisi, dan ringkas. Karakter suara pit-wall endurance racing kelas Hypercar / GT3.'
+      },
+      'en-US-JennyNeural': {
+        name: 'Jenny (American Female)',
+        badge: 'en-US-JennyNeural (Clear Spotter)',
+        sampleKey: 'christopher_sample',
+        title: 'Jenny (American Female) • Clear Spotter',
+        desc: 'Artikulasi jernih dan tegas, sangat efektif sebagai spotter peringatan traffic dan bendera kuning.'
       }
     };
+
+    // ============================================================================
+    // SETTINGS STATE & HANDLERS (VOICE & RADIO, CONTROLS, AI)
+    // ============================================================================
+    let speakingSpeed = 1.05;
+    let radioVolume = 85;
+    let engineerName = 'Peter "Bono" Bonnington';
+    let opponentNaming = 'car_position';
+    let startupGreetingEnabled = true;
+    let micDevice = 'Default Communications Mic';
+    let speechRecognitionEngine = 'fast';
+    let useAIEnabled = true;
+    let aiProvider = 'groq';
+    let isAPIKeyVisible = false;
 
     function onVoiceDropdownChange() {
       const sel = document.getElementById('select-race-voice');
@@ -2025,7 +2259,333 @@
       if (titleEl) titleEl.innerText = meta.title;
       if (descEl) descEl.innerText = meta.desc;
 
+      const dashVoice = document.getElementById('dash-voice-name');
+      if (dashVoice) dashVoice.innerText = meta.name;
+
+      try { localStorage.setItem('pitvoice_selected_voice', voiceId); } catch(e) {}
       playCurrentVoiceSample();
+    }
+
+    function updateSpeakingSpeed(val) {
+      speakingSpeed = parseFloat(val);
+      const badge = document.getElementById('speaking-speed-val');
+      if (badge) {
+        let label = 'Normal';
+        if (speakingSpeed < 1.0) label = 'Santai';
+        else if (speakingSpeed <= 1.1) label = 'Cepat & Efisien';
+        else label = 'Ultra Cepat';
+        badge.innerText = `${speakingSpeed.toFixed(2)}x (${label})`;
+      }
+      try { localStorage.setItem('pitvoice_speaking_speed', speakingSpeed); } catch(e) {}
+    }
+
+    function updateRadioVolume(val) {
+      radioVolume = parseInt(val, 10);
+      const badge = document.getElementById('radio-volume-val');
+      if (badge) badge.innerText = `${radioVolume}%`;
+      try { localStorage.setItem('pitvoice_radio_volume', radioVolume); } catch(e) {}
+    }
+
+    function onEngineerNameChange(val) {
+      if (!val) return;
+      engineerName = val;
+      const dashEng = document.getElementById('dash-engineer-name');
+      if (dashEng) dashEng.innerText = engineerName;
+      try { localStorage.setItem('pitvoice_engineer_name', engineerName); } catch(e) {}
+      showSessionToast(`Race Engineer diatur ke: ${engineerName}`);
+    }
+
+    function onOpponentNamingChange(val) {
+      opponentNaming = val;
+      const preview = document.getElementById('opponent-preview-txt');
+      if (preview) {
+        if (val === 'car_position') {
+          preview.innerText = '"Gap to Porsche in P3 is 1.4 seconds."';
+        } else if (val === 'driver_name') {
+          preview.innerText = '"Gap to Estre behind is 1.4 seconds."';
+        } else {
+          preview.innerText = '"Gap to #51 Pier Guidi (Ferrari) P1 is 1.2 seconds."';
+        }
+      }
+      try { localStorage.setItem('pitvoice_opponent_naming', opponentNaming); } catch(e) {}
+    }
+
+    function toggleStartupGreeting(checked) {
+      startupGreetingEnabled = checked;
+      const status = document.getElementById('startup-greeting-status');
+      if (status) {
+        if (checked) {
+          status.innerText = 'ENABLED (Auto-Radio Check Aktif)';
+          status.className = 'text-[#00E676] font-bold';
+        } else {
+          status.innerText = 'DISABLED (Mute saat Startup)';
+          status.className = 'text-[#5A6270] font-bold';
+        }
+      }
+      try { localStorage.setItem('pitvoice_startup_greeting', checked ? '1' : '0'); } catch(e) {}
+    }
+
+    function onMicDeviceChange(val) {
+      micDevice = val;
+      const dashMic = document.getElementById('dash-mic-name');
+      if (dashMic) dashMic.innerText = val;
+      const micBadge = document.getElementById('mic-status-badge');
+      if (micBadge) micBadge.innerText = 'CONNECTED';
+      try { localStorage.setItem('pitvoice_mic_device', val); } catch(e) {}
+      showSessionToast(`Mikrofon kokpit aktif: ${val}`);
+    }
+
+    function onSpeechEngineChange(val) {
+      speechRecognitionEngine = val;
+      const badge = document.getElementById('stt-speed-badge');
+      const title = document.getElementById('stt-info-title');
+      const desc = document.getElementById('stt-info-desc');
+
+      if (val === 'fast') {
+        if (badge) { badge.innerText = 'LATENCY: ~120ms'; badge.className = 'text-[#00E676] font-mono-telemetry font-bold text-[11px]'; }
+        if (title) title.innerHTML = `<span>⚡ Vosk / Whisper Tiny (Fast Profile)</span><span class="text-[#00E676] font-mono-telemetry font-bold">100% OFFLINE</span>`;
+        if (desc) desc.innerText = 'Dirancang untuk kecepatan respons real-time tertinggi. Transkripsi suara driver diproses dalam <150ms tanpa membebani performa frame rate (FPS) game balap.';
+      } else if (val === 'balanced') {
+        if (badge) { badge.innerText = 'LATENCY: ~320ms'; badge.className = 'text-[#FF8000] font-mono-telemetry font-bold text-[11px]'; }
+        if (title) title.innerHTML = `<span>⚖️ Whisper Base (Balanced Profile)</span><span class="text-[#00E676] font-mono-telemetry font-bold">HYBRID LOCAL</span>`;
+        if (desc) desc.innerText = 'Keseimbangan sempurna antara latensi transmisi dan pemahaman kata kunci balap di tengah bising deru mesin.';
+      } else {
+        if (badge) { badge.innerText = 'LATENCY: ~750ms'; badge.className = 'text-purple-400 font-mono-telemetry font-bold text-[11px]'; }
+        if (title) title.innerHTML = `<span>🎯 Whisper Small / Cloud ASR (Accurate Profile)</span><span class="text-purple-400 font-mono-telemetry font-bold">MAX ACCURACY</span>`;
+        if (desc) desc.innerText = 'Akurasi terbaik untuk pengenalan istilah teknis balap yang rumit, logat bervariasi, dan kalimat panjang.';
+      }
+      try { localStorage.setItem('pitvoice_stt_engine', val); } catch(e) {}
+    }
+
+    function toggleUseAI(checked) {
+      useAIEnabled = checked;
+      const badge = document.getElementById('ai-active-status-badge');
+      const pill = document.getElementById('ai-mode-pill');
+      const container = document.getElementById('ai-provider-container');
+      const dashAI = document.getElementById('dash-ai-name');
+      const dashAIStatus = document.getElementById('dash-ai-status');
+
+      if (checked) {
+        if (badge) { badge.innerText = 'AI ACTIVE'; badge.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20'; }
+        if (pill) { pill.innerText = 'LLM REASONING ENABLED'; pill.className = 'px-2 py-0.5 rounded text-[10px] font-mono-telemetry font-bold bg-[#FF8000]/20 text-[#FF8000] border border-[#FF8000]/40'; }
+        if (container) container.classList.remove('opacity-40', 'pointer-events-none');
+        if (dashAIStatus) { dashAIStatus.innerText = 'CONNECTED'; dashAIStatus.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold'; }
+        onAIProviderChange(aiProvider);
+      } else {
+        if (badge) { badge.innerText = 'RULES ENGINE ONLY'; badge.className = 'text-[11px] text-[#949BA8] font-mono-telemetry font-bold tracking-[0.08em] bg-[#1C2029] px-2.5 py-1 rounded border border-[#242933]'; }
+        if (pill) { pill.innerText = 'RULES ENGINE (OFFLINE)'; pill.className = 'px-2 py-0.5 rounded text-[10px] font-mono-telemetry font-bold bg-[#5A6270]/20 text-[#949BA8] border border-[#5A6270]/40'; }
+        if (container) container.classList.add('opacity-40', 'pointer-events-none');
+        if (dashAI) dashAI.innerText = 'Deterministic Rules Engine';
+        if (dashAIStatus) { dashAIStatus.innerText = 'OFFLINE RULES'; dashAIStatus.className = 'text-[11px] text-[#FF8000] font-mono-telemetry font-bold'; }
+        showSessionToast("AI Race Engineer dinonaktifkan: beralih ke mode Deterministic Rules.");
+      }
+      try { localStorage.setItem('pitvoice_use_ai', checked ? '1' : '0'); } catch(e) {}
+    }
+
+    function onAIProviderChange(provider) {
+      aiProvider = provider;
+      const cardGroq = document.getElementById('card-ai-groq');
+      const cardGemini = document.getElementById('card-ai-gemini');
+      const cardLocal = document.getElementById('card-ai-local');
+      const badge = document.getElementById('ai-provider-badge');
+      const dashAI = document.getElementById('dash-ai-name');
+      const keyLabel = document.getElementById('api-key-provider-name');
+      const keyHint = document.getElementById('api-key-hint');
+      const keyInput = document.getElementById('input-api-key');
+
+      // Reset border styles
+      [cardGroq, cardGemini, cardLocal].forEach(c => {
+        if (c) {
+          c.className = 'p-3.5 bg-[#13161C] border border-[#242933] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card hover:border-[#FF8000]/50';
+        }
+      });
+
+      if (provider === 'groq') {
+        if (cardGroq) cardGroq.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card shadow-md shadow-[#FF8000]/10';
+        if (badge) badge.innerText = 'GROQ CLOUD (RECOMMENDED)';
+        if (dashAI && useAIEnabled) dashAI.innerText = 'Groq Llama 3.3 70B';
+        if (keyLabel) keyLabel.innerText = 'Groq Cloud API Key';
+        if (keyHint) keyHint.innerHTML = 'Dapatkan API Key gratis di <a href="https://console.groq.com/keys" target="_blank" class="text-[#FF8000] underline hover:text-[#FFA033]">console.groq.com</a>';
+        if (keyInput) keyInput.placeholder = 'gsk_...';
+      } else if (provider === 'gemini') {
+        if (cardGemini) cardGemini.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card shadow-md shadow-[#FF8000]/10';
+        if (badge) badge.innerText = 'GOOGLE GEMINI FLASH / PRO';
+        if (dashAI && useAIEnabled) dashAI.innerText = 'Google Gemini 2.5 Flash';
+        if (keyLabel) keyLabel.innerText = 'Google Gemini API Key';
+        if (keyHint) keyHint.innerHTML = 'Dapatkan API Key di <a href="https://aistudio.google.com/" target="_blank" class="text-[#FF8000] underline hover:text-[#FFA033]">aistudio.google.com</a>';
+        if (keyInput) keyInput.placeholder = 'AIzaSy...';
+      } else if (provider === 'local') {
+        if (cardLocal) cardLocal.className = 'p-3.5 bg-[#13161C] border-2 border-[#FF8000] rounded-[6px] cursor-pointer flex flex-col justify-between space-y-2.5 transition relative group ai-provider-card shadow-md shadow-[#FF8000]/10';
+        if (badge) badge.innerText = 'LOCAL LLM (OLLAMA / VLLM)';
+        if (dashAI && useAIEnabled) dashAI.innerText = 'Local Ollama Llama 3';
+        if (keyLabel) keyLabel.innerText = 'Local Endpoint URL / Port';
+        if (keyHint) keyHint.innerHTML = 'Endpoint lokal default: <code class="text-[#00E676] bg-[#0B0D10] px-1 py-0.5 rounded">http://127.0.0.1:11434</code> (Ollama)';
+        if (keyInput) keyInput.placeholder = 'http://127.0.0.1:11434';
+      }
+      try { localStorage.setItem('pitvoice_ai_provider', provider); } catch(e) {}
+    }
+
+    function toggleAPIKeyVisibility() {
+      const input = document.getElementById('input-api-key');
+      const icon = document.getElementById('eye-icon');
+      if (!input) return;
+      isAPIKeyVisible = !isAPIKeyVisible;
+      if (isAPIKeyVisible) {
+        input.type = 'text';
+        if (icon) icon.innerText = '🙈';
+      } else {
+        input.type = 'password';
+        if (icon) icon.innerText = '👁️';
+      }
+    }
+
+    function saveAPIKey() {
+      const input = document.getElementById('input-api-key');
+      if (input) {
+        const val = input.value.trim();
+        try { localStorage.setItem(`pitvoice_api_key_${aiProvider}`, val); } catch(e) {}
+        const status = document.getElementById('api-key-status');
+        if (status) {
+          status.innerText = 'Status: Disimpan Aman';
+          status.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold';
+          setTimeout(() => {
+            status.innerText = 'Status: Tersimpan Lokal';
+            status.className = 'text-[11px] text-[#949BA8] font-mono-telemetry';
+          }, 3000);
+        }
+        showSessionToast("API Key berhasil disimpan secara lokal!");
+      }
+    }
+
+    function initSettingsValues() {
+      // 1. Voice
+      try {
+        const savedVoice = localStorage.getItem('pitvoice_selected_voice');
+        if (savedVoice && VOICE_METADATA[savedVoice]) {
+          currentSelectedVoice = savedVoice;
+          const selVoice = document.getElementById('select-race-voice');
+          if (selVoice) selVoice.value = savedVoice;
+          const meta = VOICE_METADATA[savedVoice];
+          const badge = document.getElementById('active-voice-badge');
+          if (badge) badge.innerText = meta.badge;
+          const titleEl = document.getElementById('voice-detail-title');
+          const descEl = document.getElementById('voice-detail-desc');
+          if (titleEl) titleEl.innerText = meta.title;
+          if (descEl) descEl.innerText = meta.desc;
+          const dashVoice = document.getElementById('dash-voice-name');
+          if (dashVoice) dashVoice.innerText = meta.name;
+        }
+      } catch(e) {}
+
+      // 2. Speed
+      try {
+        const savedSpeed = localStorage.getItem('pitvoice_speaking_speed');
+        if (savedSpeed) {
+          const slider = document.getElementById('slider-speaking-speed');
+          if (slider) slider.value = savedSpeed;
+          updateSpeakingSpeed(savedSpeed);
+        }
+      } catch(e) {}
+
+      // 3. Volume
+      try {
+        const savedVol = localStorage.getItem('pitvoice_radio_volume');
+        if (savedVol) {
+          const slider = document.getElementById('slider-radio-volume');
+          if (slider) slider.value = savedVol;
+          updateRadioVolume(savedVol);
+        }
+      } catch(e) {}
+
+      // 4. Engineer Name
+      try {
+        const savedEng = localStorage.getItem('pitvoice_engineer_name');
+        if (savedEng) {
+          engineerName = savedEng;
+          const selEng = document.getElementById('select-engineer-name');
+          if (selEng) selEng.value = savedEng;
+          const dashEng = document.getElementById('dash-engineer-name');
+          if (dashEng) dashEng.innerText = savedEng;
+        }
+      } catch(e) {}
+
+      // 5. Opponent Naming
+      try {
+        const savedOpp = localStorage.getItem('pitvoice_opponent_naming');
+        if (savedOpp) {
+          opponentNaming = savedOpp;
+          const selOpp = document.getElementById('select-opponent-naming');
+          if (selOpp) selOpp.value = savedOpp;
+          onOpponentNamingChange(savedOpp);
+        }
+      } catch(e) {}
+
+      // 6. Startup Greeting
+      try {
+        const savedGreet = localStorage.getItem('pitvoice_startup_greeting');
+        if (savedGreet !== null) {
+          const chk = savedGreet === '1';
+          const chkEl = document.getElementById('check-startup-greeting');
+          if (chkEl) chkEl.checked = chk;
+          toggleStartupGreeting(chk);
+        }
+      } catch(e) {}
+
+      // 7. Microphone
+      try {
+        const savedMic = localStorage.getItem('pitvoice_mic_device');
+        if (savedMic) {
+          micDevice = savedMic;
+          const selMic = document.getElementById('select-mic-device');
+          if (selMic) selMic.value = savedMic;
+          const dashMic = document.getElementById('dash-mic-name');
+          if (dashMic) dashMic.innerText = savedMic;
+        }
+      } catch(e) {}
+
+      // 8. STT Engine
+      try {
+        const savedSTT = localStorage.getItem('pitvoice_stt_engine');
+        if (savedSTT) {
+          speechRecognitionEngine = savedSTT;
+          const selSTT = document.getElementById('select-stt-engine');
+          if (selSTT) selSTT.value = savedSTT;
+          onSpeechEngineChange(savedSTT);
+        }
+      } catch(e) {}
+
+      // 9. Use AI
+      try {
+        const savedUseAI = localStorage.getItem('pitvoice_use_ai');
+        if (savedUseAI !== null) {
+          const chk = savedUseAI === '1';
+          const chkEl = document.getElementById('toggle-use-ai');
+          if (chkEl) chkEl.checked = chk;
+          toggleUseAI(chk);
+        }
+      } catch(e) {}
+
+      // 10. AI Provider
+      try {
+        const savedProv = localStorage.getItem('pitvoice_ai_provider');
+        if (savedProv) {
+          aiProvider = savedProv;
+          const radio = document.querySelector(`input[name="ai_provider"][value="${savedProv}"]`);
+          if (radio) radio.checked = true;
+          onAIProviderChange(savedProv);
+        }
+      } catch(e) {}
+
+      // 11. Radio Button label
+      try {
+        const savedBtn = localStorage.getItem('pitvoice_radio_btn_label');
+        if (savedBtn) {
+          const badge = document.getElementById('current-button-badge');
+          if (badge) badge.innerText = `Tombol Aktif: ${savedBtn}`;
+          const dashRadio = document.getElementById('dash-radio-btn');
+          if (dashRadio) dashRadio.innerText = savedBtn;
+        }
+      } catch(e) {}
     }
 
     function playCurrentVoiceSample() {
@@ -2168,8 +2728,10 @@
         setWaveformState('ai');
 
         // Voice feedback: Race Engineer online
-        const clip = (VOICE_METADATA[currentSelectedVoice] || {}).sampleKey || 'ryan_sample';
-        speakEngineerAudio("Radio check. Race engineer is online, telemetry synced, standing by.", clip);
+        if (startupGreetingEnabled) {
+          const clip = (VOICE_METADATA[currentSelectedVoice] || {}).sampleKey || 'ryan_sample';
+          speakEngineerAudio(`Radio check, ${userCallsign}. Race engineer online, telemetry synced, standing by.`, clip);
+        }
       } else {
         // Stopped state: Solid Blue (#FF8000)
         if (btn) btn.className = 'w-full py-3 px-4 rounded-[6px] bg-[#FF8000] hover:bg-[#E67300] text-white font-bold text-[14px] tracking-widest uppercase transition active:scale-95 shadow-lg shadow-[#FF8000]/25 flex items-center justify-center font-display';
@@ -2454,19 +3016,28 @@
 
       // Update badge
       const badge = document.getElementById('current-button-badge');
-      badge.innerText = `Tombol Aktif: ${label}`;
-      badge.className = 'text-[#00E676] font-mono-telemetry font-bold text-[12px] animate-bounce';
-      setTimeout(() => {
-        badge.className = 'text-[#FF8000] font-mono-telemetry font-extrabold text-[12px]';
-      }, 2000);
+      if (badge) {
+        badge.innerText = `Tombol Aktif: ${label}`;
+        badge.className = 'text-[#00E676] font-mono-telemetry font-bold text-[12px] animate-bounce';
+        setTimeout(() => {
+          badge.className = 'text-[#FF8000] font-mono-telemetry font-extrabold text-[12px]';
+        }, 2000);
+      }
+
+      // Update Dashboard Card 4
+      const dashRadio = document.getElementById('dash-radio-btn');
+      if (dashRadio) dashRadio.innerText = label;
+      try { localStorage.setItem('pitvoice_radio_btn_label', label); } catch(e) {}
 
       // Show success
       const succ = document.getElementById('save-success-box');
       const succText = document.getElementById('save-success-text');
-      succText.innerHTML = `Tombol <b>${label}</b> (${deviceType}) terdeteksi dan berhasil disimpan ke konfigurasi!`;
-      succ.classList.remove('hidden');
+      if (succText) succText.innerHTML = `Tombol <b>${label}</b> (${deviceType}) terdeteksi dan berhasil disimpan ke konfigurasi!`;
+      if (succ) succ.classList.remove('hidden');
 
-      setTimeout(() => succ.classList.add('hidden'), 5000);
+      setTimeout(() => {
+        if (succ) succ.classList.add('hidden');
+      }, 5000);
     }
   
     // ============================================================================
@@ -2846,6 +3417,7 @@
 
     initTelemetryHover();
     initDriverCallsign();
+    initSettingsValues();
   </script>
 </body>
 </html>
