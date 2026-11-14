@@ -1420,7 +1420,6 @@
                 <p class="text-[12px] text-[#949BA8]">Pilihan profil suara engineer, speaking speed, volume, engineer's name, naming opponents, profil driver, dan sapaan radio</p>
               </div>
             </div>
-            <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20">RADIO V1.4 ONLINE</span>
           </div>
 
           <!-- Section 1 Grid -->
@@ -1429,20 +1428,18 @@
             <!-- 1.1 Memilih Jenis Voice & Sample Test -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2.5 md:col-span-2">
               <div class="flex items-center justify-between">
-                <label class="font-semibold text-[#F4F6F9] text-[12px] block">Pilih Jenis Voice (Karakter Suara AI Pit-Wall):</label>
-                <span id="active-voice-badge" class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold">en-GB-RyanNeural (Bono/GP Style)</span>
+                <label class="font-semibold text-[#F4F6F9] text-[12px] block">Pilih Jenis Voice:</label>
               </div>
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="flex-1 bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2.5 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
-                  <option value="en-GB-RyanNeural" selected>⭐ Ryan (British Male) — Calm &amp; Authoritative (Bono / GP F1 Style)</option>
+                  <option value="en-GB-RyanNeural" selected>Ryan (British Male) — Calm &amp; Authoritative (Bono / GP F1 Style)</option>
                   <option value="en-GB-ThomasNeural">Thomas (British Male) — Crisp &amp; Dynamic (McLaren / Aston Martin GT3)</option>
                   <option value="en-US-ChristopherNeural">Christopher (American Male) — Direct &amp; Firm (IMSA Crew Chief)</option>
                   <option value="en-US-BrianNeural">Brian (American Male) — Deep Baritone Radio</option>
                   <option value="en-GB-SoniaNeural">Sonia (British Female) — Crisp &amp; Concise (WEC Pit-Wall)</option>
                   <option value="en-US-JennyNeural">Jenny (American Female) — Clear Spotter Tone</option>
                 </select>
-                <button onclick="playCurrentVoiceSample()" class="shrink-0 px-4 py-2.5 rounded-[6px] bg-[#13161C] hover:bg-[#242933] border border-[#FF8000] text-[#FF8000] font-bold text-[12px] flex items-center justify-center gap-2 transition shadow-sm active:scale-95 font-display uppercase tracking-wider">
-                  <span>🔊</span>
+                <button onclick="playCurrentVoiceSample()" class="shrink-0 px-4 py-2.5 rounded-[6px] bg-[#13161C] hover:bg-[#242933] border border-[#FF8000] text-[#FF8000] font-bold text-[12px] flex items-center justify-center transition shadow-sm active:scale-95 font-display uppercase tracking-wider">
                   <span>Dengar Contoh</span>
                 </button>
               </div>
@@ -1455,14 +1452,14 @@
             <!-- 1.2 Speaking Speed -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
               <div class="flex justify-between items-center">
-                <label class="font-semibold text-[#F4F6F9] text-[12px]">Speaking Speed (Kecepatan Bicara):</label>
-                <span id="speaking-speed-val" class="text-[#FF8000] font-mono-telemetry font-bold text-[12px]">1.05x (Cepat &amp; Efisien)</span>
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Speaking Speed:</label>
+                <span id="speaking-speed-val" class="text-[#FF8000] font-mono-telemetry font-bold text-[12px]">1.05x</span>
               </div>
               <input type="range" id="slider-speaking-speed" min="0.8" max="1.5" step="0.05" value="1.05" oninput="updateSpeakingSpeed(this.value)" class="w-full accent-[#FF8000] cursor-pointer">
               <div class="flex justify-between text-[10px] text-[#5A6270] font-mono-telemetry">
-                <span>0.80x (Santai)</span>
-                <span>1.00x (Normal)</span>
-                <span>1.50x (Ultra Cepat)</span>
+                <span>0.80x</span>
+                <span>1.00x</span>
+                <span>1.50x</span>
               </div>
               <p class="text-[11px] text-[#949BA8]">Kecepatan bicara tinggi memastikan pesan radio pitstop selesai disampaikan sebelum mobil memasuki zona titik pengereman.</p>
             </div>
@@ -1470,14 +1467,14 @@
             <!-- 1.3 Volume -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
               <div class="flex justify-between items-center">
-                <label class="font-semibold text-[#F4F6F9] text-[12px]">Volume (Tingkat Suara Radio):</label>
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Volume:</label>
                 <span id="radio-volume-val" class="text-[#FF8000] font-mono-telemetry font-bold text-[12px]">85%</span>
               </div>
               <input type="range" id="slider-radio-volume" min="0" max="100" step="5" value="85" oninput="updateRadioVolume(this.value)" class="w-full accent-[#FF8000] cursor-pointer">
               <div class="flex justify-between text-[10px] text-[#5A6270] font-mono-telemetry">
-                <span>0% (Mute)</span>
+                <span>0%</span>
                 <span>50%</span>
-                <span>100% (Maksimal)</span>
+                <span>100%</span>
               </div>
               <p class="text-[11px] text-[#949BA8]">Volume audio radio engineer yang disalurkan ke headset atau speaker pembalap. Otomatis dilengkapi efek VHF click.</p>
             </div>
@@ -1485,8 +1482,7 @@
             <!-- 1.4 Engineer's Name -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2">
               <div class="flex justify-between items-center">
-                <label class="font-semibold text-[#F4F6F9] text-[12px]">Engineer's Name (Pilihan Nama Race Engineer):</label>
-                <span id="engineer-name-badge" class="text-[#00E676] font-mono-telemetry font-bold text-[11px]">ACTIVE IN DASHBOARD</span>
+                <label class="font-semibold text-[#F4F6F9] text-[12px]">Engineer's Name:</label>
               </div>
               <select id="select-engineer-name" onchange="onEngineerNameChange(this.value)" class="w-full bg-[#0B0D10] border border-[#242933] rounded-[6px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
                 <option value="Peter \"Bono\" Bonnington" selected>Peter "Bono" Bonnington (Mercedes F1 — "Hammertime")</option>
@@ -1535,9 +1531,9 @@
             <!-- 1.7 Checklist Greeting (Saat Pertama Kali Menyalakan Sistem) -->
             <div class="p-4 bg-[#1C2029] rounded-[8px] border border-[#242933] space-y-2 flex flex-col justify-between">
               <div>
-                <label class="font-semibold text-[#F4F6F9] text-[12px] block mb-2">Checklist Greeting (Saat Pertama Kali Menyalakan Sistem):</label>
+                <label class="font-semibold text-[#F4F6F9] text-[12px] block mb-2">Greeting:</label>
                 <label class="flex items-start gap-3 cursor-pointer group">
-                  <input type="checkbox" id="check-startup-greeting" checked onchange="toggleStartupGreeting(this.checked)" class="mt-0.5 w-4 h-4 rounded border-[#242933] text-[#FF8000] accent-[#FF8000] cursor-pointer">
+                  <input type="checkbox" id="check-startup-greeting" onchange="toggleStartupGreeting(this.checked)" class="mt-0.5 w-4 h-4 rounded border-[#242933] text-[#FF8000] accent-[#FF8000] cursor-pointer">
                   <div class="text-[12px] text-[#F4F6F9] leading-tight">
                     <span class="font-semibold text-[#F4F6F9] group-hover:text-[#FF8000] transition">Aktifkan Voice Greeting saat pertama kali menyalakan sistem</span>
                     <p class="text-[11px] text-[#949BA8] mt-1 leading-relaxed">
@@ -1545,10 +1541,6 @@
                     </p>
                   </div>
                 </label>
-              </div>
-              <div class="text-[10px] text-[#5A6270] font-mono-telemetry pt-1 border-t border-[#242933]/60 flex items-center justify-between">
-                <span>Status Greeting:</span>
-                <span id="startup-greeting-status" class="text-[#00E676] font-bold">ENABLED (Auto-Radio Check Aktif)</span>
               </div>
             </div>
 
@@ -2191,7 +2183,7 @@
         name: 'Ryan (British Male)',
         badge: 'en-GB-RyanNeural (Bono/GP Style)',
         sampleKey: 'ryan_sample',
-        title: '⭐ Ryan (British Male) • Rekomendasi Utama',
+        title: 'Ryan (British Male) • Rekomendasi Utama',
         desc: 'Sangat tenang, lugas, dan berwibawa di kokpit bising. Karakter mirip Peter Bonnington (Bono - Mercedes) & Gianpiero Lambiase (GP - Red Bull).'
       },
       'en-GB-ThomasNeural': {
@@ -2238,7 +2230,7 @@
     let radioVolume = 85;
     let engineerName = 'Peter "Bono" Bonnington';
     let opponentNaming = 'car_position';
-    let startupGreetingEnabled = true;
+    let startupGreetingEnabled = false;
     let micDevice = 'Default Communications Mic';
     let speechRecognitionEngine = 'fast';
     let useAIEnabled = true;
@@ -2270,11 +2262,7 @@
       speakingSpeed = parseFloat(val);
       const badge = document.getElementById('speaking-speed-val');
       if (badge) {
-        let label = 'Normal';
-        if (speakingSpeed < 1.0) label = 'Santai';
-        else if (speakingSpeed <= 1.1) label = 'Cepat & Efisien';
-        else label = 'Ultra Cepat';
-        badge.innerText = `${speakingSpeed.toFixed(2)}x (${label})`;
+        badge.innerText = `${speakingSpeed.toFixed(2)}x`;
       }
       try { localStorage.setItem('pitvoice_speaking_speed', speakingSpeed); } catch(e) {}
     }
@@ -2312,16 +2300,6 @@
 
     function toggleStartupGreeting(checked) {
       startupGreetingEnabled = checked;
-      const status = document.getElementById('startup-greeting-status');
-      if (status) {
-        if (checked) {
-          status.innerText = 'ENABLED (Auto-Radio Check Aktif)';
-          status.className = 'text-[#00E676] font-bold';
-        } else {
-          status.innerText = 'DISABLED (Mute saat Startup)';
-          status.className = 'text-[#5A6270] font-bold';
-        }
-      }
       try { localStorage.setItem('pitvoice_startup_greeting', checked ? '1' : '0'); } catch(e) {}
     }
 
@@ -2523,11 +2501,14 @@
       // 6. Startup Greeting
       try {
         const savedGreet = localStorage.getItem('pitvoice_startup_greeting');
+        const chkEl = document.getElementById('check-startup-greeting');
         if (savedGreet !== null) {
           const chk = savedGreet === '1';
-          const chkEl = document.getElementById('check-startup-greeting');
           if (chkEl) chkEl.checked = chk;
-          toggleStartupGreeting(chk);
+          startupGreetingEnabled = chk;
+        } else {
+          if (chkEl) chkEl.checked = false;
+          startupGreetingEnabled = false;
         }
       } catch(e) {}
 
