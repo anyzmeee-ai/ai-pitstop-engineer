@@ -217,10 +217,10 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">STATUS GAME</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-game-status">STANDBY</span>
+              <span class="text-[11px] text-[#5A6270] font-mono-telemetry font-bold" id="dash-game-status">MENUNGGU ACC</span>
             </div>
             <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-game-name">
-              Assetto Corsa Competizione
+              Assetto Corsa Competizione (Belum Masuk Sesi)
             </div>
           </div>
 
@@ -307,38 +307,38 @@
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="text-[16px] font-bold tracking-[0.03em] uppercase text-[#F4F6F9] font-display">HISTORY LAST SESSION (RINGKASAN SESI TERAKHIR)</h3>
-                <span class="text-[11px] font-bold text-[#FFB300] font-mono-telemetry">FINISH P2</span>
+                <span id="history-badge" class="text-[11px] font-bold text-[#5A6270] font-mono-telemetry">BELUM ADA SESI</span>
               </div>
-              <p class="text-[12px] text-[#949BA8] mt-0.5">Sesi Balap 60 Menit • Autodromo Nazionale Monza • Ferrari 296 GT3 • Selesai 28 Laps</p>
+              <p id="history-subtitle" class="text-[12px] text-[#949BA8] mt-0.5">Belum ada sesi balap yang tersimpan. Mulai balapan di Assetto Corsa Competizione untuk mencatat riwayat telemetri secara otomatis.</p>
             </div>
-            <span class="text-[11px] text-[#5A6270] font-mono-telemetry">Selesai 25 menit yang lalu</span>
+            <span id="history-time-ago" class="text-[11px] text-[#5A6270] font-mono-telemetry">Siap Merekam</span>
           </div>
 
           <!-- Key Metrics Tiles (6 Tiles) -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
               <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Best Lap Time</span>
-              <div class="text-[18px] font-bold text-[#00E676] font-mono-telemetry mt-1">1:47.892</div>
+              <div id="hist-best-lap" class="text-[18px] font-bold text-[#5A6270] font-mono-telemetry mt-1">--:--.---</div>
             </div>
             <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
               <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Avg Lap Pace</span>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1">1:48.450</div>
+              <div id="hist-avg-pace" class="text-[18px] font-bold text-[#5A6270] font-mono-telemetry mt-1">--:--.---</div>
             </div>
             <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
               <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Total Laps</span>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1">28 Laps</div>
+              <div id="hist-total-laps" class="text-[18px] font-bold text-[#5A6270] font-mono-telemetry mt-1">0 Laps</div>
             </div>
             <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
               <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Total Bensin</span>
-              <div class="text-[18px] font-bold text-[#FFB300] font-mono-telemetry mt-1">91.0 L</div>
+              <div id="hist-total-fuel" class="text-[18px] font-bold text-[#5A6270] font-mono-telemetry mt-1">0.0 L</div>
             </div>
             <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
               <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Pit Stop</span>
-              <div class="text-[18px] font-bold text-[#FF8000] font-mono-telemetry mt-1">1 Stop</div>
+              <div id="hist-pit-stop" class="text-[18px] font-bold text-[#5A6270] font-mono-telemetry mt-1">0 Stop</div>
             </div>
             <div class="p-3.5 bg-[#1C2029] rounded-[6px] border border-[#242933]">
               <span class="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#949BA8]">Top Speed</span>
-              <div class="text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1">284 km/h</div>
+              <div id="hist-top-speed" class="text-[18px] font-bold text-[#5A6270] font-mono-telemetry mt-1">0 km/h</div>
             </div>
           </div>
         </div>
@@ -366,12 +366,12 @@
           </div>
 
           <!-- Session Live Context Indicator -->
-          <div class="hidden sm:flex items-center gap-3 text-xs font-mono-telemetry text-[#949BA8]">
-            <span class="text-[#F4F6F9] font-bold">AUTODROMO NAZIONALE MONZA</span>
+          <div id="live-session-context-pill" class="hidden sm:flex items-center gap-3 text-xs font-mono-telemetry text-[#5A6270]">
+            <span id="live-context-track" class="text-[#949BA8] font-bold">STANDBY (NO ACTIVE SESSION)</span>
             <span class="text-[#242933]">|</span>
-            <span>LAP <strong class="text-[#FF8000]">28</strong>/28</span>
+            <span id="live-context-laps">LAP <strong class="text-[#5A6270]" id="live-context-cur-lap">0</strong>/<span id="live-context-tot-lap">0</span></span>
             <span class="text-[#242933]">|</span>
-            <span class="text-[#FFB300] font-bold">POS P2 (+1.24s)</span>
+            <span id="live-context-pos" class="text-[#5A6270] font-bold">POS --</span>
           </div>
         </div>
 
@@ -394,35 +394,35 @@
               <div class="p-3 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
                 <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
                   <span>SPEED</span>
-                  <span class="text-[9px] text-[#FF8000] font-mono-telemetry">GPS</span>
+                  <span class="text-[9px] text-[#5A6270] font-mono-telemetry">GPS</span>
                 </div>
-                <div class="text-2xl sm:text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-0.5 flex items-baseline gap-1 leading-none">
-                  <span id="metric-speed">256</span>
-                  <span class="text-[10px] font-semibold text-[#949BA8]">KM/H</span>
+                <div class="text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 flex items-baseline gap-1 leading-none">
+                  <span id="metric-speed">0</span>
+                  <span class="text-[10px] font-semibold text-[#5A6270]">KM/H</span>
                 </div>
-                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Top: 278 km/h</div>
+                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Top: -- km/h</div>
               </div>
 
               <!-- 2. Current Gear -->
               <div class="p-3 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
                 <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
                   <span>GEAR</span>
-                  <span class="text-[9px] text-[#00E676] font-mono-telemetry">SEQ</span>
+                  <span class="text-[9px] text-[#5A6270] font-mono-telemetry">SEQ</span>
                 </div>
-                <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry mt-0.5 leading-none" id="metric-gear">
-                  5
+                <div class="text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 leading-none" id="metric-gear">
+                  N
                 </div>
-                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Shift: 7.8k</div>
+                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Shift: --</div>
               </div>
 
               <!-- 3. Engine RPM -->
               <div class="p-3 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
                 <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
                   <span>RPM</span>
-                  <span class="text-[#F4F6F9] font-mono-telemetry font-bold text-xs" id="metric-rpm">7,420</span>
+                  <span class="text-[#5A6270] font-mono-telemetry font-bold text-xs" id="metric-rpm">0</span>
                 </div>
                 <div class="w-full bg-[#0B0D10] h-2 rounded-full mt-2 overflow-hidden p-0.5 border border-[#242933]">
-                  <div id="rpm-bar" class="bg-gradient-to-r from-[#FF8000] via-[#00E676] to-[#FF1E27] h-full rounded-full transition-all duration-150" style="width: 82%"></div>
+                  <div id="rpm-bar" class="bg-gradient-to-r from-[#FF8000] via-[#00E676] to-[#FF1E27] h-full rounded-full transition-all duration-150" style="width: 0%"></div>
                 </div>
                 <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Limit: 8,500</div>
               </div>
@@ -431,13 +431,13 @@
               <div class="p-3 bg-[#13161C] border border-[#242933] rounded-[8px] relative overflow-hidden carbon-surface">
                 <div class="flex items-center justify-between text-[10px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
                   <span>FUEL</span>
-                  <span class="text-[9px] text-[#FFB300] font-mono-telemetry">3.25L/L</span>
+                  <span class="text-[9px] text-[#5A6270] font-mono-telemetry">0.0L/L</span>
                 </div>
-                <div class="text-2xl font-bold text-[#FFB300] font-mono-telemetry mt-0.5 flex items-baseline gap-1 leading-none">
-                  <span id="metric-fuel">38.4</span>
-                  <span class="text-[10px] font-semibold text-[#949BA8]">L</span>
+                <div class="text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 flex items-baseline gap-1 leading-none">
+                  <span id="metric-fuel">0.0</span>
+                  <span class="text-[10px] font-semibold text-[#5A6270]">L</span>
                 </div>
-                <div class="text-[10px] text-[#00E676] mt-1 font-mono-telemetry">Sisa <span id="metric-laps" class="font-bold">11.8</span> Lap</div>
+                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Sisa <span id="metric-laps" class="font-bold">0.0</span> Lap</div>
               </div>
 
             </div>
@@ -453,67 +453,67 @@
               <div class="grid grid-cols-2 gap-2.5 flex-1 min-h-0">
                 
                 <!-- Balok 1: FL -->
-                <div class="p-2.5 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                <div id="card-fl" class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[8px] relative flex flex-col justify-between">
                   <div class="flex items-center justify-between text-[10px]">
                     <span class="font-bold tracking-wider text-[#949BA8] font-display">FRONT LEFT (FL)</span>
-                    <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                    <span id="status-fl" class="text-[10px] text-[#5A6270] font-mono-telemetry font-bold">STANDBY</span>
                   </div>
-                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-0.5 leading-none" id="psi-fl">
-                    27.1 <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry my-0.5 leading-none" id="psi-fl">
+                    --.- <span class="text-[10px] text-[#5A6270] font-medium">PSI</span>
                   </div>
-                  <div class="flex justify-between text-[10px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
-                    <span>Suhu: <strong id="temp-fl" class="text-[#F4F6F9]">86°C</strong></span>
-                    <span>Rem: <strong class="text-[#FFB300]">485°C</strong></span>
+                  <div class="flex justify-between text-[10px] text-[#5A6270] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-fl" class="text-[#5A6270]">--°C</strong></span>
+                    <span>Rem: <strong id="brake-fl" class="text-[#5A6270]">--°C</strong></span>
                   </div>
-                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
+                  <div id="bar-fl" class="absolute bottom-0 left-0 right-0 h-1 bg-[#242933] rounded-b-[8px]"></div>
                 </div>
 
                 <!-- Balok 2: FR -->
-                <div class="p-2.5 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                <div id="card-fr" class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[8px] relative flex flex-col justify-between">
                   <div class="flex items-center justify-between text-[10px]">
                     <span class="font-bold tracking-wider text-[#949BA8] font-display">FRONT RIGHT (FR)</span>
-                    <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                    <span id="status-fr" class="text-[10px] text-[#5A6270] font-mono-telemetry font-bold">STANDBY</span>
                   </div>
-                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-0.5 leading-none" id="psi-fr">
-                    27.0 <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry my-0.5 leading-none" id="psi-fr">
+                    --.- <span class="text-[10px] text-[#5A6270] font-medium">PSI</span>
                   </div>
-                  <div class="flex justify-between text-[10px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
-                    <span>Suhu: <strong id="temp-fr" class="text-[#F4F6F9]">84°C</strong></span>
-                    <span>Rem: <strong class="text-[#FFB300]">472°C</strong></span>
+                  <div class="flex justify-between text-[10px] text-[#5A6270] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-fr" class="text-[#5A6270]">--°C</strong></span>
+                    <span>Rem: <strong id="brake-fr" class="text-[#5A6270]">--°C</strong></span>
                   </div>
-                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
+                  <div id="bar-fr" class="absolute bottom-0 left-0 right-0 h-1 bg-[#242933] rounded-b-[8px]"></div>
                 </div>
 
                 <!-- Balok 3: RL -->
-                <div class="p-2.5 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                <div id="card-rl" class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[8px] relative flex flex-col justify-between">
                   <div class="flex items-center justify-between text-[10px]">
                     <span class="font-bold tracking-wider text-[#949BA8] font-display">REAR LEFT (RL)</span>
-                    <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                    <span id="status-rl" class="text-[10px] text-[#5A6270] font-mono-telemetry font-bold">STANDBY</span>
                   </div>
-                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-0.5 leading-none" id="psi-rl">
-                    26.9 <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry my-0.5 leading-none" id="psi-rl">
+                    --.- <span class="text-[10px] text-[#5A6270] font-medium">PSI</span>
                   </div>
-                  <div class="flex justify-between text-[10px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
-                    <span>Suhu: <strong id="temp-rl" class="text-[#F4F6F9]">89°C</strong></span>
-                    <span>Rem: <strong class="text-[#FFB300]">430°C</strong></span>
+                  <div class="flex justify-between text-[10px] text-[#5A6270] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-rl" class="text-[#5A6270]">--°C</strong></span>
+                    <span>Rem: <strong id="brake-rl" class="text-[#5A6270]">--°C</strong></span>
                   </div>
-                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
+                  <div id="bar-rl" class="absolute bottom-0 left-0 right-0 h-1 bg-[#242933] rounded-b-[8px]"></div>
                 </div>
 
                 <!-- Balok 4: RR -->
-                <div class="p-2.5 bg-[#1C2029] border border-[#00E676]/30 rounded-[8px] relative flex flex-col justify-between">
+                <div id="card-rr" class="p-2.5 bg-[#1C2029] border border-[#242933] rounded-[8px] relative flex flex-col justify-between">
                   <div class="flex items-center justify-between text-[10px]">
                     <span class="font-bold tracking-wider text-[#949BA8] font-display">REAR RIGHT (RR)</span>
-                    <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">OPTIMAL</span>
+                    <span id="status-rr" class="text-[10px] text-[#5A6270] font-mono-telemetry font-bold">STANDBY</span>
                   </div>
-                  <div class="text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-0.5 leading-none" id="psi-rr">
-                    27.2 <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>
+                  <div class="text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry my-0.5 leading-none" id="psi-rr">
+                    --.- <span class="text-[10px] text-[#5A6270] font-medium">PSI</span>
                   </div>
-                  <div class="flex justify-between text-[10px] text-[#949BA8] border-t border-[#242933] pt-1.5 font-mono-telemetry">
-                    <span>Suhu: <strong id="temp-rr" class="text-[#F4F6F9]">88°C</strong></span>
-                    <span>Rem: <strong class="text-[#FFB300]">445°C</strong></span>
+                  <div class="flex justify-between text-[10px] text-[#5A6270] border-t border-[#242933] pt-1.5 font-mono-telemetry">
+                    <span>Suhu: <strong id="temp-rr" class="text-[#5A6270]">--°C</strong></span>
+                    <span>Rem: <strong id="brake-rr" class="text-[#5A6270]">--°C</strong></span>
                   </div>
-                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#00E676] rounded-b-[8px]"></div>
+                  <div id="bar-rr" class="absolute bottom-0 left-0 right-0 h-1 bg-[#242933] rounded-b-[8px]"></div>
                 </div>
 
               </div>
@@ -577,26 +577,15 @@
             <!-- Transkrip Radio Stream (flex-1 min-h-0 overflow-y-auto: ONLY SCROLLABLE AREA) -->
             <div id="comms-log" class="flex-1 min-h-0 mt-2.5 space-y-2.5 overflow-y-auto pr-1.5 bg-[#0B0D10] p-2.5 rounded-[6px] border border-[#242933] flex flex-col">
               
-              <!-- Pesan 1: Driver (Pengirim - Kanan) -->
-              <div class="flex justify-end w-full">
-                <div class="max-w-[85%] p-2.5 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-sm">
-                  <div class="flex items-center justify-end gap-1.5 mb-1">
-                    <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px]">Driver</span>
-                    <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
-                  </div>
-                  <div class="text-[#F4F6F9] leading-relaxed">Kondisi ban bagaimana?</div>
+              <!-- Clean Empty State for Comms Log -->
+              <div id="comms-empty-state" class="h-full flex flex-col items-center justify-center text-center p-6 space-y-2 my-auto select-none">
+                <div class="w-10 h-10 rounded-full bg-[#1C2029] border border-[#242933] flex items-center justify-center text-lg">
+                  📻
                 </div>
-              </div>
-
-              <!-- Pesan 2: Race Engineer (Penerima - Kiri) -->
-              <div class="flex justify-start w-full">
-                <div class="max-w-[85%] p-2.5 bg-[#13161C] border border-[#FF8000]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-sm">
-                  <div class="flex items-center justify-start gap-1.5 mb-1">
-                    <span class="font-bold text-[#FF8000] font-mono-telemetry text-[11px]">Race Engineer</span>
-                    <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
-                  </div>
-                  <div class="text-[#F4F6F9] leading-relaxed">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
-                </div>
+                <div class="text-xs font-bold text-[#F4F6F9] font-display uppercase tracking-wider">RADIO SIAP DIGUNAKAN</div>
+                <p class="text-[11px] text-[#5A6270] max-w-[240px] leading-relaxed">
+                  Tekan tombol PTT di stir atau klik Quick Radio Check di atas untuk berbicara dengan Race Engineer.
+                </p>
               </div>
 
             </div>
@@ -618,13 +607,13 @@
             <div class="flex items-center justify-between border-b border-[#242933] pb-2.5 shrink-0">
               <div>
                 <div class="flex items-center gap-2">
-                  <h2 class="text-[14px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">AUTODROMO NAZIONALE MONZA</h2>
-                  <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">5.793 KM</span>
+                  <h2 id="live-map-track-name" class="text-[14px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">SIRKUIT (STANDBY)</h2>
+                  <span id="live-map-track-len" class="text-[10px] text-[#5A6270] font-mono-telemetry font-bold">-- KM</span>
                 </div>
-                <p class="text-[10px] text-[#949BA8] font-mono-telemetry">Sector 1: <span class="text-[#D946EF]">27.420s</span> • Sector 2: <span class="text-[#D946EF]">36.180s</span> • Sector 3: <span class="text-[#00E676]">44.292s</span></p>
+                <p id="live-map-sectors" class="text-[10px] text-[#5A6270] font-mono-telemetry">Sector 1: <span>--.---s</span> • Sector 2: <span>--.---s</span> • Sector 3: <span>--.---s</span></p>
               </div>
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry text-[#FF8000]">TRACK GRIP 98.4%</span>
+                <span id="live-map-grip" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry text-[#5A6270]">TRACK GRIP --%</span>
               </div>
             </div>
 
@@ -940,26 +929,15 @@
 
           <!-- Full Width Comms Stream (flex-1 min-h-0 overflow-y-auto: Social Media Style) -->
           <div id="comms-log-full" class="flex-1 min-h-0 my-3 space-y-3 overflow-y-auto pr-2 bg-[#0B0D10] p-3.5 sm:p-4 rounded-[6px] border border-[#242933] flex flex-col">
-            <!-- Pesan 1: Driver (Pengirim - Kanan) -->
-            <div class="flex justify-end w-full">
-              <div class="max-w-[80%] sm:max-w-[65%] p-3 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-md">
-                <div class="flex items-center justify-end gap-2 mb-1">
-                  <span class="font-bold text-[#FFB300] font-mono-telemetry text-xs">Driver</span>
-                  <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
-                </div>
-                <div class="text-[#F4F6F9] leading-relaxed">Kondisi ban bagaimana?</div>
+            <!-- Clean Empty State for Comms Full Log -->
+            <div id="comms-full-empty-state" class="h-full flex flex-col items-center justify-center text-center p-8 space-y-2.5 my-auto select-none">
+              <div class="w-12 h-12 rounded-full bg-[#1C2029] border border-[#242933] flex items-center justify-center text-2xl">
+                📻
               </div>
-            </div>
-
-            <!-- Pesan 2: Race Engineer (Penerima - Kiri) -->
-            <div class="flex justify-start w-full">
-              <div class="max-w-[80%] sm:max-w-[65%] p-3 bg-[#13161C] border border-[#FF8000]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-md">
-                <div class="flex items-center justify-start gap-2 mb-1">
-                  <span class="font-bold text-[#FF8000] font-mono-telemetry text-xs">Race Engineer</span>
-                  <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• 21:14</span>
-                </div>
-                <div class="text-[#F4F6F9] leading-relaxed">Ban FL 27.1, FR 27.0, RL 26.9, RR 27.2 PSI. Tekanan optimal, temperatur stabil.</div>
-              </div>
+              <div class="text-sm font-bold text-[#F4F6F9] font-display uppercase tracking-wider">RADIO SIAP DIGUNAKAN</div>
+              <p class="text-xs text-[#5A6270] max-w-sm leading-relaxed">
+                Belum ada percakapan radio pada sesi ini. Gunakan tombol PTT di stir, ketik pesan di bawah, atau klik Quick Radio Check di atas.
+              </p>
             </div>
           </div>
 
@@ -991,16 +969,16 @@
           <!-- Kiri: Nama Sesi, Sirkuit, Tanggal & Jam -->
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span id="session-badge" class="text-[#FF8000] font-mono-telemetry text-[12px] font-bold tracking-wider uppercase">RACE 60 MIN</span>
-              <h2 id="session-track" class="text-base sm:text-lg font-bold text-[#F4F6F9] font-display uppercase tracking-wide">AUTODROMO NAZIONALE MONZA</h2>
+              <span id="session-badge" class="text-[#5A6270] font-mono-telemetry text-[12px] font-bold tracking-wider uppercase">STANDBY</span>
+              <h2 id="session-track" class="text-base sm:text-lg font-bold text-[#F4F6F9] font-display uppercase tracking-wide">BELUM ADA SESI TERSIMPAN</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#949BA8] font-mono-telemetry">
-              <span class="flex items-center gap-1.5 text-[#F4F6F9]">
-                <svg class="w-3.5 h-3.5 text-[#FF8000]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                <span id="session-date-time">13 Nov 2026 • 14:30 WIB</span>
+              <span class="flex items-center gap-1.5 text-[#5A6270]">
+                <svg class="w-3.5 h-3.5 text-[#5A6270]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span id="session-date-time">--</span>
               </span>
               <span class="text-[#5A6270]">•</span>
-              <span id="session-car" class="text-[#949BA8]">Ferrari 296 GT3 (#27)</span>
+              <span id="session-car" class="text-[#5A6270]">--</span>
             </div>
           </div>
 
@@ -1014,7 +992,7 @@
                 <div class="flex items-center gap-1.5">
                   <span class="text-[9px] text-[#5A6270] block uppercase leading-none">BERKAS SESI TERAKHIR</span>
                 </div>
-                <span id="session-filename" class="text-xs font-bold text-[#FF8000] block mt-0.5">monza_race_20261113_1430.json</span>
+                <span id="session-filename" class="text-xs font-bold text-[#5A6270] block mt-0.5">Belum ada berkas sesi (.json)</span>
               </div>
             </div>
 
@@ -1037,8 +1015,8 @@
             <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               BEST LAP
             </div>
-            <div id="kpi-bestlap-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#A855F7] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">1:47.892</div>
-            <div id="kpi-bestlap-sub" class="text-xs text-[#F4F6F9] mt-1 font-mono-telemetry truncate">Lap 24</div>
+            <div id="kpi-bestlap-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">--:--.---</div>
+            <div id="kpi-bestlap-sub" class="text-xs text-[#5A6270] mt-1 font-mono-telemetry truncate">Lap --</div>
           </div>
 
           <!-- KPI 2: Total Laps -->
@@ -1046,8 +1024,8 @@
             <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               JUMLAH LAP RACE
             </div>
-            <div id="kpi-laps-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">28 Laps</div>
-            <div id="kpi-laps-sub" class="text-xs text-[#F4F6F9] mt-1 font-mono-telemetry truncate">162.2 km</div>
+            <div id="kpi-laps-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">0 Laps</div>
+            <div id="kpi-laps-sub" class="text-xs text-[#5A6270] mt-1 font-mono-telemetry truncate">0.0 km</div>
           </div>
 
           <!-- KPI 3: Konsistensi -->
@@ -1055,8 +1033,8 @@
             <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               KONSISTENSI
             </div>
-            <div id="kpi-cons-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">98.4%</div>
-            <div id="kpi-cons-sub" class="text-xs text-[#F4F6F9] mt-1 font-mono-telemetry truncate">±0.18s</div>
+            <div id="kpi-cons-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">--.-%</div>
+            <div id="kpi-cons-sub" class="text-xs text-[#5A6270] mt-1 font-mono-telemetry truncate">±--s</div>
           </div>
 
           <!-- KPI 4: Start - Finish -->
@@ -1064,8 +1042,8 @@
             <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               START — FINISH
             </div>
-            <div id="kpi-pos-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">P4 → P2</div>
-            <div id="kpi-pos-sub" class="text-xs text-[#F4F6F9] mt-1 font-mono-telemetry truncate">+2 Gain</div>
+            <div id="kpi-pos-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">P-- → P--</div>
+            <div id="kpi-pos-sub" class="text-xs text-[#5A6270] mt-1 font-mono-telemetry truncate">--</div>
           </div>
 
           <!-- KPI 5: Stop / Penalty -->
@@ -1073,8 +1051,8 @@
             <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8]">
               STOP / PENALTY
             </div>
-            <div id="kpi-pen-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">1 / 0</div>
-            <div id="kpi-pen-sub" class="text-xs text-[#F4F6F9] mt-1 font-mono-telemetry truncate">Pit Lap 16</div>
+            <div id="kpi-pen-val" class="text-lg sm:text-xl xl:text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight">0 / 0</div>
+            <div id="kpi-pen-sub" class="text-xs text-[#5A6270] mt-1 font-mono-telemetry truncate">0 Stop</div>
           </div>
 
         </div>
@@ -2695,6 +2673,11 @@
     }
 
     function renderCommsEngineerMessage(replyText, nowTime) {
+      const e1 = document.getElementById('comms-empty-state');
+      if (e1) e1.remove();
+      const e2 = document.getElementById('comms-full-empty-state');
+      if (e2) e2.remove();
+
       const comms = document.getElementById('comms-log');
       const commsFull = document.getElementById('comms-log-full');
       const timeStr = nowTime || new Date().toTimeString().slice(0, 5);
@@ -2768,6 +2751,11 @@
       }
       initAudioContext();
       setWaveformState('driver');
+      const e1 = document.getElementById('comms-empty-state');
+      if (e1) e1.remove();
+      const e2 = document.getElementById('comms-full-empty-state');
+      if (e2) e2.remove();
+
       const comms = document.getElementById('comms-log');
       const commsFull = document.getElementById('comms-log-full');
       const now = new Date().toTimeString().slice(0, 5);
@@ -2980,7 +2968,7 @@
       }
     };
 
-    let currentSessionData = JSON.parse(JSON.stringify(DEFAULT_SESSION_DATA));
+    let currentSessionData = null;
 
     function renderAnalysisSession(data) {
       if (!data) return;
@@ -3105,7 +3093,8 @@
     }
 
     // Sesi balap disimpan otomatis oleh sistem setiap kali balapan selesai (Checkered Flag / Finis)
-    function autoSaveSessionOnFinish(sessionData = currentSessionData) {
+    function autoSaveSessionOnFinish(sessionData = (currentSessionData || DEFAULT_SESSION_DATA)) {
+      if (!sessionData) return;
       const jsonStr = JSON.stringify(sessionData, null, 2);
       const filename = (sessionData.session && sessionData.session.filename) || `session_${Date.now()}.json`;
       
@@ -3407,6 +3396,8 @@
     }
 
     function updateTelemetryDOM(data) {
+      if (!data) return;
+
       // 1. Status Game
       const statusEl = document.getElementById('dash-game-status');
       const gameNameEl = document.getElementById('dash-game-name');
@@ -3415,12 +3406,54 @@
           statusEl.innerText = 'CONNECTED (LIVE)';
           statusEl.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold';
         } else {
-          statusEl.innerText = 'STANDBY (SIMULATION)';
-          statusEl.className = 'text-[11px] text-[#FFB300] font-mono-telemetry font-bold';
+          statusEl.innerText = 'MENUNGGU ACC';
+          statusEl.className = 'text-[11px] text-[#5A6270] font-mono-telemetry font-bold';
         }
       }
-      if (gameNameEl && data.car_model) {
-        gameNameEl.innerText = `${data.car_model.toUpperCase()} @ ${data.track.toUpperCase()}`;
+      if (gameNameEl) {
+        if (data.is_live && data.car_model && data.car_model !== 'Waiting for ACC...') {
+          const trackName = (data.track && data.track !== 'Not Connected') ? data.track.toUpperCase() : 'CIRCUIT';
+          gameNameEl.innerText = `${data.car_model.toUpperCase()} @ ${trackName}`;
+        } else {
+          gameNameEl.innerText = 'Assetto Corsa Competizione (Belum Masuk Sesi)';
+        }
+      }
+
+      // Live Session Context Pill
+      const liveTrackEl = document.getElementById('live-context-track');
+      const liveCurLapEl = document.getElementById('live-context-cur-lap');
+      const liveTotLapEl = document.getElementById('live-context-tot-lap');
+      const livePosEl = document.getElementById('live-context-pos');
+      const mapTrackEl = document.getElementById('live-map-track-name');
+      if (liveTrackEl) {
+        if (data.is_live && data.track && data.track !== 'Not Connected') {
+          liveTrackEl.innerText = data.track.toUpperCase();
+          liveTrackEl.className = 'text-[#F4F6F9] font-bold';
+        } else {
+          liveTrackEl.innerText = 'STANDBY (NO ACTIVE SESSION)';
+          liveTrackEl.className = 'text-[#949BA8] font-bold';
+        }
+      }
+      if (mapTrackEl) {
+        if (data.is_live && data.track && data.track !== 'Not Connected') {
+          mapTrackEl.innerText = data.track.toUpperCase();
+        } else {
+          mapTrackEl.innerText = 'SIRKUIT (STANDBY)';
+        }
+      }
+      if (liveCurLapEl) {
+        liveCurLapEl.innerText = data.is_live ? data.completed_laps : '0';
+        liveCurLapEl.className = data.is_live ? 'text-[#FF8000]' : 'text-[#5A6270]';
+      }
+      if (liveTotLapEl) liveTotLapEl.innerText = data.is_live ? data.total_laps : '0';
+      if (livePosEl) {
+        if (data.is_live && data.position > 0) {
+          livePosEl.innerText = `POS P${data.position}`;
+          livePosEl.className = 'text-[#FFB300] font-bold';
+        } else {
+          livePosEl.innerText = 'POS --';
+          livePosEl.className = 'text-[#5A6270] font-bold';
+        }
       }
 
       // 2. Metrics (Cockpit View)
@@ -3431,42 +3464,113 @@
       const fuelEl = document.getElementById('metric-fuel');
       const lapsEl = document.getElementById('metric-laps');
 
-      if (speedEl) speedEl.innerText = Math.round(data.speed_kmh);
-      if (gearEl) gearEl.innerText = data.gear_str;
-      if (rpmEl) rpmEl.innerText = Math.round(data.rpm).toLocaleString();
-      if (rpmBarEl) rpmBarEl.style.width = Math.min(100, Math.floor((data.rpm / 8500) * 100)) + '%';
-      if (fuelEl) fuelEl.innerText = data.fuel_liters.toFixed(1);
-      if (lapsEl) lapsEl.innerText = data.laps_remaining.toFixed(1);
-
-      // 3. 4 Tyres PSI & Temps
-      if (data.tyres_psi && data.tyres_psi.length === 4) {
-        const updatePsi = (elId, val) => {
-          const el = document.getElementById(elId);
-          if (!el) return;
-          el.innerHTML = `${val.toFixed(1)} <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>`;
-          if (val >= 26.8 && val <= 27.3) {
-            el.className = 'text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-0.5 leading-none';
-          } else if (val < 26.8) {
-            el.className = 'text-2xl sm:text-3xl font-bold text-[#00B0FF] font-mono-telemetry my-0.5 leading-none';
-          } else {
-            el.className = 'text-2xl sm:text-3xl font-bold text-[#FF1E27] font-mono-telemetry my-0.5 leading-none';
-          }
-        };
-        updatePsi('psi-fl', data.tyres_psi[0]);
-        updatePsi('psi-fr', data.tyres_psi[1]);
-        updatePsi('psi-rl', data.tyres_psi[2]);
-        updatePsi('psi-rr', data.tyres_psi[3]);
+      if (speedEl) {
+        speedEl.innerText = (data.is_live && data.speed_kmh > 0) ? Math.round(data.speed_kmh) : 0;
+        speedEl.className = (data.is_live && data.speed_kmh > 0) ? 'text-2xl sm:text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-0.5 leading-none' : 'text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 leading-none';
+      }
+      if (gearEl) {
+        gearEl.innerText = data.is_live ? (data.gear_str || 'N') : 'N';
+        gearEl.className = data.is_live ? 'text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry mt-0.5 leading-none' : 'text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 leading-none';
+      }
+      if (rpmEl) {
+        rpmEl.innerText = (data.is_live && data.rpm > 0) ? Math.round(data.rpm).toLocaleString() : '0';
+        rpmEl.className = (data.is_live && data.rpm > 0) ? 'text-[#F4F6F9] font-mono-telemetry font-bold text-xs' : 'text-[#5A6270] font-mono-telemetry font-bold text-xs';
+      }
+      if (rpmBarEl) {
+        rpmBarEl.style.width = (data.is_live && data.rpm > 0) ? Math.min(100, Math.floor((data.rpm / 8500) * 100)) + '%' : '0%';
+      }
+      if (fuelEl) {
+        fuelEl.innerText = (data.is_live && data.fuel_liters > 0) ? data.fuel_liters.toFixed(1) : '0.0';
+        fuelEl.className = (data.is_live && data.fuel_liters > 0) ? 'text-2xl font-bold text-[#FFB300] font-mono-telemetry mt-0.5 leading-none' : 'text-2xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 leading-none';
+      }
+      if (lapsEl) {
+        lapsEl.innerText = (data.is_live && data.laps_remaining > 0) ? data.laps_remaining.toFixed(1) : '0.0';
       }
 
-      if (data.tyres_temp && data.tyres_temp.length === 4) {
-        const tFL = document.getElementById('temp-fl');
-        const tFR = document.getElementById('temp-fr');
-        const tRL = document.getElementById('temp-rl');
-        const tRR = document.getElementById('temp-rr');
-        if (tFL) tFL.innerText = `${Math.round(data.tyres_temp[0])}°C`;
-        if (tFR) tFR.innerText = `${Math.round(data.tyres_temp[1])}°C`;
-        if (tRL) tRL.innerText = `${Math.round(data.tyres_temp[2])}°C`;
-        if (tRR) tRR.innerText = `${Math.round(data.tyres_temp[3])}°C`;
+      // 3. 4 Tyres PSI, Temps, Brakes, Status & Indicator Bars
+      const tyres = ['fl', 'fr', 'rl', 'rr'];
+      for (let i = 0; i < 4; i++) {
+        const key = tyres[i];
+        const psiEl = document.getElementById(`psi-${key}`);
+        const statusEl = document.getElementById(`status-${key}`);
+        const tempEl = document.getElementById(`temp-${key}`);
+        const brakeEl = document.getElementById(`brake-${key}`);
+        const barEl = document.getElementById(`bar-${key}`);
+        const cardEl = document.getElementById(`card-${key}`);
+
+        const psiVal = (data.tyres_psi && data.tyres_psi[i]) || 0;
+        const tempVal = (data.tyres_temp && data.tyres_temp[i]) || 0;
+        const brakeVal = (data.brake_temps && data.brake_temps[i]) || 0;
+
+        if (!data.is_live || psiVal <= 0) {
+          if (psiEl) {
+            psiEl.innerHTML = `--.- <span class="text-[10px] text-[#5A6270] font-medium">PSI</span>`;
+            psiEl.className = 'text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry my-0.5 leading-none';
+          }
+          if (statusEl) {
+            statusEl.innerText = 'STANDBY';
+            statusEl.className = 'text-[10px] text-[#5A6270] font-mono-telemetry font-bold';
+          }
+          if (tempEl) {
+            tempEl.innerText = '--°C';
+            tempEl.className = 'text-[#5A6270]';
+          }
+          if (brakeEl) {
+            brakeEl.innerText = '--°C';
+            brakeEl.className = 'text-[#5A6270]';
+          }
+          if (barEl) {
+            barEl.className = 'absolute bottom-0 left-0 right-0 h-1 bg-[#242933] rounded-b-[8px]';
+          }
+          if (cardEl) {
+            cardEl.className = 'p-2.5 bg-[#1C2029] border border-[#242933] rounded-[8px] relative flex flex-col justify-between';
+          }
+        } else {
+          if (psiEl) {
+            psiEl.innerHTML = `${psiVal.toFixed(1)} <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>`;
+          }
+          let colorClass = 'text-[#00E676]';
+          let barClass = 'bg-[#00E676]';
+          let statusText = 'OPTIMAL';
+          let cardBorder = 'border-[#00E676]/30';
+
+          if (psiVal >= 26.8 && psiVal <= 27.3) {
+            colorClass = 'text-[#00E676]';
+            barClass = 'bg-[#00E676]';
+            statusText = 'OPTIMAL';
+            cardBorder = 'border-[#00E676]/30';
+          } else if (psiVal < 26.8) {
+            colorClass = 'text-[#00B0FF]';
+            barClass = 'bg-[#00B0FF]';
+            statusText = 'COLD';
+            cardBorder = 'border-[#00B0FF]/30';
+          } else {
+            colorClass = 'text-[#FF1E27]';
+            barClass = 'bg-[#FF1E27]';
+            statusText = 'HOT';
+            cardBorder = 'border-[#FF1E27]/30';
+          }
+
+          if (psiEl) psiEl.className = `text-2xl sm:text-3xl font-bold ${colorClass} font-mono-telemetry my-0.5 leading-none`;
+          if (statusEl) {
+            statusEl.innerText = statusText;
+            statusEl.className = `text-[10px] ${colorClass} font-mono-telemetry font-bold`;
+          }
+          if (barEl) {
+            barEl.className = `absolute bottom-0 left-0 right-0 h-1 ${barClass} rounded-b-[8px]`;
+          }
+          if (cardEl) {
+            cardEl.className = `p-2.5 bg-[#1C2029] border ${cardBorder} rounded-[8px] relative flex flex-col justify-between`;
+          }
+          if (tempEl) {
+            tempEl.innerText = `${Math.round(tempVal)}°C`;
+            tempEl.className = 'text-[#F4F6F9]';
+          }
+          if (brakeEl) {
+            brakeEl.innerText = `${Math.round(brakeVal)}°C`;
+            brakeEl.className = brakeVal > 600 ? 'text-[#FF1E27]' : (brakeVal > 400 ? 'text-[#FFB300]' : 'text-[#F4F6F9]');
+          }
+        }
       }
     }
 

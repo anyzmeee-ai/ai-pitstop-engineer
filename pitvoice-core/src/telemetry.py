@@ -229,25 +229,25 @@ class TelemetrySnapshot:
     gear: int = 0
     rpm: int = 0
     fuel_liters: float = 0.0
-    fuel_per_lap: float = 3.0
+    fuel_per_lap: float = 0.0
     laps_remaining: float = 0.0
-    tyres_psi: List[float] = field(default_factory=lambda: [27.0, 27.0, 27.0, 27.0])
-    tyres_temp: List[float] = field(default_factory=lambda: [85.0, 85.0, 85.0, 85.0])
-    brake_temps: List[float] = field(default_factory=lambda: [450.0, 450.0, 450.0, 450.0])
+    tyres_psi: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0])
+    tyres_temp: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0])
+    brake_temps: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0])
     brake_input: float = 0.0
     lateral_g: float = 0.0
     longitudinal_g: float = 0.0
     flag: int = 0
     completed_laps: int = 0
     total_laps: int = 0
-    position: int = 1
+    position: int = 0
     last_lap_time: str = "--:--.---"
     best_lap_time: str = "--:--.---"
-    car_model: str = "GT3 Car"
-    track: str = "monza"
+    car_model: str = "Waiting for ACC..."
+    track: str = "Not Connected"
     is_live: bool = False
     is_in_pit: bool = False
-    pit_window_status: str = "CLOSED"
+    pit_window_status: str = "STANDBY"
     gap_ahead: float = 0.0
     gap_behind: float = 0.0
     timestamp: float = field(default_factory=time.time)
