@@ -217,9 +217,9 @@
           <div class="p-4 bg-[#13161C] border border-[#242933] rounded-[8px] space-y-2 carbon-surface hover:border-[#FF8000]/40 transition">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#949BA8] font-display">STATUS GAME</span>
-              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold">CONNECTED</span>
+              <span class="text-[11px] text-[#00E676] font-mono-telemetry font-bold" id="dash-game-status">STANDBY</span>
             </div>
-            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide">
+            <div class="text-[16px] font-bold text-[#F4F6F9] font-display uppercase tracking-wide" id="dash-game-name">
               Assetto Corsa Competizione
             </div>
           </div>
@@ -2456,6 +2456,27 @@
 
     let activeAudioElem = null;
 
+    function playNeuralBase64(base64Data, fallbackText) {
+      try {
+        const audio = new Audio(base64Data);
+        activeAudioElem = audio;
+        audio.onplay = () => setWaveformState('ai');
+        audio.onended = () => {
+          playRadioTailClick();
+          setWaveformState('idle');
+        };
+        audio.onerror = () => {
+          setWaveformState('idle');
+          fallbackSpeech(fallbackText);
+        };
+        audio.play().catch(() => {
+          fallbackSpeech(fallbackText);
+        });
+      } catch(e) {
+        fallbackSpeech(fallbackText);
+      }
+    }
+
     function playNeuralAudio(clipKey, fallbackText) {
       if (isAudioMuted) return;
       initAudioContext();
@@ -2673,47 +2694,36 @@
       document.getElementById('metric-laps').innerText = Math.max(0, laps);
     }
 
-    function simulateQuery(driverText) {
-      if (currentView !== 2) {
-        switchTab(2);
-      }
-      initAudioContext();
-      setWaveformState('driver');
+    function renderCommsEngineerMessage(replyText, nowTime) {
       const comms = document.getElementById('comms-log');
       const commsFull = document.getElementById('comms-log-full');
-      const now = new Date().toTimeString().slice(0, 5);
+      const timeStr = nowTime || new Date().toTimeString().slice(0, 5);
 
-      // Create Driver message DOM (Sosmed style: Pengirim di KANAN)
-      const createDriverDiv = () => {
+      const createEngineerDiv = () => {
         const wrap = document.createElement('div');
-        wrap.className = 'flex justify-end w-full';
+        wrap.className = 'flex justify-start w-full';
         wrap.innerHTML = `
-          <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-sm">
-            <div class="flex items-center justify-end gap-1.5 mb-1">
-              <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px] sm:text-xs">Driver (${userCallsign})</span>
-              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${now}</span>
+          <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#13161C] border border-[#FF8000]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-sm">
+            <div class="flex items-center justify-start gap-1.5 mb-1">
+              <span class="font-bold text-[#FF8000] font-mono-telemetry text-[11px] sm:text-xs">Race Engineer</span>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${timeStr}</span>
             </div>
-            <div class="text-[#F4F6F9] leading-relaxed">${driverText}</div>
+            <div class="text-[#F4F6F9] leading-relaxed">${replyText}</div>
           </div>
         `;
         return wrap;
       };
 
-      if (comms) {
-        comms.appendChild(createDriverDiv());
-        comms.scrollTop = comms.scrollHeight;
-      }
-      if (commsFull) {
-        commsFull.appendChild(createDriverDiv());
-        commsFull.scrollTop = commsFull.scrollHeight;
-      }
+      if (comms) { comms.appendChild(createEngineerDiv()); comms.scrollTop = comms.scrollHeight; }
+      if (commsFull) { commsFull.appendChild(createEngineerDiv()); commsFull.scrollTop = commsFull.scrollHeight; }
+    }
 
-      // Engineer simulated reply (Memanggil nama panggilan driver)
+    function fallbackLocalMock(driverText, now) {
       let replyText = "";
       let isFast = true;
-
       const qLower = driverText.toLowerCase();
       let clipKey = null;
+
       if (qLower.includes("ban") || qLower.includes("tyre") || qLower.includes("pressure")) {
         replyText = `Tyre pressures are 27.1, 27.0 on the front; 26.9, 27.2 on the rear, ${userCallsign}. All in the window, temperatures stable.`;
         clipKey = 'tyres';
@@ -2747,37 +2757,67 @@
       }
 
       setTimeout(() => {
-        // Create Engineer message DOM (Sosmed style: Penerima di KIRI)
-        const createEngineerDiv = () => {
-          const wrap = document.createElement('div');
-          wrap.className = 'flex justify-start w-full';
-          wrap.innerHTML = `
-            <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#13161C] border border-[#FF8000]/35 rounded-[12px] rounded-tl-[2px] text-[13px] shadow-sm">
-              <div class="flex items-center justify-start gap-1.5 mb-1">
-                <span class="font-bold text-[#FF8000] font-mono-telemetry text-[11px] sm:text-xs">Race Engineer</span>
-                <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${now}</span>
-              </div>
-              <div class="text-[#F4F6F9] leading-relaxed">${replyText}</div>
-            </div>
-          `;
-          return wrap;
-        };
-
-        if (comms) {
-          comms.appendChild(createEngineerDiv());
-          comms.scrollTop = comms.scrollHeight;
-        }
-        if (commsFull) {
-          commsFull.appendChild(createEngineerDiv());
-          commsFull.scrollTop = commsFull.scrollHeight;
-        }
-
-        // Play real neural voice and radio clicks!
+        renderCommsEngineerMessage(replyText, now);
         speakEngineerAudio(replyText, clipKey);
       }, isFast ? 120 : 600);
+    }
 
-      if (comms) comms.scrollTop = comms.scrollHeight;
-      if (commsFull) commsFull.scrollTop = commsFull.scrollHeight;
+    function simulateQuery(driverText) {
+      if (currentView !== 2) {
+        switchTab(2);
+      }
+      initAudioContext();
+      setWaveformState('driver');
+      const comms = document.getElementById('comms-log');
+      const commsFull = document.getElementById('comms-log-full');
+      const now = new Date().toTimeString().slice(0, 5);
+
+      // Create Driver message DOM (Sosmed style: Pengirim di KANAN)
+      const createDriverDiv = () => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-end w-full';
+        wrap.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[65%] p-2.5 sm:p-3 bg-[#1C2029] border border-[#FFB300]/35 rounded-[12px] rounded-tr-[2px] text-[13px] shadow-sm">
+            <div class="flex items-center justify-end gap-1.5 mb-1">
+              <span class="font-bold text-[#FFB300] font-mono-telemetry text-[11px] sm:text-xs">Driver (${userCallsign})</span>
+              <span class="text-[10px] text-[#5A6270] font-mono-telemetry">• ${now}</span>
+            </div>
+            <div class="text-[#F4F6F9] leading-relaxed">${driverText}</div>
+          </div>
+        `;
+        return wrap;
+      };
+
+      if (comms) { comms.appendChild(createDriverDiv()); comms.scrollTop = comms.scrollHeight; }
+      if (commsFull) { commsFull.appendChild(createDriverDiv()); commsFull.scrollTop = commsFull.scrollHeight; }
+
+      // If connected to backend, query real AI race engineer!
+      if (location.protocol !== 'file:') {
+        fetch('/api/radio/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: driverText,
+            language: 'en',
+            driver_name: userCallsign,
+            generate_audio: true
+          })
+        })
+        .then(r => r.json())
+        .then(data => {
+          renderCommsEngineerMessage(data.reply, now);
+          if (data.audio_base64) {
+            playNeuralBase64(data.audio_base64, data.reply);
+          } else {
+            speakEngineerAudio(data.reply);
+          }
+        })
+        .catch(() => {
+          fallbackLocalMock(driverText, now);
+        });
+      } else {
+        fallbackLocalMock(driverText, now);
+      }
     }
 
     function updateControllerInfo() {
@@ -3278,9 +3318,173 @@
       }, { passive: true });
     }
 
+    // ============================================================================
+    // REAL DATA WEBSOCKET CLIENT & DOM BINDING
+    // ============================================================================
+    let telemetrySocket = null;
+    let radioSocket = null;
+    let isLiveTelemetryConnected = false;
+
+    function initWebSockets() {
+      if (location.protocol === 'file:') {
+        console.log('Running in local offline file mode.');
+        return;
+      }
+
+      const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${wsProto}//${location.host}/ws/telemetry`;
+      const radioUrl = `${wsProto}//${location.host}/ws/radio`;
+
+      function connectTelemetry() {
+        try {
+          telemetrySocket = new WebSocket(wsUrl);
+          telemetrySocket.onopen = () => {
+            isLiveTelemetryConnected = true;
+          };
+          telemetrySocket.onmessage = (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              updateTelemetryDOM(data);
+            } catch(e) {}
+          };
+          telemetrySocket.onclose = () => {
+            isLiveTelemetryConnected = false;
+            const statusEl = document.getElementById('dash-game-status');
+            if (statusEl) {
+              statusEl.innerText = 'OFFLINE (DISCONNECTED)';
+              statusEl.className = 'text-[11px] text-[#FF1E27] font-mono-telemetry font-bold';
+            }
+            setTimeout(connectTelemetry, 2500);
+          };
+        } catch(e) {}
+      }
+
+      function connectRadio() {
+        try {
+          radioSocket = new WebSocket(radioUrl);
+          radioSocket.onmessage = (event) => {
+            try {
+              const msg = JSON.parse(event.data);
+              if (msg.type === 'ptt_state') {
+                updatePttUIState(msg.state);
+              }
+            } catch(e) {}
+          };
+          radioSocket.onclose = () => {
+            setTimeout(connectRadio, 3000);
+          };
+        } catch(e) {}
+      }
+
+      connectTelemetry();
+      connectRadio();
+    }
+
+    function updatePttUIState(state) {
+      const btn = document.getElementById('btn-quick-ptt');
+      const label = document.getElementById('ptt-btn-label');
+      const status = document.getElementById('sidebar-radio-status');
+      if (state === 'DRIVER_SPEAKING') {
+        setWaveformState('driver');
+        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-[#FF1E27] text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-[#FF1E27]/30';
+        if (label) label.innerText = 'LISTENING... (Mic Active)';
+        if (status) { status.innerText = 'LISTENING'; status.className = 'text-[#FFB300] font-bold font-mono-telemetry'; }
+      } else if (state === 'PROCESSING') {
+        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-purple-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-purple-600/30';
+        if (label) label.innerText = 'THINKING...';
+        if (status) { status.innerText = 'THINKING'; status.className = 'text-purple-400 font-bold font-mono-telemetry'; }
+      } else if (state === 'ENGINEER_SPEAKING') {
+        setWaveformState('ai');
+        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-[#00E676] text-[#0B0D10] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-lg shadow-[#00E676]/30';
+        if (label) label.innerText = 'ENGINEER SPEAKING...';
+        if (status) { status.innerText = 'SPEAKING'; status.className = 'text-[#FF8000] font-bold font-mono-telemetry'; }
+      } else {
+        setWaveformState('idle');
+        if (btn) btn.className = 'w-full py-2.5 px-3 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] text-[#F4F6F9] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95 border border-[#242933]';
+        if (label) label.innerText = 'Push to Talk (Space)';
+        if (status) { status.innerText = 'IDLE'; status.className = 'text-[#00E676] font-bold font-mono-telemetry'; }
+      }
+    }
+
+    function updateTelemetryDOM(data) {
+      // 1. Status Game
+      const statusEl = document.getElementById('dash-game-status');
+      const gameNameEl = document.getElementById('dash-game-name');
+      if (statusEl) {
+        if (data.is_live) {
+          statusEl.innerText = 'CONNECTED (LIVE)';
+          statusEl.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold';
+        } else {
+          statusEl.innerText = 'STANDBY (SIMULATION)';
+          statusEl.className = 'text-[11px] text-[#FFB300] font-mono-telemetry font-bold';
+        }
+      }
+      if (gameNameEl && data.car_model) {
+        gameNameEl.innerText = `${data.car_model.toUpperCase()} @ ${data.track.toUpperCase()}`;
+      }
+
+      // 2. Metrics (Cockpit View)
+      const speedEl = document.getElementById('metric-speed');
+      const gearEl = document.getElementById('metric-gear');
+      const rpmEl = document.getElementById('metric-rpm');
+      const rpmBarEl = document.getElementById('rpm-bar');
+      const fuelEl = document.getElementById('metric-fuel');
+      const lapsEl = document.getElementById('metric-laps');
+
+      if (speedEl) speedEl.innerText = Math.round(data.speed_kmh);
+      if (gearEl) gearEl.innerText = data.gear_str;
+      if (rpmEl) rpmEl.innerText = Math.round(data.rpm).toLocaleString();
+      if (rpmBarEl) rpmBarEl.style.width = Math.min(100, Math.floor((data.rpm / 8500) * 100)) + '%';
+      if (fuelEl) fuelEl.innerText = data.fuel_liters.toFixed(1);
+      if (lapsEl) lapsEl.innerText = data.laps_remaining.toFixed(1);
+
+      // 3. 4 Tyres PSI & Temps
+      if (data.tyres_psi && data.tyres_psi.length === 4) {
+        const updatePsi = (elId, val) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          el.innerHTML = `${val.toFixed(1)} <span class="text-[10px] text-[#949BA8] font-medium">PSI</span>`;
+          if (val >= 26.8 && val <= 27.3) {
+            el.className = 'text-2xl sm:text-3xl font-bold text-[#00E676] font-mono-telemetry my-0.5 leading-none';
+          } else if (val < 26.8) {
+            el.className = 'text-2xl sm:text-3xl font-bold text-[#00B0FF] font-mono-telemetry my-0.5 leading-none';
+          } else {
+            el.className = 'text-2xl sm:text-3xl font-bold text-[#FF1E27] font-mono-telemetry my-0.5 leading-none';
+          }
+        };
+        updatePsi('psi-fl', data.tyres_psi[0]);
+        updatePsi('psi-fr', data.tyres_psi[1]);
+        updatePsi('psi-rl', data.tyres_psi[2]);
+        updatePsi('psi-rr', data.tyres_psi[3]);
+      }
+
+      if (data.tyres_temp && data.tyres_temp.length === 4) {
+        const tFL = document.getElementById('temp-fl');
+        const tFR = document.getElementById('temp-fr');
+        const tRL = document.getElementById('temp-rl');
+        const tRR = document.getElementById('temp-rr');
+        if (tFL) tFL.innerText = `${Math.round(data.tyres_temp[0])}°C`;
+        if (tFR) tFR.innerText = `${Math.round(data.tyres_temp[1])}°C`;
+        if (tRL) tRL.innerText = `${Math.round(data.tyres_temp[2])}°C`;
+        if (tRR) tRR.innerText = `${Math.round(data.tyres_temp[3])}°C`;
+      }
+    }
+
+    function loadRemoteSettings() {
+      if (location.protocol === 'file:') return;
+      fetch('/api/settings')
+        .then(r => r.json())
+        .then(cfg => {
+          if (cfg.name) console.log('Loaded config for:', cfg.name);
+        })
+        .catch(() => {});
+    }
+
     initTelemetryHover();
     initDriverCallsign();
     initSettingsValues();
+    initWebSockets();
+    loadRemoteSettings();
   </script>
 </body>
 </html>
