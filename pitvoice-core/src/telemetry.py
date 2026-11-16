@@ -250,6 +250,8 @@ class TelemetrySnapshot:
     pit_window_status: str = "STANDBY"
     gap_ahead: float = 0.0
     gap_behind: float = 0.0
+    road_temp: float = 0.0
+    air_temp: float = 0.0
     timestamp: float = field(default_factory=time.time)
 
     @property
@@ -345,6 +347,8 @@ class MockTelemetryProvider(BaseTelemetryProvider):
             pit_window_status="OPEN",
             gap_ahead=1.8,
             gap_behind=3.4,
+            road_temp=34.2,
+            air_temp=24.8,
             timestamp=time.time(),
         )
 
@@ -445,6 +449,8 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 is_in_pit=bool(graphics.isInPit or graphics.isInPitLane),
                 gap_ahead=float(graphics.gapAhead),
                 gap_behind=float(graphics.gapBehind),
+                road_temp=round(float(physics.roadTemp), 1),
+                air_temp=round(float(physics.airTemp), 1),
                 timestamp=time.time(),
             )
         except Exception:

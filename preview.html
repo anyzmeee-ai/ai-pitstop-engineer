@@ -619,6 +619,18 @@
 
             <!-- Interactive Monza SVG Canvas with Moving / Pulsing Car Dots -->
             <div class="flex-1 min-h-0 relative my-2 bg-[#0B0D10] border border-[#242933] rounded-[6px] overflow-hidden flex items-center justify-center p-2">
+              
+              <!-- Standby Overlay when ACC session is not live -->
+              <div id="live-map-standby-overlay" class="absolute inset-0 bg-[#0B0D10]/85 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 space-y-2 z-10 select-none">
+                <div class="w-10 h-10 rounded-full bg-[#1C2029] border border-[#242933] flex items-center justify-center text-lg">
+                  🗺️
+                </div>
+                <div class="text-xs font-bold text-[#F4F6F9] font-display uppercase tracking-wider">PETA SIRKUIT STANDBY</div>
+                <p class="text-[11px] text-[#5A6270] max-w-[260px] leading-relaxed">
+                  Peta sirkuit dan radar posisi mobil live akan aktif secara otomatis saat Anda masuk ke lintasan di ACC.
+                </p>
+              </div>
+
               <svg viewBox="0 0 650 380" class="w-full h-full max-h-[340px]" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <!-- Track Glow Background -->
                 <path d="M 450,305 L 140,305 C 130,305 120,298 122,288 C 124,278 116,268 115,255 C 112,210 135,160 180,120 C 190,110 205,115 210,105 C 215,95 230,95 245,88 L 280,75 C 295,70 315,68 330,70 L 350,75 C 365,80 370,90 375,100 L 455,155 C 465,162 475,168 480,162 C 485,156 500,162 510,172 L 560,245 C 575,270 575,295 550,312 C 525,325 480,312 450,305 Z" 
@@ -653,59 +665,64 @@
                 <text x="525" y="160" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T8-T10 Ascari</text>
                 <text x="585" y="275" fill="#5A6270" font-size="8" font-family="'JetBrains Mono', monospace">T11 Parabolica</text>
 
-                <!-- LIVE CAR MARKERS -->
-                <!-- Car P1: #51 Pier Guidi (Leader) -->
-                <g>
-                  <circle cx="560" cy="275" r="5.5" fill="#FFB300" stroke="#0B0D10" stroke-width="2"/>
-                  <rect x="572" y="267" width="56" height="15" rx="3" fill="#13161C" stroke="#FFB300" stroke-width="1"/>
-                  <text x="600" y="278" fill="#FFB300" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#51 P1</text>
-                </g>
+                <!-- LIVE CAR MARKERS (Hidden by default in standby) -->
+                <g id="live-car-markers" class="hidden">
+                  <!-- Car P1: #51 Pier Guidi (Leader) -->
+                  <g>
+                    <circle cx="560" cy="275" r="5.5" fill="#FFB300" stroke="#0B0D10" stroke-width="2"/>
+                    <rect x="572" y="267" width="56" height="15" rx="3" fill="#13161C" stroke="#FFB300" stroke-width="1"/>
+                    <text x="600" y="278" fill="#FFB300" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#51 P1</text>
+                  </g>
 
-                <!-- Car P2: #27 PLAYER (YOU) with pulsing radar dot -->
-                <g>
-                  <circle cx="530" cy="205" r="12" fill="#FF8000" fill-opacity="0.3" class="animate-ping"/>
-                  <circle cx="530" cy="205" r="6.5" fill="#FF8000" stroke="#0B0D10" stroke-width="2"/>
-                  <rect x="442" y="197" width="76" height="16" rx="4" fill="#0B0D10" stroke="#FF8000" stroke-width="1.5"/>
-                  <text x="480" y="209" fill="#FF8000" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold" id="map-player-tag">ZIDANE #27 (P2)</text>
-                </g>
+                  <!-- Car P2: PLAYER (YOU) with pulsing radar dot -->
+                  <g>
+                    <circle cx="530" cy="205" r="12" fill="#FF8000" fill-opacity="0.3" class="animate-ping"/>
+                    <circle cx="530" cy="205" r="6.5" fill="#FF8000" stroke="#0B0D10" stroke-width="2"/>
+                    <rect x="442" y="197" width="76" height="16" rx="4" fill="#0B0D10" stroke="#FF8000" stroke-width="1.5"/>
+                    <text x="480" y="209" fill="#FF8000" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold" id="map-player-tag">PLAYER (YOU)</text>
+                  </g>
 
-                <!-- Car P3: #99 Estre (Porsche) -->
-                <g>
-                  <circle cx="475" cy="162" r="5" fill="#D946EF" stroke="#0B0D10" stroke-width="1.5"/>
-                  <text x="475" y="152" fill="#D946EF" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#99 P3</text>
-                </g>
+                  <!-- Car P3: #99 Estre (Porsche) -->
+                  <g>
+                    <circle cx="475" cy="162" r="5" fill="#D946EF" stroke="#0B0D10" stroke-width="1.5"/>
+                    <text x="475" y="152" fill="#D946EF" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#99 P3</text>
+                  </g>
 
-                <!-- Car P4: #10 Marciello (BMW) -->
-                <g>
-                  <circle cx="340" cy="74" r="5" fill="#3B82F6" stroke="#0B0D10" stroke-width="1.5"/>
-                  <text x="340" y="64" fill="#3B82F6" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#10 P4</text>
-                </g>
+                  <!-- Car P4: #10 Marciello (BMW) -->
+                  <g>
+                    <circle cx="340" cy="74" r="5" fill="#3B82F6" stroke="#0B0D10" stroke-width="1.5"/>
+                    <text x="340" y="64" fill="#3B82F6" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#10 P4</text>
+                  </g>
 
-                <!-- Car P5: #63 Bortolotti (Lamborghini) -->
-                <g>
-                  <circle cx="145" cy="155" r="5" fill="#00E676" stroke="#0B0D10" stroke-width="1.5"/>
-                  <text x="145" y="145" fill="#00E676" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#63 P5</text>
-                </g>
+                  <!-- Car P5: #63 Bortolotti (Lamborghini) -->
+                  <g>
+                    <circle cx="145" cy="155" r="5" fill="#00E676" stroke="#0B0D10" stroke-width="1.5"/>
+                    <text x="145" y="145" fill="#00E676" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">#63 P5</text>
+                  </g>
 
-                <!-- Car P6: #88 Drudi (Audi) -->
-                <g>
-                  <circle cx="125" cy="285" r="5" fill="#F97316" stroke="#0B0D10" stroke-width="1.5"/>
-                  <text x="85" y="288" fill="#F97316" font-size="8" font-family="'JetBrains Mono', monospace" font-weight="bold">#88 P6</text>
+                  <!-- Car P6: #88 Drudi (Audi) -->
+                  <g>
+                    <circle cx="125" cy="285" r="5" fill="#F97316" stroke="#0B0D10" stroke-width="1.5"/>
+                    <text x="85" y="288" fill="#F97316" font-size="8" font-family="'JetBrains Mono', monospace" font-weight="bold">#88 P6</text>
+                  </g>
                 </g>
               </svg>
             </div>
 
             <!-- Map Bottom Legend & Telemetry Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#242933] text-[10px] font-mono-telemetry text-[#949BA8] shrink-0">
-              <div class="flex items-center gap-3">
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FF8000]"></span> <strong class="text-[#F4F6F9]">#27 Kamu (P2)</strong></span>
+              <div id="map-live-legend" class="hidden flex items-center gap-3">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FF8000]"></span> <strong class="text-[#F4F6F9]" id="legend-player-tag">#27 Kamu</strong></span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FFB300]"></span> <strong class="text-[#F4F6F9]">#51 Leader (P1)</strong></span>
                 <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D946EF]"></span> Lawan GT3</span>
               </div>
+              <div id="map-standby-legend" class="flex items-center gap-2 text-[10px] text-[#5A6270] font-mono-telemetry">
+                <span class="w-2 h-2 rounded-full bg-[#5A6270]"></span> Menunggu Sesi Balap Aktif
+              </div>
               <div class="flex items-center gap-2">
-                <span>ASPAL: <strong class="text-[#FFB300]">34.2°C</strong></span>
+                <span>ASPAL: <strong id="live-road-temp" class="text-[#5A6270]">--°C</strong></span>
                 <span>•</span>
-                <span>UDARA: <strong class="text-[#F4F6F9]">24.8°C</strong></span>
+                <span>UDARA: <strong id="live-air-temp" class="text-[#5A6270]">--°C</strong></span>
               </div>
             </div>
 
@@ -718,9 +735,9 @@
             <div class="flex items-center justify-between border-b border-[#242933] pb-2.5 shrink-0">
               <div>
                 <h2 class="text-[14px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">LIVE STANDINGS • GT3 PRO</h2>
-                <p class="text-[10px] text-[#949BA8]">Lap 28 / 28 • Selisih Gap terhadap Pemimpin</p>
+                <p id="standings-subtitle" class="text-[10px] text-[#5A6270] font-mono-telemetry">Belum ada sesi balap aktif</p>
               </div>
-              <span class="text-[10px] text-[#00E676] font-mono-telemetry font-bold">INTERVAL</span>
+              <span id="standings-badge" class="text-[10px] text-[#5A6270] font-mono-telemetry font-bold">STANDBY</span>
             </div>
 
             <!-- Standings Table Column Header -->
@@ -731,128 +748,31 @@
               <span class="col-span-3 text-right">GAP / LAP</span>
             </div>
 
-            <!-- Standings Driver Rows (flex-1 min-h-0 overflow-y-auto) -->
-            <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5 mt-1.5 pr-1 font-mono-telemetry text-xs">
+            <!-- Standings Driver Rows Container (flex-1 min-h-0 overflow-y-auto) -->
+            <div id="standings-body" class="flex-1 min-h-0 overflow-y-auto mt-1.5 pr-1 font-mono-telemetry text-xs flex flex-col">
               
-              <!-- P1: Leader -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#FFB300]/40 transition">
-                <div class="col-span-2 font-bold text-[#FFB300]">P1</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#51 Pier Guidi</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">296 GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#FFB300] font-bold leading-tight">LEADER</div>
-                  <div class="text-[10px] text-[#5A6270]">1:47.804</div>
+              <!-- Clean Standby / Empty State -->
+              <div id="standings-empty-state" class="h-full flex flex-col items-center justify-center text-center p-6 space-y-2 my-auto select-none">
+                <div class="w-10 h-10 rounded-full bg-[#1C2029] border border-[#242933] flex items-center justify-center text-lg">
+                  🏁
                 </div>
+                <div class="text-xs font-bold text-[#F4F6F9] font-display uppercase tracking-wider">BELUM ADA DATA STANDINGS</div>
+                <p class="text-[11px] text-[#5A6270] max-w-[220px] leading-relaxed">
+                  Daftar posisi pembalap akan muncul secara otomatis saat sesi balapan di ACC dimulai.
+                </p>
               </div>
 
-              <!-- P2: PLAYER (YOU) - Highlighted with Cyan Border & Glow -->
-              <div class="p-2 bg-[#FF8000]/10 border border-[#FF8000] rounded-[6px] grid grid-cols-12 items-center shadow-sm shadow-[#FF8000]/20">
-                <div class="col-span-2 font-bold text-[#FF8000] flex items-center gap-1">
-                  <span>P2</span>
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#FF8000] animate-pulse"></span>
-                </div>
-                <div class="col-span-4 font-bold text-[#FF8000] truncate" id="standings-player-name">#27 Zidane (YOU)</div>
-                <div class="col-span-3 text-[10px] text-[#F4F6F9] truncate">296 GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#FF8000] font-bold leading-tight">+1.240s</div>
-                  <div class="text-[10px] text-[#00E676] font-bold">1:48.110</div>
-                </div>
-              </div>
-
-              <!-- P3: Estre -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#D946EF]/40 transition">
-                <div class="col-span-2 font-bold text-[#D946EF]">P3</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#99 K. Estre</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">992 GT3 R</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#F4F6F9] font-medium leading-tight">+2.650s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:48.220</div>
-                </div>
-              </div>
-
-              <!-- P4: Marciello -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#3B82F6]/40 transition">
-                <div class="col-span-2 font-bold text-[#3B82F6]">P4</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#10 R. Marciello</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">M4 GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#F4F6F9] font-medium leading-tight">+4.110s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:48.350</div>
-                </div>
-              </div>
-
-              <!-- P5: Bortolotti -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center hover:border-[#00E676]/40 transition">
-                <div class="col-span-2 font-bold text-[#00E676]">P5</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#63 Bortolotti</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">Huracán</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#F4F6F9] font-medium leading-tight">+5.890s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:48.420</div>
-                </div>
-              </div>
-
-              <!-- P6: Drudi -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
-                <div class="col-span-2 font-bold text-[#949BA8]">P6</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#88 M. Drudi</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">R8 LMS</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#949BA8] font-medium leading-tight">+7.430s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:48.610</div>
-                </div>
-              </div>
-
-              <!-- P7: Engel -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
-                <div class="col-span-2 font-bold text-[#949BA8]">P7</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#777 M. Engel</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">AMG GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#949BA8] font-medium leading-tight">+8.920s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:48.770</div>
-                </div>
-              </div>
-
-              <!-- P8: Vanthoor -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
-                <div class="col-span-2 font-bold text-[#949BA8]">P8</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#32 D. Vanthoor</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">M4 GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#949BA8] font-medium leading-tight">+10.350s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:48.890</div>
-                </div>
-              </div>
-
-              <!-- P9: Gounon -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
-                <div class="col-span-2 font-bold text-[#949BA8]">P9</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#14 J. Gounon</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">AMG GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#949BA8] font-medium leading-tight">+12.100s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:49.020</div>
-                </div>
-              </div>
-
-              <!-- P10: Rossi -->
-              <div class="p-2 bg-[#1C2029] border border-[#242933] rounded-[6px] grid grid-cols-12 items-center">
-                <div class="col-span-2 font-bold text-[#949BA8]">P10</div>
-                <div class="col-span-4 font-semibold text-[#F4F6F9] truncate">#46 V. Rossi</div>
-                <div class="col-span-3 text-[10px] text-[#949BA8] truncate">M4 GT3</div>
-                <div class="col-span-3 text-right">
-                  <div class="text-[#949BA8] font-medium leading-tight">+14.500s</div>
-                  <div class="text-[10px] text-[#5A6270]">1:49.250</div>
-                </div>
+              <!-- Live Standings Rows Container -->
+              <div id="standings-list" class="hidden space-y-1.5">
+                <!-- Dynamically populated when live -->
               </div>
 
             </div>
 
             <!-- Standings Footer Status -->
-            <div class="pt-2 border-t border-[#242933] mt-2 flex items-center justify-between text-[10px] font-mono-telemetry text-[#949BA8] shrink-0">
-              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#00E676]"></span> GREEN FLAG</span>
-              <span>PIT WINDOW: <span class="text-[#FF424A] font-bold">CLOSED</span></span>
+            <div class="pt-2 border-t border-[#242933] mt-2 flex items-center justify-between text-[10px] font-mono-telemetry text-[#5A6270] shrink-0">
+              <span id="standings-flag-pill" class="flex items-center gap-1.5"><span id="standings-flag-dot" class="w-2 h-2 rounded-full bg-[#5A6270]"></span> <span id="standings-flag-text">NO FLAG (STANDBY)</span></span>
+              <span>PIT WINDOW: <span id="standings-pit-window" class="text-[#5A6270] font-bold">STANDBY</span></span>
             </div>
 
           </div>
@@ -3570,6 +3490,144 @@
             brakeEl.innerText = `${Math.round(brakeVal)}°C`;
             brakeEl.className = brakeVal > 600 ? 'text-[#FF1E27]' : (brakeVal > 400 ? 'text-[#FFB300]' : 'text-[#F4F6F9]');
           }
+        }
+      }
+
+      // 4. Live Map & Standings Updates
+      const mapOverlay = document.getElementById('live-map-standby-overlay');
+      const carMarkers = document.getElementById('live-car-markers');
+      const mapLiveLegend = document.getElementById('map-live-legend');
+      const mapStandbyLegend = document.getElementById('map-standby-legend');
+      const roadTempEl = document.getElementById('live-road-temp');
+      const airTempEl = document.getElementById('live-air-temp');
+      const gripEl = document.getElementById('live-map-grip');
+
+      const standingsEmpty = document.getElementById('standings-empty-state');
+      const standingsList = document.getElementById('standings-list');
+      const standingsSubtitle = document.getElementById('standings-subtitle');
+      const standingsBadge = document.getElementById('standings-badge');
+      const flagDot = document.getElementById('standings-flag-dot');
+      const flagText = document.getElementById('standings-flag-text');
+      const pitWindowEl = document.getElementById('standings-pit-window');
+
+      if (data.is_live) {
+        if (mapOverlay) mapOverlay.classList.add('hidden');
+        if (carMarkers) carMarkers.classList.remove('hidden');
+        if (mapLiveLegend) mapLiveLegend.classList.remove('hidden');
+        if (mapStandbyLegend) mapStandbyLegend.classList.add('hidden');
+        if (roadTempEl) {
+          roadTempEl.innerText = `${(data.road_temp || 30.0).toFixed(1)}°C`;
+          roadTempEl.className = 'text-[#FFB300] font-bold';
+        }
+        if (airTempEl) {
+          airTempEl.innerText = `${(data.air_temp || 24.0).toFixed(1)}°C`;
+          airTempEl.className = 'text-[#F4F6F9] font-bold';
+        }
+        if (gripEl) {
+          gripEl.innerText = 'TRACK GRIP OPTIMAL';
+          gripEl.className = 'px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry text-[#00E676]';
+        }
+
+        if (standingsEmpty) standingsEmpty.classList.add('hidden');
+        if (standingsList) standingsList.classList.remove('hidden');
+        if (standingsSubtitle) {
+          standingsSubtitle.innerText = `Lap ${data.completed_laps} / ${data.total_laps} • Posisi P${data.position}`;
+          standingsSubtitle.className = 'text-[10px] text-[#949BA8] font-mono-telemetry';
+        }
+        if (standingsBadge) {
+          standingsBadge.innerText = 'LIVE';
+          standingsBadge.className = 'text-[10px] text-[#00E676] font-mono-telemetry font-bold';
+        }
+
+        // Flag status
+        const flagNames = {
+          0: ['GREEN FLAG', '#00E676'],
+          1: ['BLUE FLAG', '#00B0FF'],
+          2: ['YELLOW FLAG', '#FFB300'],
+          3: ['BLACK FLAG', '#FF1E27'],
+          4: ['WHITE FLAG', '#FFFFFF'],
+          5: ['CHECKERED FLAG', '#D946EF'],
+          7: ['GREEN FLAG', '#00E676']
+        };
+        const fInfo = flagNames[data.flag] || ['GREEN FLAG', '#00E676'];
+        if (flagDot) flagDot.style.backgroundColor = fInfo[1];
+        if (flagText) {
+          flagText.innerText = fInfo[0];
+          flagText.style.color = fInfo[1];
+        }
+
+        // Pit window status
+        if (pitWindowEl) {
+          const pw = data.pit_window_status || (data.is_in_pit ? 'PIT LANE' : 'CLOSED');
+          pitWindowEl.innerText = pw;
+          pitWindowEl.className = pw === 'OPEN' ? 'text-[#00E676] font-bold' : (pw === 'PIT LANE' ? 'text-[#FF8000] font-bold' : 'text-[#FF424A] font-bold');
+        }
+
+        // Render player live row in standings
+        if (standingsList) {
+          const userCallsign = (document.getElementById('header-user-callsign')?.innerText) || 'YOU';
+          const carModel = data.car_model || 'GT3 Car';
+          const gapStr = data.position === 1 ? 'LEADER' : `+${(data.gap_ahead || 0.0).toFixed(3)}s`;
+          const mapPlayerTag = document.getElementById('map-player-tag');
+          if (mapPlayerTag) mapPlayerTag.innerText = `${userCallsign.toUpperCase()} (P${data.position || 1})`;
+          const legPlayer = document.getElementById('legend-player-tag');
+          if (legPlayer) legPlayer.innerText = `${userCallsign} (P${data.position || 1})`;
+
+          standingsList.innerHTML = `
+            <div class="p-2 bg-[#FF8000]/10 border border-[#FF8000] rounded-[6px] grid grid-cols-12 items-center shadow-sm shadow-[#FF8000]/20">
+              <div class="col-span-2 font-bold text-[#FF8000] flex items-center gap-1">
+                <span>P${data.position || 1}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FF8000] animate-pulse"></span>
+              </div>
+              <div class="col-span-4 font-bold text-[#FF8000] truncate">${userCallsign} (YOU)</div>
+              <div class="col-span-3 text-[10px] text-[#F4F6F9] truncate">${carModel}</div>
+              <div class="col-span-3 text-right">
+                <div class="text-[#FF8000] font-bold leading-tight">${gapStr}</div>
+                <div class="text-[10px] text-[#00E676] font-bold">${data.last_lap_time || '--:--.---'}</div>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // Disconnected / Standby State
+        if (mapOverlay) mapOverlay.classList.remove('hidden');
+        if (carMarkers) carMarkers.classList.add('hidden');
+        if (mapLiveLegend) mapLiveLegend.classList.add('hidden');
+        if (mapStandbyLegend) mapStandbyLegend.classList.remove('hidden');
+        if (roadTempEl) {
+          roadTempEl.innerText = '--°C';
+          roadTempEl.className = 'text-[#5A6270] font-bold';
+        }
+        if (airTempEl) {
+          airTempEl.innerText = '--°C';
+          airTempEl.className = 'text-[#5A6270] font-bold';
+        }
+        if (gripEl) {
+          gripEl.innerText = 'TRACK GRIP --%';
+          gripEl.className = 'px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry text-[#5A6270]';
+        }
+
+        if (standingsEmpty) standingsEmpty.classList.remove('hidden');
+        if (standingsList) {
+          standingsList.classList.add('hidden');
+          standingsList.innerHTML = '';
+        }
+        if (standingsSubtitle) {
+          standingsSubtitle.innerText = 'Belum ada sesi balap aktif';
+          standingsSubtitle.className = 'text-[10px] text-[#5A6270] font-mono-telemetry';
+        }
+        if (standingsBadge) {
+          standingsBadge.innerText = 'STANDBY';
+          standingsBadge.className = 'text-[10px] text-[#5A6270] font-mono-telemetry font-bold';
+        }
+        if (flagDot) flagDot.style.backgroundColor = '#5A6270';
+        if (flagText) {
+          flagText.innerText = 'NO FLAG (STANDBY)';
+          flagText.style.color = '#5A6270';
+        }
+        if (pitWindowEl) {
+          pitWindowEl.innerText = 'STANDBY';
+          pitWindowEl.className = 'text-[#5A6270] font-bold';
         }
       }
     }
