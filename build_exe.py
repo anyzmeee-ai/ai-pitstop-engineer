@@ -5,6 +5,7 @@ Builds a single-click Windows binary for PitVoice Pro.
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -76,6 +77,14 @@ def build():
     print("Running PyInstaller command:")
     print(" ".join(cmd))
     subprocess.check_call(cmd)
+
+    # Ensure persistent tracks/ folder exists beside PitVoice.exe and copy any pre-bundled tracks
+    dist_tracks_dir = _ROOT / "dist" / "PitVoice" / "tracks"
+    dist_tracks_dir.mkdir(parents=True, exist_ok=True)
+    src_tracks_dir = _ROOT / "tracks"
+    if src_tracks_dir.exists():
+        for track_file in src_tracks_dir.glob("*.json"):
+            shutil.copy2(track_file, dist_tracks_dir / track_file.name)
 
     print("\n✅ Build complete! Executable is located in:")
     print(f"   {_ROOT / 'dist' / 'PitVoice' / 'PitVoice.exe'}")

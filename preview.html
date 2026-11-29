@@ -618,12 +618,16 @@
                 <p id="live-map-sectors" class="text-[10px] text-[#5A6270] font-mono-telemetry">Sector 1: <span>--.---s</span> • Sector 2: <span>--.---s</span> • Sector 3: <span>--.---s</span></p>
               </div>
               <div class="flex items-center gap-2">
+                <div class="inline-flex items-center p-0.5 rounded-full bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry" title="Pilih label titik mobil: Posisi Balap (POS) atau Nomor Mobil (CAR #)">
+                  <button type="button" id="btn-map-label-pos" onclick="setLiveMapLabelMode('pos')" class="px-2.5 py-0.5 rounded-full font-bold bg-[#FF8000] text-[#0B0D10] transition cursor-pointer">POS</button>
+                  <button type="button" id="btn-map-label-car" onclick="setLiveMapLabelMode('car')" class="px-2.5 py-0.5 rounded-full font-semibold text-[#949BA8] hover:text-[#F4F6F9] transition cursor-pointer">CAR #</button>
+                </div>
                 <span id="live-map-grip" class="px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[10px] font-mono-telemetry text-[#5A6270]">TRACK GRIP --%</span>
               </div>
             </div>
 
-            <!-- Interactive Monza SVG Canvas with Moving / Pulsing Car Dots -->
-            <div class="flex-1 min-h-0 relative my-2 bg-[#0B0D10] border border-[#242933] rounded-[6px] overflow-hidden flex items-center justify-center p-2">
+            <!-- Self-Learning 2D HTML5 Canvas Live Track Map -->
+            <div id="live-map-canvas-wrap" class="flex-1 min-h-0 relative my-2 bg-[#0B0D10] border border-[#242933] rounded-[6px] overflow-hidden flex items-center justify-center p-2">
               
               <!-- Standby Overlay when ACC session is not live -->
               <div id="live-map-standby-overlay" class="absolute inset-0 bg-[#0B0D10]/85 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 space-y-2 z-10 select-none">
@@ -632,40 +636,20 @@
                 </div>
                 <div class="text-xs font-bold text-[#F4F6F9] font-display uppercase tracking-wider">PETA SIRKUIT STANDBY</div>
                 <p class="text-[11px] text-[#5A6270] max-w-[260px] leading-relaxed">
-                  Peta sirkuit dan radar posisi mobil live akan aktif secara otomatis saat Anda masuk ke lintasan di ACC.
+                  Peta sirkuit 2D dan radar posisi seluruh pembalap akan tergambar otomatis dari koordinat ACC saat Anda masuk lintasan.
                 </p>
               </div>
 
-              <svg id="live-map-svg" viewBox="0 0 650 380" class="w-full h-full max-h-[340px]" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path id="live-track-glow" d="M 420,320 L 150,320 C 130,320 120,315 125,300 L 132,288 C 135,280 125,275 118,272 C 110,268 120,220 155,175 C 185,140 220,125 245,120 L 265,115 C 275,112 278,98 285,98 L 292,102 C 298,106 308,102 315,100 L 340,95 C 355,93 372,96 380,108 L 390,122 C 398,132 405,145 408,160 L 412,185 C 414,195 410,205 405,215 C 400,225 392,232 396,240 C 400,248 412,248 420,242 L 435,232 C 445,225 455,230 460,238 L 530,285 C 555,298 575,315 570,335 C 565,355 545,360 520,355 C 490,350 465,335 440,325 L 420,320 Z" stroke="#FF8000" stroke-width="18" stroke-opacity="0.12" stroke-linecap="round" stroke-linejoin="round"/>
-                <path id="live-track-base" d="M 420,320 L 150,320 C 130,320 120,315 125,300 L 132,288 C 135,280 125,275 118,272 C 110,268 120,220 155,175 C 185,140 220,125 245,120 L 265,115 C 275,112 278,98 285,98 L 292,102 C 298,106 308,102 315,100 L 340,95 C 355,93 372,96 380,108 L 390,122 C 398,132 405,145 408,160 L 412,185 C 414,195 410,205 405,215 C 400,225 392,232 396,240 C 400,248 412,248 420,242 L 435,232 C 445,225 455,230 460,238 L 530,285 C 555,298 575,315 570,335 C 565,355 545,360 520,355 C 490,350 465,335 440,325 L 420,320 Z" stroke="#1E232D" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-                <path id="live-track-spline" d="M 420,320 L 150,320 C 130,320 120,315 125,300 L 132,288 C 135,280 125,275 118,272 C 110,268 120,220 155,175 C 185,140 220,125 245,120 L 265,115 C 275,112 278,98 285,98 L 292,102 C 298,106 308,102 315,100 L 340,95 C 355,93 372,96 380,108 L 390,122 C 398,132 405,145 408,160 L 412,185 C 414,195 410,205 405,215 C 400,225 392,232 396,240 C 400,248 412,248 420,242 L 435,232 C 445,225 455,230 460,238 L 530,285 C 555,298 575,315 570,335 C 565,355 545,360 520,355 C 490,350 465,335 440,325 L 420,320 Z" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <g id="live-car-markers" class="hidden">
-                  <g id="live-leader-marker" class="hidden">
-                    <circle id="leader-dot" cx="560" cy="275" r="5.5" fill="#FFB300" stroke="#0B0D10" stroke-width="2"/>
-                    <g id="leader-tag-group" transform="translate(560, 275)">
-                      <rect x="10" y="-8" width="48" height="15" rx="3" fill="#13161C" stroke="#FFB300" stroke-width="1"/>
-                      <text x="34" y="3" fill="#FFB300" font-size="8" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold">AHEAD</text>
-                    </g>
-                  </g>
-                  <g>
-                    <circle id="player-dot-pulse" cx="450" cy="305" r="12" fill="#00E676" fill-opacity="0.3" class="animate-ping"/>
-                    <circle id="player-dot" cx="450" cy="305" r="6.5" fill="#00E676" stroke="#0B0D10" stroke-width="2"/>
-                    <g id="player-tag-group" transform="translate(450, 305)">
-                      <rect x="-38" y="-24" width="76" height="16" rx="4" fill="#0B0D10" stroke="#00E676" stroke-width="1.5"/>
-                      <text x="0" y="-13" fill="#00E676" font-size="9" font-family="'JetBrains Mono', monospace" text-anchor="middle" font-weight="bold" id="map-player-tag">YOU</text>
-                    </g>
-                  </g>
-                </g>
-              </svg>
+              <canvas id="live-track-canvas" class="w-full h-full block"></canvas>
+              <span id="live-map-learn-badge" class="hidden absolute top-2 left-2 px-2 py-0.5 rounded-[4px] bg-[#13161C]/90 border border-[#242933] text-[9px] font-mono-telemetry tracking-wider text-[#949BA8] pointer-events-none">MAPPING LIVE...</span>
             </div>
 
             <!-- Map Bottom Legend & Telemetry Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#242933] text-[10px] font-mono-telemetry text-[#949BA8] shrink-0">
               <div id="map-live-legend" class="hidden flex items-center gap-3">
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FF8000]"></span> <strong class="text-[#F4F6F9]" id="legend-player-tag">#27 Kamu</strong></span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FFB300]"></span> <strong class="text-[#F4F6F9]">#51 Leader (P1)</strong></span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#D946EF]"></span> Lawan GT3</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#00D8FF] border border-[#F4F6F9]"></span> <strong class="text-[#F4F6F9]" id="legend-player-tag">Kamu</strong></span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#FF1E27]"></span> Battle (&lt;1.5s)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#949BA8]"></span> Lawan GT3</span>
               </div>
               <div id="map-standby-legend" class="flex items-center gap-2 text-[10px] text-[#5A6270] font-mono-telemetry">
                 <span class="w-2 h-2 rounded-full bg-[#5A6270]"></span> Menunggu Sesi Balap Aktif
@@ -2099,6 +2083,9 @@
       } else if (subTabNum === 2) {
         if (mapView) mapView.classList.remove('hidden');
         if (pill2) pill2.className = activeClasses;
+        if (typeof renderLiveTrackCanvas === 'function') {
+          requestAnimationFrame(() => renderLiveTrackCanvas());
+        }
       } else if (subTabNum === 3) {
         if (radioView) radioView.classList.remove('hidden');
         if (pill3) pill3.className = activeClasses;
@@ -4833,114 +4820,37 @@
 
         const mapTrackEl = document.getElementById('live-map-track-name');
         const mapLenEl = document.getElementById('live-map-track-len');
-        const ACC_TRACK_MAPS = {
-          monza: { len: '5.79 KM', d: 'M 420,320 L 150,320 C 130,320 120,315 125,300 L 132,288 C 135,280 125,275 118,272 C 110,268 120,220 155,175 C 185,140 220,125 245,120 L 265,115 C 275,112 278,98 285,98 L 292,102 C 298,106 308,102 315,100 L 340,95 C 355,93 372,96 380,108 L 390,122 C 398,132 405,145 408,160 L 412,185 C 414,195 410,205 405,215 C 400,225 392,232 396,240 C 400,248 412,248 420,242 L 435,232 C 445,225 455,230 460,238 L 530,285 C 555,298 575,315 570,335 C 565,355 545,360 520,355 C 490,350 465,335 440,325 L 420,320 Z' },
-          spa: { len: '7.00 KM', d: 'M 170,290 L 120,260 C 100,240 115,220 140,215 L 200,180 C 220,165 225,145 235,115 L 255,65 C 270,40 300,42 325,62 L 435,135 C 460,152 462,178 440,198 L 395,230 C 380,242 385,260 405,270 L 470,290 C 505,302 535,270 545,230 C 552,190 575,182 585,202 L 595,255 C 605,295 575,335 520,345 L 320,350 C 260,355 210,335 170,290 Z' },
-          silverstone: { len: '5.89 KM', d: 'M 180,300 L 120,250 C 100,225 125,190 160,175 L 240,140 C 285,120 300,90 320,65 C 345,40 380,45 405,70 L 440,110 C 465,135 480,120 510,110 L 550,135 C 575,160 570,205 530,235 L 470,270 C 445,285 410,270 380,260 L 310,290 C 265,310 220,315 180,300 Z' },
-          nurburgring: { len: '5.15 KM', d: 'M 160,280 L 130,230 C 115,185 140,140 185,115 L 250,90 C 290,75 340,80 375,105 L 420,135 C 450,155 490,140 525,130 C 555,125 580,150 575,185 L 560,230 C 545,270 500,295 440,290 L 360,285 C 310,280 270,305 220,310 L 160,280 Z' },
-          imola: { len: '4.91 KM', d: 'M 105,275 L 155,190 C 195,145 275,110 365,100 L 490,85 C 545,85 575,125 560,180 L 515,260 C 480,305 395,320 305,310 L 180,300 C 125,300 90,295 105,275 Z' },
-          suzuka: { len: '5.81 KM', d: 'M 150,290 C 110,260 110,200 150,165 L 230,125 C 270,105 320,115 350,150 L 420,235 C 450,270 500,275 535,245 L 565,205 C 590,170 580,120 540,100 L 470,85 C 420,80 380,110 350,145 L 280,230 C 250,265 200,280 150,290 Z' },
-          brands_hatch: { len: '3.92 KM', d: 'M 135,275 L 115,195 C 120,135 190,95 275,90 L 425,85 C 510,95 555,155 535,225 C 510,290 425,315 320,305 L 195,295 Z' },
-          barcelona: { len: '4.66 KM', d: 'M 130,300 L 110,210 C 115,140 195,90 295,80 L 455,85 C 530,95 565,155 545,230 L 485,295 C 425,325 325,315 245,305 Z' },
-          misano: { len: '4.23 KM', d: 'M 145,295 L 125,205 C 135,135 220,90 325,85 L 470,95 C 540,115 560,185 525,250 L 445,300 C 365,320 245,315 145,295 Z' },
-          zandvoort: { len: '4.26 KM', d: 'M 140,290 C 100,235 120,145 195,105 L 345,70 C 445,65 535,115 545,195 C 550,265 475,315 375,315 L 220,310 Z' },
-          hungaroring: { len: '4.38 KM', d: 'M 130,285 L 125,190 C 140,125 225,85 330,80 L 465,95 C 535,120 550,195 510,255 L 420,305 C 335,325 215,315 130,285 Z' },
-          paul_ricard: { len: '5.84 KM', d: 'M 110,285 L 105,190 C 115,125 200,85 335,85 L 515,85 C 565,95 570,155 535,215 L 445,295 C 350,320 205,315 110,285 Z' },
-          mount_panorama: { len: '6.21 KM', d: 'M 110,295 L 185,180 C 235,115 315,70 405,75 L 525,95 C 565,120 555,195 495,250 L 345,310 C 245,325 145,315 110,295 Z' },
-          kyalami: { len: '4.52 KM', d: 'M 125,280 L 115,185 C 130,115 220,80 330,80 L 475,100 C 540,130 545,205 495,265 L 390,310 C 290,325 185,310 125,280 Z' },
-          laguna_seca: { len: '3.60 KM', d: 'M 140,285 C 105,230 130,145 215,105 L 355,75 C 455,70 530,120 535,195 C 540,260 465,305 365,305 L 220,300 Z' },
-          watkins_glen: { len: '5.47 KM', d: 'M 120,285 L 110,185 C 125,115 225,75 350,75 L 495,95 C 555,125 560,205 505,265 L 390,310 C 280,325 170,315 120,285 Z' },
-          cota: { len: '5.51 KM', d: 'M 110,295 L 175,185 C 225,120 315,75 415,75 L 535,105 C 570,140 555,215 490,265 L 335,315 C 230,325 145,315 110,295 Z' },
-          default: { len: '5.79 KM', d: 'M 420,320 L 150,320 C 130,320 120,315 125,300 L 132,288 C 135,280 125,275 118,272 C 110,268 120,220 155,175 C 185,140 220,125 245,120 L 265,115 C 275,112 278,98 285,98 L 292,102 C 298,106 308,102 315,100 L 340,95 C 355,93 372,96 380,108 L 390,122 C 398,132 405,145 408,160 L 412,185 C 414,195 410,205 405,215 C 400,225 392,232 396,240 C 400,248 412,248 420,242 L 435,232 C 445,225 455,230 460,238 L 530,285 C 555,298 575,315 570,335 C 565,355 545,360 520,355 C 490,350 465,335 440,325 L 420,320 Z' }
-        };
+        const learnBadge = document.getElementById('live-map-learn-badge');
         const rawTrk = (data.track && data.track !== 'Not Connected') ? data.track : 'ACC';
-        const trkKey = rawTrk.toLowerCase().replace(/[_\-\s]+/g, '_');
-        let matchedTrack = ACC_TRACK_MAPS.default;
-        // Extended matching: check each key with normalized track name
-        const normTrack = rawTrk.toLowerCase();
-        const trackAliases = {
-          monza: ['monza'],
-          spa: ['spa', 'spa_francorchamps'],
-          silverstone: ['silverstone'],
-          nurburgring: ['nurburgring', 'nürburgring'],
-          imola: ['imola'],
-          suzuka: ['suzuka'],
-          brands_hatch: ['brands_hatch', 'brands hatch', 'brandshatch'],
-          barcelona: ['barcelona', 'circuit_de_barcelona', 'catalunya'],
-          misano: ['misano'],
-          zandvoort: ['zandvoort'],
-          hungaroring: ['hungaroring', 'hungary'],
-          paul_ricard: ['paul_ricard', 'paul ricard', 'circuit paul ricard'],
-          mount_panorama: ['mount_panorama', 'bathurst'],
-          kyalami: ['kyalami'],
-          laguna_seca: ['laguna_seca', 'laguna seca', 'monterey'],
-          watkins_glen: ['watkins_glen', 'watkins glen'],
-          cota: ['cota', 'circuit of the americas', 'americas'],
-        };
-        for (const [key, aliases] of Object.entries(trackAliases)) {
-          if (ACC_TRACK_MAPS[key] && aliases.some(a => normTrack.includes(a))) {
-            matchedTrack = ACC_TRACK_MAPS[key];
-            break;
-          }
-        }
         if (mapTrackEl) {
           mapTrackEl.innerText = `${rawTrk.toUpperCase()} (LIVE)`;
         }
-        if (mapLenEl && matchedTrack.len !== '-- KM') {
-          mapLenEl.innerText = matchedTrack.len;
-        }
-        ['live-track-glow', 'live-track-base', 'live-track-spline'].forEach(pid => {
-          const pel = document.getElementById(pid);
-          if (pel && pel.getAttribute('d') !== matchedTrack.d) {
-            pel.setAttribute('d', matchedTrack.d);
-          }
-        });
 
-        // Dynamically move player and leader car markers along SVG track spline
-        const spline = document.getElementById('live-track-spline');
-        if (spline && typeof spline.getTotalLength === 'function') {
-          const totalLen = spline.getTotalLength();
-          const norm = Math.max(0, Math.min(1, typeof data.normalized_car_position === 'number' ? data.normalized_car_position : 0));
-          const pt = spline.getPointAtLength(norm * totalLen);
-
-          const pDot = document.getElementById('player-dot');
-          const pPulse = document.getElementById('player-dot-pulse');
-          const pTag = document.getElementById('player-tag-group');
-          if (pDot) {
-            pDot.setAttribute('cx', pt.x.toFixed(1));
-            pDot.setAttribute('cy', pt.y.toFixed(1));
-          }
-          if (pPulse) {
-            pPulse.setAttribute('cx', pt.x.toFixed(1));
-            pPulse.setAttribute('cy', pt.y.toFixed(1));
-          }
-          if (pTag) {
-            pTag.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
-          }
-
-          // Dynamic leader marker if player is not P1
-          const leaderGroup = document.getElementById('live-leader-marker');
-          if (leaderGroup) {
-            const playerPos = data.position || 1;
-            if (playerPos > 1) {
-              leaderGroup.classList.remove('hidden');
-              const gapOffset = Math.min(0.20, Math.max(0.04, (data.gap_ahead || 1.2) * 0.015));
-              const leaderNorm = (norm + gapOffset) % 1.0;
-              const lPt = spline.getPointAtLength(leaderNorm * totalLen);
-              const lDot = document.getElementById('leader-dot');
-              const lTag = document.getElementById('leader-tag-group');
-              if (lDot) {
-                lDot.setAttribute('cx', lPt.x.toFixed(1));
-                lDot.setAttribute('cy', lPt.y.toFixed(1));
-              }
-              if (lTag) {
-                lTag.setAttribute('transform', `translate(${lPt.x.toFixed(1)}, ${lPt.y.toFixed(1)})`);
-              }
-            } else {
-              leaderGroup.classList.add('hidden');
+        const outline = Array.isArray(data.track_outline) ? data.track_outline : [];
+        if (mapLenEl) {
+          if (outline.length >= 2) {
+            let totalM = 0;
+            for (let i = 1; i < outline.length; i++) {
+              totalM += Math.hypot(outline[i][0] - outline[i - 1][0], outline[i][1] - outline[i - 1][1]);
             }
+            mapLenEl.innerText = totalM >= 500 ? `${(totalM / 1000).toFixed(2)} KM` : `${Math.round(totalM)} M`;
+          } else {
+            mapLenEl.innerText = 'RECORDING';
           }
         }
+        if (learnBadge) {
+          const isTrackMapped = Boolean(data.is_track_mapped !== undefined ? data.is_track_mapped : data.track_outline_saved);
+          learnBadge.classList.remove('hidden');
+          if (isTrackMapped) {
+            learnBadge.innerText = 'TRACK MAPPED';
+            learnBadge.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-[4px] bg-[#13161C]/90 border border-[#00E676]/40 text-[9px] font-mono-telemetry tracking-wider text-[#00E676] pointer-events-none';
+          } else {
+            learnBadge.innerText = 'MAPPING LIVE...';
+            learnBadge.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-[4px] bg-[#13161C]/90 border border-[#00D8FF]/40 text-[9px] font-mono-telemetry tracking-wider text-[#00D8FF] pointer-events-none';
+          }
+        }
+
+        renderLiveTrackCanvas(data);
 
         if (standingsEmpty) standingsEmpty.classList.add('hidden');
         if (standingsList) standingsList.classList.remove('hidden');
@@ -5042,6 +4952,7 @@
           standingsList.classList.add('hidden');
           standingsList.innerHTML = '';
         }
+        if (learnBadge) learnBadge.classList.add('hidden');
         if (standingsSubtitle) {
           standingsSubtitle.innerText = 'Belum ada sesi balap aktif';
           standingsSubtitle.className = 'text-[10px] text-[#5A6270] font-mono-telemetry';
@@ -5061,6 +4972,299 @@
         }
       }
     }
+
+    let latestLiveMapData = null;
+    let liveMapLabelMode = (function() {
+      try {
+        const saved = localStorage.getItem('pitvoice_map_label_mode');
+        return saved === 'car' ? 'car' : 'pos';
+      } catch(e) { return 'pos'; }
+    })();
+
+    function setLiveMapLabelMode(mode) {
+      liveMapLabelMode = mode === 'car' ? 'car' : 'pos';
+      try { localStorage.setItem('pitvoice_map_label_mode', liveMapLabelMode); } catch(e) {}
+      const btnPos = document.getElementById('btn-map-label-pos');
+      const btnCar = document.getElementById('btn-map-label-car');
+      const activeCls = 'px-2.5 py-0.5 rounded-full font-bold bg-[#FF8000] text-[#0B0D10] transition cursor-pointer';
+      const inactiveCls = 'px-2.5 py-0.5 rounded-full font-semibold text-[#949BA8] hover:text-[#F4F6F9] transition cursor-pointer';
+      if (btnPos) btnPos.className = liveMapLabelMode === 'pos' ? activeCls : inactiveCls;
+      if (btnCar) btnCar.className = liveMapLabelMode === 'car' ? activeCls : inactiveCls;
+      if (latestLiveMapData) renderLiveTrackCanvas(latestLiveMapData);
+    }
+
+    function getMapCarDotLabel(car, fallbackPos) {
+      if (liveMapLabelMode === 'car') {
+        const num = (car.race_number !== undefined && car.race_number !== null && car.race_number > 0)
+          ? car.race_number
+          : car.car_id;
+        return `#${num}`;
+      }
+      const pos = (car.position !== undefined && car.position !== null && car.position > 0)
+        ? car.position
+        : (car.is_player && fallbackPos > 0 ? fallbackPos : null);
+      return pos ? `${pos}` : '?';
+    }
+
+    function renderLiveTrackCanvas(data) {
+      if (data) latestLiveMapData = data;
+      const snap = data || latestLiveMapData;
+      const canvas = document.getElementById('live-track-canvas');
+      if (!canvas || !snap) return;
+
+      const wrap = document.getElementById('live-map-canvas-wrap') || canvas.parentElement;
+      const w = (wrap && wrap.clientWidth ? wrap.clientWidth - 16 : canvas.clientWidth) || 0;
+      const h = (wrap && wrap.clientHeight ? wrap.clientHeight - 16 : canvas.clientHeight) || 0;
+      if (w < 40 || h < 40) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Background (#0B0D10 Deep Obsidian from DESIGN_SYSTEM.md)
+      ctx.fillStyle = '#0B0D10';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle tactical grid (#1C2029 at 30% opacity) always rendered behind the map
+      ctx.strokeStyle = 'rgba(28, 32, 41, 0.30)';
+      ctx.lineWidth = 1;
+      const gridStep = 36;
+      for (let gx = (w / 2) % gridStep; gx < w; gx += gridStep) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = (h / 2) % gridStep; gy < h; gy += gridStep) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      const outline = Array.isArray(snap.track_outline) ? snap.track_outline : [];
+      const cars = Array.isArray(snap.cars) ? snap.cars : [];
+      const isTrackMapped = Boolean(snap.is_track_mapped !== undefined ? snap.is_track_mapped : snap.track_outline_saved);
+
+      const allPts = [];
+      for (const p of outline) {
+        if (Array.isArray(p) && p.length >= 2) allPts.push([Number(p[0]), Number(p[1])]);
+      }
+      for (const c of cars) {
+        if (typeof c.x === 'number' && typeof c.z === 'number') allPts.push([c.x, c.z]);
+      }
+
+      if (allPts.length === 0) {
+        ctx.fillStyle = '#5A6270';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('MENUNGGU KOORDINAT LINTASAN ACC...', w / 2, h / 2);
+        ctx.restore();
+        return;
+      }
+
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (const [x, z] of allPts) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
+
+      const pad = 24;
+      const rawSpanX = maxX - minX;
+      const rawSpanZ = maxZ - minZ;
+      const spanX = Math.max(120, rawSpanX);
+      const spanZ = Math.max(120, rawSpanZ);
+      const centerX = (minX + maxX) / 2;
+      const centerZ = (minZ + maxZ) / 2;
+      const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
+      const toScreen = (x, z) => [
+        w / 2 + (x - centerX) * scale,
+        h / 2 + (z - centerZ) * scale
+      ];
+
+      // Draw closed mapped circuit ribbon OR live dashed breadcrumb trail
+      if (outline.length >= 2) {
+        if (isTrackMapped) {
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          const [sx, sy] = toScreen(outline[0][0], outline[0][1]);
+          ctx.moveTo(sx, sy);
+          for (let i = 1; i < outline.length; i++) {
+            const [px, py] = toScreen(outline[i][0], outline[i][1]);
+            ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          // Outer ribbon (#242933, 7px)
+          ctx.strokeStyle = '#242933';
+          ctx.lineWidth = 7;
+          ctx.stroke();
+          // Inner racing line (#3A4252, 2px)
+          ctx.strokeStyle = '#3A4252';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Crisp Start/Finish perpendicular marker at outline[0]
+          const [p1x, p1y] = toScreen(outline[1][0], outline[1][1]);
+          const ang = Math.atan2(p1y - sy, p1x - sx) + Math.PI / 2;
+          ctx.save();
+          ctx.lineCap = 'butt';
+          ctx.beginPath();
+          ctx.moveTo(sx - Math.cos(ang) * 8, sy - Math.sin(ang) * 8);
+          ctx.lineTo(sx + Math.cos(ang) * 8, sy + Math.sin(ang) * 8);
+          ctx.strokeStyle = '#FF8000';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(sx - Math.cos(ang) * 5, sy - Math.sin(ang) * 5);
+          ctx.lineTo(sx + Math.cos(ang) * 5, sy + Math.sin(ang) * 5);
+          ctx.strokeStyle = '#F4F6F9';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          // Progressive unmapped live breadcrumb trail (#00D8FF at 40% opacity, dashed)
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(0, 216, 255, 0.40)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const [sx, sy] = toScreen(outline[0][0], outline[0][1]);
+          ctx.moveTo(sx, sy);
+          for (let i = 1; i < outline.length; i++) {
+            const [px, py] = toScreen(outline[i][0], outline[i][1]);
+            ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0, 216, 255, 0.65)';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      const playerCar = cars.find(c => c.is_player);
+      const fallbackPlayerPos = (snap && snap.position > 0) ? snap.position : 0;
+
+      // Pass 1: Draw pitlane opponent cars underneath active on-track cars
+      for (const car of cars) {
+        if (car.is_player || !car.is_in_pit) continue;
+        const [cx, cy] = toScreen(car.x, car.z);
+
+        ctx.save();
+        ctx.globalAlpha = 0.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#13161C';
+        ctx.fill();
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = '#FFB300';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const dotText = getMapCarDotLabel(car, 0);
+        ctx.font = dotText.length >= 3 ? '700 8px "JetBrains Mono", monospace' : '700 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFB300';
+        ctx.fillText(dotText, cx, cy + 0.5);
+
+        ctx.font = '700 7px "JetBrains Mono", monospace';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#FFB300';
+        ctx.fillText('PIT', cx, cy - 10);
+        ctx.restore();
+      }
+
+      // Pass 2: Draw active on-track opponent cars (9px circle: #1C2029 fill + #949BA8 stroke, or #FF1E27 fill within 1.5s battle gap)
+      for (const car of cars) {
+        if (car.is_player || car.is_in_pit) continue;
+        const [cx, cy] = toScreen(car.x, car.z);
+        const hasGap = typeof car.gap_s === 'number';
+        const distMeters = playerCar ? Math.hypot(car.x - playerCar.x, car.z - playerCar.z) : Infinity;
+        const isBattle = hasGap ? Math.abs(car.gap_s) <= 1.5 : distMeters <= 55;
+
+        if (isBattle) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 30, 39, 0.22)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+        ctx.fillStyle = isBattle ? '#FF1E27' : '#1C2029';
+        ctx.fill();
+        ctx.strokeStyle = isBattle ? '#F4F6F9' : '#949BA8';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        const dotText = getMapCarDotLabel(car, 0);
+        ctx.font = dotText.length >= 3 ? '700 8px "JetBrains Mono", monospace' : '700 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#F4F6F9';
+        ctx.fillText(dotText, cx, cy + 0.5);
+      }
+
+      // Draw player car last on top (11px circle: #00D8FF fill + #F4F6F9 white stroke)
+      if (playerCar) {
+        const [px, py] = toScreen(playerCar.x, playerCar.z);
+        ctx.beginPath();
+        ctx.arc(px, py, 16, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 216, 255, 0.25)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#00D8FF';
+        ctx.fill();
+        ctx.strokeStyle = '#F4F6F9';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const pDotText = getMapCarDotLabel(playerCar, fallbackPlayerPos);
+        ctx.font = pDotText.length >= 3 ? '700 8px "JetBrains Mono", monospace' : '700 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0B0D10';
+        ctx.fillText(pDotText, px, py + 0.5);
+
+        const pTag = 'YOU';
+        ctx.font = '700 9px "JetBrains Mono", monospace';
+        ctx.textBaseline = 'alphabetic';
+        const tw = ctx.measureText(pTag).width + 10;
+        const tagX = Math.max(tw / 2 + 4, Math.min(w - tw / 2 - 4, px));
+        const tagY = py - 29 < 6 ? py + 15 : py - 29;
+        ctx.fillStyle = 'rgba(11, 13, 16, 0.92)';
+        ctx.strokeStyle = '#00D8FF';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(tagX - tw / 2, tagY, tw, 14, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#00D8FF';
+        ctx.textAlign = 'center';
+        ctx.fillText(pTag, tagX, tagY + 10);
+      }
+
+      ctx.restore();
+    }
+
+    window.addEventListener('resize', () => {
+      if (latestLiveMapData) renderLiveTrackCanvas(latestLiveMapData);
+    });
 
     function loadRemoteSettings() {
       if (location.protocol === 'file:') return;
@@ -5538,6 +5742,7 @@
     initTelemetryHover();
     initDriverCallsign();
     initSettingsValues();
+    setLiveMapLabelMode(liveMapLabelMode);
     initWebSockets();
     loadRemoteSettings();
   </script>

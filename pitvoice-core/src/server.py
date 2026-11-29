@@ -6,10 +6,11 @@ FastAPI and WebSocket bridge connecting ACC Shared Memory to the Web Dashboard.
 import asyncio
 from contextlib import asynccontextmanager
 import json
+import math
 import os
 from pathlib import Path
 import threading
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 import time
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -95,8 +96,9 @@ class GlobalPttListener:
         self._pressed: bool = False
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         self._kb_listener = None
+        self._kb_thread: Optional[threading.Thread] = None
         self._joy_thread: Optional[threading.Thread] = None
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._rec_stream = None
         self._rec_chunks: List = []
         self._rec_start_ts: float = 0.0
@@ -288,8 +290,6 @@ class GlobalPttListener:
                 )
             except Exception:
                 pass
-            except Exception:
-                pass
 
     def _matches_pynput_key(self, key, code: str) -> bool:
         from pynput import keyboard
@@ -402,27 +402,38 @@ class GlobalPttListener:
 
     def _win32_keyboard_loop(self):
         import ctypes
-        user32 = ctypes.windll.user32
-        while self._running:
-            try:
-                with self._lock:
-                    active_kb = self.is_engine_running and self.binding.get("type") == "keyboard"
-                    code = self.binding.get("code", "Space") if active_kb else ""
+        from src.input_listener import Win32RawInputPoller
 
-                if active_kb and code:
-                    vk = self._resolve_win32_vk(code)
-                    if vk is not None:
-                        pressed_now = bool(user32.GetAsyncKeyState(vk) & 0x8000)
-                        with self._lock:
-                            if pressed_now and not self._pressed:
-                                self._pressed = True
-                                self._emit("start")
-                            elif not pressed_now and self._pressed:
-                                self._pressed = False
-                                self._emit("stop")
-            except Exception:
-                pass
-            time.sleep(1.0 / 60.0)
+        user32 = ctypes.windll.user32
+        raw_poller = Win32RawInputPoller()
+        raw_poller.start()
+        try:
+            while self._running:
+                try:
+                    raw_poller.pump()
+                    with self._lock:
+                        active_kb = self.is_engine_running and self.binding.get("type") == "keyboard"
+                        code = self.binding.get("code", "Space") if active_kb else ""
+
+                    if active_kb and code:
+                        vk = self._resolve_win32_vk(code)
+                        if vk is not None:
+                            pressed_now = raw_poller.is_key_down(vk) or bool(user32.GetAsyncKeyState(vk) & 0x8000)
+                            action = None
+                            with self._lock:
+                                if pressed_now and not self._pressed:
+                                    self._pressed = True
+                                    action = "start"
+                                elif not pressed_now and self._pressed:
+                                    self._pressed = False
+                                    action = "stop"
+                            if action:
+                                self._emit(action)
+                except Exception:
+                    pass
+                time.sleep(1.0 / 60.0)
+        finally:
+            raw_poller.close()
 
     def _start_keyboard(self):
         if os.name == "nt":
@@ -458,13 +469,15 @@ class GlobalPttListener:
 
     def _joystick_loop(self):
         try:
-            os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
-            os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+            from src.input_listener import (
+                XInputReader,
+                _configure_sdl_directinput_env,
+                _pygame_lock,
+                is_xinput_button_pressed,
+            )
+
+            _configure_sdl_directinput_env()
             import pygame
-            pygame.init()
-            pygame.joystick.init()
-            joysticks = []
-            last_rescan = 0.0
 
             def _scan_joysticks():
                 found = []
@@ -477,44 +490,69 @@ class GlobalPttListener:
                         pass
                 return found
 
-            from src.input_listener import XInputReader, is_xinput_button_pressed
+            with _pygame_lock:
+                if pygame.get_init():
+                    try:
+                        pygame.joystick.quit()
+                    except Exception:
+                        pass
+                    if not pygame.mixer.get_init():
+                        try:
+                            pygame.quit()
+                        except Exception:
+                            pass
+                        pygame.init()
+                else:
+                    pygame.init()
+                pygame.joystick.init()
+                joysticks = _scan_joysticks()
+
             xinput = XInputReader()
-            joysticks = _scan_joysticks()
             last_rescan = time.time()
 
             while self._running:
                 try:
                     now = time.time()
-                    if now - last_rescan > 2.0:
-                        if pygame.joystick.get_count() != len(joysticks):
-                            joysticks = _scan_joysticks()
-                        last_rescan = now
+                    with _pygame_lock:
+                        if not self._running or not pygame.get_init() or not pygame.joystick.get_init():
+                            break
+                        if now - last_rescan > 2.0:
+                            if pygame.joystick.get_count() != len(joysticks):
+                                joysticks = _scan_joysticks()
+                            last_rescan = now
 
-                    pygame.event.pump()
-                    with self._lock:
-                        active_gamepad = self.is_engine_running and self.binding.get("type") == "gamepad"
-                        btn_idx = int(self.binding.get("buttonIndex", -1)) if active_gamepad else -1
+                        pygame.event.pump()
+                        with self._lock:
+                            active_gamepad = self.is_engine_running and self.binding.get("type") == "gamepad"
+                            btn_idx = int(self.binding.get("buttonIndex", -1)) if active_gamepad else -1
+
+                        pressed_now = False
+                        if active_gamepad and btn_idx >= 0:
+                            for j in joysticks:
+                                try:
+                                    if btn_idx < j.get_numbuttons() and j.get_button(btn_idx):
+                                        pressed_now = True
+                                        break
+                                except Exception:
+                                    pass
 
                     if active_gamepad and btn_idx >= 0:
-                        pressed_now = False
-                        for j in joysticks:
-                            try:
-                                if btn_idx < j.get_numbuttons() and j.get_button(btn_idx):
-                                    pressed_now = True
-                                    break
-                            except Exception:
-                                pass
                         if not pressed_now and xinput.available:
                             xi_mask = xinput.get_active_buttons_mask()
-                            if xi_mask is not None and is_xinput_button_pressed(xi_mask, btn_idx):
+                            if xi_mask is not None and is_xinput_button_pressed(
+                                xi_mask, btn_idx, include_sdl2_aliases=True
+                            ):
                                 pressed_now = True
+                        action = None
                         with self._lock:
                             if pressed_now and not self._pressed:
                                 self._pressed = True
-                                self._emit("start")
+                                action = "start"
                             elif not pressed_now and self._pressed:
                                 self._pressed = False
-                                self._emit("stop")
+                                action = "stop"
+                        if action:
+                            self._emit(action)
                 except Exception:
                     pass
                 time.sleep(1.0 / 60.0)
@@ -524,6 +562,8 @@ class GlobalPttListener:
     def start(self, loop: asyncio.AbstractEventLoop):
         if self._running:
             return
+        from src.input_listener import check_uipi_privilege
+        check_uipi_privilege()
         self._running = True
         self._loop = loop
         self._start_keyboard()
@@ -538,6 +578,11 @@ class GlobalPttListener:
             except Exception:
                 pass
             self._kb_listener = None
+        for t_attr in ("_kb_thread", "_joy_thread"):
+            t = getattr(self, t_attr, None)
+            setattr(self, t_attr, None)
+            if t is not None and t.is_alive() and t is not threading.current_thread():
+                t.join(timeout=0.5)
 
 
 class RadioHub:
@@ -629,6 +674,388 @@ class RadioHub:
         }
 
 
+def get_tracks_dir() -> Path:
+    """Returns persistent directory for learned 2D circuit JSON files."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "tracks"
+    return _PROJECT_ROOT / "tracks"
+
+
+class TrackSplineRecorder:
+    """
+    Self-learning 2D track outline recorder using player (X, Z) world coordinates.
+    Loads pre-existing tracks/{track_id}.json immediately when present, or samples a
+    progressive live trail every 4.0m and saves a smoothed closed loop on valid lap completion.
+    """
+
+    def __init__(
+        self,
+        tracks_dir: Optional[Path] = None,
+        sample_distance_m: float = 4.0,
+        lap_close_tolerance_m: float = 25.0,
+    ):
+        self.tracks_dir: Path = tracks_dir or get_tracks_dir()
+        try:
+            self.tracks_dir.mkdir(parents=True, exist_ok=True)
+        except Exception:
+            pass
+        self.sample_distance_m: float = float(sample_distance_m)
+        self.lap_close_tolerance_m: float = float(lap_close_tolerance_m)
+        self._saved_outlines: Dict[str, List[List[float]]] = {}
+        self._current_track_id: str = ""
+        self._recording_points: List[List[float]] = []
+        self._last_sample_pos: Optional[Tuple[float, float]] = None
+        self._last_completed_laps: Optional[int] = None
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def _smooth_closed_loop(points: List[List[float]]) -> List[List[float]]:
+        """Applies light cyclic smoothing to a closed loop and pins Start/Finish closure."""
+        if len(points) < 3:
+            return list(points)
+        open_pts = [list(p) for p in points]
+        if len(open_pts) > 3 and math.hypot(open_pts[-1][0] - open_pts[0][0], open_pts[-1][1] - open_pts[0][1]) <= 1.0:
+            open_pts.pop()
+
+        n = len(open_pts)
+        if n >= 6:
+            smoothed: List[List[float]] = [list(open_pts[0])]
+            for i in range(1, n):
+                prev_pt = open_pts[i - 1]
+                curr_pt = open_pts[i]
+                next_pt = open_pts[(i + 1) % n]
+                sx = round(0.2 * prev_pt[0] + 0.6 * curr_pt[0] + 0.2 * next_pt[0], 2)
+                sz = round(0.2 * prev_pt[1] + 0.6 * curr_pt[1] + 0.2 * next_pt[1], 2)
+                smoothed.append([sx, sz])
+            open_pts = smoothed
+
+        open_pts.append(list(open_pts[0]))
+        return open_pts
+
+    @staticmethod
+    def sanitize_track_id(track_id: str) -> str:
+        raw = (track_id or "").strip().lower()
+        cleaned = "".join(c if (c.isalnum() or c in ("-", "_")) else "_" for c in raw).strip("_")
+        return cleaned
+
+    def _track_file(self, safe_id: str) -> Path:
+        return self.tracks_dir / f"{safe_id}.json"
+
+    def get_saved_outline(self, track_id: str) -> List[List[float]]:
+        safe_id = self.sanitize_track_id(track_id)
+        if not safe_id or safe_id in ("not_connected", "acc_menu", "acc"):
+            return []
+        with self._lock:
+            if safe_id in self._saved_outlines:
+                return self._saved_outlines[safe_id]
+
+        path = self._track_file(safe_id)
+        if path.exists():
+            try:
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                pts = raw.get("points", []) if isinstance(raw, dict) else raw
+                if isinstance(pts, list) and pts:
+                    norm_pts = [[float(p[0]), float(p[1])] for p in pts if isinstance(p, (list, tuple)) and len(p) >= 2]
+                    with self._lock:
+                        self._saved_outlines[safe_id] = norm_pts
+                    return norm_pts
+            except Exception:
+                pass
+        return []
+
+    def _save_outline(self, safe_id: str, points: List[List[float]]) -> None:
+        self.tracks_dir.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "track_id": safe_id,
+            "point_count": len(points),
+            "points": points,
+        }
+        self._track_file(safe_id).write_text(json.dumps(payload), encoding="utf-8")
+        with self._lock:
+            self._saved_outlines[safe_id] = points
+
+    def reset_recording(self) -> None:
+        with self._lock:
+            self._current_track_id = ""
+            self._recording_points = []
+            self._last_sample_pos = None
+            self._last_completed_laps = None
+
+    def update(self, snap: TelemetrySnapshot) -> None:
+        raw_id = getattr(snap, "track_id", "") or snap.track
+        safe_id = self.sanitize_track_id(raw_id)
+        if not snap.is_live or not safe_id or safe_id in ("not_connected", "acc_menu", "acc"):
+            return
+
+        # Instant cache hit: if tracks/{track_id}.json exists, no recording is needed
+        if self.get_saved_outline(safe_id):
+            with self._lock:
+                if safe_id != self._current_track_id:
+                    self._current_track_id = safe_id
+                    self._recording_points = []
+                    self._last_sample_pos = None
+                self._last_completed_laps = snap.completed_laps
+            return
+
+        player_car = next((c for c in getattr(snap, "cars", []) if c.get("is_player")), None)
+        if player_car is None:
+            return
+        px = float(player_car.get("x", 0.0))
+        pz = float(player_car.get("z", 0.0))
+
+        points_to_save: Optional[List[List[float]]] = None
+        with self._lock:
+            if safe_id != self._current_track_id:
+                self._current_track_id = safe_id
+                self._recording_points = []
+                self._last_sample_pos = None
+                self._last_completed_laps = None
+
+            if self._last_sample_pos is None:
+                self._recording_points.append([round(px, 2), round(pz, 2)])
+                self._last_sample_pos = (px, pz)
+            else:
+                dist = math.hypot(px - self._last_sample_pos[0], pz - self._last_sample_pos[1])
+                if dist >= self.sample_distance_m and len(self._recording_points) < 6000:
+                    self._recording_points.append([round(px, 2), round(pz, 2)])
+                    self._last_sample_pos = (px, pz)
+
+            if self._last_completed_laps is not None and snap.completed_laps > self._last_completed_laps:
+                already_saved = safe_id in self._saved_outlines or self._track_file(safe_id).exists()
+                if not already_saved and len(self._recording_points) >= 3:
+                    first_pt = self._recording_points[0]
+                    last_pt = self._recording_points[-1]
+                    close_dist = min(
+                        math.hypot(px - first_pt[0], pz - first_pt[1]),
+                        math.hypot(last_pt[0] - first_pt[0], last_pt[1] - first_pt[1]),
+                    )
+                    if close_dist <= self.lap_close_tolerance_m:
+                        raw_loop = list(self._recording_points)
+                        if (
+                            math.hypot(px - last_pt[0], pz - last_pt[1]) > 2.0
+                            and math.hypot(px - first_pt[0], pz - first_pt[1]) > 2.0
+                        ):
+                            raw_loop.append([round(px, 2), round(pz, 2)])
+                        points_to_save = self._smooth_closed_loop(raw_loop)
+                        self._recording_points = []
+                        self._last_sample_pos = None
+                    else:
+                        # Outlap/pit-exit lap did not close within 25m; restart loop at S/F
+                        self._recording_points = [[round(px, 2), round(pz, 2)]]
+                        self._last_sample_pos = (px, pz)
+                else:
+                    self._recording_points = []
+                    self._last_sample_pos = None
+
+            self._last_completed_laps = snap.completed_laps
+
+        if points_to_save is not None:
+            try:
+                self._save_outline(safe_id, points_to_save)
+            except Exception:
+                pass
+
+    def get_outline_payload(self, track_id: str) -> dict:
+        safe_id = self.sanitize_track_id(track_id)
+        saved = self.get_saved_outline(safe_id)
+        with self._lock:
+            live = list(self._recording_points) if safe_id and safe_id == self._current_track_id else []
+        is_mapped = bool(saved)
+        return {
+            "track_outline": saved if is_mapped else live,
+            "track_outline_live": live,
+            "track_outline_saved": is_mapped,
+            "is_track_mapped": is_mapped,
+        }
+
+
+class SplineLeaderboardTracker:
+    """
+    Projects active cars onto a recorded track spline (`tracks/{track_id}.json`),
+    tracks per-car `completed_laps` across Start/Finish wraps (`>0.90 -> <0.10`),
+    and ranks cars in descending order of `(completed_laps + spline_progress)`.
+    Preserves official UDP `position` and `race_number` when available.
+    """
+
+    def __init__(self) -> None:
+        self._session_track_id: str = ""
+        self._last_progress: Dict[int, float] = {}
+        self.completed_laps: Dict[int, int] = {}
+        self._prev_pos: Dict[int, Tuple[float, float, float]] = {}
+        self._cached_outline_id: Optional[int] = None
+        self._cached_cum_len: List[float] = []
+        self._cached_total_len: float = 0.0
+        self._lock = threading.Lock()
+
+    def reset(self) -> None:
+        with self._lock:
+            self._session_track_id = ""
+            self._last_progress.clear()
+            self.completed_laps.clear()
+            self._prev_pos.clear()
+            self._cached_outline_id = None
+            self._cached_cum_len = []
+            self._cached_total_len = 0.0
+
+    def _prepare_polyline(self, points: List[List[float]]) -> Tuple[List[float], float]:
+        if len(points) < 2:
+            return [], 0.0
+        pts_id = id(points)
+        if pts_id == self._cached_outline_id and self._cached_total_len > 0.0:
+            return self._cached_cum_len, self._cached_total_len
+        cum_len = [0.0]
+        total = 0.0
+        for i in range(1, len(points)):
+            seg = math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])
+            total += seg
+            cum_len.append(total)
+        closing = math.hypot(points[0][0] - points[-1][0], points[0][1] - points[-1][1])
+        if closing > 5.0:
+            total += closing
+        self._cached_outline_id = pts_id
+        self._cached_cum_len = cum_len
+        self._cached_total_len = total
+        return cum_len, total
+
+    def project_point_with_distance(self, x: float, z: float, points: List[List[float]]) -> Tuple[float, float]:
+        """Returns `(spline_progress, lateral_distance_m)` for world `(x, z)`."""
+        cum_len, total_len = self._prepare_polyline(points)
+        if total_len <= 1e-6 or len(points) < 2:
+            return 0.0, float("inf")
+
+        best_dist_sq = float("inf")
+        best_arc = 0.0
+        n = len(points)
+        is_open = math.hypot(points[0][0] - points[-1][0], points[0][1] - points[-1][1]) > 5.0
+        seg_count = n if is_open else n - 1
+        for i in range(seg_count):
+            ax, az = points[i][0], points[i][1]
+            bx, bz = points[(i + 1) % n][0], points[(i + 1) % n][1]
+            abx = bx - ax
+            abz = bz - az
+            len_sq = abx * abx + abz * abz
+            if len_sq > 1e-9:
+                t = max(0.0, min(1.0, ((x - ax) * abx + (z - az) * abz) / len_sq))
+            else:
+                t = 0.0
+            px = ax + t * abx
+            pz = az + t * abz
+            dist_sq = (x - px) ** 2 + (z - pz) ** 2
+            if dist_sq < best_dist_sq:
+                best_dist_sq = dist_sq
+                best_arc = cum_len[i] + t * math.sqrt(len_sq)
+
+        prog = (best_arc / total_len) % 1.0
+        return round(prog, 4), math.sqrt(best_dist_sq)
+
+    def project_point(self, x: float, z: float, points: List[List[float]]) -> float:
+        """Returns normalized `spline_progress` in `[0.0, 1.0)` for world `(x, z)`."""
+        prog, _ = self.project_point_with_distance(x, z, points)
+        return prog
+
+    def enrich_cars(
+        self,
+        track_id: str,
+        outline_points: List[List[float]],
+        cars: List[dict],
+        player_completed_laps: int = 0,
+        player_fallback_pos: int = 0,
+        use_spline_ranking: bool = True,
+        flag: int = 0,
+        snapshot_ts: Optional[float] = None,
+    ) -> List[dict]:
+        """Projects cars onto track spline, updates lap wraps, ranks positions, and detects pitlane opponents."""
+        if not cars:
+            return []
+        enriched = [dict(c) for c in cars]
+
+        if not use_spline_ranking or len(outline_points) < 3:
+            for c in enriched:
+                if c.get("is_player") and not c.get("position") and player_fallback_pos > 0:
+                    c["position"] = int(player_fallback_pos)
+                if "race_number" not in c:
+                    c["race_number"] = None
+                c["is_in_pit"] = bool(c.get("is_in_pit", False))
+            return enriched
+
+        ts_now = float(snapshot_ts) if snapshot_ts is not None else time.time()
+        # Green racing statuses (excludes Yellow=2, Black=3, White=4, Checkered=5, Penalty=6)
+        is_green_session = int(flag) in (0, 1, 7)
+
+        with self._lock:
+            if track_id != self._session_track_id:
+                self._session_track_id = track_id
+                self._last_progress.clear()
+                self.completed_laps.clear()
+                self._prev_pos.clear()
+
+            scores: List[Tuple[float, int, dict]] = []
+            for idx, c in enumerate(enriched):
+                cid = int(c.get("car_id", idx))
+                cx = float(c.get("x", 0.0))
+                cz = float(c.get("z", 0.0))
+                prog, lateral_dist = self.project_point_with_distance(cx, cz, outline_points)
+                is_player = bool(c.get("is_player"))
+
+                if cid not in self.completed_laps:
+                    self.completed_laps[cid] = int(player_completed_laps)
+                elif cid in self._last_progress:
+                    prev = self._last_progress[cid]
+                    if prev > 0.90 and prog < 0.10:
+                        self.completed_laps[cid] += 1
+
+                if is_player:
+                    self.completed_laps[cid] = int(player_completed_laps)
+
+                self._last_progress[cid] = prog
+
+                # Instantaneous speed calculation for fallback opponent pitlane heuristic
+                speed_kmh: Optional[float] = None
+                prev_pos = self._prev_pos.get(cid)
+                if prev_pos is not None:
+                    dt = ts_now - prev_pos[2]
+                    if dt > 0.02:
+                        dist_m = math.hypot(cx - prev_pos[0], cz - prev_pos[1])
+                        speed_kmh = (dist_m / dt) * 3.6
+                        self._prev_pos[cid] = (cx, cz, ts_now)
+                    elif dt < 0:
+                        self._prev_pos[cid] = (cx, cz, ts_now)
+                else:
+                    self._prev_pos[cid] = (cx, cz, ts_now)
+
+                pit_source = c.get("pit_source")
+                if is_player or pit_source == "udp":
+                    c["is_in_pit"] = bool(c.get("is_in_pit", False))
+                else:
+                    if (
+                        is_green_session
+                        and speed_kmh is not None
+                        and speed_kmh <= 54.0
+                        and 10.0 <= lateral_dist <= 45.0
+                    ):
+                        c["is_in_pit"] = True
+                        c["pit_source"] = "spatial_heuristic"
+                    else:
+                        c["is_in_pit"] = bool(c.get("is_in_pit", False))
+
+                if c.get("normalized_pos") is None:
+                    c["normalized_pos"] = prog
+                c["spline_progress"] = prog
+                if "race_number" not in c:
+                    c["race_number"] = None
+
+                total_score = float(self.completed_laps[cid]) + prog
+                scores.append((total_score, idx, c))
+
+            ranked = sorted(scores, key=lambda item: item[0], reverse=True)
+            for rank_idx, (_score, _orig_idx, car_dict) in enumerate(ranked, start=1):
+                if car_dict.get("position_source") == "udp" and car_dict.get("position"):
+                    continue
+                car_dict["position"] = rank_idx
+
+        return enriched
+
+
 class TelemetryHub:
     """
     Coordinates reading telemetry from ACC Shared Memory (or Mock provider)
@@ -638,7 +1065,10 @@ class TelemetryHub:
         self.config: AppConfig = config or load_config()
         self.provider: BaseTelemetryProvider = provider or create_telemetry_provider(self.config)
         self.active_connections: Set[WebSocket] = set()
+        self.track_recorder: TrackSplineRecorder = TrackSplineRecorder()
+        self.leaderboard_tracker: SplineLeaderboardTracker = SplineLeaderboardTracker()
         self.latest_snapshot: TelemetrySnapshot = self.provider.get_snapshot()
+        self.track_recorder.update(self.latest_snapshot)
         self.is_running: bool = False
         self._task: Optional[asyncio.Task] = None
         self.poll_interval: float = 1.0 / max(1, self.config.telemetry.poll_rate_hz)
@@ -650,7 +1080,10 @@ class TelemetryHub:
     def set_provider(self, provider: BaseTelemetryProvider):
         """Allows injecting a mock or live provider during runtime/testing."""
         self.provider = provider
+        self.track_recorder.reset_recording()
+        self.leaderboard_tracker.reset()
         self.latest_snapshot = self.provider.get_snapshot()
+        self.track_recorder.update(self.latest_snapshot)
 
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
@@ -662,6 +1095,18 @@ class TelemetryHub:
         self.active_connections.discard(websocket)
 
     def serialize_snapshot(self, snap: TelemetrySnapshot) -> dict:
+        track_id = getattr(snap, "track_id", "") or TrackSplineRecorder.sanitize_track_id(snap.track)
+        outline_info = self.track_recorder.get_outline_payload(track_id)
+        enriched_cars = self.leaderboard_tracker.enrich_cars(
+            track_id=track_id,
+            outline_points=outline_info["track_outline"],
+            cars=list(getattr(snap, "cars", []) or []),
+            player_completed_laps=int(snap.completed_laps),
+            player_fallback_pos=int(snap.position),
+            use_spline_ranking=bool(outline_info["track_outline_saved"]),
+            flag=int(snap.flag),
+            snapshot_ts=float(snap.timestamp),
+        )
         data = {
             "speed_kmh": round(snap.speed_kmh, 1),
             "gear": snap.gear,
@@ -674,6 +1119,7 @@ class TelemetryHub:
             "tyres_temp": [round(t, 1) for t in snap.tyres_temp],
             "brake_temps": [round(b, 1) for b in snap.brake_temps],
             "brake_input": round(snap.brake_input, 2),
+            "throttle_input": round(getattr(snap, "throttle_input", 0.0), 2),
             "lateral_g": round(snap.lateral_g, 2),
             "longitudinal_g": round(snap.longitudinal_g, 2),
             "flag": snap.flag,
@@ -684,6 +1130,7 @@ class TelemetryHub:
             "best_lap_time": snap.best_lap_time,
             "car_model": snap.car_model,
             "track": snap.track,
+            "track_id": track_id,
             "is_live": snap.is_live,
             "is_in_pit": snap.is_in_pit,
             "pit_window_status": snap.pit_window_status,
@@ -692,6 +1139,11 @@ class TelemetryHub:
             "road_temp": round(getattr(snap, "road_temp", 30.0), 1),
             "air_temp": round(getattr(snap, "air_temp", 24.0), 1),
             "normalized_car_position": getattr(snap, "normalized_car_position", 0.0),
+            "cars": enriched_cars,
+            "track_outline": outline_info["track_outline"],
+            "track_outline_live": outline_info["track_outline_live"],
+            "track_outline_saved": outline_info["track_outline_saved"],
+            "is_track_mapped": outline_info["is_track_mapped"],
             "timestamp": snap.timestamp,
             "circuit_trace": self.trace_history[-50:] if self.trace_history else []
         }
@@ -703,6 +1155,7 @@ class TelemetryHub:
             try:
                 snap = self.provider.get_snapshot()
                 self.latest_snapshot = snap
+                self.track_recorder.update(snap)
 
                 # Update circuit trace data point
                 # If provider is mock or live, approximate throttle & brake
@@ -857,6 +1310,34 @@ async def post_settings(payload: dict):
             "tts_voice_id": cfg.ai.tts_voice_id,
             "mock_telemetry_enabled": cfg.telemetry.mock_telemetry_enabled
         }
+    }
+
+
+@app.get("/api/tracks")
+async def get_tracks():
+    tracks_dir = telemetry_hub.track_recorder.tracks_dir
+    saved = []
+    if tracks_dir.exists():
+        saved = sorted(p.stem for p in tracks_dir.glob("*.json"))
+    snap = telemetry_hub.latest_snapshot
+    return {
+        "tracks": saved,
+        "active_track_id": getattr(snap, "track_id", "") or "",
+        "cars": list(getattr(snap, "cars", []) or []),
+    }
+
+
+@app.get("/api/tracks/{track_id}")
+async def get_track_outline(track_id: str):
+    snap = telemetry_hub.latest_snapshot
+    info = telemetry_hub.track_recorder.get_outline_payload(track_id)
+    return {
+        "track_id": TrackSplineRecorder.sanitize_track_id(track_id),
+        "saved": info["track_outline_saved"],
+        "is_track_mapped": info["is_track_mapped"],
+        "track_outline": info["track_outline"],
+        "track_outline_live": info["track_outline_live"],
+        "cars": list(getattr(snap, "cars", []) or []),
     }
 
 
@@ -1183,9 +1664,15 @@ async def get_overlay_hud():
             body = `<div class="lbl val-orange" style="margin-bottom:4px">TYRES PSI / TEMP</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px"><span>FL <b class="${psiCls(psi[0])}">${Number(psi[0]||0).toFixed(1)}</b> <small style="color:#949BA8">${Math.round(temps[0]||0)}°</small></span><span>FR <b class="${psiCls(psi[1])}">${Number(psi[1]||0).toFixed(1)}</b> <small style="color:#949BA8">${Math.round(temps[1]||0)}°</small></span><span>RL <b class="${psiCls(psi[2])}">${Number(psi[2]||0).toFixed(1)}</b> <small style="color:#949BA8">${Math.round(temps[2]||0)}°</small></span><span>RR <b class="${psiCls(psi[3])}">${Number(psi[3]||0).toFixed(1)}</b> <small style="color:#949BA8">${Math.round(temps[3]||0)}°</small></span></div>`;
             break;
           case 'map': {
-            const pathD = getTrackSvgPath(d.track);
-            const norm = Math.max(0, Math.min(1, typeof d.normalized_car_position === 'number' ? d.normalized_car_position : 0));
-            body = `<div class="row" style="margin-bottom:2px"><span class="lbl val-orange">TRACK MAP</span><span class="lbl">${(d.track||'ACC').toUpperCase()}</span></div><svg viewBox="0 0 260 165" style="width:100%;height:78%"><path id="ov-map-path" d="${pathD}" fill="none" stroke="#2E3440" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathD}" fill="none" stroke="#FF8000" stroke-width="2.5" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round"/><circle id="ov-map-dot" cx="55" cy="130" r="6" fill="#00E676" stroke="#0B0D10" stroke-width="2" data-norm="${norm}"/></svg>`;
+            const hasOutline = Array.isArray(d.track_outline) && d.track_outline.length >= 2;
+            const hasCars = Array.isArray(d.cars) && d.cars.length > 0;
+            if (hasOutline || hasCars) {
+              body = `<div class="row" style="margin-bottom:2px"><span class="lbl val-orange">TRACK MAP</span><span class="lbl">${(d.track||'ACC').toUpperCase()}</span></div><canvas id="ov-map-canvas" style="width:100%;height:78%;display:block"></canvas>`;
+            } else {
+              const pathD = getTrackSvgPath(d.track);
+              const norm = Math.max(0, Math.min(1, typeof d.normalized_car_position === 'number' ? d.normalized_car_position : 0));
+              body = `<div class="row" style="margin-bottom:2px"><span class="lbl val-orange">TRACK MAP</span><span class="lbl">${(d.track||'ACC').toUpperCase()}</span></div><svg viewBox="0 0 260 165" style="width:100%;height:78%"><path id="ov-map-path" d="${pathD}" fill="none" stroke="#242933" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathD}" fill="none" stroke="#3A4252" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle id="ov-map-dot" cx="55" cy="130" r="6" fill="#00D8FF" stroke="#F4F6F9" stroke-width="2" data-norm="${norm}"/></svg>`;
+            }
             break;
           }
           case 'fuel':
@@ -1219,6 +1706,88 @@ async def get_overlay_hud():
         }
         return `<div class="hud-card" style="left:${w.x}%;top:${w.y}%;width:${w.w}%;height:${w.h}%;opacity:${op}">${body}</div>`;
       }).join('');
+
+      const mapCanvas = document.getElementById('ov-map-canvas');
+      if (mapCanvas) {
+        const cw = mapCanvas.clientWidth || 220;
+        const ch = mapCanvas.clientHeight || 130;
+        const dpr = window.devicePixelRatio || 1;
+        mapCanvas.width = Math.max(1, Math.round(cw * dpr));
+        mapCanvas.height = Math.max(1, Math.round(ch * dpr));
+        const ctx = mapCanvas.getContext('2d');
+        if (ctx) {
+          ctx.scale(dpr, dpr);
+          const pts = Array.isArray(d.track_outline) ? d.track_outline : [];
+          const cars = Array.isArray(d.cars) ? d.cars : [];
+          const allCoords = pts.concat(cars.map(c => [c.x, c.z]));
+          if (allCoords.length > 0) {
+            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+            for (const p of allCoords) {
+              if (p[0] < minX) minX = p[0];
+              if (p[0] > maxX) maxX = p[0];
+              if (p[1] < minZ) minZ = p[1];
+              if (p[1] > maxZ) maxZ = p[1];
+            }
+            const pad = 14;
+            const spanX = Math.max(80, maxX - minX);
+            const spanZ = Math.max(80, maxZ - minZ);
+            const scale = Math.min((cw - pad * 2) / spanX, (ch - pad * 2) / spanZ);
+            const offX = (cw - (maxX - minX) * scale) / 2 - minX * scale;
+            const offZ = (ch - (maxZ - minZ) * scale) / 2 - minZ * scale;
+            const toXY = (x, z) => [x * scale + offX, z * scale + offZ];
+
+            if (pts.length >= 2) {
+              const isMapped = Boolean(d.is_track_mapped !== undefined ? d.is_track_mapped : d.track_outline_saved);
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              const [sx, sy] = toXY(pts[0][0], pts[0][1]);
+              ctx.moveTo(sx, sy);
+              for (let i = 1; i < pts.length; i++) {
+                const [px, py] = toXY(pts[i][0], pts[i][1]);
+                ctx.lineTo(px, py);
+              }
+              if (isMapped) {
+                ctx.closePath();
+                ctx.strokeStyle = '#242933';
+                ctx.lineWidth = 7;
+                ctx.stroke();
+                ctx.strokeStyle = '#3A4252';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              } else {
+                ctx.save();
+                ctx.setLineDash([5, 4]);
+                ctx.strokeStyle = 'rgba(0, 216, 255, 0.40)';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+
+            const player = cars.find(c => c.is_player);
+            for (const c of cars) {
+              if (c.is_player) continue;
+              const [cx, cy] = toXY(c.x, c.z);
+              const isBattle = (typeof c.gap_s === 'number' && Math.abs(c.gap_s) <= 1.5) || (player && Math.hypot(c.x - player.x, c.z - player.z) < 55);
+              ctx.beginPath();
+              ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = isBattle ? '#FF1E27' : '#949BA8';
+              ctx.fill();
+            }
+            if (player) {
+              const [px, py] = toXY(player.x, player.z);
+              ctx.beginPath();
+              ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#00D8FF';
+              ctx.fill();
+              ctx.strokeStyle = '#F4F6F9';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+        }
+      }
 
       const mapPath = document.getElementById('ov-map-path');
       const mapDot = document.getElementById('ov-map-dot');

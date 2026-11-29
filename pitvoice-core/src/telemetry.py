@@ -6,9 +6,14 @@ Direct Windows Memory-Mapped File (MMF) reader using ctypes & mmap.
 from abc import ABC, abstractmethod
 import ctypes
 from dataclasses import dataclass, field
+import json
+import math
 import mmap
+from pathlib import Path
+import socket
+import struct
 import time
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 from src.config import AppConfig
 
 
@@ -246,6 +251,7 @@ class TelemetrySnapshot:
     best_lap_time: str = "--:--.---"
     car_model: str = "Waiting for ACC..."
     track: str = "Not Connected"
+    track_id: str = ""
     is_live: bool = False
     is_in_pit: bool = False
     pit_window_status: str = "STANDBY"
@@ -254,6 +260,7 @@ class TelemetrySnapshot:
     road_temp: float = 0.0
     air_temp: float = 0.0
     normalized_car_position: float = 0.0
+    cars: List[dict] = field(default_factory=list)
     timestamp: float = field(default_factory=time.time)
 
     @property
@@ -312,6 +319,13 @@ class MockTelemetryProvider(BaseTelemetryProvider):
     def is_connected(self) -> bool:
         return True
 
+    def _mock_track_coords(self, norm_pos: float) -> tuple[float, float]:
+        """Generates smooth closed-loop (X, Z) world coordinates in meters for mock circuit demos."""
+        t = (norm_pos % 1.0) * 2.0 * math.pi
+        x = 620.0 * math.cos(t) + 140.0 * math.cos(2.0 * t) - 60.0 * math.sin(3.0 * t)
+        z = 380.0 * math.sin(t) - 90.0 * math.sin(2.0 * t)
+        return round(x, 2), round(z, 2)
+
     def get_snapshot(self) -> TelemetrySnapshot:
         elapsed = time.time() - self._start_time
         # Simulate slight lap variations
@@ -322,6 +336,19 @@ class MockTelemetryProvider(BaseTelemetryProvider):
         psi = [27.1 + (0.05 * (i % 2)) for i in range(4)]
         temps = [86.0 + (1.2 * i) for i in range(4)]
         brakes = [460.0 + (10.0 * i) for i in range(4)]
+
+        player_norm = round((elapsed % 108.0) / 108.0, 4)
+        px, pz = self._mock_track_coords(player_norm)
+        a1x, a1z = self._mock_track_coords(player_norm + 0.014)
+        a2x, a2z = self._mock_track_coords(player_norm + 0.065)
+        b1x, b1z = self._mock_track_coords(player_norm - 0.025)
+
+        mock_cars = [
+            {"car_id": 51, "race_number": 51, "is_player": False, "is_in_pit": False, "x": a2x, "z": a2z, "normalized_pos": round((player_norm + 0.065) % 1.0, 4), "position": 1, "gap_s": 5.8},
+            {"car_id": 88, "race_number": 88, "is_player": False, "is_in_pit": False, "x": a1x, "z": a1z, "normalized_pos": round((player_norm + 0.014) % 1.0, 4), "position": 3, "gap_s": 1.2},
+            {"car_id": 27, "race_number": 27, "is_player": True, "is_in_pit": False, "x": px, "z": pz, "normalized_pos": player_norm, "position": self._position},
+            {"car_id": 14, "race_number": 14, "is_player": False, "is_in_pit": False, "x": b1x, "z": b1z, "normalized_pos": round((player_norm - 0.025) % 1.0, 4), "position": 5, "gap_s": 2.4},
+        ]
 
         return TelemetrySnapshot(
             speed_kmh=225.0,
@@ -337,23 +364,204 @@ class MockTelemetryProvider(BaseTelemetryProvider):
             lateral_g=0.2,
             longitudinal_g=0.4,
             flag=0,
-            completed_laps=self._laps,
+            completed_laps=self._laps + int(elapsed // 108.0),
             total_laps=self._total_laps,
             position=self._position,
             last_lap_time="1:48.24",
             best_lap_time="1:47.90",
             car_model="Ferrari 296 GT3",
             track="monza",
+            track_id="monza",
             is_live=True,
             is_in_pit=False,
             pit_window_status="OPEN",
-            gap_ahead=1.8,
-            gap_behind=3.4,
+            gap_ahead=1.2,
+            gap_behind=2.4,
             road_temp=34.2,
             air_temp=24.8,
-            normalized_car_position=round((elapsed % 108.0) / 108.0, 4),
+            normalized_car_position=player_norm,
+            cars=mock_cars,
             timestamp=time.time(),
         )
+
+
+def load_acc_broadcast_config(config_path: Optional[Path] = None) -> Tuple[int, str, str]:
+    """
+    Reads ACC's `broadcasting.json` if present to discover UDP listener port & passwords.
+    Falls back cleanly to port 9000 and default password `"asd"`.
+    """
+    default_port = 9000
+    default_pw = "asd"
+    default_cmd_pw = ""
+    candidate = config_path or (
+        Path.home() / "Documents" / "Assetto Corsa Competizione" / "Config" / "broadcasting.json"
+    )
+    if candidate.exists():
+        try:
+            raw = json.loads(candidate.read_text(encoding="utf-8-sig"))
+            port = int(raw.get("updListenerPort") or raw.get("udpListenerPort") or default_port)
+            pw = str(raw.get("connectionPassword") if raw.get("connectionPassword") is not None else default_pw)
+            cmd_pw = str(raw.get("commandPassword") or "")
+            return port, pw, cmd_pw
+        except Exception:
+            pass
+    return default_port, default_pw, default_cmd_pw
+
+
+class ACCUdpBroadcastClient:
+    """
+    Non-blocking optional ACC Broadcasting UDP v4 listener (`127.0.0.1:9000`).
+    Enriches `car_id` entries with official `race_number` (e.g., 46) and official `position`
+    when ACC broadcasting is enabled, failing silently when UDP is disabled.
+    """
+    PROTOCOL_VERSION = 4
+    OUTBOUND_REGISTER = 1
+    OUTBOUND_REQUEST_ENTRY_LIST = 10
+    INBOUND_REGISTRATION_RESULT = 1
+    INBOUND_REALTIME_CAR_UPDATE = 3
+    INBOUND_ENTRY_LIST_CAR = 6
+
+    def __init__(
+        self,
+        host: str = "127.0.0.1",
+        port: Optional[int] = None,
+        password: Optional[str] = None,
+        command_password: Optional[str] = None,
+        auto_bind: bool = True,
+    ):
+        cfg_port, cfg_pw, cfg_cmd_pw = load_acc_broadcast_config()
+        self.host: str = host
+        self.port: int = int(port or cfg_port)
+        self.password: str = cfg_pw if password is None else password
+        self.command_password: str = cfg_cmd_pw if command_password is None else command_password
+        self._sock: Optional[socket.socket] = None
+        self._connection_id: Optional[int] = None
+        self._last_register_ts: float = 0.0
+        self._last_entry_req_ts: float = 0.0
+        self.race_numbers: Dict[int, int] = {}
+        self.positions: Dict[int, int] = {}
+        self.laps: Dict[int, int] = {}
+        self.car_locations: Dict[int, int] = {}
+        if auto_bind:
+            self.ensure_socket()
+
+    @staticmethod
+    def _encode_str(val: str) -> bytes:
+        b = (val or "").encode("utf-8")
+        return struct.pack("<H", len(b)) + b
+
+    def ensure_socket(self) -> bool:
+        if self._sock is not None:
+            return True
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.setblocking(False)
+            self._sock = sock
+            return True
+        except Exception:
+            self._sock = None
+            return False
+
+    def _send_register(self) -> None:
+        if self._sock is None:
+            return
+        pkt = (
+            struct.pack("<BB", self.OUTBOUND_REGISTER, self.PROTOCOL_VERSION)
+            + self._encode_str("PitVoice Pro")
+            + self._encode_str(self.password)
+            + struct.pack("<i", 250)
+            + self._encode_str(self.command_password)
+        )
+        try:
+            self._sock.sendto(pkt, (self.host, self.port))
+        except Exception:
+            pass
+
+    def _send_entry_list_request(self) -> None:
+        if self._sock is None or self._connection_id is None:
+            return
+        pkt = struct.pack("<Bi", self.OUTBOUND_REQUEST_ENTRY_LIST, int(self._connection_id))
+        try:
+            self._sock.sendto(pkt, (self.host, self.port))
+        except Exception:
+            pass
+
+    def parse_packet(self, data: bytes) -> None:
+        """Parses inbound ACC Broadcasting v4 binary packets safely."""
+        if not data:
+            return
+        msg_type = data[0]
+        if msg_type == self.INBOUND_REGISTRATION_RESULT:
+            if len(data) >= 7:
+                conn_id, success, _readonly = struct.unpack_from("<iBB", data, 1)
+                if success:
+                    self._connection_id = int(conn_id)
+                    self._send_entry_list_request()
+        elif msg_type == self.INBOUND_REALTIME_CAR_UPDATE:
+            # Header + fields up to carLocation (offset 19), position (offset 22), and laps (offset 32)
+            if len(data) >= 34:
+                (car_idx,) = struct.unpack_from("<H", data, 1)
+                (car_loc,) = struct.unpack_from("<B", data, 19)
+                (pos,) = struct.unpack_from("<H", data, 22)
+                (laps,) = struct.unpack_from("<H", data, 32)
+                self.car_locations[int(car_idx)] = int(car_loc)
+                if pos > 0:
+                    self.positions[int(car_idx)] = int(pos)
+                self.laps[int(car_idx)] = int(laps)
+        elif msg_type == self.INBOUND_ENTRY_LIST_CAR:
+            if len(data) >= 6:
+                car_idx, _model_type = struct.unpack_from("<HB", data, 1)
+                offset = 4
+                if offset + 2 > len(data):
+                    return
+                (team_len,) = struct.unpack_from("<H", data, offset)
+                offset += 2 + team_len
+                if offset + 4 > len(data):
+                    return
+                (race_num,) = struct.unpack_from("<i", data, offset)
+                if race_num > 0:
+                    self.race_numbers[int(car_idx)] = int(race_num)
+
+    def poll(self) -> None:
+        """Non-blocking UDP drain and periodic registration heartbeat."""
+        if not self.ensure_socket() or self._sock is None:
+            return
+        now = time.time()
+        if self._connection_id is None and (now - self._last_register_ts) > 5.0:
+            self._last_register_ts = now
+            self._send_register()
+        elif self._connection_id is not None and (now - self._last_entry_req_ts) > 10.0:
+            self._last_entry_req_ts = now
+            self._send_entry_list_request()
+
+        for _ in range(64):
+            try:
+                pkt, _addr = self._sock.recvfrom(4096)
+            except (BlockingIOError, InterruptedError):
+                break
+            except Exception:
+                break
+            try:
+                self.parse_packet(pkt)
+            except Exception:
+                continue
+
+    def get_car_enrichment(self, car_id: int) -> dict:
+        return {
+            "race_number": self.race_numbers.get(car_id),
+            "position": self.positions.get(car_id),
+            "laps": self.laps.get(car_id),
+            "car_location": self.car_locations.get(car_id),
+        }
+
+    def close(self) -> None:
+        if self._sock is not None:
+            try:
+                self._sock.close()
+            except Exception:
+                pass
+            self._sock = None
+        self._connection_id = None
 
 
 class LiveSharedMemoryProvider(BaseTelemetryProvider):
@@ -369,6 +577,7 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
         self._mm_graphics: Optional[mmap.mmap] = None
         self._mm_static: Optional[mmap.mmap] = None
         self._active_prefix: str = "Local\\"
+        self._udp_client: ACCUdpBroadcastClient = ACCUdpBroadcastClient(auto_bind=False)
         self._try_connect()
 
     def _try_connect(self) -> bool:
@@ -442,6 +651,48 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
             core_temps = [round(float(physics.tyreCoreTemperature[i]), 1) for i in range(4)]
             brake_temps = [round(float(physics.brakeTemp[i]), 1) for i in range(4)]
 
+            track_raw = str(static.track).strip("\x00 ").strip()
+            track_id = track_raw.lower()
+            player_norm = max(0.0, min(1.0, round(float(graphics.normalizedCarPosition), 4)))
+            active_count = max(0, min(60, int(graphics.activeCars)))
+            player_id = int(graphics.playerCarID)
+
+            udp_client = getattr(self, "_udp_client", None)
+            if udp_client is not None:
+                udp_client.poll()
+
+            cars: List[dict] = []
+            for idx in range(active_count):
+                cid = int(graphics.carID[idx])
+                coords = graphics.carCoordinates[idx]
+                is_player = (cid == player_id)
+                udp_info = udp_client.get_car_enrichment(cid) if udp_client is not None else {}
+                udp_pos = udp_info.get("position")
+                udp_loc = udp_info.get("car_location")
+                if is_player:
+                    is_in_pit = bool(graphics.isInPit or graphics.isInPitLane)
+                    pit_source = "shared_memory"
+                elif udp_loc is not None:
+                    # ACC UDP CarLocation: 2=Pitlane, 3=PitEntry, 4=PitExit
+                    is_in_pit = udp_loc in (2, 3, 4)
+                    pit_source = "udp"
+                else:
+                    is_in_pit = False
+                    pit_source = None
+                car_entry: dict = {
+                    "car_id": cid,
+                    "race_number": udp_info.get("race_number"),
+                    "is_player": is_player,
+                    "is_in_pit": is_in_pit,
+                    "pit_source": pit_source,
+                    "x": round(float(coords[0]), 2),
+                    "z": round(float(coords[2]), 2),
+                    "normalized_pos": player_norm if is_player else None,
+                    "position": udp_pos if udp_pos else (int(graphics.position) if is_player and int(graphics.position) > 0 else None),
+                    "position_source": "udp" if udp_pos else ("shared_memory" if is_player else None),
+                }
+                cars.append(car_entry)
+
             return TelemetrySnapshot(
                 speed_kmh=round(float(physics.speedKmh), 1),
                 gear=int(physics.gear) - 1,  # 0=R, 1=N, 2=1st
@@ -463,14 +714,16 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 last_lap_time=str(graphics.lastTime) or "--:--.---",
                 best_lap_time=str(graphics.bestTime) or "--:--.---",
                 car_model=str(static.carModel).strip("\x00 ").strip() or "ACC Connected",
-                track=str(static.track).strip("\x00 ").strip() or "ACC Menu",
+                track=track_raw or "ACC Menu",
+                track_id=track_id,
                 is_live=bool(graphics.status in (1, 2, 3) or float(physics.speedKmh) > 0.5 or int(physics.rpm) > 100),
                 is_in_pit=bool(graphics.isInPit or graphics.isInPitLane),
                 gap_ahead=float(graphics.gapAhead),
                 gap_behind=float(graphics.gapBehind),
                 road_temp=round(float(physics.roadTemp), 1),
                 air_temp=round(float(physics.airTemp), 1),
-                normalized_car_position=max(0.0, min(1.0, round(float(graphics.normalizedCarPosition), 4))),
+                normalized_car_position=player_norm,
+                cars=cars,
                 timestamp=time.time(),
             )
         except Exception:
@@ -493,6 +746,9 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
         self._mm_physics = None
         self._mm_graphics = None
         self._mm_static = None
+        udp_client = getattr(self, "_udp_client", None)
+        if udp_client is not None:
+            udp_client.close()
 
 
 def create_telemetry_provider(config: AppConfig) -> BaseTelemetryProvider:

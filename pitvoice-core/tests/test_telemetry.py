@@ -81,3 +81,114 @@ def test_telemetry_gear_string_formatting():
     assert TelemetrySnapshot(gear=0).gear_str == "N"
     assert TelemetrySnapshot(gear=1).gear_str == "1"
     assert TelemetrySnapshot(gear=6).gear_str == "6"
+
+
+def test_mock_telemetry_cars_and_track_id():
+    provider = MockTelemetryProvider()
+    snap = provider.get_snapshot()
+    assert snap.track_id == "monza"
+    assert len(snap.cars) >= 2
+    players = [c for c in snap.cars if c["is_player"]]
+    assert len(players) == 1
+    assert players[0]["normalized_pos"] == snap.normalized_car_position
+    assert isinstance(players[0]["x"], float)
+    assert isinstance(players[0]["z"], float)
+
+
+def test_live_shared_memory_car_coordinates_xz_extraction(monkeypatch):
+    from src.telemetry import SPageFilePhysics, SPageFileGraphic, SPageFileStatic
+
+    provider = LiveSharedMemoryProvider.__new__(LiveSharedMemoryProvider)
+    provider._active_prefix = "Local\\"
+
+    phys = SPageFilePhysics()
+    phys.speedKmh = 210.0
+    phys.gear = 5
+    phys.rpm = 6500
+    phys.fuel = 40.0
+
+    graph = SPageFileGraphic()
+    graph.status = 2
+    graph.activeCars = 2
+    graph.playerCarID = 27
+    graph.carID[0] = 51
+    graph.carCoordinates[0][0] = 100.5   # X
+    graph.carCoordinates[0][1] = 999.0   # Y elevation (must be ignored)
+    graph.carCoordinates[0][2] = -250.25 # Z
+    graph.carID[1] = 27
+    graph.carCoordinates[1][0] = 85.2    # X
+    graph.carCoordinates[1][1] = 888.0   # Y elevation (must be ignored)
+    graph.carCoordinates[1][2] = -210.75 # Z
+    graph.normalizedCarPosition = 0.4321
+    graph.position = 2
+    graph.isInPitLane = 1
+
+    stat = SPageFileStatic()
+    stat.carModel = "Ferrari 296 GT3"
+    stat.track = "Spa_Francorchamps"
+
+    provider._mm_physics = bytearray(phys)
+    provider._mm_graphics = bytearray(graph)
+    provider._mm_static = bytearray(stat)
+    monkeypatch.setattr(provider, "_try_connect", lambda: True)
+    provider._udp_client = None
+
+    snap = provider.get_snapshot()
+    assert snap.track_id == "spa_francorchamps"
+    assert len(snap.cars) == 2
+
+    opp = snap.cars[0]
+    assert opp["car_id"] == 51
+    assert opp["is_player"] is False
+    assert opp["is_in_pit"] is False
+    assert opp["x"] == 100.5
+    assert opp["z"] == -250.25
+    assert "y" not in opp
+
+    player = snap.cars[1]
+    assert player["car_id"] == 27
+    assert player["is_player"] is True
+    assert player["is_in_pit"] is True
+    assert player["x"] == 85.2
+    assert player["z"] == -210.75
+    assert player["normalized_pos"] == pytest.approx(0.4321, abs=1e-4)
+
+
+def test_acc_udp_broadcast_packet_parsing():
+    import struct
+    from src.telemetry import ACCUdpBroadcastClient
+
+    client = ACCUdpBroadcastClient(auto_bind=False)
+
+    # 1. Synthetic ENTRY_LIST_CAR (type 6): carIndex=12, modelType=1, team="AF Corse", raceNumber=46
+    team_bytes = b"AF Corse"
+    pkt_entry = (
+        struct.pack("<BHBH", 6, 12, 1, len(team_bytes))
+        + team_bytes
+        + struct.pack("<i", 46)
+    )
+    client.parse_packet(pkt_entry)
+
+    # 2. Synthetic REALTIME_CAR_UPDATE (type 3): carIndex=12, carLocation=2 (Pitlane, offset 19), position=2 (offset 22), laps=5 (offset 32)
+    buf = bytearray(36)
+    buf[0] = 3
+    struct.pack_into("<H", buf, 1, 12)   # carIndex = 12
+    struct.pack_into("<B", buf, 19, 2)   # carLocation = 2 (Pitlane)
+    struct.pack_into("<H", buf, 22, 2)   # position = 2
+    struct.pack_into("<H", buf, 32, 5)   # laps = 5
+    client.parse_packet(bytes(buf))
+
+    info = client.get_car_enrichment(12)
+    assert info["race_number"] == 46
+    assert info["position"] == 2
+    assert info["laps"] == 5
+    assert info["car_location"] == 2
+
+    # Update carLocation to Track (1)
+    struct.pack_into("<B", buf, 19, 1)
+    client.parse_packet(bytes(buf))
+    assert client.get_car_enrichment(12)["car_location"] == 1
+
+    # Ensure poll() without UDP server never blocks or raises
+    client.poll()
+    client.close()

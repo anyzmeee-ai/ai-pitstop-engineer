@@ -6,6 +6,9 @@ Assetto Corsa Competizione (ACC) AI Race Engineer.
 import argparse
 import os
 os.environ.setdefault("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1")
+os.environ.setdefault("SDL_JOYSTICK_RAWINPUT", "0")
+os.environ.setdefault("SDL_JOYSTICK_HIDAPI", "0")
+os.environ.setdefault("SDL_XINPUT_ENABLED", "0")
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 from pathlib import Path
 import socket

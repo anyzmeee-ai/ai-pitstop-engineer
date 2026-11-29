@@ -1,24 +1,30 @@
 """
 Input Listener for Steering Wheels, Gamepads, and Global Keyboard Fallback.
 Captures Push-To-Talk (PTT) state in the background regardless of window focus
-using SDL2 background state polling, native Win32 XInput, and GetAsyncKeyState.
+using thread-local SDL2 DirectInput polling, Win32 Raw Input (RIDEV_INPUTSINK),
+native Win32 XInput, and GetAsyncKeyState.
 """
 
 import ctypes
+from ctypes import wintypes
 from enum import Enum
 import logging
 import os
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Sequence, Set
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-# CRITICAL: Set SDL2 background joystick flag strictly BEFORE pygame is imported.
+# CRITICAL: Set SDL2 background & pure DirectInput flags strictly BEFORE pygame is imported.
 os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
+os.environ["SDL_JOYSTICK_RAWINPUT"] = "0"
+os.environ["SDL_JOYSTICK_HIDAPI"] = "0"
+os.environ["SDL_XINPUT_ENABLED"] = "0"
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
 from src.config import InputConfig
 
 logger = logging.getLogger(__name__)
+_pygame_lock = threading.RLock()
 
 
 class InputMode(str, Enum):
@@ -34,7 +40,7 @@ class InputBackend(str, Enum):
 
 
 # ==============================================================================
-# WIN32 PRIVILEGE (UIPI), VIRTUAL-KEY & XINPUT HELPERS
+# WIN32 PRIVILEGE (UIPI), VIRTUAL-KEY, RAWINPUT & XINPUT HELPERS
 # ==============================================================================
 
 _UIPI_WARNING_MESSAGE = (
@@ -94,6 +100,24 @@ _XINPUT_BUTTON_MAP: Dict[int, int] = {
     11: 0x0002,  # D-Pad Down
     12: 0x0004,  # D-Pad Left
     13: 0x0008,  # D-Pad Right
+}
+
+# SDL2 GameController / Xbox button indices (when calibrated via SDL2/Pygame)
+_SDL2_XINPUT_BUTTON_MAP: Dict[int, int] = {
+    0: 0x1000,   # A
+    1: 0x2000,   # B
+    2: 0x4000,   # X
+    3: 0x8000,   # Y
+    4: 0x0020,   # Back
+    6: 0x0010,   # Start
+    7: 0x0040,   # LS
+    8: 0x0080,   # RS
+    9: 0x0100,   # LB
+    10: 0x0200,  # RB
+    11: 0x0001,  # D-Pad Up
+    12: 0x0002,  # D-Pad Down
+    13: 0x0004,  # D-Pad Left
+    14: 0x0008,  # D-Pad Right
 }
 
 
@@ -169,10 +193,296 @@ class XInputReader:
         return combined_mask if any_connected else None
 
 
-def is_xinput_button_pressed(w_buttons: int, button_index: int) -> bool:
-    """Checks whether `button_index` (or raw XInput bitmask if > 13) is set in `w_buttons`."""
-    mask = _XINPUT_BUTTON_MAP.get(button_index)
-    if mask is None and button_index > 13:
+# Win32 Raw Input constants & structures
+_WM_INPUT = 0x00FF
+_PM_REMOVE = 0x0001
+_RID_INPUT = 0x10000003
+_RIM_TYPEKEYBOARD = 1
+_RIM_TYPEHID = 2
+_RIDEV_INPUTSINK = 0x00000100
+_RI_KEY_BREAK = 0x0001
+_RI_KEY_E0 = 0x0002
+
+if os.name == "nt":
+    _WNDPROC = ctypes.WINFUNCTYPE(
+        ctypes.c_ssize_t,
+        wintypes.HWND,
+        wintypes.UINT,
+        wintypes.WPARAM,
+        wintypes.LPARAM,
+    )
+
+    class _WNDCLASSEXW(ctypes.Structure):
+        _fields_ = [
+            ("cbSize", wintypes.UINT),
+            ("style", wintypes.UINT),
+            ("lpfnWndProc", _WNDPROC),
+            ("cbClsExtra", ctypes.c_int),
+            ("cbWndExtra", ctypes.c_int),
+            ("hInstance", wintypes.HINSTANCE),
+            ("hIcon", wintypes.HICON),
+            ("hCursor", wintypes.HICON),
+            ("hbrBackground", wintypes.HBRUSH),
+            ("lpszMenuName", wintypes.LPCWSTR),
+            ("lpszClassName", wintypes.LPCWSTR),
+            ("hIconSm", wintypes.HICON),
+        ]
+
+    class _RAWINPUTDEVICE(ctypes.Structure):
+        _fields_ = [
+            ("usUsagePage", wintypes.USHORT),
+            ("usUsage", wintypes.USHORT),
+            ("dwFlags", wintypes.DWORD),
+            ("hwndTarget", wintypes.HWND),
+        ]
+
+    class _RAWINPUTHEADER(ctypes.Structure):
+        _fields_ = [
+            ("dwType", wintypes.DWORD),
+            ("dwSize", wintypes.DWORD),
+            ("hDevice", wintypes.HANDLE),
+            ("wParam", wintypes.WPARAM),
+        ]
+
+    class _RAWKEYBOARD(ctypes.Structure):
+        _fields_ = [
+            ("MakeCode", wintypes.USHORT),
+            ("Flags", wintypes.USHORT),
+            ("Reserved", wintypes.USHORT),
+            ("VKey", wintypes.USHORT),
+            ("Message", wintypes.UINT),
+            ("ExtraInformation", wintypes.ULONG),
+        ]
+
+
+class Win32RawInputPoller:
+    """
+    Thread-local Win32 Raw Input (`RIDEV_INPUTSINK`) background listener.
+    Must be created (`start()`), pumped (`pump()`), and destroyed (`close()`)
+    on the exact same polling thread so `PeekMessageW` receives `WM_INPUT`
+    even when ACC holds exclusive foreground focus.
+    """
+
+    def __init__(self) -> None:
+        self._hwnd: Optional[Any] = None
+        self._hinstance: Optional[Any] = None
+        self._class_name: Optional[str] = None
+        self._wndproc_ref: Optional[Any] = None
+        self._user32: Optional[Any] = None
+        self._keys_down: Set[int] = set()
+        self.last_hid_event_ts: float = 0.0
+        self.last_hid_report: bytes = b""
+
+    @property
+    def is_initialized(self) -> bool:
+        return self._hwnd is not None
+
+    def start(self) -> bool:
+        """Creates the hidden HWND and registers RawInput sinks on the current thread."""
+        if os.name != "nt":
+            return False
+        if self._hwnd is not None:
+            return True
+        try:
+            user32 = ctypes.windll.user32
+            kernel32 = ctypes.windll.kernel32
+
+            kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+            kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+
+            user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+            user32.DefWindowProcW.restype = ctypes.c_ssize_t
+
+            user32.RegisterClassExW.argtypes = [ctypes.POINTER(_WNDCLASSEXW)]
+            user32.RegisterClassExW.restype = wintypes.ATOM
+
+            user32.UnregisterClassW.argtypes = [wintypes.LPCWSTR, wintypes.HINSTANCE]
+            user32.UnregisterClassW.restype = wintypes.BOOL
+
+            user32.CreateWindowExW.argtypes = [
+                wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID,
+            ]
+            user32.CreateWindowExW.restype = wintypes.HWND
+
+            user32.DestroyWindow.argtypes = [wintypes.HWND]
+            user32.DestroyWindow.restype = wintypes.BOOL
+
+            user32.RegisterRawInputDevices.argtypes = [
+                ctypes.POINTER(_RAWINPUTDEVICE), wintypes.UINT, wintypes.UINT,
+            ]
+            user32.RegisterRawInputDevices.restype = wintypes.BOOL
+
+            user32.PeekMessageW.argtypes = [
+                ctypes.POINTER(wintypes.MSG), wintypes.HWND, wintypes.UINT, wintypes.UINT, wintypes.UINT,
+            ]
+            user32.PeekMessageW.restype = wintypes.BOOL
+
+            user32.TranslateMessage.argtypes = [ctypes.POINTER(wintypes.MSG)]
+            user32.TranslateMessage.restype = wintypes.BOOL
+
+            user32.DispatchMessageW.argtypes = [ctypes.POINTER(wintypes.MSG)]
+            user32.DispatchMessageW.restype = ctypes.c_ssize_t
+
+            user32.GetRawInputData.argtypes = [
+                wintypes.HANDLE, wintypes.UINT, wintypes.LPVOID,
+                ctypes.POINTER(wintypes.UINT), wintypes.UINT,
+            ]
+            user32.GetRawInputData.restype = wintypes.UINT
+
+            def _wndproc(hwnd: Any, msg: int, wparam: int, lparam: int) -> int:
+                return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+            self._user32 = user32
+            self._hinstance = kernel32.GetModuleHandleW(None)
+            self._class_name = f"PitVoiceRawInput_{id(self)}_{threading.get_ident()}"
+            self._wndproc_ref = _WNDPROC(_wndproc)
+
+            wc = _WNDCLASSEXW()
+            wc.cbSize = ctypes.sizeof(_WNDCLASSEXW)
+            wc.lpfnWndProc = self._wndproc_ref
+            wc.hInstance = self._hinstance
+            wc.lpszClassName = self._class_name
+
+            atom = user32.RegisterClassExW(ctypes.byref(wc))
+            if not atom and ctypes.GetLastError() != 1410:  # ERROR_CLASS_ALREADY_EXISTS
+                return False
+
+            hwnd_message = ctypes.c_void_p(-3)
+            hwnd = user32.CreateWindowExW(
+                0, self._class_name, "PitVoiceRawInputSink", 0,
+                0, 0, 0, 0,
+                hwnd_message, None, self._hinstance, None,
+            )
+            if not hwnd:
+                # Fallback to hidden top-level overlapped window if HWND_MESSAGE is unavailable
+                hwnd = user32.CreateWindowExW(
+                    0, self._class_name, "PitVoiceRawInputSink", 0,
+                    0, 0, 0, 0,
+                    None, None, self._hinstance, None,
+                )
+            if not hwnd:
+                return False
+
+            devices = (_RAWINPUTDEVICE * 3)(
+                _RAWINPUTDEVICE(0x01, 0x04, _RIDEV_INPUTSINK, hwnd),  # Joystick
+                _RAWINPUTDEVICE(0x01, 0x05, _RIDEV_INPUTSINK, hwnd),  # Gamepad
+                _RAWINPUTDEVICE(0x01, 0x06, _RIDEV_INPUTSINK, hwnd),  # Keyboard
+            )
+            if not user32.RegisterRawInputDevices(
+                devices, 3, ctypes.sizeof(_RAWINPUTDEVICE)
+            ):
+                user32.DestroyWindow(hwnd)
+                return False
+
+            self._hwnd = hwnd
+            return True
+        except Exception:
+            self.close()
+            return False
+
+    def _expand_modifier_vks(self, vkey: int, make_code: int, flags: int) -> List[int]:
+        """Normalizes generic Shift/Ctrl/Alt VKeys alongside left/right variants."""
+        keys = [vkey]
+        is_e0 = bool(flags & _RI_KEY_E0)
+        if vkey == 0x10:  # VK_SHIFT
+            keys.append(0xA1 if make_code == 0x36 else 0xA0)
+        elif vkey == 0x11:  # VK_CONTROL
+            keys.append(0xA3 if is_e0 else 0xA2)
+        elif vkey == 0x12:  # VK_MENU (Alt)
+            keys.append(0xA5 if is_e0 else 0xA4)
+        return keys
+
+    def _process_raw_input(self, hrawinput: int) -> None:
+        """Parses a single WM_INPUT event via GetRawInputData."""
+        if not self._user32 or not hrawinput:
+            return
+        header_size = ctypes.sizeof(_RAWINPUTHEADER)
+        size = wintypes.UINT(0)
+        handle = wintypes.HANDLE(hrawinput)
+
+        res = self._user32.GetRawInputData(
+            handle, _RID_INPUT, None, ctypes.byref(size), header_size
+        )
+        if res == 0xFFFFFFFF or size.value < header_size:
+            return
+
+        buf = ctypes.create_string_buffer(size.value)
+        copied = self._user32.GetRawInputData(
+            handle, _RID_INPUT, buf, ctypes.byref(size), header_size
+        )
+        if copied == 0xFFFFFFFF or copied < header_size:
+            return
+
+        header = _RAWINPUTHEADER.from_buffer_copy(buf.raw[:header_size])
+        if header.dwType == _RIM_TYPEKEYBOARD:
+            kb_size = ctypes.sizeof(_RAWKEYBOARD)
+            if len(buf.raw) >= header_size + kb_size:
+                kb = _RAWKEYBOARD.from_buffer_copy(buf.raw[header_size:header_size + kb_size])
+                vkey = int(kb.VKey)
+                if 0 < vkey < 255:
+                    expanded = self._expand_modifier_vks(vkey, int(kb.MakeCode), int(kb.Flags))
+                    is_break = bool(kb.Flags & _RI_KEY_BREAK)
+                    for vk in expanded:
+                        if is_break:
+                            self._keys_down.discard(vk)
+                        else:
+                            self._keys_down.add(vk)
+        elif header.dwType == _RIM_TYPEHID:
+            self.last_hid_event_ts = time.time()
+            self.last_hid_report = bytes(buf.raw[header_size:copied])
+
+    def pump(self) -> None:
+        """Drains pending thread-owned Win32 messages via PeekMessageW."""
+        if not self._user32 or not self._hwnd:
+            return
+        msg = wintypes.MSG()
+        try:
+            while self._user32.PeekMessageW(ctypes.byref(msg), self._hwnd, 0, 0, _PM_REMOVE):
+                if msg.message == _WM_INPUT:
+                    self._process_raw_input(int(msg.lParam))
+                self._user32.TranslateMessage(ctypes.byref(msg))
+                self._user32.DispatchMessageW(ctypes.byref(msg))
+        except Exception:
+            pass
+
+    def is_key_down(self, vk_code: int) -> bool:
+        """Returns True if `vk_code` is currently depressed according to RawInput WM_INPUT."""
+        return vk_code in self._keys_down
+
+    def close(self) -> None:
+        """Destroys the hidden HWND and unregisters the window class on the owning thread."""
+        self._keys_down.clear()
+        if self._user32 is not None and self._hwnd is not None:
+            try:
+                self._user32.DestroyWindow(self._hwnd)
+            except Exception:
+                pass
+            self._hwnd = None
+        if self._user32 is not None and self._class_name and self._hinstance is not None:
+            try:
+                self._user32.UnregisterClassW(self._class_name, self._hinstance)
+            except Exception:
+                pass
+        self._class_name = None
+        self._wndproc_ref = None
+
+
+def is_xinput_button_pressed(
+    w_buttons: int,
+    button_index: int,
+    include_sdl2_aliases: bool = False,
+) -> bool:
+    """
+    Checks whether `button_index` is active in `w_buttons`.
+    Uses standard XInput indices (0:A, 1:B, 2:X, 3:Y, 4:LB, 5:RB, 6:Back, 7:Start,
+    8:LS, 9:RS, 10..13:D-Pad) and optionally checks SDL2 Xbox aliases when `include_sdl2_aliases=True`.
+    """
+    mask = _XINPUT_BUTTON_MAP.get(button_index, 0)
+    if include_sdl2_aliases:
+        mask |= _SDL2_XINPUT_BUTTON_MAP.get(button_index, 0)
+    if mask == 0 and button_index > 14:
         mask = button_index
     return bool(mask and (w_buttons & mask))
 
@@ -231,6 +541,15 @@ def is_win32_key_down(vk_code: int) -> bool:
         return False
 
 
+def _configure_sdl_directinput_env() -> None:
+    """Forces SDL2 background events and pure DirectInput prior to importing pygame."""
+    os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
+    os.environ["SDL_JOYSTICK_RAWINPUT"] = "0"
+    os.environ["SDL_JOYSTICK_HIDAPI"] = "0"
+    os.environ["SDL_XINPUT_ENABLED"] = "0"
+    os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+
+
 # ==============================================================================
 # INPUT FILTERS (CHORDING & LONG-PRESS)
 # ==============================================================================
@@ -280,14 +599,14 @@ class LongPressFilter:
 
 
 # ==============================================================================
-# BACKGROUND EVENT LISTENER (SDL2 STATE POLL + XINPUT + WIN32 KEYBOARD)
+# BACKGROUND EVENT LISTENER (DIRECTINPUT + RAWINPUT + XINPUT + WIN32 KEYBOARD)
 # ==============================================================================
 
 class InputEventListener:
     """
     Focus-independent background daemon listener capturing wheel, gamepad, and keyboard PTT.
-    Combines SDL2 background joystick state-polling, native Win32 XInput (`XInputGetState`),
-    and native Win32 keyboard polling (`GetAsyncKeyState`) cleanly via edge-triggered transitions.
+    Combines thread-owned SDL2 DirectInput polling, Win32 RawInput (`RIDEV_INPUTSINK`),
+    native Win32 XInput (`XInputGetState`), and `GetAsyncKeyState` via edge-triggered transitions.
     """
     POLL_HZ: float = 60.0
 
@@ -311,6 +630,7 @@ class InputEventListener:
         self.chording_filter = InputChordingFilter(config.ptt_chord_buttons)
         self.long_press_filter = LongPressFilter(config.long_press_duration_ms)
         self.xinput = XInputReader() if self.backend in (InputBackend.AUTO, InputBackend.XINPUT) else None
+        self.raw_input: Optional[Win32RawInputPoller] = None
 
         self._running = False
         self._thread: Optional[threading.Thread] = None
@@ -339,8 +659,6 @@ class InputEventListener:
                 return
             self._running = True
 
-            # On Windows, global keyboard polling runs directly inside _poll_loop via GetAsyncKeyState.
-            # On non-Windows platforms, fall back to pynput when keyboard fallback is enabled.
             if os.name != "nt" and self.config.keyboard_fallback_enabled:
                 self._start_non_nt_keyboard_listener()
 
@@ -348,30 +666,38 @@ class InputEventListener:
             self._thread.start()
 
     def stop(self) -> None:
-        """Stops background listeners cleanly."""
+        """Stops background listeners cleanly and waits briefly for thread exit."""
         with self._lock:
             self._running = False
             self._is_ptt_active = False
             self._long_press_pending = False
             self._non_nt_kb_pressed = False
+            thread = self._thread
+            self._thread = None
             if self._kb_listener:
                 try:
                     self._kb_listener.stop()
                 except Exception:
                     pass
                 self._kb_listener = None
+        if thread is not None and thread.is_alive() and thread is not threading.current_thread():
+            thread.join(timeout=0.5)
 
     def is_active(self) -> bool:
         with self._lock:
             return self._is_ptt_active
 
-    def _trigger_pressed(self) -> None:
+    def _trigger_pressed(self, source_label: Optional[str] = None) -> None:
         should_fire = False
         with self._lock:
             if not self._is_ptt_active:
                 self._is_ptt_active = True
                 should_fire = True
         if should_fire:
+            if source_label:
+                logger.info("[PTT] Pressed via %s", source_label)
+            else:
+                logger.info("[PTT] Pressed via Simulated/Direct")
             try:
                 self.on_ptt_pressed()
             except Exception:
@@ -406,14 +732,14 @@ class InputEventListener:
         if self.mode == InputMode.SINGLE:
             if button_index == self.config.ptt_button_index:
                 if is_down:
-                    self._trigger_pressed()
+                    self._trigger_pressed("Simulated-Button")
                 else:
                     self._trigger_released()
 
         elif self.mode == InputMode.CHORD:
             if is_down:
                 if self.chording_filter.on_button_down(button_index):
-                    self._trigger_pressed()
+                    self._trigger_pressed("Simulated-Chord")
             else:
                 self.chording_filter.on_button_up(button_index)
                 if not self.chording_filter.required_buttons.issubset(self.chording_filter.pressed_buttons):
@@ -423,7 +749,7 @@ class InputEventListener:
             if button_index == self.config.ptt_button_index:
                 if is_down:
                     self.long_press_filter.on_press()
-                    self._trigger_pressed()
+                    self._trigger_pressed("Simulated-LongPress")
                 else:
                     if self.long_press_filter.on_release():
                         self._trigger_released()
@@ -478,23 +804,24 @@ class InputEventListener:
         return is_button_pressed_fn(self.config.ptt_button_index)
 
     def _poll_pygame_pressed(self, pygame_mod: Optional[Any]) -> bool:
-        """Pumps SDL2 events and reads DirectInput/joystick state directly."""
+        """Pumps SDL2 events on this owning thread and reads DirectInput state directly."""
         if pygame_mod is None:
             return False
         try:
-            pygame_mod.event.pump()
-            current_count = pygame_mod.joystick.get_count()
-            if self._target_joystick is None or current_count != self._last_joy_count:
-                self._target_joystick = self._select_pygame_joystick(pygame_mod)
+            with _pygame_lock:
+                pygame_mod.event.pump()
+                current_count = pygame_mod.joystick.get_count()
+                if self._target_joystick is None or current_count != self._last_joy_count:
+                    self._target_joystick = self._select_pygame_joystick(pygame_mod)
 
-            js = self._target_joystick
-            if js is None:
-                return False
+                js = self._target_joystick
+                if js is None:
+                    return False
 
-            num_buttons = js.get_numbuttons()
-            return self._evaluate_button_predicate(
-                lambda btn: 0 <= btn < num_buttons and bool(js.get_button(btn))
-            )
+                num_buttons = js.get_numbuttons()
+                return self._evaluate_button_predicate(
+                    lambda btn: 0 <= btn < num_buttons and bool(js.get_button(btn))
+                )
         except Exception:
             self._target_joystick = None
             return False
@@ -506,17 +833,37 @@ class InputEventListener:
         mask = self.xinput.get_active_buttons_mask(preferred_index=self.config.device_index)
         if mask is None:
             return False
-        return self._evaluate_button_predicate(lambda btn: is_xinput_button_pressed(mask, btn))
+        include_sdl2 = self.backend == InputBackend.AUTO
+        return self._evaluate_button_predicate(
+            lambda btn: is_xinput_button_pressed(mask, btn, include_sdl2_aliases=include_sdl2)
+        )
+
+    def _poll_keyboard_state(self, raw_poller: Optional[Win32RawInputPoller] = None) -> Tuple[bool, Optional[str]]:
+        """Polls global keyboard fallback via Win32 RawInput and GetAsyncKeyState."""
+        if not self.config.keyboard_fallback_enabled:
+            return False, None
+        if os.name == "nt":
+            vk = self._get_effective_vk_code()
+            raw_down = bool(raw_poller is not None and raw_poller.is_key_down(vk))
+            async_down = is_win32_key_down(vk)
+            if raw_down or async_down:
+                return True, "Win32-RawInput/Keyboard"
+            return False, None
+        if self._non_nt_kb_pressed:
+            return True, "Keyboard-Fallback"
+        return False, None
 
     def _poll_keyboard_pressed(self) -> bool:
-        """Polls global keyboard fallback state."""
-        if not self.config.keyboard_fallback_enabled:
-            return False
-        if os.name == "nt":
-            return is_win32_key_down(self._get_effective_vk_code())
-        return self._non_nt_kb_pressed
+        """Boolean wrapper for global keyboard fallback state."""
+        pressed, _ = self._poll_keyboard_state(self.raw_input)
+        return pressed
 
-    def process_poll_states(self, hw_pressed: bool, kb_pressed: bool) -> None:
+    def process_poll_states(
+        self,
+        hw_pressed: bool,
+        kb_pressed: bool,
+        source_label: Optional[str] = None,
+    ) -> None:
         """
         Edge-triggered state machine across polling cycles.
         Fires on_ptt_pressed strictly once on False -> True and
@@ -525,7 +872,6 @@ class InputEventListener:
         combined_pressed = bool(hw_pressed or kb_pressed)
 
         if kb_pressed:
-            # Keyboard fallback overrides hardware long-press cancellation if active.
             self._long_press_pending = False
 
         if not self._is_ptt_active and combined_pressed:
@@ -534,7 +880,7 @@ class InputEventListener:
                 self._long_press_pending = True
             else:
                 self._long_press_pending = False
-            self._trigger_pressed()
+            self._trigger_pressed(source_label)
         elif self._is_ptt_active and not combined_pressed:
             if self._long_press_pending:
                 self._long_press_pending = False
@@ -546,34 +892,72 @@ class InputEventListener:
                 self._trigger_released()
 
     def _init_pygame_backend(self) -> Optional[Any]:
-        """Initializes Pygame with SDL2 background events enabled strictly before import."""
+        """
+        Forces pure DirectInput and re-initializes Pygame inside the _poll_loop thread
+        so SDL2's hidden helper window is owned by this polling thread.
+        """
         if self.backend not in (InputBackend.AUTO, InputBackend.PYGAME):
             return None
         try:
-            os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
-            os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+            _configure_sdl_directinput_env()
             import pygame
-            pygame.init()
-            pygame.joystick.init()
-            self._target_joystick = self._select_pygame_joystick(pygame)
+            with _pygame_lock:
+                if pygame.get_init():
+                    try:
+                        pygame.joystick.quit()
+                    except Exception:
+                        pass
+                    try:
+                        pygame.quit()
+                    except Exception:
+                        pass
+                pygame.init()
+                pygame.joystick.init()
+                self._target_joystick = self._select_pygame_joystick(pygame)
             return pygame
         except Exception:
             return None
 
     def _poll_loop(self) -> None:
-        """Main high-frequency (60 Hz) background state-polling loop."""
+        """Main high-frequency (60 Hz) background polling loop with thread-local HWND."""
         pygame_mod = self._init_pygame_backend()
-        tick_interval = 1.0 / self.POLL_HZ
+        raw_poller = Win32RawInputPoller() if os.name == "nt" else None
+        if raw_poller is not None:
+            raw_poller.start()
+        self.raw_input = raw_poller
 
-        while self._running:
-            try:
-                pg_pressed = self._poll_pygame_pressed(pygame_mod)
-                xi_pressed = self._poll_xinput_pressed()
-                kb_pressed = self._poll_keyboard_pressed()
-                self.process_poll_states(hw_pressed=(pg_pressed or xi_pressed), kb_pressed=kb_pressed)
-            except Exception:
-                pass
-            time.sleep(tick_interval)
+        tick_interval = 1.0 / self.POLL_HZ
+        try:
+            while self._running:
+                try:
+                    if raw_poller is not None:
+                        raw_poller.pump()
+
+                    pg_pressed = self._poll_pygame_pressed(pygame_mod)
+                    xi_pressed = self._poll_xinput_pressed()
+                    kb_pressed, kb_source = self._poll_keyboard_state(raw_poller)
+
+                    sources: List[str] = []
+                    if pg_pressed:
+                        sources.append("Pygame-DirectInput")
+                    if xi_pressed:
+                        sources.append("Win32-XInput")
+                    if kb_pressed:
+                        sources.append(kb_source or "Win32-RawInput/Keyboard")
+
+                    self.process_poll_states(
+                        hw_pressed=(pg_pressed or xi_pressed),
+                        kb_pressed=kb_pressed,
+                        source_label=" + ".join(sources) if sources else None,
+                    )
+                except Exception:
+                    pass
+                time.sleep(tick_interval)
+        finally:
+            if raw_poller is not None:
+                raw_poller.close()
+            self.raw_input = None
+            self._target_joystick = None
 
     def _start_non_nt_keyboard_listener(self) -> None:
         """Fallback keyboard listener on non-Windows platforms via pynput."""
@@ -606,8 +990,7 @@ class InputEventListener:
 
 def enumerate_devices() -> List[dict]:
     """Enumerates all connected joysticks, steering wheels, and gamepads."""
-    os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
-    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    _configure_sdl_directinput_env()
     devices: List[dict] = []
     try:
         import pygame
@@ -634,12 +1017,11 @@ def enumerate_devices() -> List[dict]:
 def capture_any_hardware_input(timeout_s: float = 15.0) -> Optional[dict]:
     """
     Waits for the driver to press ANY input:
-    - Any button on any connected steering wheel or gamepad (via Pygame state poll or XInput)
-    - Any key on the keyboard (via pynput or Win32)
+    - Any button on any connected steering wheel or gamepad (via DirectInput or XInput)
+    - Any key on the keyboard (via pynput)
     Pressing ESC cancels the wait.
     """
-    os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
-    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    _configure_sdl_directinput_env()
     captured: Optional[dict] = None
     stop_event = threading.Event()
 
@@ -649,6 +1031,15 @@ def capture_any_hardware_input(timeout_s: float = 15.0) -> Optional[dict]:
         pygame_mod: Optional[Any] = None
         try:
             import pygame
+            if pygame.get_init():
+                try:
+                    pygame.joystick.quit()
+                except Exception:
+                    pass
+                try:
+                    pygame.quit()
+                except Exception:
+                    pass
             pygame.init()
             pygame.joystick.init()
             pygame_mod = pygame

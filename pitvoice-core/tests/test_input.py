@@ -15,6 +15,7 @@ from src.input_listener import (
     InputChordingFilter,
     LongPressFilter,
     InputEventListener,
+    Win32RawInputPoller,
     XInputReader,
     check_uipi_privilege,
     is_win32_key_down,
@@ -113,6 +114,30 @@ def test_input_event_listener_long_press_misclick_cancelled():
 
 def test_sdl2_background_env_var_set():
     assert os.environ.get("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS") == "1"
+    assert os.environ.get("SDL_JOYSTICK_RAWINPUT") == "0"
+    assert os.environ.get("SDL_JOYSTICK_HIDAPI") == "0"
+    assert os.environ.get("SDL_XINPUT_ENABLED") == "0"
+
+
+def test_init_pygame_backend_reinitializes_when_already_initialized():
+    cfg = InputConfig(backend="pygame", keyboard_fallback_enabled=False)
+    listener = InputEventListener(config=cfg, auto_start=False)
+
+    mock_pg = MagicMock()
+    mock_pg.get_init.return_value = True
+    mock_pg.joystick.get_count.return_value = 0
+
+    call_order = []
+    mock_pg.joystick.quit.side_effect = lambda: call_order.append("joy_quit")
+    mock_pg.quit.side_effect = lambda: call_order.append("pg_quit")
+    mock_pg.init.side_effect = lambda: call_order.append("pg_init")
+    mock_pg.joystick.init.side_effect = lambda: call_order.append("joy_init")
+
+    with patch.dict(sys.modules, {"pygame": mock_pg}):
+        res = listener._init_pygame_backend()
+        assert res is mock_pg
+
+    assert call_order == ["joy_quit", "pg_quit", "pg_init", "joy_init"]
 
 
 def test_edge_triggered_polling_state_machine():
@@ -225,6 +250,69 @@ def test_uipi_warning_logged_when_not_admin(caplog):
         with patch.object(ctypes.windll.shell32, "IsUserAnAdmin", return_value=1):
             assert check_uipi_privilege() is True
             assert caplog.text == ""
+
+
+def test_xinput_sdl2_alias_mapping():
+    # Standard XInput indices
+    assert is_xinput_button_pressed(0x0100, 4) is True   # LB
+    assert is_xinput_button_pressed(0x0200, 5) is True   # RB
+    assert is_xinput_button_pressed(0x0020, 6) is True   # Back
+    assert is_xinput_button_pressed(0x0010, 7) is True   # Start
+    assert is_xinput_button_pressed(0x0008, 13) is True  # D-Pad Right
+
+    # Strict mode rejects SDL2-only button indices
+    assert is_xinput_button_pressed(0x0100, 9, include_sdl2_aliases=False) is False
+    assert is_xinput_button_pressed(0x0008, 14, include_sdl2_aliases=False) is False
+
+    # Auto/SDL2 alias mode supports SDL2 Xbox button calibration indices
+    assert is_xinput_button_pressed(0x0020, 4, include_sdl2_aliases=True) is True   # SDL2 Back=4
+    assert is_xinput_button_pressed(0x0010, 6, include_sdl2_aliases=True) is True   # SDL2 Start=6
+    assert is_xinput_button_pressed(0x0040, 7, include_sdl2_aliases=True) is True   # SDL2 LS=7
+    assert is_xinput_button_pressed(0x0080, 8, include_sdl2_aliases=True) is True   # SDL2 RS=8
+    assert is_xinput_button_pressed(0x0100, 9, include_sdl2_aliases=True) is True   # SDL2 LB=9
+    assert is_xinput_button_pressed(0x0200, 10, include_sdl2_aliases=True) is True  # SDL2 RB=10
+    assert is_xinput_button_pressed(0x0001, 11, include_sdl2_aliases=True) is True  # SDL2 Up=11
+    assert is_xinput_button_pressed(0x0002, 12, include_sdl2_aliases=True) is True  # SDL2 Down=12
+    assert is_xinput_button_pressed(0x0004, 13, include_sdl2_aliases=True) is True  # SDL2 Left=13
+    assert is_xinput_button_pressed(0x0008, 14, include_sdl2_aliases=True) is True  # SDL2 Right=14
+
+
+def test_win32_raw_input_poller_lifecycle():
+    if os.name != "nt":
+        pytest.skip("Windows-only RawInput test")
+    results = {}
+
+    def worker():
+        poller = Win32RawInputPoller()
+        results["started"] = poller.start()
+        results["has_hwnd"] = poller.is_initialized
+        poller.pump()
+        poller.close()
+        results["closed"] = not poller.is_initialized
+
+    t = __import__("threading").Thread(target=worker)
+    t.start()
+    t.join(timeout=3.0)
+    assert results == {"started": True, "has_hwnd": True, "closed": True}
+
+
+def test_input_source_diagnostic_logging(caplog):
+    cfg = InputConfig(backend="auto", keyboard_fallback_enabled=True)
+    listener = InputEventListener(config=cfg, auto_start=False)
+
+    with caplog.at_level(logging.INFO, logger="src.input_listener"):
+        listener.process_poll_states(hw_pressed=True, kb_pressed=False, source_label="Pygame-DirectInput")
+        assert "[PTT] Pressed via Pygame-DirectInput" in caplog.text
+        listener.process_poll_states(hw_pressed=False, kb_pressed=False)
+
+        caplog.clear()
+        listener.process_poll_states(hw_pressed=True, kb_pressed=False, source_label="Win32-XInput")
+        assert "[PTT] Pressed via Win32-XInput" in caplog.text
+        listener.process_poll_states(hw_pressed=False, kb_pressed=False)
+
+        caplog.clear()
+        listener.process_poll_states(hw_pressed=False, kb_pressed=True, source_label="Win32-RawInput/Keyboard")
+        assert "[PTT] Pressed via Win32-RawInput/Keyboard" in caplog.text
 
 
 def test_main_starts_input_listener_without_blocking_telemetry():
