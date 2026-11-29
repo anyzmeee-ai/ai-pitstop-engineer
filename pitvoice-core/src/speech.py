@@ -76,10 +76,10 @@ class EdgeTTSWrapper:
     def __init__(self, target_sample_rate: int = 24000):
         self.target_sample_rate = target_sample_rate
 
-    async def _stream_edge_tts_mp3(self, text: str, voice: str) -> bytes:
+    async def _stream_edge_tts_mp3(self, text: str, voice: str, rate: str = "+0%") -> bytes:
         """Streams MP3 bytes from Edge-TTS async communicator into RAM."""
         import edge_tts
-        communicate = edge_tts.Communicate(text, voice)
+        communicate = edge_tts.Communicate(text, voice, rate=rate)
         mp3_chunks = []
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":

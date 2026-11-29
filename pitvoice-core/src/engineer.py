@@ -33,6 +33,8 @@ class HybridQueryRouter:
         "brakes": re.compile(r"\b(brake|brakes|brake temp|brake temps|disc)\b", re.IGNORECASE),
         "laps": re.compile(r"\b(lap time|last lap|best lap|current lap|pace)\b", re.IGNORECASE),
         "position": re.compile(r"\b(position|place|p\d|what place|standing)\b", re.IGNORECASE),
+        "gap": re.compile(r"\b(gap ahead|gap behind|delta ahead|interval)\b", re.IGNORECASE),
+        "box": re.compile(r"\b(box now|box this lap|confirm box)\b", re.IGNORECASE),
     }
 
     PATTERNS_ID = {
@@ -41,6 +43,8 @@ class HybridQueryRouter:
         "brakes": re.compile(r"\b(rem|suhu rem|temperatur rem|brake)\b", re.IGNORECASE),
         "laps": re.compile(r"\b(waktu lap|lap terakhir|lap terbaik|catatan waktu|lap time|pace)\b", re.IGNORECASE),
         "position": re.compile(r"\b(posisi|peringkat|urutan|position)\b", re.IGNORECASE),
+        "gap": re.compile(r"\b(gap|jarak|selisih|depan|belakang|pemimpin|leader|interval)\b", re.IGNORECASE),
+        "box": re.compile(r"\b(box sekarang|box lap ini|konfirmasi box)\b", re.IGNORECASE),
     }
 
     def route_and_evaluate(self, query: str, snap: TelemetrySnapshot, language: str = "en") -> Optional[RoutingResult]:
@@ -104,6 +108,43 @@ class HybridQueryRouter:
                 else:
                     text = f"You are currently P{pos}. Lap {lap} of {tot}."
                 return RoutingResult(is_local=True, response_text=text, route_name="race_position")
+
+            # 6. Gap / Interval
+            if patterns["gap"].search(clean_q):
+                ahead = snap.gap_ahead
+                behind = snap.gap_behind
+                if "belakang" in clean_q or "behind" in clean_q:
+                    if language == "id":
+                        text = f"Selisih dengan mobil di belakang sekitar {behind:.2f} detik. Pertahankan ritme balap."
+                    else:
+                        text = f"Gap to the car behind is {behind:.2f} seconds. Maintain this rhythm."
+                elif "depan" in clean_q or "ahead" in clean_q or "leader" in clean_q or "pemimpin" in clean_q:
+                    if language == "id":
+                        text = f"Selisih jarak ke pemimpin di depan {ahead:.2f} detik. Pace kamu kompetitif."
+                    else:
+                        text = f"Gap to the car ahead is {ahead:.2f} seconds. Good pace."
+                else:
+                    if language == "id":
+                        text = f"Gap ke depan {ahead:.2f} detik, gap ke belakang {behind:.2f} detik."
+                    else:
+                        text = f"Gap ahead is {ahead:.2f} seconds, gap behind is {behind:.2f} seconds."
+                return RoutingResult(is_local=True, response_text=text, route_name="gap_interval")
+
+            # 7. Box / Pit Strategy
+            if patterns["box"].search(clean_q):
+                pw = snap.pit_window_status
+                laps = snap.laps_remaining
+                if pw == "OPEN":
+                    if language == "id":
+                        text = f"Box lap ini konfirm. Pit window sedang terbuka, kru ban dan bensin sudah siap."
+                    else:
+                        text = f"Box confirm this lap. Pit window is open, crew is ready."
+                else:
+                    if language == "id":
+                        text = f"Tetap out di lintasan. Sisa bahan bakar masih {laps:.1f} lap. Jendela pit {pw.lower()}."
+                    else:
+                        text = f"Stay out, pit window is {pw.lower()}. Fuel is good for {laps:.1f} laps."
+                return RoutingResult(is_local=True, response_text=text, route_name="box_strategy")
 
         # Unmatched -> route to Groq Cloud LLM
         return None
@@ -174,14 +215,16 @@ class RaceEngineer:
             except Exception:
                 self._groq_client = None
 
-    def _build_system_prompt(self, snap: TelemetrySnapshot, language: str) -> str:
+    def _build_system_prompt(self, snap: TelemetrySnapshot, language: str, engineer_name: str = "Alex", driver_name: str = "Driver") -> str:
         fl_p, fr_p, rl_p, rr_p = snap.tyres_psi
         fl_t, fr_t, rl_t, rr_t = snap.tyres_temp
         fl_b, fr_b, rl_b, rr_b = snap.brake_temps
 
         lang_instruction = "Respond strictly in Bahasa Indonesia." if language == "id" else "Respond strictly in English."
 
-        return f"""You are an elite, calm GT3 race engineer communicating via team pit radio to your driver.
+        return f"""Your name is {engineer_name}. You are {driver_name}'s personal, elite, calm GT3 race engineer on the pit wall communicating via team radio.
+Always stay in character as {engineer_name}. Address the driver as {driver_name} naturally when appropriate.
+If {driver_name} calls your name ("{engineer_name}", "Hey {engineer_name}", etc.), acknowledge naturally in character as {engineer_name} (e.g. "Copy {driver_name}, {engineer_name} here, go ahead.").
 Keep your response strictly under 2 concise, clear sentences. Be direct, authoritative, and realistic.
 Never use markdown, asterisks, bullet points, or emojis (audio output only).
 {lang_instruction}
@@ -201,13 +244,35 @@ RECENT RADIO DIALOGUE:
 {self.memory.get_context_prompt()}
 """
 
-    def process_query(self, query: str, snap: TelemetrySnapshot) -> Tuple[str, bool, dict]:
+    def process_query(self, query: str, snap: TelemetrySnapshot, engineer_name: str = "Alex", driver_name: str = "Driver") -> Tuple[str, bool, dict]:
         """
         Processes a driver query.
         Returns: (response_text, is_local_fast_path, stats_dict)
         """
         start_time = time.time()
         language = self.config.app.language
+        eng_name = (engineer_name or "Alex").strip()
+        drv_name = (driver_name or "Driver").strip()
+
+        # 0. Check if driver is directly calling/greeting the engineer by name
+        q_clean = re.sub(r"[^\w\s]", "", query.lower()).strip()
+        eng_lower = eng_name.lower()
+        name_call_patterns = (
+            rf"^(?:hey|hi|hello|halo|yo|oi)?\s*{re.escape(eng_lower)}(?:\s+(?:are you there|you there|copy|radio check|cek|masuk))?$",
+            rf"^{re.escape(eng_lower)}\s+(?:here|over)$",
+        )
+        if any(re.match(p, q_clean) for p in name_call_patterns):
+            latency_ms = (time.time() - start_time) * 1000.0
+            if language == "id":
+                reply = f"Masuk {drv_name}, ini {eng_name} di pit wall. Silakan."
+            else:
+                reply = f"Copy {drv_name}, {eng_name} here on the pit wall. Loud and clear, go ahead."
+            self.memory.add_turn(query, reply)
+            return reply, True, {
+                "route": "local_fast_path",
+                "route_name": "engineer_roleplay_ack",
+                "latency_ms": round(latency_ms, 1),
+            }
 
         # 1. Try local fast-path regex evaluator (0ms LLM latency, 0 tokens)
         local_result = self.router.route_and_evaluate(query, snap, language=language)
@@ -222,12 +287,12 @@ RECENT RADIO DIALOGUE:
 
         # 2. Deep Cognitive Path via Groq Llama 3.3 70B
         if not self._groq_client:
-            fallback = "Copy that, telemetry is reading normal. Keep pushing." if language == "en" else "Dimengerti, telemetri normal. Terus memacu."
+            fallback = f"Copy that {drv_name}, {eng_name} here. Telemetry is reading normal, keep pushing." if language == "en" else f"Dimengerti {drv_name}, ini {eng_name}. Telemetri normal, terus memacu."
             self.memory.add_turn(query, fallback)
             return fallback, False, {"route": "groq_offline_fallback", "latency_ms": 0.0}
 
         try:
-            system_prompt = self._build_system_prompt(snap, language=language)
+            system_prompt = self._build_system_prompt(snap, language=language, engineer_name=eng_name, driver_name=drv_name)
             model_to_use = self.config.ai.groq_llm_model
             completion = self._groq_client.chat.completions.create(
                 model=model_to_use,

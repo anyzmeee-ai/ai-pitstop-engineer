@@ -47,6 +47,7 @@ class ProactiveWatcherConfig:
 
 @dataclass
 class InputConfig:
+    backend: str = "auto"  # "auto", "pygame", or "xinput"
     device_index: int = 0
     device_name_pattern: str = ""
     mode: str = "single"  # "single", "chord", or "long_press"
@@ -55,6 +56,21 @@ class InputConfig:
     long_press_duration_ms: int = 250
     keyboard_fallback_enabled: bool = True
     keyboard_ptt_key: str = "space"
+    keyboard_fallback_vk: int = 0x20
+
+    def __post_init__(self) -> None:
+        self.backend = (self.backend or "auto").strip().lower()
+        if self.backend not in ("auto", "pygame", "xinput"):
+            self.backend = "auto"
+        if isinstance(self.keyboard_fallback_vk, str):
+            try:
+                self.keyboard_fallback_vk = int(self.keyboard_fallback_vk, 0)
+            except ValueError:
+                self.keyboard_fallback_vk = 0x20
+        elif self.keyboard_fallback_vk is None:
+            self.keyboard_fallback_vk = 0x20
+        else:
+            self.keyboard_fallback_vk = int(self.keyboard_fallback_vk)
 
 
 @dataclass
@@ -207,13 +223,16 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
             "evaluation_interval_s": config.proactive_watcher.evaluation_interval_s,
         },
         "input": {
+            "backend": config.input.backend,
             "device_index": config.input.device_index,
+            "device_name_pattern": config.input.device_name_pattern,
             "mode": config.input.mode,
             "ptt_button_index": config.input.ptt_button_index,
             "ptt_chord_buttons": config.input.ptt_chord_buttons,
             "long_press_duration_ms": config.input.long_press_duration_ms,
             "keyboard_fallback_enabled": config.input.keyboard_fallback_enabled,
             "keyboard_ptt_key": config.input.keyboard_ptt_key,
+            "keyboard_fallback_vk": config.input.keyboard_fallback_vk,
         },
         "audio": {
             "recording_sample_rate": config.audio.recording_sample_rate,

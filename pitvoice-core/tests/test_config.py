@@ -64,3 +64,27 @@ def test_config_env_groq_api_key(tmp_path, monkeypatch):
     config_file.write_text("app:\n  name: 'Test'\n")
     cfg = load_config(str(config_file))
     assert cfg.ai.groq_api_key == "gsk_test_key_12345"
+
+
+def test_input_config_backend_and_vk_parsing(tmp_path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text("""
+input:
+  backend: "xinput"
+  keyboard_fallback_vk: "0x56"
+""")
+    cfg = load_config(str(config_file))
+    assert cfg.input.backend == "xinput"
+    assert cfg.input.keyboard_fallback_vk == 0x56
+
+    invalid_cfg = InputConfig(backend="unknown_driver", keyboard_fallback_vk=None)
+    assert invalid_cfg.backend == "auto"
+    assert invalid_cfg.keyboard_fallback_vk == 0x20
+
+
+def test_project_config_yaml_input_fields():
+    repo_yaml = Path(__file__).resolve().parent.parent / "config.yaml"
+    cfg = load_config(str(repo_yaml))
+    assert cfg.input.backend in ("auto", "pygame", "xinput")
+    assert isinstance(cfg.input.keyboard_fallback_vk, int)
+    assert cfg.input.keyboard_fallback_vk == 0x20

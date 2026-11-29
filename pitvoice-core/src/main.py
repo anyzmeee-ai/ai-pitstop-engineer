@@ -5,6 +5,7 @@ Assetto Corsa Competizione (ACC) AI Race Engineer.
 
 import asyncio
 import os
+os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
 import sys
 import threading
 import time
@@ -35,7 +36,7 @@ from src.audio_io import (
 )
 from src.speech import GroqSTT, EdgeTTSWrapper
 from src.engineer import RaceEngineer
-from src.input_listener import InputEventListener
+from src.input_listener import InputEventListener, resolve_vk_code
 from src.proactive_watcher import (
     RadioState,
     RadioCoordinator,
@@ -248,8 +249,9 @@ class TabbedTerminalUI:
         else:
             lines.append(f"  Active Controller:     {Fore.YELLOW}No physical controller detected (Keyboard Fallback Active){Style.RESET_ALL}")
 
-        lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL})")
-        lines.append(f"  Keyboard Fallback:     [{config.input.keyboard_ptt_key.upper() if config else 'SPACE'}] (Active)")
+        lines.append(f"  Radio PTT Mode:        {Fore.YELLOW}{mode_str.upper()}{Style.RESET_ALL} (Target Button Index: {Fore.GREEN}{btn_idx}{Style.RESET_ALL} | Backend: {config.input.backend.upper() if config else 'AUTO'})")
+        vk_hex = f"0x{config.input.keyboard_fallback_vk:02X}" if config else "0x20"
+        lines.append(f"  Keyboard Fallback:     [{config.input.keyboard_ptt_key.upper() if config else 'SPACE'}] (VK: {vk_hex}, Active)")
         lines.append(f"  Audio & PTT Actions:   {Fore.YELLOW}[S]{Style.RESET_ALL} Ganti Suara | {Fore.YELLOW}[V]{Style.RESET_ALL} Test Suara Radio | {Fore.YELLOW}[B]{Style.RESET_ALL} Assign Tombol PTT | {Fore.YELLOW}[O]{Style.RESET_ALL} Ganti Audio Out")
         return lines
 
@@ -493,10 +495,13 @@ class PitVoiceApp:
                 print(f"{Fore.GREEN}💾 Pengaturan otomatis disimpan ke config.yaml!{Style.RESET_ALL}\n")
             elif res["source"] == "keyboard":
                 key = res["key"]
+                vk_code = resolve_vk_code(key)
                 self.config.input.keyboard_fallback_enabled = True
                 self.config.input.keyboard_ptt_key = key
+                self.config.input.keyboard_fallback_vk = vk_code
                 save_config(self.config)
                 self.input_listener.config.keyboard_ptt_key = key
+                self.input_listener.config.keyboard_fallback_vk = vk_code
                 print(f"{Fore.GREEN}✅ BERHASIL DITETAPKAN!{Style.RESET_ALL}")
                 print(f"  Perangkat: {Fore.CYAN}Keyboard{Style.RESET_ALL}")
                 print(f"  Tombol:    {Fore.YELLOW}Tombol '{key.upper()}'{Style.RESET_ALL}")

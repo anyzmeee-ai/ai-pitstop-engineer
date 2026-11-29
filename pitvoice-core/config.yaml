@@ -26,6 +26,7 @@ proactive_watcher:
   yellow_flag_alerts_enabled: true
 
 input:
+  backend: "auto"            # "auto", "pygame", or "xinput"
   device_index: 0
   device_name_pattern: ""    # Empty = auto-select device_index
   mode: "single"             # "single", "chord", or "long_press"
@@ -34,6 +35,7 @@ input:
   long_press_duration_ms: 250
   keyboard_fallback_enabled: true
   keyboard_ptt_key: "space"
+  keyboard_fallback_vk: 0x20 # Win32 Virtual-Key code (0x20 = Spacebar)
 
 audio:
   input_device_index: null   # null = default Windows recording device
@@ -62,7 +64,7 @@ ai:
   groq_stt_model: "whisper-large-v3-turbo"
   groq_llm_model: "qwen/qwen3.8-27b"
   tts_voice_en: "en-GB-RyanNeural"
-  tts_voice_id: "en-GB-RyanNeural"
+  tts_voice_id: "id-ID-ArdiNeural"
   max_tokens: 80
   temperature: 0.3
   history_max_turns: 4

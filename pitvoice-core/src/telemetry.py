@@ -235,6 +235,7 @@ class TelemetrySnapshot:
     tyres_temp: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0])
     brake_temps: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0])
     brake_input: float = 0.0
+    throttle_input: float = 0.0
     lateral_g: float = 0.0
     longitudinal_g: float = 0.0
     flag: int = 0
@@ -252,6 +253,7 @@ class TelemetrySnapshot:
     gap_behind: float = 0.0
     road_temp: float = 0.0
     air_temp: float = 0.0
+    normalized_car_position: float = 0.0
     timestamp: float = field(default_factory=time.time)
 
     @property
@@ -349,6 +351,7 @@ class MockTelemetryProvider(BaseTelemetryProvider):
             gap_behind=3.4,
             road_temp=34.2,
             air_temp=24.8,
+            normalized_car_position=round((elapsed % 108.0) / 108.0, 4),
             timestamp=time.time(),
         )
 
@@ -365,6 +368,7 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
         self._mm_physics: Optional[mmap.mmap] = None
         self._mm_graphics: Optional[mmap.mmap] = None
         self._mm_static: Optional[mmap.mmap] = None
+        self._active_prefix: str = "Local\\"
         self._try_connect()
 
     def _try_connect(self) -> bool:
@@ -373,24 +377,38 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
         try:
             # Check if Windows shared memory was actually created by ACC using OpenFileMappingW (FILE_MAP_READ = 0x0004)
             FILE_MAP_READ = 0x0004
-            h_phys = ctypes.windll.kernel32.OpenFileMappingW(FILE_MAP_READ, False, self.PHYSICS_TAG)
-            if not h_phys:
-                return False
-            ctypes.windll.kernel32.CloseHandle(h_phys)
+            kernel32 = ctypes.windll.kernel32
+            kernel32.OpenFileMappingW.argtypes = [ctypes.c_ulong, ctypes.c_bool, ctypes.c_wchar_p]
+            kernel32.OpenFileMappingW.restype = ctypes.c_void_p
+            kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+            kernel32.CloseHandle.restype = ctypes.c_bool
 
-            h_graph = ctypes.windll.kernel32.OpenFileMappingW(FILE_MAP_READ, False, self.GRAPHICS_TAG)
-            if not h_graph:
-                return False
-            ctypes.windll.kernel32.CloseHandle(h_graph)
+            matched_prefix = None
+            for prefix in ("Local\\", "", "Global\\"):
+                h_phys = kernel32.OpenFileMappingW(FILE_MAP_READ, False, f"{prefix}acpmf_physics")
+                if not h_phys:
+                    continue
+                kernel32.CloseHandle(h_phys)
 
-            h_static = ctypes.windll.kernel32.OpenFileMappingW(FILE_MAP_READ, False, self.STATIC_TAG)
-            if not h_static:
-                return False
-            ctypes.windll.kernel32.CloseHandle(h_static)
+                h_graph = kernel32.OpenFileMappingW(FILE_MAP_READ, False, f"{prefix}acpmf_graphics")
+                if not h_graph:
+                    continue
+                kernel32.CloseHandle(h_graph)
 
-            self._mm_physics = mmap.mmap(-1, ctypes.sizeof(SPageFilePhysics), self.PHYSICS_TAG, access=mmap.ACCESS_READ)
-            self._mm_graphics = mmap.mmap(-1, ctypes.sizeof(SPageFileGraphic), self.GRAPHICS_TAG, access=mmap.ACCESS_READ)
-            self._mm_static = mmap.mmap(-1, ctypes.sizeof(SPageFileStatic), self.STATIC_TAG, access=mmap.ACCESS_READ)
+                h_static = kernel32.OpenFileMappingW(FILE_MAP_READ, False, f"{prefix}acpmf_static")
+                if not h_static:
+                    continue
+                kernel32.CloseHandle(h_static)
+                matched_prefix = prefix
+                break
+
+            if matched_prefix is None:
+                return False
+
+            self._active_prefix = matched_prefix
+            self._mm_physics = mmap.mmap(-1, ctypes.sizeof(SPageFilePhysics), f"{matched_prefix}acpmf_physics", access=mmap.ACCESS_READ)
+            self._mm_graphics = mmap.mmap(-1, ctypes.sizeof(SPageFileGraphic), f"{matched_prefix}acpmf_graphics", access=mmap.ACCESS_READ)
+            self._mm_static = mmap.mmap(-1, ctypes.sizeof(SPageFileStatic), f"{matched_prefix}acpmf_static", access=mmap.ACCESS_READ)
             return True
         except (FileNotFoundError, OSError, PermissionError, AttributeError):
             self.close()
@@ -435,6 +453,7 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 tyres_temp=core_temps,
                 brake_temps=brake_temps,
                 brake_input=float(physics.brake),
+                throttle_input=round(float(physics.gas), 2),
                 lateral_g=float(physics.accG[0]),
                 longitudinal_g=float(physics.accG[1]),
                 flag=int(graphics.flag),
@@ -443,18 +462,26 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 position=int(graphics.position),
                 last_lap_time=str(graphics.lastTime) or "--:--.---",
                 best_lap_time=str(graphics.bestTime) or "--:--.---",
-                car_model=str(static.carModel) or "GT3 Car",
-                track=str(static.track) or "Unknown Track",
-                is_live=(graphics.status == 2),
+                car_model=str(static.carModel).strip("\x00 ").strip() or "ACC Connected",
+                track=str(static.track).strip("\x00 ").strip() or "ACC Menu",
+                is_live=bool(graphics.status in (1, 2, 3) or float(physics.speedKmh) > 0.5 or int(physics.rpm) > 100),
                 is_in_pit=bool(graphics.isInPit or graphics.isInPitLane),
                 gap_ahead=float(graphics.gapAhead),
                 gap_behind=float(graphics.gapBehind),
                 road_temp=round(float(physics.roadTemp), 1),
                 air_temp=round(float(physics.airTemp), 1),
+                normalized_car_position=max(0.0, min(1.0, round(float(graphics.normalizedCarPosition), 4))),
                 timestamp=time.time(),
             )
         except Exception:
-            return TelemetrySnapshot(is_live=False)
+            self.close()
+            return TelemetrySnapshot(
+                is_live=False,
+                car_model="Waiting for ACC...",
+                track="Not Connected",
+                last_lap_time="--:--.---",
+                best_lap_time="--:--.---",
+            )
 
     def close(self):
         for mm in (self._mm_physics, self._mm_graphics, self._mm_static):

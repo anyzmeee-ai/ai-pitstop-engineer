@@ -15,7 +15,7 @@ from run import parse_launcher_args
 
 def test_launcher_default_args():
     args = parse_launcher_args([])
-    assert args.mode == "web"
+    assert args.mode == "desktop"
     assert args.port == 8000
     assert args.host == "127.0.0.1"
     assert args.no_browser is False
