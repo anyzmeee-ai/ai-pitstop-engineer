@@ -132,10 +132,18 @@ def launch():
         from src.main import main as run_cli_main
         run_cli_main()
     elif args.mode == "desktop":
-        import ctypes
         import uvicorn
         import webview
-        from src.server import app, set_overlay_controller
+        from src.overlay_hud import TkOverlayHUD, enable_windows_dpi_awareness
+        from src.server import (
+            app,
+            get_overlay_layout_widgets,
+            get_overlay_live_state,
+            set_overlay_controller,
+        )
+
+        # Ensure Per-Monitor DPI awareness BEFORE Tkinter or pywebview initializes windows
+        enable_windows_dpi_awareness()
 
         port = find_available_port(args.host, args.port)
         url = f"http://{args.host}:{port}"
@@ -153,6 +161,19 @@ def launch():
 
         wait_for_server(args.host, port, timeout_s=10.0)
 
+        # Native Tkinter transparent click-through OSD overlay (Default-OFF on startup)
+        overlay_hud = TkOverlayHUD(
+            state_getter=get_overlay_live_state,
+            layout_getter=get_overlay_layout_widgets,
+            refresh_ms=50,
+        )
+        overlay_hud.start(wait_ready=True, timeout_s=3.0)
+        set_overlay_controller(
+            overlay_hud.set_visible,
+            reload_cb=overlay_hud.reload_layout,
+            debug_cb=overlay_hud.get_debug_info,
+        )
+
         main_win = webview.create_window(
             "RaceEng AI — PitVoice Pro",
             url,
@@ -162,88 +183,16 @@ def launch():
             background_color="#0B0D10"
         )
 
-        screen_w = ctypes.windll.user32.GetSystemMetrics(0) if os.name == "nt" else 1920
-        screen_h = ctypes.windll.user32.GetSystemMetrics(1) if os.name == "nt" else 1080
-        overlay_title = "PitVoice HUD Overlay"
-        overlay_win = webview.create_window(
-            overlay_title,
-            f"{url}/overlay",
-            x=0,
-            y=0,
-            width=screen_w,
-            height=screen_h,
-            frameless=True,
-            transparent=True,
-            on_top=True,
-            hidden=True,
-            easy_drag=False,
-        )
+        def _on_main_closed():
+            overlay_hud.stop()
 
-        def _apply_click_through():
-            if os.name != "nt":
-                return
-            try:
-                import ctypes
-                import ctypes.wintypes
-                user32 = ctypes.windll.user32
+        main_win.events.closed += _on_main_closed
 
-                # Try to find the overlay window (may need multiple attempts)
-                hwnd = 0
-                for _ in range(30):
-                    hwnd = user32.FindWindowW(None, overlay_title)
-                    if hwnd:
-                        break
-                    time.sleep(0.05)
-                if not hwnd:
-                    return
-
-                GWL_EXSTYLE = -20
-                WS_EX_LAYERED     = 0x00080000
-                WS_EX_TRANSPARENT = 0x00000020
-                WS_EX_TOPMOST     = 0x00000008
-                WS_EX_TOOLWINDOW  = 0x00000080
-                WS_EX_NOACTIVATE  = 0x08000000
-
-                ex_style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
-                user32.SetWindowLongW(
-                    hwnd,
-                    GWL_EXSTYLE,
-                    ex_style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-                )
-
-                # Remove from Alt+Tab
-                try:
-                    DWMWA_EXCLUDED_FROM_PEEK = 12
-                    ctypes.windll.dwmapi.DwmSetWindowAttribute(
-                        hwnd, DWMWA_EXCLUDED_FROM_PEEK,
-                        ctypes.byref(ctypes.c_int(1)), ctypes.sizeof(ctypes.c_int)
-                    )
-                except Exception:
-                    pass
-
-                # Keep it topmost above full-screen borderless games
-                HWND_TOPMOST = ctypes.c_void_p(-1)
-                SWP_NOMOVE = 0x0002
-                SWP_NOSIZE = 0x0001
-                SWP_NOACTIVATE = 0x0010
-                user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
-            except Exception:
-                pass
-
-        def _control_overlay(show: bool):
-            try:
-                if show:
-                    overlay_win.show()
-                    for delay in (0.1, 0.3, 0.7, 1.2):
-                        threading.Timer(delay, _apply_click_through).start()
-                else:
-                    overlay_win.hide()
-            except Exception:
-                pass
-
-        set_overlay_controller(_control_overlay)
-        webview.start()
-        server.should_exit = True
+        try:
+            webview.start()
+        finally:
+            overlay_hud.stop()
+            server.should_exit = True
     else:
         import uvicorn
         url = f"http://{args.host}:{args.port}"
@@ -272,9 +221,15 @@ if __name__ == "__main__":
         pass
     except Exception as exc:
         import traceback
+        err_text = traceback.format_exc()
         print(f"\n[ERROR] PitVoice Pro gagal dijalankan: {exc}")
-        traceback.print_exc()
+        print(err_text)
         if getattr(sys, "frozen", False):
+            try:
+                log_path = Path(sys.executable).resolve().parent / "pitvoice_crash.log"
+                log_path.write_text(err_text, encoding="utf-8")
+            except Exception:
+                pass
             try:
                 input("\nTekan Enter untuk menutup jendela ini...")
             except Exception:

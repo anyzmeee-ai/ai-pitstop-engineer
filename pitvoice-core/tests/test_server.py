@@ -257,3 +257,163 @@ def test_track_spline_recorder_prebundled_cache_and_25m_closure(tmp_path):
     payload_done = rec.get_outline_payload("new_circuit")
     assert payload_done["is_track_mapped"] is True
     assert payload_done["track_outline"][0] == payload_done["track_outline"][-1]
+
+
+def test_overlay_default_off_toggle_and_transparent_html(client):
+    from src import server
+
+    orig_enabled = server._overlay_state["enabled"]
+    orig_widgets = list(server._overlay_state["widgets"])
+    orig_cb = server._overlay_controller_cb
+    orig_reload_cb = server._overlay_reload_cb
+    calls = []
+    reloads = []
+    server.set_overlay_controller(
+        lambda show: calls.append(bool(show)),
+        reload_cb=lambda: reloads.append(True),
+    )
+    try:
+        res_get = client.get("/api/overlay/config")
+        assert res_get.status_code == 200
+        assert res_get.json()["enabled"] is False
+
+        custom_widgets = [{"type": "dash", "x": 10, "y": 10, "w": 20, "h": 15, "opacity": 90}]
+        res_on = client.post("/api/overlay/config", json={"enabled": True, "profile": "Race", "widgets": custom_widgets})
+        assert res_on.status_code == 200
+        assert res_on.json()["showing"] is True
+        assert calls == [True]
+        assert len(reloads) == 1
+        assert server.get_overlay_layout_widgets() == custom_widgets
+
+        res_off = client.post("/api/overlay/config", json={"enabled": False, "profile": "Race", "widgets": []})
+        assert res_off.status_code == 200
+        assert res_off.json()["showing"] is False
+        assert calls == [True, False]
+        assert len(reloads) == 2
+        assert server.get_overlay_layout_widgets() == []
+
+        # Test /api/overlay/toggle and /api/overlay/status
+        res_tog1 = client.post("/api/overlay/toggle")
+        assert res_tog1.status_code == 200
+        assert res_tog1.json()["enabled"] is True
+        assert res_tog1.json()["showing"] is True
+        res_stat = client.get("/api/overlay/status")
+        assert res_stat.status_code == 200
+        assert res_stat.json()["enabled"] is True
+        res_tog2 = client.post("/api/overlay/toggle", json={"enabled": False})
+        assert res_tog2.status_code == 200
+        assert res_tog2.json()["enabled"] is False
+        assert calls == [True, False, True, False]
+
+        live_state = server.get_overlay_live_state()
+        assert "position" in live_state and "tyres_psi" in live_state and "radio_text" in live_state
+        assert "throttle_input" in live_state and "cars" in live_state and "track_outline" in live_state
+
+        res_html = client.get("/overlay")
+        assert res_html.status_code == 200
+        assert "background: transparent !important" in res_html.text
+        assert "rgba(0, 0, 0, 0) !important" in res_html.text
+        assert "color-scheme: normal !important" in res_html.text
+        assert "backdrop-filter: none !important" in res_html.text
+        assert "pointer-events: none !important" in res_html.text
+        assert 'id="overlay-root"' in res_html.text
+        assert "let overlayEnabled = false;" in res_html.text
+    finally:
+        server._overlay_state["enabled"] = orig_enabled
+        server._overlay_state["widgets"] = orig_widgets
+        server.set_overlay_controller(orig_cb, reload_cb=orig_reload_cb)
+
+
+def test_qr_svg_and_lan_ip_discovery():
+    from src.qr_svg import generate_qr_svg
+    from src.server import get_lan_ipv4_addresses
+
+    svg = generate_qr_svg("http://192.168.100.25:8765")
+    assert svg.startswith("<svg ")
+    assert 'fill="#FFFFFF"' in svg
+    assert 'fill="#000000"' in svg
+    assert "</svg>" in svg
+
+    primary, fallbacks = get_lan_ipv4_addresses()
+    for ip in ([primary] if primary else []) + fallbacks:
+        assert not ip.startswith("127.")
+        assert not ip.startswith("169.254.")
+
+
+def test_phone_companion_routes_and_toggle_lifecycle(client, monkeypatch):
+    import socket
+    import urllib.request
+    from src import server
+
+    # 1. /phone returns 200 with all 6 tabs
+    res_phone = client.get("/phone")
+    assert res_phone.status_code == 200
+    for tab in ("Overview", "Dash", "Race", "Map", "Standings", "Radio"):
+        assert tab in res_phone.text
+    assert "navigator.wakeLock" in res_phone.text
+    assert "requestFullscreen" in res_phone.text
+
+    # 2. Avoid invoking real Windows netsh/UAC during tests
+    monkeypatch.setattr(server, "is_phone_firewall_allowed", lambda port=8765: False)
+    monkeypatch.setattr(
+        server,
+        "allow_phone_firewall",
+        lambda port=8765: {"status": "ok", "firewall_allowed": True, "prompted": True},
+    )
+
+    orig_enabled = server.telemetry_hub.config.phone_companion.enabled
+    orig_port = server.phone_manager.port
+
+    # Pick an ephemeral free port for clean LAN server spin-up test
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        test_port = s.getsockname()[1]
+
+    server.phone_manager.port = test_port
+    server.telemetry_hub.config.phone_companion.port = test_port
+    try:
+        st0 = client.get("/api/phone/status")
+        assert st0.status_code == 200
+        j0 = st0.json()
+        assert j0["enabled"] is False
+        assert j0["port"] == test_port
+        assert f":{test_port}" in j0["primary_url"]
+        assert "<svg " in j0["qr_svg"]
+        assert "fallback_urls" in j0
+        assert j0["firewall_allowed"] is False
+
+        # Toggle ON -> secondary LAN server binds & serves phone.html on /
+        st_on = client.post("/api/phone/toggle", json={"enabled": True})
+        assert st_on.status_code == 200
+        jon = st_on.json()
+        assert jon["enabled"] is True
+        assert jon["running"] is True
+        assert server.phone_manager.is_running() is True
+
+        with urllib.request.urlopen(f"http://127.0.0.1:{test_port}/", timeout=3) as resp:
+            html_body = resp.read().decode("utf-8")
+            assert resp.status == 200
+            assert "PitVoice Pro — Phone Companion" in html_body
+
+        # Preview settings endpoint includes Show on phone toggle
+        root_html = client.get("/").text
+        assert 'id="toggle-show-on-phone"' in root_html
+        assert "Coming Soon" not in root_html
+
+        # Firewall allow endpoint
+        fw_res = client.post("/api/phone/allow-firewall")
+        assert fw_res.status_code == 200
+        assert fw_res.json()["firewall_allowed"] is True
+
+        # Toggle OFF -> cleanly shuts down secondary server
+        st_off = client.post("/api/phone/toggle", json={"enabled": False})
+        assert st_off.status_code == 200
+        joff = st_off.json()
+        assert joff["enabled"] is False
+        assert joff["running"] is False
+        assert server.phone_manager.is_running() is False
+    finally:
+        server.phone_manager.stop()
+        server.phone_manager.port = orig_port
+        server.telemetry_hub.config.phone_companion.port = orig_port
+        server.telemetry_hub.config.phone_companion.enabled = orig_enabled

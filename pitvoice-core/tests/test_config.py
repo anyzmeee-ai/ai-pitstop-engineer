@@ -88,3 +88,6 @@ def test_project_config_yaml_input_fields():
     assert cfg.input.backend in ("auto", "pygame", "xinput")
     assert isinstance(cfg.input.keyboard_fallback_vk, int)
     assert cfg.input.keyboard_fallback_vk == 0x20
+    assert cfg.overlay.enabled is False
+    assert cfg.phone_companion.enabled is False
+    assert cfg.phone_companion.port == 8765

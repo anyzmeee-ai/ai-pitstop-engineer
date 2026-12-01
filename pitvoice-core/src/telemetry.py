@@ -247,6 +247,7 @@ class TelemetrySnapshot:
     completed_laps: int = 0
     total_laps: int = 0
     position: int = 0
+    current_lap_time: str = "--:--.---"
     last_lap_time: str = "--:--.---"
     best_lap_time: str = "--:--.---"
     car_model: str = "Waiting for ACC..."
@@ -260,6 +261,10 @@ class TelemetrySnapshot:
     road_temp: float = 0.0
     air_temp: float = 0.0
     normalized_car_position: float = 0.0
+    session_time_left_s: float = 0.0
+    tc_level: int = 0
+    abs_level: int = 0
+    pit_limiter: bool = False
     cars: List[dict] = field(default_factory=list)
     timestamp: float = field(default_factory=time.time)
 
@@ -380,6 +385,10 @@ class MockTelemetryProvider(BaseTelemetryProvider):
             road_temp=34.2,
             air_temp=24.8,
             normalized_car_position=player_norm,
+            session_time_left_s=max(0.0, 2700.0 - elapsed),
+            tc_level=3,
+            abs_level=2,
+            pit_limiter=False,
             cars=mock_cars,
             timestamp=time.time(),
         )
@@ -711,8 +720,9 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 completed_laps=int(graphics.completedLaps),
                 total_laps=int(graphics.numberOfLaps),
                 position=int(graphics.position),
-                last_lap_time=str(graphics.lastTime) or "--:--.---",
-                best_lap_time=str(graphics.bestTime) or "--:--.---",
+                current_lap_time=str(graphics.currentTime).strip("\x00 ") or "--:--.---",
+                last_lap_time=str(graphics.lastTime).strip("\x00 ") or "--:--.---",
+                best_lap_time=str(graphics.bestTime).strip("\x00 ") or "--:--.---",
                 car_model=str(static.carModel).strip("\x00 ").strip() or "ACC Connected",
                 track=track_raw or "ACC Menu",
                 track_id=track_id,
@@ -723,6 +733,10 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 road_temp=round(float(physics.roadTemp), 1),
                 air_temp=round(float(physics.airTemp), 1),
                 normalized_car_position=player_norm,
+                session_time_left_s=max(0.0, float(graphics.sessionTimeLeft)),
+                tc_level=int(graphics.TC),
+                abs_level=int(graphics.ABS),
+                pit_limiter=bool(physics.pitLimiterOn),
                 cars=cars,
                 timestamp=time.time(),
             )

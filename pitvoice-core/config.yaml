@@ -69,3 +69,11 @@ ai:
   temperature: 0.3
   history_max_turns: 4
   history_timeout_s: 120
+
+overlay:
+  enabled: false
+  profile: "Race"
+
+phone_companion:
+  enabled: false
+  port: 8765

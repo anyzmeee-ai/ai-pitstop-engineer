@@ -1485,7 +1485,7 @@
               </div>
               <div class="flex-1 flex md:justify-end">
                 <label class="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" id="toggle-ingame-overlay" checked onchange="toggleInGameOverlay(this.checked)" class="sr-only peer">
+                  <input type="checkbox" id="toggle-ingame-overlay" onchange="toggleInGameOverlay(this.checked)" class="sr-only peer">
                   <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
                 </label>
               </div>
@@ -1527,20 +1527,68 @@
               </div>
             </div>
 
-            <!-- Show on phone (Coming Soon) -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 opacity-60">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <div class="flex items-center gap-2">
+            <!-- Show on phone (LAN Companion) -->
+            <div class="py-4 space-y-3" id="show-on-phone-section">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="md:w-[44%] shrink-0 space-y-1">
                   <label class="font-semibold text-[#F4F6F9] text-[13px] block">Show on phone</label>
-                  <span class="px-2 py-0.5 rounded-full bg-[#FF8000]/15 border border-[#FF8000]/30 text-[#FF8000] text-[10px] font-bold uppercase tracking-wider font-mono-telemetry">Coming Soon</span>
+                  <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan kokpit, live map, standings, dan radio PitVoice di HP atau tablet pada Wi-Fi yang sama. Aktifkan, lalu scan QR Code dengan kamera HP.</p>
                 </div>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan telemetri &amp; HUD PitVoice di layar HP sebagai dashboard eksternal (segera hadir).</p>
+                <div class="flex-1 flex flex-wrap items-center gap-3 md:justify-end">
+                  <button type="button" id="phone-status-link" onclick="copyPhoneCompanionUrl()" class="hidden text-left text-[11px] font-mono-telemetry font-semibold text-[#00E676] hover:underline cursor-pointer" title="Klik untuk menyalin URL">
+                    Buka di HP: http://--:8765
+                  </button>
+                  <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="toggle-show-on-phone" onchange="toggleShowOnPhone(this.checked)" class="sr-only peer">
+                    <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+                  </label>
+                </div>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <label class="relative inline-flex items-center cursor-not-allowed" title="Fitur ini akan segera hadir">
-                  <input type="checkbox" id="toggle-show-on-phone" disabled class="sr-only peer">
-                  <div class="w-11 h-6 bg-[#1C2029] border border-[#2E3440] rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#5A6270] after:rounded-full after:h-5 after:w-5"></div>
-                </label>
+
+              <!-- Expanded LAN Companion Card (Visible when toggle is ON) -->
+              <div id="phone-companion-card" class="hidden overflow-hidden transition-all duration-200 bg-[#13161C] border border-[#242933] rounded-lg p-4">
+                <div class="flex flex-col sm:flex-row gap-4 items-start">
+                  <!-- Left Column: White Rounded QR Code Box -->
+                  <div class="shrink-0 flex flex-col items-center">
+                    <div id="phone-qr-box" class="w-[132px] h-[132px] p-[8px] rounded-[10px] bg-[#FFFFFF] flex items-center justify-center shadow-sm"></div>
+                  </div>
+
+                  <!-- Right Column: Instructions, URLs, & Firewall Banner -->
+                  <div class="flex-1 min-w-0 space-y-2.5 text-[12px]">
+                    <div class="font-bold text-[#F4F6F9]">Scan dengan kamera HP kamu</div>
+                    <div class="space-y-1">
+                      <div class="text-[11px] text-[#949BA8]">Atau ketik di browser HP:</div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <code id="phone-primary-url" class="px-2.5 py-1 rounded-[6px] bg-[#1C2029] border border-[#242933] text-[#F4F6F9] font-bold font-mono-telemetry text-[12px] select-all">http://--:8765</code>
+                        <button type="button" onclick="copyPhoneCompanionUrl()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#1C2029] hover:bg-[#242933] border border-[#242933] text-[#949BA8] hover:text-[#F4F6F9] text-[11px] font-semibold transition cursor-pointer" title="Salin URL">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="9" y="9" width="13" height="13" rx="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                          </svg>
+                          <span>Copy</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="phone-fallback-wrap" class="hidden space-y-1">
+                      <div class="text-[11px] text-[#949BA8]">Jika tidak bisa dibuka, coba:</div>
+                      <div id="phone-fallback-urls" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Windows Firewall Permission Banner / Active Badge -->
+                    <div id="phone-firewall-banner" class="p-2.5 rounded-[8px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="background: rgba(255, 128, 0, 0.08); border: 1px solid rgba(255, 128, 0, 0.35);">
+                      <p class="text-[11px] text-[#F4F6F9] leading-relaxed">Agar HP dapat terhubung ke PC, PitVoice memerlukan izin Windows Firewall satu kali. Windows akan meminta konfirmasi.</p>
+                      <button type="button" id="btn-allow-phone-firewall" onclick="requestPhoneFirewallAllow()" class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[11px] transition active:scale-95 cursor-pointer">
+                        Izinkan di Firewall
+                      </button>
+                    </div>
+                    <div id="phone-firewall-ok" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#00E676]/10 border border-[#00E676]/35 text-[#00E676] font-bold text-[11px]">
+                      <span>&#10003; Akses Windows Firewall sudah aktif</span>
+                    </div>
+
+                    <p class="text-[11px] text-[#949BA8] leading-relaxed">Pastikan HP dan PC berada di jaringan Wi-Fi yang sama (bukan Guest network) dan matikan VPN di PC.</p>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -2412,7 +2460,7 @@
       if (!silent) showSessionToast(spotterEnabled ? 'Spotter diaktifkan' : 'Spotter dinonaktifkan');
     }
 
-    let inGameOverlayEnabled = true;
+    let inGameOverlayEnabled = false;
     function toggleInGameOverlay(checked, silent = false) {
       inGameOverlayEnabled = !!checked;
       const chk = document.getElementById('toggle-ingame-overlay');
@@ -2426,22 +2474,20 @@
       if (location.protocol === 'file:') return;
       try {
         let widgetsToSend = overlayWidgets;
-        if (!Array.isArray(widgetsToSend) || widgetsToSend.length === 0) {
+        if (!overlayProfileLoaded && (!Array.isArray(widgetsToSend) || widgetsToSend.length === 0)) {
+          try {
+            const activeProf = localStorage.getItem('pitvoice_active_overlay_profile');
+            if (activeProf) currentOverlayProfile = activeProf;
+          } catch(e) {}
           const raw = localStorage.getItem(`pitvoice_overlay_layout_${currentOverlayProfile}`);
           if (raw) {
             widgetsToSend = JSON.parse(raw);
           } else {
-            // Default preset fallback (GT3 Pro layout)
-            widgetsToSend = [
-              { type: 'position', x: 2, y: 3, w: 16, h: 13, opacity: 90 },
-              { type: 'dash', x: 20, y: 3, w: 20, h: 13, opacity: 90 },
-              { type: 'delta', x: 42, y: 3, w: 16, h: 11, opacity: 90 },
-              { type: 'radio', x: 72, y: 3, w: 26, h: 18, opacity: 92 },
-              { type: 'tyres', x: 2, y: 74, w: 18, h: 22, opacity: 90 },
-              { type: 'fuel', x: 22, y: 74, w: 16, h: 14, opacity: 90 },
-              { type: 'relative', x: 74, y: 74, w: 24, h: 22, opacity: 90 },
-            ].map((w, idx) => ({ ...w, uid: `ov_default_${idx}` }));
+            // Default preset fallback matching OVERLAY_PRESETS.gt3_pro
+            widgetsToSend = JSON.parse(JSON.stringify(OVERLAY_PRESETS.gt3_pro)).map((w, idx) => ({ ...w, uid: `ov_default_${idx}` }));
           }
+          overlayWidgets = widgetsToSend;
+          overlayProfileLoaded = true;
         }
         fetch('/api/overlay/config', {
           method: 'POST',
@@ -2450,7 +2496,7 @@
             enabled: inGameOverlayEnabled,
             is_running: isEngineRunning,
             profile: currentOverlayProfile,
-            widgets: widgetsToSend
+            widgets: Array.isArray(widgetsToSend) ? widgetsToSend : []
           })
         }).catch(() => {});
       } catch(e) {}
@@ -2948,10 +2994,9 @@
         }
       } catch(e) {}
 
-      // 13. In-game Overlay Toggle
+      // 13. In-game Overlay Toggle (Default OFF on startup until user toggles ON)
       try {
-        const savedOverlayOn = localStorage.getItem('pitvoice_ingame_overlay_enabled');
-        toggleInGameOverlay(savedOverlayOn !== '0', true);
+        toggleInGameOverlay(false, true);
       } catch(e) {}
 
       // 12. Spotter Settings
@@ -5277,6 +5322,130 @@
           if (cfg.name) console.log('Loaded config for:', cfg.name);
         })
         .catch(() => {});
+      fetch('/api/overlay/config')
+        .then(r => r.json())
+        .then(ov => {
+          if (ov && typeof ov.enabled === 'boolean') {
+            inGameOverlayEnabled = ov.enabled;
+            const chk = document.getElementById('toggle-ingame-overlay');
+            if (chk) chk.checked = inGameOverlayEnabled;
+          }
+        })
+        .catch(() => {});
+      fetch('/api/phone/status')
+        .then(r => r.json())
+        .then(st => renderPhoneCompanionStatus(st))
+        .catch(() => {});
+    }
+
+    let phonePrimaryUrl = '';
+
+    function renderPhoneCompanionStatus(st) {
+      if (!st || typeof st !== 'object') return;
+      const chk = document.getElementById('toggle-show-on-phone');
+      const card = document.getElementById('phone-companion-card');
+      const link = document.getElementById('phone-status-link');
+      const qrBox = document.getElementById('phone-qr-box');
+      const primaryEl = document.getElementById('phone-primary-url');
+      const fbWrap = document.getElementById('phone-fallback-wrap');
+      const fbUrlsEl = document.getElementById('phone-fallback-urls');
+      const fwBanner = document.getElementById('phone-firewall-banner');
+      const fwOk = document.getElementById('phone-firewall-ok');
+
+      const enabled = Boolean(st.enabled);
+      phonePrimaryUrl = st.primary_url || '';
+      if (chk) chk.checked = enabled;
+
+      if (enabled) {
+        if (link) {
+          link.innerText = `Buka di HP: ${phonePrimaryUrl}`;
+          link.classList.remove('hidden');
+        }
+        if (card) card.classList.remove('hidden');
+        if (qrBox && st.qr_svg) {
+          qrBox.innerHTML = st.qr_svg;
+        }
+        if (primaryEl) primaryEl.innerText = phonePrimaryUrl;
+
+        const fallbacks = Array.isArray(st.fallback_urls) ? st.fallback_urls : [];
+        if (fbWrap && fbUrlsEl) {
+          if (fallbacks.length > 0) {
+            fbWrap.classList.remove('hidden');
+            fbUrlsEl.innerHTML = fallbacks.map(u => {
+              const code = document.createElement('code');
+              code.className = 'px-2 py-0.5 rounded-[5px] bg-[#1C2029] border border-[#242933] text-[#F4F6F9] font-bold font-mono-telemetry text-[11px] select-all';
+              code.textContent = u;
+              return code.outerHTML;
+            }).join('');
+          } else {
+            fbWrap.classList.add('hidden');
+            fbUrlsEl.innerHTML = '';
+          }
+        }
+
+        const fwAllowed = Boolean(st.firewall_allowed);
+        if (fwBanner) fwBanner.classList.toggle('hidden', fwAllowed);
+        if (fwOk) fwOk.classList.toggle('hidden', !fwAllowed);
+      } else {
+        if (link) link.classList.add('hidden');
+        if (card) card.classList.add('hidden');
+      }
+    }
+
+    async function toggleShowOnPhone(checked) {
+      if (location.protocol === 'file:') return;
+      const chk = document.getElementById('toggle-show-on-phone');
+      if (chk) chk.disabled = true;
+      try {
+        const res = await fetch('/api/phone/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: !!checked })
+        });
+        const data = await res.json();
+        renderPhoneCompanionStatus(data);
+        showSessionToast(data.enabled ? `Phone Companion aktif di ${data.primary_url}` : 'Phone Companion dinonaktifkan');
+      } catch (err) {
+        if (chk) chk.checked = !checked;
+        showSessionToast('Gagal mengubah status Show on phone.');
+      } finally {
+        if (chk) chk.disabled = false;
+      }
+    }
+
+    function copyPhoneCompanionUrl() {
+      if (!phonePrimaryUrl) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phonePrimaryUrl)
+          .then(() => showSessionToast(`URL disalin: ${phonePrimaryUrl}`))
+          .catch(() => showSessionToast(phonePrimaryUrl));
+      } else {
+        showSessionToast(phonePrimaryUrl);
+      }
+    }
+
+    async function requestPhoneFirewallAllow() {
+      if (location.protocol === 'file:') return;
+      const btn = document.getElementById('btn-allow-phone-firewall');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/phone/allow-firewall', { method: 'POST' });
+        const data = await res.json();
+        renderPhoneCompanionStatus(data);
+        if (data.firewall_allowed) {
+          showSessionToast('Akses Windows Firewall sudah diizinkan.');
+        } else if (data.prompted) {
+          showSessionToast('Konfirmasi UAC Windows untuk mengizinkan port TCP 8765.');
+          setTimeout(() => fetch('/api/phone/status').then(r => r.json()).then(renderPhoneCompanionStatus).catch(() => {}), 1500);
+          setTimeout(() => fetch('/api/phone/status').then(r => r.json()).then(renderPhoneCompanionStatus).catch(() => {}), 3500);
+        } else {
+          showSessionToast('Gagal meminta izin Firewall. Jalankan sebagai Administrator bila perlu.');
+        }
+      } catch (err) {
+        showSessionToast('Gagal memeriksa Windows Firewall.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     // ============================================================================
@@ -5299,8 +5468,11 @@
 
     let isOverlayEditorOpen = false;
     let isOverlayPreviewMode = false;
-    let currentOverlayProfile = 'Race';
+    let currentOverlayProfile = (function() {
+      try { return localStorage.getItem('pitvoice_active_overlay_profile') || 'Race'; } catch(e) { return 'Race'; }
+    })();
     let overlayWidgets = [];
+    let overlayProfileLoaded = false;
     let selectedOverlayWidgetUid = null;
     let overlayDragState = null;
 
@@ -5379,6 +5551,7 @@
 
     function loadOverlayProfile(profileName) {
       currentOverlayProfile = profileName || 'Race';
+      try { localStorage.setItem('pitvoice_active_overlay_profile', currentOverlayProfile); } catch(e) {}
       try {
         const raw = localStorage.getItem(`pitvoice_overlay_layout_${currentOverlayProfile}`);
         if (raw) {
@@ -5392,12 +5565,14 @@
       } catch(e) {
         overlayWidgets = [];
       }
+      overlayProfileLoaded = true;
       selectOverlayWidget(null);
       renderOverlayWidgets();
     }
 
     function saveOverlayProfile() {
       try {
+        localStorage.setItem('pitvoice_active_overlay_profile', currentOverlayProfile);
         localStorage.setItem(`pitvoice_overlay_layout_${currentOverlayProfile}`, JSON.stringify(overlayWidgets));
       } catch(e) {}
       syncOverlayConfigToBackend();
@@ -5410,6 +5585,7 @@
 
     function switchOverlayProfile(name) {
       loadOverlayProfile(name);
+      syncOverlayConfigToBackend();
     }
 
     function getStoredOverlayProfiles() {
@@ -5497,6 +5673,7 @@
       currentOverlayProfile = nextList[0];
       syncOverlayProfilesDropdown();
       loadOverlayProfile(currentOverlayProfile);
+      syncOverlayConfigToBackend();
       closeDeletePresetConfirm();
       showSessionToast(`Preset "${toDelete}" berhasil dihapus.`);
     }
@@ -5657,6 +5834,7 @@
         if (exitBtn) exitBtn.classList.add('hidden');
       }
       renderOverlayWidgets();
+      syncOverlayConfigToBackend();
     }
 
     function handleOverlayScreenshotUpload(event) {

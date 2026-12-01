@@ -5,17 +5,21 @@ FastAPI and WebSocket bridge connecting ACC Shared Memory to the Web Dashboard.
 
 import asyncio
 from contextlib import asynccontextmanager
+import ctypes
+import ipaddress
 import json
 import math
 import os
 from pathlib import Path
+import socket
+import subprocess
 import threading
 from typing import Dict, List, Optional, Set, Tuple
 import time
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 # Resolve project directories
@@ -40,6 +44,39 @@ from src.telemetry import (
 from src.engineer import RaceEngineer
 from src.speech import EdgeTTSWrapper, GroqSTT
 from src.proactive_watcher import RadioState, RadioCoordinator
+from src.qr_svg import generate_qr_svg
+
+
+async def _send_to_connections(conns: Dict[WebSocket, asyncio.AbstractEventLoop], payload: dict) -> None:
+    """Broadcasts JSON payload across main and secondary LAN companion WebSocket loops."""
+    if not conns:
+        return
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+
+    dead = []
+    for ws, ws_loop in list(conns.items()):
+        try:
+            if ws_loop is current_loop or ws_loop is None:
+                await ws.send_json(payload)
+            elif ws_loop.is_closed():
+                dead.append(ws)
+            else:
+                fut = asyncio.run_coroutine_threadsafe(ws.send_json(payload), ws_loop)
+
+                def _on_done(f, _ws=ws):
+                    try:
+                        f.result()
+                    except Exception:
+                        conns.pop(_ws, None)
+
+                fut.add_done_callback(_on_done)
+        except Exception:
+            dead.append(ws)
+    for d in dead:
+        conns.pop(d, None)
 
 
 class RadioQueryRequest(BaseModel):
@@ -594,25 +631,49 @@ class RadioHub:
         self.engineer: RaceEngineer = RaceEngineer(self.config)
         self.tts: EdgeTTSWrapper = EdgeTTSWrapper()
         self.stt: GroqSTT = GroqSTT(self.config.ai)
-        self.active_connections: Set[WebSocket] = set()
+        self.active_connections: Dict[WebSocket, asyncio.AbstractEventLoop] = {}
         self.current_state: str = "IDLE"
+        self.latest_radio_text: str = "Radio standby..."
+        self.latest_engineer_name: str = "Alex"
+        self.speaking_until_ts: float = 0.0
+        self.radio_history: List[dict] = []
+
+    def _record_history(self, sender: str, speaker: str, text: str) -> None:
+        if not text:
+            return
+        self.radio_history.append({
+            "sender": sender,
+            "speaker": speaker,
+            "text": str(text),
+            "timestamp": time.strftime("%H:%M:%S"),
+        })
+        if len(self.radio_history) > 50:
+            self.radio_history = self.radio_history[-50:]
 
     async def connect(self, ws: WebSocket):
         await ws.accept()
-        self.active_connections.add(ws)
+        self.active_connections[ws] = asyncio.get_running_loop()
 
     def disconnect(self, ws: WebSocket):
-        self.active_connections.discard(ws)
+        self.active_connections.pop(ws, None)
 
     async def broadcast(self, message: dict):
-        dead = set()
-        for ws in list(self.active_connections):
-            try:
-                await ws.send_json(message)
-            except Exception:
-                dead.add(ws)
-        for d in dead:
-            self.active_connections.discard(d)
+        msg_type = message.get("type")
+        if msg_type == "ptt_state":
+            self.current_state = str(message.get("state") or "IDLE")
+        elif msg_type == "engineer_reply":
+            eng_name = str(message.get("engineer_name") or self.latest_engineer_name or "Alex")
+            drv_name = str(message.get("driver_name") or "Driver")
+            if message.get("user_text"):
+                self._record_history("driver", drv_name, str(message["user_text"]))
+            reply_txt = message.get("text") or message.get("reply")
+            if reply_txt:
+                self.latest_radio_text = str(reply_txt)
+                self.latest_engineer_name = eng_name
+                self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(self.latest_radio_text) * 0.065))
+                self._record_history("engineer", eng_name, self.latest_radio_text)
+
+        await _send_to_connections(self.active_connections, message)
 
     async def handle_ptt(self, action: str):
         if action == "ptt_start":
@@ -643,6 +704,12 @@ class RadioHub:
             engineer_name=engineer_name,
             driver_name=driver_name
         )
+        if reply_text:
+            self.latest_radio_text = str(reply_text)
+            self.latest_engineer_name = str(engineer_name or "Alex")
+            self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(self.latest_radio_text) * 0.065))
+            self._record_history("driver", str(driver_name or "Driver"), str(query))
+            self._record_history("engineer", self.latest_engineer_name, self.latest_radio_text)
         
         audio_base64 = None
         if generate_audio and reply_text:
@@ -1064,7 +1131,7 @@ class TelemetryHub:
     def __init__(self, provider: Optional[BaseTelemetryProvider] = None, config: Optional[AppConfig] = None):
         self.config: AppConfig = config or load_config()
         self.provider: BaseTelemetryProvider = provider or create_telemetry_provider(self.config)
-        self.active_connections: Set[WebSocket] = set()
+        self.active_connections: Dict[WebSocket, asyncio.AbstractEventLoop] = {}
         self.track_recorder: TrackSplineRecorder = TrackSplineRecorder()
         self.leaderboard_tracker: SplineLeaderboardTracker = SplineLeaderboardTracker()
         self.latest_snapshot: TelemetrySnapshot = self.provider.get_snapshot()
@@ -1087,12 +1154,12 @@ class TelemetryHub:
 
     async def connect(self, websocket: WebSocket):
         await websocket.accept()
-        self.active_connections.add(websocket)
+        self.active_connections[websocket] = asyncio.get_running_loop()
         # Immediately send the latest snapshot upon connection
         await websocket.send_json(self.serialize_snapshot(self.latest_snapshot))
 
     def disconnect(self, websocket: WebSocket):
-        self.active_connections.discard(websocket)
+        self.active_connections.pop(websocket, None)
 
     def serialize_snapshot(self, snap: TelemetrySnapshot) -> dict:
         track_id = getattr(snap, "track_id", "") or TrackSplineRecorder.sanitize_track_id(snap.track)
@@ -1126,6 +1193,7 @@ class TelemetryHub:
             "completed_laps": snap.completed_laps,
             "total_laps": snap.total_laps,
             "position": snap.position,
+            "current_lap_time": getattr(snap, "current_lap_time", "--:--.---"),
             "last_lap_time": snap.last_lap_time,
             "best_lap_time": snap.best_lap_time,
             "car_model": snap.car_model,
@@ -1139,6 +1207,10 @@ class TelemetryHub:
             "road_temp": round(getattr(snap, "road_temp", 30.0), 1),
             "air_temp": round(getattr(snap, "air_temp", 24.0), 1),
             "normalized_car_position": getattr(snap, "normalized_car_position", 0.0),
+            "session_time_left_s": round(float(getattr(snap, "session_time_left_s", 0.0) or 0.0), 1),
+            "tc_level": int(getattr(snap, "tc_level", 0) or 0),
+            "abs_level": int(getattr(snap, "abs_level", 0) or 0),
+            "pit_limiter": bool(getattr(snap, "pit_limiter", False)),
             "cars": enriched_cars,
             "track_outline": outline_info["track_outline"],
             "track_outline_live": outline_info["track_outline_live"],
@@ -1170,14 +1242,7 @@ class TelemetryHub:
 
                 if self.active_connections:
                     payload = self.serialize_snapshot(snap)
-                    dead_sockets = set()
-                    for ws in list(self.active_connections):
-                        try:
-                            await ws.send_json(payload)
-                        except Exception:
-                            dead_sockets.add(ws)
-                    for dead in dead_sockets:
-                        self.active_connections.discard(dead)
+                    await _send_to_connections(self.active_connections, payload)
 
             except Exception as e:
                 # Keep loop alive even on transient read errors
@@ -1202,14 +1267,177 @@ telemetry_hub = TelemetryHub()
 radio_hub = RadioHub()
 global_ptt_listener = GlobalPttListener(radio_hub)
 
+FIREWALL_RULE_NAME = "PitVoice Phone Companion"
+
+
+def _is_valid_lan_ip(ip_str: str) -> bool:
+    try:
+        addr = ipaddress.IPv4Address(ip_str)
+    except ValueError:
+        return False
+    return not (addr.is_loopback or addr.is_link_local or addr.is_unspecified or addr.is_multicast)
+
+
+def get_lan_ipv4_addresses() -> Tuple[Optional[str], List[str]]:
+    """
+    Discovers the active LAN primary IPv4 address (via non-sending UDP probe to 8.8.8.8:80)
+    and any additional non-loopback / non-169.254.x.x local IPv4 adapters as fallbacks.
+    """
+    primary: Optional[str] = None
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.25)
+            s.connect(("8.8.8.8", 80))
+            cand = s.getsockname()[0]
+            if _is_valid_lan_ip(cand):
+                primary = cand
+    except Exception:
+        pass
+
+    discovered: List[str] = []
+    seen: Set[str] = set()
+    for host_arg in (socket.gethostname(), ""):
+        try:
+            infos = socket.getaddrinfo(host_arg, None, socket.AF_INET)
+            for info in infos:
+                ip = info[4][0]
+                if ip not in seen and _is_valid_lan_ip(ip):
+                    seen.add(ip)
+                    discovered.append(ip)
+        except Exception:
+            continue
+
+    if primary is None and discovered:
+        private_first = [ip for ip in discovered if ipaddress.IPv4Address(ip).is_private]
+        primary = private_first[0] if private_first else discovered[0]
+
+    if primary and primary not in seen:
+        seen.add(primary)
+
+    fallbacks = [ip for ip in discovered if ip != primary]
+    return primary, fallbacks
+
+
+def is_phone_firewall_allowed(port: int = 8765) -> bool:
+    """Checks whether Windows Firewall inbound rule exists for the Phone Companion TCP port."""
+    if os.name != "nt":
+        return True
+    try:
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        proc = subprocess.run(
+            ["netsh", "advfirewall", "firewall", "show", "rule", f"name={FIREWALL_RULE_NAME}"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            creationflags=flags,
+        )
+        return proc.returncode == 0 and str(int(port)) in (proc.stdout or "")
+    except Exception:
+        return False
+
+
+def allow_phone_firewall(port: int = 8765) -> dict:
+    """Adds a Windows Firewall inbound rule via elevated netsh UAC prompt if missing."""
+    port_i = int(port)
+    if is_phone_firewall_allowed(port_i):
+        return {"status": "ok", "firewall_allowed": True, "prompted": False}
+    if os.name != "nt":
+        return {"status": "ok", "firewall_allowed": True, "prompted": False}
+    try:
+        args = (
+            f'advfirewall firewall add rule name="{FIREWALL_RULE_NAME}" '
+            f'dir=in action=allow protocol=TCP localport={port_i}'
+        )
+        rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", "netsh", args, None, 0)
+        prompted = int(rc) > 32
+        if prompted:
+            time.sleep(0.5)
+        allowed = is_phone_firewall_allowed(port_i)
+        return {
+            "status": "ok" if prompted else "error",
+            "firewall_allowed": allowed,
+            "prompted": prompted,
+        }
+    except Exception as exc:
+        return {"status": "error", "firewall_allowed": False, "prompted": False, "message": str(exc)}
+
+
+class PhoneCompanionServerManager:
+    """Manages an optional secondary uvicorn server bound to 0.0.0.0:{port} for mobile companion devices."""
+
+    def __init__(self, asgi_app: FastAPI, port: int = 8765) -> None:
+        self.app = asgi_app
+        self.port = int(port)
+        self._server = None
+        self._thread: Optional[threading.Thread] = None
+        self._lock = threading.Lock()
+        self._last_error: Optional[str] = None
+
+    def is_running(self) -> bool:
+        with self._lock:
+            return bool(self._thread is not None and self._thread.is_alive() and self._server is not None and not getattr(self._server, "should_exit", False))
+
+    def start(self, port: Optional[int] = None) -> bool:
+        if port is not None:
+            self.port = int(port)
+        with self._lock:
+            if self._thread is not None and self._thread.is_alive() and self._server is not None and not getattr(self._server, "should_exit", False):
+                return True
+            self._last_error = None
+            import uvicorn
+            cfg = uvicorn.Config(
+                self.app,
+                host="0.0.0.0",
+                port=self.port,
+                lifespan="off",
+                log_level="warning",
+                log_config=None,
+            )
+            srv = uvicorn.Server(cfg)
+            self._server = srv
+
+            def _serve():
+                try:
+                    srv.run()
+                except Exception as exc:
+                    self._last_error = str(exc)
+
+            t = threading.Thread(target=_serve, name=f"PhoneCompanion-{self.port}", daemon=True)
+            self._thread = t
+            t.start()
+
+        deadline = time.time() + 2.0
+        while time.time() < deadline:
+            if getattr(srv, "started", False):
+                return True
+            if not t.is_alive():
+                return False
+            time.sleep(0.05)
+        return t.is_alive()
+
+    def stop(self) -> None:
+        with self._lock:
+            srv = self._server
+            t = self._thread
+            if srv is not None:
+                srv.should_exit = True
+        if t is not None and t.is_alive() and threading.current_thread() is not t:
+            t.join(timeout=2.0)
+        with self._lock:
+            self._server = None
+            self._thread = None
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
     telemetry_hub.start()
     global_ptt_listener.start(asyncio.get_running_loop())
+    if getattr(getattr(telemetry_hub.config, "phone_companion", None), "enabled", False):
+        phone_manager.start()
     yield
     # Shutdown
+    phone_manager.stop()
     global_ptt_listener.stop()
     telemetry_hub.stop()
 
@@ -1241,11 +1469,91 @@ if audio_samples_path.exists():
 
 
 @app.get("/")
-async def get_index():
+async def get_index(request: Request):
+    server_info = request.scope.get("server")
+    server_port = server_info[1] if isinstance(server_info, (tuple, list)) and len(server_info) >= 2 else request.url.port
+    host_hdr = request.headers.get("host", "")
+    is_phone_port = (server_port == phone_manager.port) or host_hdr.endswith(f":{phone_manager.port}")
+    if is_phone_port:
+        phone_file = _PROJECT_ROOT / "phone.html"
+        if phone_file.exists():
+            return FileResponse(str(phone_file), media_type="text/html")
+
     preview_file = _PROJECT_ROOT / "preview.html"
     if preview_file.exists():
         return FileResponse(str(preview_file), media_type="text/html")
     return JSONResponse({"status": "ok", "message": "PitVoice Pro Server running. preview.html not found."})
+
+
+@app.get("/phone")
+async def get_phone_companion():
+    phone_file = _PROJECT_ROOT / "phone.html"
+    if phone_file.exists():
+        return FileResponse(str(phone_file), media_type="text/html")
+    return JSONResponse(status_code=404, content={"status": "error", "message": "phone.html not found."})
+
+
+phone_manager = PhoneCompanionServerManager(
+    app,
+    port=int(getattr(getattr(telemetry_hub.config, "phone_companion", None), "port", 8765) or 8765),
+)
+
+
+class PhoneToggleRequest(BaseModel):
+    enabled: bool = False
+
+
+def build_phone_status_payload() -> dict:
+    port = int(phone_manager.port)
+    primary_ip, fallback_ips = get_lan_ipv4_addresses()
+    host_ip = primary_ip or "127.0.0.1"
+    primary_url = f"http://{host_ip}:{port}"
+    fallback_urls = [f"http://{ip}:{port}" for ip in fallback_ips]
+    enabled = bool(getattr(getattr(telemetry_hub.config, "phone_companion", None), "enabled", False))
+    running = phone_manager.is_running()
+    return {
+        "enabled": enabled,
+        "running": running,
+        "port": port,
+        "primary_ip": primary_ip,
+        "primary_url": primary_url,
+        "fallback_urls": fallback_urls,
+        "qr_svg": generate_qr_svg(primary_url),
+        "firewall_allowed": is_phone_firewall_allowed(port),
+    }
+
+
+@app.get("/api/phone/status")
+async def get_phone_status():
+    return build_phone_status_payload()
+
+
+@app.post("/api/phone/toggle")
+async def post_phone_toggle(req: PhoneToggleRequest):
+    want = bool(req.enabled)
+    if hasattr(telemetry_hub.config, "phone_companion"):
+        telemetry_hub.config.phone_companion.enabled = want
+    if want:
+        phone_manager.start()
+    else:
+        phone_manager.stop()
+    return build_phone_status_payload()
+
+
+@app.post("/api/phone/allow-firewall")
+async def post_phone_allow_firewall():
+    res = allow_phone_firewall(phone_manager.port)
+    return {**build_phone_status_payload(), **res}
+
+
+@app.get("/api/radio/history")
+async def get_radio_history():
+    return {
+        "history": list(getattr(radio_hub, "radio_history", [])[-30:]),
+        "state": str(getattr(radio_hub, "current_state", "IDLE") or "IDLE"),
+        "engineer_name": str(getattr(radio_hub, "latest_engineer_name", "Alex") or "Alex"),
+        "is_ai_speaking": time.time() < getattr(radio_hub, "speaking_until_ts", 0.0),
+    }
 
 
 @app.get("/api/status")
@@ -1508,31 +1816,103 @@ async def create_desktop_shortcut():
 # IN-GAME TRANSPARENT OVERLAY STATE & HUD PAGE
 # ============================================================================
 _overlay_state: dict = {
-    "enabled": True,
+    "enabled": bool(getattr(getattr(telemetry_hub.config, "overlay", None), "enabled", False)),
     "is_running": False,
-    "profile": "Race",
+    "profile": str(getattr(getattr(telemetry_hub.config, "overlay", None), "profile", "Race") or "Race"),
     "widgets": [
-        {"type": "position", "x": 2, "y": 2, "w": 16, "h": 12, "opacity": 90},
-        {"type": "dash", "x": 40, "y": 2, "w": 20, "h": 14, "opacity": 90},
-        {"type": "radio", "x": 72, "y": 2, "w": 26, "h": 18, "opacity": 92},
-        {"type": "tyres", "x": 2, "y": 74, "w": 18, "h": 24, "opacity": 90},
-        {"type": "relative", "x": 75, "y": 72, "w": 23, "h": 26, "opacity": 90},
+        {"type": "position", "x": 2, "y": 3, "w": 16, "h": 13, "opacity": 90},
+        {"type": "delta", "x": 42, "y": 3, "w": 16, "h": 11, "opacity": 90},
+        {"type": "radio", "x": 72, "y": 3, "w": 26, "h": 18, "opacity": 92},
+        {"type": "tyres", "x": 2, "y": 74, "w": 18, "h": 22, "opacity": 90},
+        {"type": "relative", "x": 74, "y": 74, "w": 24, "h": 22, "opacity": 90},
     ],
 }
 _overlay_controller_cb = None
+_overlay_reload_cb = None
+_overlay_debug_cb = None
 
 
-def set_overlay_controller(cb):
-    """Registers desktop overlay window show/hide callback from run.py."""
-    global _overlay_controller_cb
+def set_overlay_controller(cb, reload_cb=None, debug_cb=None):
+    """Registers desktop overlay window show/hide and layout-reload callbacks from run.py."""
+    global _overlay_controller_cb, _overlay_reload_cb, _overlay_debug_cb
     _overlay_controller_cb = cb
+    _overlay_reload_cb = reload_cb
+    _overlay_debug_cb = debug_cb
+
+
+def get_overlay_layout_widgets() -> List[dict]:
+    """Thread-safe getter returning the active Edit Layout widget blocks."""
+    return [dict(w) for w in (_overlay_state.get("widgets") or []) if isinstance(w, dict)]
+
+
+def get_overlay_live_state() -> dict:
+    """Thread-safe in-memory telemetry & radio snapshot getter for TkOverlayHUD."""
+    snap = telemetry_hub.latest_snapshot
+    track_id = getattr(snap, "track_id", "") or TrackSplineRecorder.sanitize_track_id(snap.track)
+    outline_info = telemetry_hub.track_recorder.get_outline_payload(track_id)
+    is_ai_speaking = time.time() < getattr(radio_hub, "speaking_until_ts", 0.0)
+    return {
+        "is_live": bool(snap.is_live),
+        "position": int(snap.position),
+        "completed_laps": int(snap.completed_laps),
+        "total_laps": int(snap.total_laps),
+        "current_lap_time": str(getattr(snap, "current_lap_time", "--:--.---") or "--:--.---"),
+        "best_lap_time": str(snap.best_lap_time or "--:--.---"),
+        "last_lap_time": str(snap.last_lap_time or "--:--.---"),
+        "gear_str": str(snap.gear_str or "N"),
+        "speed_kmh": float(snap.speed_kmh or 0.0),
+        "rpm": int(snap.rpm or 0),
+        "max_rpm": 8500,
+        "throttle_input": float(getattr(snap, "throttle_input", 0.0) or 0.0),
+        "brake_input": float(snap.brake_input or 0.0),
+        "lateral_g": float(snap.lateral_g or 0.0),
+        "flag": int(snap.flag or 0),
+        "track": str(snap.track or "Not Connected"),
+        "track_outline": outline_info.get("track_outline") or [],
+        "is_track_mapped": bool(outline_info.get("is_track_mapped")),
+        "cars": list(getattr(snap, "cars", []) or []),
+        "tyres_psi": list(snap.tyres_psi or [0.0, 0.0, 0.0, 0.0]),
+        "tyres_temp": list(snap.tyres_temp or [0.0, 0.0, 0.0, 0.0]),
+        "fuel_liters": float(snap.fuel_liters or 0.0),
+        "fuel_per_lap": float(snap.fuel_per_lap or 0.0),
+        "laps_remaining": float(snap.laps_remaining or 0.0),
+        "gap_ahead": float(snap.gap_ahead or 0.0),
+        "gap_behind": float(snap.gap_behind or 0.0),
+        "engineer_name": str(getattr(radio_hub, "latest_engineer_name", "Alex") or "Alex"),
+        "radio_text": str(getattr(radio_hub, "latest_radio_text", "Radio standby...") or "Radio standby..."),
+        "radio_state": str(getattr(radio_hub, "current_state", "IDLE") or "IDLE"),
+        "is_ai_speaking": is_ai_speaking,
+    }
 
 
 class OverlayConfigRequest(BaseModel):
-    enabled: bool = True
+    enabled: bool = False
     is_running: Optional[bool] = None
     profile: str = "Race"
-    widgets: List[dict] = []
+    widgets: Optional[List[dict]] = None
+
+
+class OverlayToggleRequest(BaseModel):
+    enabled: Optional[bool] = None
+
+
+def _apply_overlay_visibility(enabled: bool) -> bool:
+    _overlay_state["enabled"] = bool(enabled)
+    should_show = bool(_overlay_state["enabled"])
+    if _overlay_controller_cb is not None:
+        try:
+            _overlay_controller_cb(should_show)
+        except Exception:
+            pass
+    return should_show
+
+
+def _notify_overlay_reload() -> None:
+    if _overlay_reload_cb is not None:
+        try:
+            _overlay_reload_cb()
+        except Exception:
+            pass
 
 
 @app.get("/api/overlay/config")
@@ -1540,21 +1920,45 @@ async def get_overlay_config():
     return _overlay_state
 
 
-@app.post("/api/overlay/config")
-async def post_overlay_config(req: OverlayConfigRequest):
-    _overlay_state["enabled"] = bool(req.enabled)
-    if req.is_running is not None:
-        _overlay_state["is_running"] = bool(req.is_running)
-    _overlay_state["profile"] = req.profile or "Race"
-    if req.widgets:
-        _overlay_state["widgets"] = req.widgets
-
-    should_show = bool(_overlay_state["enabled"])
-    if _overlay_controller_cb is not None:
+@app.get("/api/overlay/status")
+async def get_overlay_status():
+    dbg = None
+    if _overlay_debug_cb is not None:
         try:
-            _overlay_controller_cb(should_show)
+            dbg = _overlay_debug_cb()
         except Exception:
             pass
+    return {
+        "enabled": bool(_overlay_state["enabled"]),
+        "showing": bool(_overlay_state["enabled"]),
+        "is_running": bool(_overlay_state["is_running"]),
+        "profile": _overlay_state["profile"],
+        "widgets": _overlay_state["widgets"],
+        "debug": dbg,
+    }
+
+
+@app.post("/api/overlay/toggle")
+async def post_overlay_toggle(req: Optional[OverlayToggleRequest] = None):
+    next_enabled = (not bool(_overlay_state["enabled"])) if (req is None or req.enabled is None) else bool(req.enabled)
+    showing = _apply_overlay_visibility(next_enabled)
+    return {"status": "ok", "enabled": showing, "showing": showing, "overlay": _overlay_state}
+
+
+@app.post("/api/overlay/config")
+async def post_overlay_config(req: OverlayConfigRequest):
+    if req.is_running is not None:
+        _overlay_state["is_running"] = bool(req.is_running)
+    prev_profile = _overlay_state.get("profile")
+    _overlay_state["profile"] = req.profile or "Race"
+    layout_changed = (_overlay_state["profile"] != prev_profile)
+    if req.widgets is not None:
+        _overlay_state["widgets"] = list(req.widgets)
+        layout_changed = True
+
+    should_show = _apply_overlay_visibility(bool(req.enabled))
+    if layout_changed:
+        _notify_overlay_reload()
     return {"status": "ok", "showing": should_show, "overlay": _overlay_state}
 
 
@@ -1565,21 +1969,26 @@ async def get_overlay_hud():
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="color-scheme" content="normal" />
   <title>PitVoice HUD Overlay</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html, body, #overlay-root, #hud-root, .overlay-wrapper {
       width: 100vw;
       height: 100vh;
       overflow: hidden;
       background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
+      color-scheme: normal !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #F4F6F9;
-      pointer-events: none;
+      pointer-events: none !important;
       user-select: none;
       -webkit-app-region: no-drag;
     }
-    #hud-root { position: relative; width: 100%; height: 100%; background: transparent !important; }
+    #overlay-root { position: relative; }
     .hud-card {
       position: absolute;
       background: rgba(13, 16, 23, 0.94);
@@ -1591,6 +2000,7 @@ async def get_overlay_hud():
       justify-content: center;
       font-variant-numeric: tabular-nums;
       overflow: hidden;
+      pointer-events: none !important;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
     }
     .lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #949BA8; text-transform: uppercase; }
@@ -1602,11 +2012,12 @@ async def get_overlay_hud():
   </style>
 </head>
 <body>
-  <div id="hud-root"></div>
+  <div id="overlay-root" class="overlay-wrapper"></div>
   <script>
     let latestSnap = {};
     let latestRadio = { engineer: 'ALEX', text: 'Radio standby...' };
     let currentWidgets = [];
+    let overlayEnabled = false;
 
     const OVERLAY_TRACK_PATHS = {
       monza: "M 168.3,125.4 L 39.1,125.4 C 29.6,125.4 24.8,122.9 27.2,115.6 L 30.5,109.7 C 32.0,105.8 27.2,103.3 23.8,101.8 C 20.0,99.9 24.8,76.3 41.5,54.2 C 55.9,37.1 72.6,29.7 84.6,27.3 L 94.1,24.8 C 98.9,23.3 100.3,16.5 103.7,16.5 L 107.0,18.4 C 109.9,20.4 114.7,18.4 118.0,17.5 L 130.0,15.0 C 137.2,14.0 145.3,15.5 149.1,21.4 L 153.9,28.2 C 157.7,33.2 161.1,39.5 162.5,46.9 L 164.4,59.2 C 165.4,64.1 163.5,69.0 161.1,73.9 C 158.7,78.8 154.9,82.2 156.8,86.1 C 158.7,90.1 164.4,90.1 168.3,87.1 L 175.4,82.2 C 180.2,78.8 185.0,81.2 187.4,85.2 L 220.9,108.2 C 232.8,114.6 242.4,122.9 240.0,132.7 C 237.6,142.5 228.0,145.0 216.1,142.5 C 201.7,140.1 189.8,132.7 177.8,127.8 L 168.3,125.4 Z",
@@ -1627,8 +2038,14 @@ async def get_overlay_hud():
     }
 
     function renderHud() {
-      const root = document.getElementById('hud-root');
+      const root = document.getElementById('overlay-root') || document.getElementById('hud-root');
       if (!root) return;
+      if (!overlayEnabled) {
+        root.innerHTML = '';
+        root.style.display = 'none';
+        return;
+      }
+      root.style.display = 'block';
       const d = latestSnap || {};
       const spd = Math.round(d.speed_kmh || 0);
       const gear = d.gear_str || 'N';
@@ -1804,6 +2221,7 @@ async def get_overlay_hud():
         const res = await fetch('/api/overlay/config');
         if (res.ok) {
           const cfg = await res.json();
+          overlayEnabled = Boolean(cfg.enabled);
           currentWidgets = Array.isArray(cfg.widgets) ? cfg.widgets : [];
           renderHud();
         }

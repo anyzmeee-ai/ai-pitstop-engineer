@@ -116,6 +116,18 @@ class AIConfig:
 
 
 @dataclass
+class OverlayConfig:
+    enabled: bool = False
+    profile: str = "Race"
+
+
+@dataclass
+class PhoneCompanionConfig:
+    enabled: bool = False
+    port: int = 8765
+
+
+@dataclass
 class AppConfig:
     app: AppSettings = field(default_factory=AppSettings)
     telemetry: TelemetryConfig = field(default_factory=TelemetryConfig)
@@ -126,6 +138,8 @@ class AppConfig:
     ducking: DuckingConfig = field(default_factory=DuckingConfig)
     dsp: DSPConfig = field(default_factory=DSPConfig)
     ai: AIConfig = field(default_factory=AIConfig)
+    overlay: OverlayConfig = field(default_factory=OverlayConfig)
+    phone_companion: PhoneCompanionConfig = field(default_factory=PhoneCompanionConfig)
 
 
 def load_config(config_path: str = "config.yaml") -> AppConfig:
@@ -164,6 +178,8 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
     ducking_data = cfg_dict.get("ducking", {})
     dsp_data = cfg_dict.get("dsp", {})
     ai_data = cfg_dict.get("ai", {})
+    overlay_data = cfg_dict.get("overlay", {})
+    phone_data = cfg_dict.get("phone_companion", {})
 
     ai_config = AIConfig(
         groq_stt_model=ai_data.get("groq_stt_model", "whisper-large-v3-turbo"),
@@ -187,6 +203,14 @@ def load_config(config_path: str = "config.yaml") -> AppConfig:
         ducking=DuckingConfig(**ducking_data),
         dsp=DSPConfig(**dsp_data),
         ai=ai_config,
+        overlay=OverlayConfig(
+            enabled=bool(overlay_data.get("enabled", False)),
+            profile=str(overlay_data.get("profile", "Race") or "Race"),
+        ),
+        phone_companion=PhoneCompanionConfig(
+            enabled=bool(phone_data.get("enabled", False)),
+            port=int(phone_data.get("port", 8765) or 8765),
+        ),
     )
 
 
@@ -265,7 +289,15 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
             "temperature": config.ai.temperature,
             "history_max_turns": config.ai.history_max_turns,
             "history_timeout_s": config.ai.history_timeout_s,
-        }
+        },
+        "overlay": {
+            "enabled": config.overlay.enabled,
+            "profile": config.overlay.profile,
+        },
+        "phone_companion": {
+            "enabled": config.phone_companion.enabled,
+            "port": config.phone_companion.port,
+        },
     }
 
     with open(path, "w", encoding="utf-8") as f:

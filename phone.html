@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>PitVoice Pro — Phone Companion</title>
+  <style>
+    :root {
+      --bg-canvas: #0B0D10;
+      --bg-surface: #13161C;
+      --bg-elevated: #1C2029;
+      --border-subtle: #242933;
+      --accent-orange: #FF8000;
+      --accent-red: #FF1E27;
+      --accent-cyan: #00D8FF;
+      --status-green: #00E676;
+      --status-amber: #FFB300;
+      --text-primary: #F4F6F9;
+      --text-secondary: #949BA8;
+      --text-muted: #5A6270;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-mono-telemetry {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .mini-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    /* App Shell Layout */
+    #app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+      gap: 10px;
+    }
+
+    /* Persistent Top Status Pill */
+    #top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    #status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    #status-dot.live {
+      background: var(--status-green);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.6);
+    }
+
+    #status-dot.menu {
+      background: var(--status-amber);
+      box-shadow: 0 0 8px rgba(255, 179, 0, 0.5);
+    }
+
+    #status-dot.offline {
+      background: var(--accent-red);
+    }
+
+    #status-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #btn-fullscreen {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #btn-fullscreen:active {
+      transform: scale(0.94);
+      border-color: var(--accent-orange);
+      color: var(--accent-orange);
+    }
+
+    /* Tab Content Area */
+    #tab-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100%;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Overview Grid Helpers */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .map-canvas-box {
+      position: relative;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .map-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .badge-corner {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(19, 22, 28, 0.9);
+      border: 1px solid var(--border-subtle);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+
+    /* Dash View Specifics */
+    .rpm-leds {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .rpm-led {
+      height: 10px;
+      border-radius: 3px;
+      background: var(--bg-elevated);
+      border: 1px solid #2A313D;
+      transition: background-color 0.05s, box-shadow 0.05s;
+    }
+
+    .dash-gauge-stage {
+      display: grid;
+      grid-template-columns: 28px 1fr 28px;
+      align-items: stretch;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .pedal-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pedal-track {
+      flex: 1;
+      width: 12px;
+      min-height: 140px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pedal-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      transition: height 0.05s linear;
+    }
+
+    .pedal-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .dash-center {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-readout {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .assist-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .assist-pill {
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .assist-pill.active-orange {
+      background: rgba(255, 128, 0, 0.16);
+      border-color: rgba(255, 128, 0, 0.55);
+      color: var(--accent-orange);
+    }
+
+    .assist-pill.active-amber {
+      background: rgba(255, 179, 0, 0.18);
+      border-color: rgba(255, 179, 0, 0.6);
+      color: var(--status-amber);
+    }
+
+    .tyre-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    /* Radio PTT Indicator */
+    .radio-pulse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .radio-pulse-bar.ptt-active {
+      border-color: var(--accent-red);
+      background: rgba(255, 30, 39, 0.14);
+      color: var(--accent-red);
+    }
+
+    .radio-pulse-bar.ai-speaking {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 216, 255, 0.12);
+      color: var(--accent-cyan);
+    }
+
+    /* Persistent Bottom 6-Tab Navigation Pill */
+    #bottom-nav {
+      flex-shrink: 0;
+      background: rgba(19, 22, 28, 0.96);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 128, 0, 0.15);
+      border-color: rgba(255, 128, 0, 0.35);
+      color: var(--accent-orange);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Persistent Top Status Bar -->
+    <header id="top-bar">
+      <div id="status-pill">
+        <span id="status-dot"></span>
+        <span id="status-text">Menunggu koneksi PitVoice...</span>
+      </div>
+      <button type="button" id="btn-fullscreen" onclick="toggleFullscreen()" title="Fullscreen">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Tab Viewport -->
+    <main id="tab-viewport">
+
+      <!-- 1. OVERVIEW TAB -->
+      <section id="tab-overview" class="tab-pane active">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="lbl">POSITION &amp; LAP TIMING</span>
+            <span id="ov-track-pill" class="font-mono-telemetry" style="font-size:10px;color:#FF8000;font-weight:700">STANDBY</span>
+          </div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+            <div>
+              <div id="ov-pos" class="font-mono-telemetry" style="font-size:38px;font-weight:800;line-height:1;color:#FF8000">P--</div>
+              <div id="ov-lap" class="font-mono-telemetry" style="font-size:12px;color:#949BA8;margin-top:4px">Lap 0 / 0</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:11px;color:#949BA8">Best <span id="ov-best" class="font-mono-telemetry" style="color:#00E676;font-weight:700;margin-left:6px">--:--.---</span></div>
+              <div style="font-size:11px;color:#949BA8;margin-top:4px">Last <span id="ov-last" class="font-mono-telemetry" style="color:#F4F6F9;font-weight:700;margin-left:6px">--:--.---</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="lbl">LIVE TRACK MAP</span>
+            <span id="ov-map-cars" class="font-mono-telemetry" style="font-size:10px;color:#949BA8">0 CARS</span>
+          </div>
+          <div class="map-canvas-box" style="height:175px">
+            <canvas id="ov-canvas" style="width:100%;height:100%;display:block"></canvas>
+            <div id="ov-map-empty" class="map-placeholder">Peta muncul otomatis saat mobil mulai melaju</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="lbl">FUEL</div>
+            <div id="ov-fuel-val" class="font-mono-telemetry" style="font-size:16px;font-weight:800;margin-top:4px">0.0 L</div>
+            <div style="height:4px;background:#1C2029;border-radius:2px;margin-top:6px;overflow:hidden">
+              <div id="ov-fuel-bar" style="width:0%;height:100%;background:#00E676;transition:width 0.15s"></div>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="lbl">PIT STOP</div>
+            <div id="ov-pit-val" class="font-mono-telemetry" style="font-size:14px;font-weight:800;margin-top:6px;color:#949BA8">STANDBY</div>
+          </div>
+          <div class="mini-card">
+            <div class="lbl">TIME LEFT</div>
+            <div id="ov-time-val" class="font-mono-telemetry" style="font-size:15px;font-weight:800;margin-top:6px;color:#F4F6F9">--:--</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span class="lbl">LATEST RADIO</span>
+            <span id="ov-radio-eng" class="font-mono-telemetry" style="font-size:10px;color:#FF8000;font-weight:700">ALEX</span>
+          </div>
+          <p id="ov-radio-msg" style="font-size:12px;color:#949BA8;line-height:1.45">Belum ada transmisi radio.</p>
+        </div>
+      </section>
+
+      <!-- 2. DASH TAB -->
+      <section id="tab-dash" class="tab-pane">
+        <!-- 10 RPM Shift-Light LEDs -->
+        <div class="rpm-leds" id="dash-leds">
+          <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+          <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+          <div class="rpm-led"></div><div class="rpm-led"></div><div class="rpm-led"></div>
+        </div>
+
+        <!-- Pedals + SVG RPM Arc Gauge -->
+        <div class="dash-gauge-stage">
+          <div class="pedal-col">
+            <div class="pedal-track">
+              <div id="dash-brk-bar" class="pedal-fill" style="background:#FF1E27"></div>
+            </div>
+            <span class="pedal-lbl">BRK</span>
+          </div>
+
+          <div class="dash-center">
+            <svg viewBox="0 0 200 175" style="width:185px;max-width:100%;height:auto">
+              <!-- 240 degree arc track -->
+              <circle cx="100" cy="95" r="74" fill="none" stroke="#1C2029" stroke-width="12" stroke-linecap="round" stroke-dasharray="310 465" transform="rotate(150 100 95)" />
+              <circle id="dash-rpm-arc" cx="100" cy="95" r="74" fill="none" stroke="#FF8000" stroke-width="12" stroke-linecap="round" stroke-dasharray="310 465" stroke-dashoffset="310" transform="rotate(150 100 95)" />
+            </svg>
+            <div class="gauge-readout">
+              <div id="dash-gear" class="font-mono-telemetry" style="font-size:48px;font-weight:800;line-height:0.95;color:#00E676">N</div>
+              <div id="dash-speed" class="font-mono-telemetry" style="font-size:24px;font-weight:800;color:#F4F6F9;margin-top:4px">0</div>
+              <div class="lbl" style="font-size:9px;margin-top:1px">KM/H • <span id="dash-rpm-txt">0</span> RPM</div>
+            </div>
+            <div class="assist-pills">
+              <span id="pill-tc" class="assist-pill font-mono-telemetry">TC 0</span>
+              <span id="pill-abs" class="assist-pill font-mono-telemetry">ABS 0</span>
+              <span id="pill-pit" class="assist-pill font-mono-telemetry">PIT</span>
+            </div>
+          </div>
+
+          <div class="pedal-col">
+            <div class="pedal-track">
+              <div id="dash-thr-bar" class="pedal-fill" style="background:#00E676"></div>
+            </div>
+            <span class="pedal-lbl">THR</span>
+          </div>
+        </div>
+
+        <!-- 2x2 Sub-Cards -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="lbl">DELTA / CURRENT</div>
+            <div id="dash-cur-lap" class="font-mono-telemetry" style="font-size:18px;font-weight:800;color:#00D8FF;margin-top:4px">--:--.---</div>
+            <div style="font-size:11px;color:#949BA8;margin-top:2px">Best <span id="dash-best-lap" class="font-mono-telemetry" style="color:#00E676;font-weight:700">--:--.---</span></div>
+          </div>
+          <div class="card">
+            <div class="lbl">LAP</div>
+            <div id="dash-lap-num" class="font-mono-telemetry" style="font-size:18px;font-weight:800;color:#F4F6F9;margin-top:4px">0 / 0</div>
+            <div style="font-size:11px;color:#949BA8;margin-top:2px">Last <span id="dash-last-lap" class="font-mono-telemetry" style="color:#F4F6F9">--:--.---</span></div>
+          </div>
+          <div class="card">
+            <div class="lbl" style="margin-bottom:6px">TYRES (PSI / °C)</div>
+            <div class="grid-2" style="gap:5px">
+              <div class="tyre-chip font-mono-telemetry"><span>FL</span><b id="tyre-0">0.0</b></div>
+              <div class="tyre-chip font-mono-telemetry"><span>FR</span><b id="tyre-1">0.0</b></div>
+              <div class="tyre-chip font-mono-telemetry"><span>RL</span><b id="tyre-2">0.0</b></div>
+              <div class="tyre-chip font-mono-telemetry"><span>RR</span><b id="tyre-3">0.0</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="lbl">FUEL</div>
+            <div id="dash-fuel" class="font-mono-telemetry" style="font-size:18px;font-weight:800;color:#F4F6F9;margin-top:4px">0.0 L</div>
+            <div id="dash-fuel-sub" class="font-mono-telemetry" style="font-size:11px;color:#FF8000;margin-top:3px">0.00 L/lap • 0.0 Laps</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RACE TAB -->
+      <section id="tab-race" class="tab-pane">
+        <div class="card" style="padding:16px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="lbl">RACE TELEMETRY</span>
+            <span id="race-flag-pill" class="font-mono-telemetry" style="font-size:10px;font-weight:700;color:#00E676">GREEN</span>
+          </div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin:12px 0">
+            <div id="race-pos" class="font-mono-telemetry" style="font-size:52px;font-weight:800;line-height:1;color:#FF8000">P--</div>
+            <div style="text-align:right">
+              <div class="lbl">LAP</div>
+              <div id="race-lap" class="font-mono-telemetry" style="font-size:22px;font-weight:800;color:#F4F6F9">0 / 0</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px">
+            <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
+              <div class="lbl">BEST LAP</div>
+              <div id="race-best" class="font-mono-telemetry" style="font-size:15px;font-weight:700;color:#00E676;margin-top:2px">--:--.---</div>
+            </div>
+            <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
+              <div class="lbl">LAST LAP</div>
+              <div id="race-last" class="font-mono-telemetry" style="font-size:15px;font-weight:700;color:#F4F6F9;margin-top:2px">--:--.---</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
+              <div class="lbl">GAP AHEAD</div>
+              <div id="race-gap-a" class="font-mono-telemetry" style="font-size:16px;font-weight:800;color:#00E676;margin-top:2px">-0.00s</div>
+            </div>
+            <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
+              <div class="lbl">GAP BEHIND</div>
+              <div id="race-gap-b" class="font-mono-telemetry" style="font-size:16px;font-weight:800;color:#949BA8;margin-top:2px">+0.00s</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini-card">
+            <div class="lbl">FUEL</div>
+            <div id="race-fuel" class="font-mono-telemetry" style="font-size:16px;font-weight:800;margin-top:4px">0.0 L</div>
+            <div id="race-fuel-laps" class="font-mono-telemetry" style="font-size:10px;color:#00E676;margin-top:2px">0.0 Laps</div>
+          </div>
+          <div class="mini-card">
+            <div class="lbl">PIT STOP</div>
+            <div id="race-pit" class="font-mono-telemetry" style="font-size:14px;font-weight:800;margin-top:6px;color:#949BA8">STANDBY</div>
+          </div>
+          <div class="mini-card">
+            <div class="lbl">TIME LEFT</div>
+            <div id="race-time" class="font-mono-telemetry" style="font-size:15px;font-weight:800;margin-top:6px;color:#F4F6F9">--:--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MAP TAB -->
+      <section id="tab-map" class="tab-pane">
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span id="map-track-name" class="lbl" style="color:#F4F6F9">SIRKUIT</span>
+            <span id="map-cars-count" class="font-mono-telemetry" style="font-size:10px;color:#949BA8">0 CARS</span>
+          </div>
+          <div class="map-canvas-box" style="height:280px">
+            <canvas id="full-map-canvas" style="width:100%;height:100%;display:block"></canvas>
+            <div id="full-map-empty" class="map-placeholder">Peta muncul otomatis saat mobil mulai melaju</div>
+            <span id="full-map-badge" class="badge-corner font-mono-telemetry" style="display:none;color:#00D8FF">MAPPING LIVE...</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="lbl" style="margin-bottom:8px">STANDINGS PREVIEW</div>
+          <div id="map-standings-mini" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5A6270">
+            Belum ada mobil di lintasan.
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. STANDINGS TAB -->
+      <section id="tab-standings" class="tab-pane">
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #242933;padding-bottom:8px">
+            <span class="lbl">LIVE STANDINGS</span>
+            <span id="standings-count" class="font-mono-telemetry" style="font-size:10px;color:#FF8000;font-weight:700">0 CARS</span>
+          </div>
+          <div id="standings-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5A6270">
+            Belum ada mobil di lintasan.
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. RADIO TAB -->
+      <section id="tab-radio" class="tab-pane">
+        <div id="radio-status-bar" class="radio-pulse-bar">
+          <span id="radio-bar-label">RADIO CHANNEL • STANDBY</span>
+          <span id="radio-bar-state" class="font-mono-telemetry">IDLE</span>
+        </div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px">
+          <div class="lbl" style="border-bottom:1px solid #242933;padding-bottom:8px">RADIO TRANSCRIPT LOG</div>
+          <div id="radio-log-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#5A6270">
+            Belum ada transmisi radio.
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Persistent Bottom 6-Tab Navigation Pill -->
+    <nav id="bottom-nav" aria-label="Companion Navigation">
+      <button type="button" class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="dash" onclick="switchTab('dash')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4.93 17a9 9 0 1 1 14.14 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.5"/></svg>
+        <span>Dash</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="race" onclick="switchTab('race')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <span>Race</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="map" onclick="switchTab('map')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span>Map</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="standings" onclick="switchTab('standings')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Standings</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="radio" onclick="switchTab('radio')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="11" width="4" height="5" rx="1.5"/><rect x="17" y="11" width="4" height="5" rx="1.5"/><path d="M19 16v1a3 3 0 0 1-3 3h-3"/></svg>
+        <span>Radio</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    let activeTab = 'overview';
+    let latestTelemetry = null;
+    let radioLogs = [];
+    let radioState = 'IDLE';
+    let isAiSpeaking = false;
+    let wakeLockObj = null;
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLockObj = await navigator.wakeLock.request('screen');
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+    });
+    window.addEventListener('pointerdown', () => {
+      if (!wakeLockObj) requestWakeLock();
+    }, { once: true });
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(name) {
+      activeTab = name;
+      document.querySelectorAll('.tab-pane').forEach(el => {
+        el.classList.toggle('active', el.id === `tab-${name}`);
+      });
+      document.querySelectorAll('#bottom-nav .nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === name);
+      });
+      if (latestTelemetry && (name === 'overview' || name === 'map')) {
+        renderTrackMap(name === 'overview' ? 'ov-canvas' : 'full-map-canvas', latestTelemetry);
+      }
+    }
+
+    function formatTimerSeconds(secs) {
+      if (typeof secs !== 'number' || secs <= 0) return '--:--';
+      const s = Math.floor(secs);
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(rem)}` : `${pad(mins)}:${pad(rem)}`;
+    }
+
+    function tyreColor(psi) {
+      if (!psi || psi <= 0) return '#949BA8';
+      if (psi >= 26.8 && psi <= 27.3) return '#00E676';
+      if (psi <= 25.5 || psi >= 28.2) return '#FF1E27';
+      return '#FFB300';
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str == null ? '' : String(str);
+      return div.innerHTML;
+    }
+
+    function renderTrackMap(canvasId, snap) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !snap) return;
+      const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : canvas.getBoundingClientRect();
+      const w = Math.floor(rect.width || 0);
+      const h = Math.floor(rect.height || 0);
+      if (w < 30 || h < 30) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const tw = Math.round(w * dpr);
+      const th = Math.round(h * dpr);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#0B0D10';
+      ctx.fillRect(0, 0, w, h);
+
+      // Tactical subtle grid
+      ctx.strokeStyle = 'rgba(28, 32, 41, 0.35)';
+      ctx.lineWidth = 1;
+      for (let x = (w / 2) % 32; x < w; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = (h / 2) % 32; y < h; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const outline = Array.isArray(snap.track_outline) ? snap.track_outline : [];
+      const cars = Array.isArray(snap.cars) ? snap.cars : [];
+      const isMapped = Boolean(snap.is_track_mapped !== undefined ? snap.is_track_mapped : snap.track_outline_saved);
+
+      const allPts = [];
+      for (const p of outline) {
+        if (Array.isArray(p) && p.length >= 2) allPts.push([Number(p[0]), Number(p[1])]);
+      }
+      for (const c of cars) {
+        if (typeof c.x === 'number' && typeof c.z === 'number') allPts.push([c.x, c.z]);
+      }
+
+      if (allPts.length === 0) {
+        ctx.restore();
+        return;
+      }
+
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (const [x, z] of allPts) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (z < minZ) minZ = z;
+        if (z > maxZ) maxZ = z;
+      }
+
+      const pad = 20;
+      const spanX = Math.max(120, maxX - minX);
+      const spanZ = Math.max(120, maxZ - minZ);
+      const cx0 = (minX + maxX) / 2;
+      const cz0 = (minZ + maxZ) / 2;
+      const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
+      const toXY = (x, z) => [w / 2 + (x - cx0) * scale, h / 2 + (z - cz0) * scale];
+
+      if (outline.length >= 2) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        const [sx, sy] = toXY(outline[0][0], outline[0][1]);
+        ctx.moveTo(sx, sy);
+        for (let i = 1; i < outline.length; i++) {
+          const [px, py] = toXY(outline[i][0], outline[i][1]);
+          ctx.lineTo(px, py);
+        }
+        if (isMapped) {
+          ctx.closePath();
+          ctx.strokeStyle = '#242933';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+          ctx.strokeStyle = '#3A4252';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = 'rgba(0, 216, 255, 0.45)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      const player = cars.find(c => c.is_player);
+
+      // Pitlane opponents first
+      for (const car of cars) {
+        if (car.is_player || !car.is_in_pit) continue;
+        const [x, y] = toXY(car.x, car.z);
+        ctx.save();
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#13161C';
+        ctx.fill();
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = '#FFB300';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Active opponents
+      for (const car of cars) {
+        if (car.is_player || car.is_in_pit) continue;
+        const [x, y] = toXY(car.x, car.z);
+        const isBattle = (typeof car.gap_s === 'number' && Math.abs(car.gap_s) <= 1.5) ||
+          (player && Math.hypot(car.x - player.x, car.z - player.z) <= 55);
+        ctx.beginPath();
+        ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = isBattle ? '#FF1E27' : '#1C2029';
+        ctx.fill();
+        ctx.strokeStyle = isBattle ? '#F4F6F9' : '#949BA8';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        if (car.position > 0) {
+          ctx.font = '700 8px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#F4F6F9';
+          ctx.fillText(String(car.position), x, y + 0.5);
+        }
+      }
+
+      // Player car
+      if (player) {
+        const [px, py] = toXY(player.x, player.z);
+        ctx.beginPath();
+        ctx.arc(px, py, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 216, 255, 0.25)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#00D8FF';
+        ctx.fill();
+        ctx.strokeStyle = '#F4F6F9';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        const pPos = player.position > 0 ? player.position : (snap.position > 0 ? snap.position : '');
+        if (pPos) {
+          ctx.font = '700 8px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#0B0D10';
+          ctx.fillText(String(pPos), px, py + 0.5);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function renderStandingsRows(cars) {
+      if (!Array.isArray(cars) || cars.length === 0) {
+        return '<div style="color:#5A6270">Belum ada mobil di lintasan.</div>';
+      }
+      const sorted = [...cars].sort((a, b) => (a.position || 999) - (b.position || 999));
+      return sorted.map(car => {
+        const pos = car.position > 0 ? `P${car.position}` : 'P--';
+        const num = car.race_number > 0 ? `#${car.race_number}` : `Car ${car.car_id}`;
+        const lap = car.spline_progress !== undefined ? `${Math.round(car.spline_progress * 100)}%` : '--';
+        const pitBadge = car.is_in_pit
+          ? '<span style="padding:1px 5px;border-radius:4px;background:rgba(255,179,0,0.16);color:#FFB300;font-size:9px;font-weight:700">PIT</span>'
+          : '';
+        const gapStr = typeof car.gap_s === 'number' ? `${car.gap_s.toFixed(1)}s` : (car.is_player ? 'YOU' : '--');
+        const bg = car.is_player ? 'rgba(255, 128, 0, 0.12)' : '#1C2029';
+        const brd = car.is_player ? 'rgba(255, 128, 0, 0.55)' : '#242933';
+        const posCol = car.is_player ? '#FF8000' : '#F4F6F9';
+        return `
+          <div style="display:grid;grid-template-columns:42px 1fr auto auto;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;background:${bg};border:1px solid ${brd}">
+            <span class="font-mono-telemetry" style="font-weight:800;color:${posCol}">${pos}</span>
+            <span style="font-weight:600;color:#F4F6F9">${escapeHtml(num)} ${car.is_player ? '<small style="color:#00D8FF">(YOU)</small>' : ''}</span>
+            <span>${pitBadge}</span>
+            <span class="font-mono-telemetry" style="font-size:11px;color:#949BA8">${escapeHtml(gapStr)} • ${lap}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyTelemetry(d) {
+      latestTelemetry = d;
+      const dot = document.getElementById('status-dot');
+      const stTxt = document.getElementById('status-text');
+      const trkRaw = d.track && d.track !== 'Not Connected' ? d.track : '';
+      if (d.is_live) {
+        dot.className = 'live';
+        stTxt.textContent = trkRaw ? `ACC Live • ${trkRaw.toUpperCase()}` : 'ACC Live';
+      } else if (trkRaw) {
+        dot.className = 'menu';
+        stTxt.textContent = `Engineer standby • ${trkRaw}`;
+      } else {
+        dot.className = '';
+        stTxt.textContent = 'Engineer standby';
+      }
+
+      const posStr = d.position > 0 ? `P${d.position}` : 'P--';
+      const lapStr = `${d.completed_laps || 0} / ${d.total_laps || 0}`;
+      const bestStr = d.best_lap_time || '--:--.---';
+      const lastStr = d.last_lap_time || '--:--.---';
+      const curStr = d.current_lap_time || '--:--.---';
+      const fuel = Number(d.fuel_liters || 0);
+      const fpl = Number(d.fuel_per_lap || 0);
+      const lapsRem = Number(d.laps_remaining || 0);
+      const pitStatus = d.pit_window_status || (d.is_in_pit ? 'PIT LANE' : 'STANDBY');
+      const timeLeft = formatTimerSeconds(d.session_time_left_s);
+
+      // Overview
+      document.getElementById('ov-track-pill').textContent = (trkRaw || 'STANDBY').toUpperCase();
+      document.getElementById('ov-pos').textContent = posStr;
+      document.getElementById('ov-lap').textContent = `Lap ${lapStr}`;
+      document.getElementById('ov-best').textContent = bestStr;
+      document.getElementById('ov-last').textContent = lastStr;
+      document.getElementById('ov-fuel-val').textContent = `${fuel.toFixed(1)} L`;
+      document.getElementById('ov-fuel-bar').style.width = `${Math.max(0, Math.min(100, (fuel / 120) * 100))}%`;
+      const ovPit = document.getElementById('ov-pit-val');
+      ovPit.textContent = pitStatus;
+      ovPit.style.color = pitStatus === 'OPEN' ? '#00E676' : (pitStatus === 'PIT LANE' ? '#FFB300' : '#949BA8');
+      document.getElementById('ov-time-val').textContent = timeLeft;
+
+      const cars = Array.isArray(d.cars) ? d.cars : [];
+      const outline = Array.isArray(d.track_outline) ? d.track_outline : [];
+      const hasMap = cars.length > 0 || outline.length >= 2;
+      document.getElementById('ov-map-cars').textContent = `${cars.length} CARS`;
+      document.getElementById('ov-map-empty').style.display = hasMap ? 'none' : 'flex';
+      if (activeTab === 'overview') renderTrackMap('ov-canvas', d);
+
+      // Dash
+      const rpm = Number(d.rpm || 0);
+      const maxRpm = 8500;
+      const ratio = Math.max(0, Math.min(1, rpm / maxRpm));
+      const leds = document.querySelectorAll('#dash-leds .rpm-led');
+      const litCount = Math.round(ratio * leds.length);
+      leds.forEach((led, idx) => {
+        if (idx < litCount) {
+          const col = idx < 4 ? '#00E676' : (idx < 7 ? '#FF8000' : '#FF1E27');
+          led.style.backgroundColor = col;
+          led.style.boxShadow = `0 0 8px ${col}`;
+        } else {
+          led.style.backgroundColor = '#1C2029';
+          led.style.boxShadow = 'none';
+        }
+      });
+
+      const arc = document.getElementById('dash-rpm-arc');
+      arc.setAttribute('stroke-dashoffset', (310 * (1 - ratio)).toFixed(1));
+      arc.setAttribute('stroke', ratio >= 0.88 ? '#FF1E27' : '#FF8000');
+
+      document.getElementById('dash-gear').textContent = d.gear_str || 'N';
+      document.getElementById('dash-speed').textContent = String(Math.round(d.speed_kmh || 0));
+      document.getElementById('dash-rpm-txt').textContent = String(rpm);
+
+      const brkPct = Math.max(0, Math.min(100, Math.round((d.brake_input || 0) * 100)));
+      const thrPct = Math.max(0, Math.min(100, Math.round((d.throttle_input || 0) * 100)));
+      document.getElementById('dash-brk-bar').style.height = `${brkPct}%`;
+      document.getElementById('dash-thr-bar').style.height = `${thrPct}%`;
+
+      const tc = Number(d.tc_level || 0);
+      const abs = Number(d.abs_level || 0);
+      const pillTc = document.getElementById('pill-tc');
+      const pillAbs = document.getElementById('pill-abs');
+      const pillPit = document.getElementById('pill-pit');
+      pillTc.textContent = `TC ${tc}`;
+      pillTc.className = `assist-pill font-mono-telemetry ${tc > 0 ? 'active-orange' : ''}`;
+      pillAbs.textContent = `ABS ${abs}`;
+      pillAbs.className = `assist-pill font-mono-telemetry ${abs > 0 ? 'active-orange' : ''}`;
+      pillPit.className = `assist-pill font-mono-telemetry ${(d.is_in_pit || d.pit_limiter) ? 'active-amber' : ''}`;
+
+      document.getElementById('dash-cur-lap').textContent = curStr;
+      document.getElementById('dash-best-lap').textContent = bestStr;
+      document.getElementById('dash-lap-num').textContent = lapStr;
+      document.getElementById('dash-last-lap').textContent = lastStr;
+      document.getElementById('dash-fuel').textContent = `${fuel.toFixed(1)} L`;
+      document.getElementById('dash-fuel-sub').textContent = `${fpl.toFixed(2)} L/lap • ${lapsRem.toFixed(1)} Laps`;
+
+      const psi = Array.isArray(d.tyres_psi) ? d.tyres_psi : [0, 0, 0, 0];
+      const tTemp = Array.isArray(d.tyres_temp) ? d.tyres_temp : [0, 0, 0, 0];
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`tyre-${i}`);
+        const pv = Number(psi[i] || 0);
+        const tv = Math.round(Number(tTemp[i] || 0));
+        el.textContent = `${pv.toFixed(1)} / ${tv}°`;
+        el.style.color = tyreColor(pv);
+      }
+
+      // Race
+      const flagNames = { 0: 'GREEN', 1: 'BLUE', 2: 'YELLOW', 3: 'BLACK', 4: 'WHITE', 5: 'CHECKERED', 7: 'GREEN' };
+      document.getElementById('race-flag-pill').textContent = flagNames[d.flag] || 'GREEN';
+      document.getElementById('race-pos').textContent = posStr;
+      document.getElementById('race-lap').textContent = lapStr;
+      document.getElementById('race-best').textContent = bestStr;
+      document.getElementById('race-last').textContent = lastStr;
+      document.getElementById('race-gap-a').textContent = `-${Math.abs(d.gap_ahead || 0).toFixed(2)}s`;
+      document.getElementById('race-gap-b').textContent = `+${Math.abs(d.gap_behind || 0).toFixed(2)}s`;
+      document.getElementById('race-fuel').textContent = `${fuel.toFixed(1)} L`;
+      document.getElementById('race-fuel-laps').textContent = `${lapsRem.toFixed(1)} Laps`;
+      document.getElementById('race-pit').textContent = pitStatus;
+      document.getElementById('race-time').textContent = timeLeft;
+
+      // Map
+      document.getElementById('map-track-name').textContent = (trkRaw || 'SIRKUIT').toUpperCase();
+      document.getElementById('map-cars-count').textContent = `${cars.length} CARS`;
+      document.getElementById('full-map-empty').style.display = hasMap ? 'none' : 'flex';
+      const badge = document.getElementById('full-map-badge');
+      if (hasMap) {
+        const mapped = Boolean(d.is_track_mapped !== undefined ? d.is_track_mapped : d.track_outline_saved);
+        badge.style.display = 'inline-block';
+        badge.textContent = mapped ? 'TRACK MAPPED' : 'MAPPING LIVE...';
+        badge.style.color = mapped ? '#00E676' : '#00D8FF';
+      } else {
+        badge.style.display = 'none';
+      }
+      if (activeTab === 'map') renderTrackMap('full-map-canvas', d);
+
+      // Standings (Map preview + Standings tab)
+      document.getElementById('standings-count').textContent = `${cars.length} CARS`;
+      const rowsHtml = renderStandingsRows(cars);
+      document.getElementById('standings-list').innerHTML = rowsHtml;
+      document.getElementById('map-standings-mini').innerHTML = renderStandingsRows(cars.slice(0, 4));
+    }
+
+    function renderRadioUI() {
+      const bar = document.getElementById('radio-status-bar');
+      const lbl = document.getElementById('radio-bar-label');
+      const stEl = document.getElementById('radio-bar-state');
+
+      bar.classList.remove('ptt-active', 'ai-speaking');
+      if (radioState === 'DRIVER_SPEAKING') {
+        bar.classList.add('ptt-active');
+        lbl.textContent = 'DRIVER TRANSMITTING (PTT)';
+        stEl.textContent = 'PTT LIVE';
+      } else if (isAiSpeaking || radioState === 'PROCESSING') {
+        bar.classList.add('ai-speaking');
+        lbl.textContent = isAiSpeaking ? 'AI RACE ENGINEER SPEAKING' : 'ENGINEER ANALYZING...';
+        stEl.textContent = isAiSpeaking ? 'SPEAKING' : 'THINKING';
+      } else {
+        lbl.textContent = 'RADIO CHANNEL • STANDBY';
+        stEl.textContent = 'IDLE';
+      }
+
+      const listEl = document.getElementById('radio-log-list');
+      const ovMsg = document.getElementById('ov-radio-msg');
+      const ovEng = document.getElementById('ov-radio-eng');
+
+      if (!radioLogs.length) {
+        listEl.innerHTML = '<div style="color:#5A6270">Belum ada transmisi radio.</div>';
+        ovMsg.textContent = 'Belum ada transmisi radio.';
+        return;
+      }
+
+      const lastEngineer = [...radioLogs].reverse().find(m => m.sender === 'engineer') || radioLogs[radioLogs.length - 1];
+      if (lastEngineer) {
+        ovEng.textContent = (lastEngineer.speaker || 'ALEX').toUpperCase();
+        ovMsg.textContent = `"${lastEngineer.text}"`;
+      }
+
+      listEl.innerHTML = radioLogs.map(m => {
+        const isDrv = m.sender === 'driver';
+        const brd = isDrv ? 'rgba(255, 30, 39, 0.45)' : 'rgba(255, 128, 0, 0.38)';
+        const col = isDrv ? '#FF1E27' : '#FF8000';
+        return `
+          <div style="background:#1C2029;border:1px solid ${brd};border-radius:8px;padding:8px 10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+              <span style="font-size:10px;font-weight:700;color:${col};text-transform:uppercase">${escapeHtml(m.speaker)}</span>
+              <span class="font-mono-telemetry" style="font-size:10px;color:#5A6270">${escapeHtml(m.timestamp || '')}</span>
+            </div>
+            <div style="font-size:12px;color:#F4F6F9;line-height:1.4">"${escapeHtml(m.text)}"</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function connectTelemetry() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const tWs = new WebSocket(`${proto}//${location.host}/ws/telemetry`);
+      tWs.onmessage = (e) => {
+        try {
+          applyTelemetry(JSON.parse(e.data));
+        } catch (err) {}
+      };
+      tWs.onclose = () => {
+        const dot = document.getElementById('status-dot');
+        const stTxt = document.getElementById('status-text');
+        dot.className = 'offline';
+        stTxt.textContent = 'Menunggu game... (reconnecting)';
+        setTimeout(connectTelemetry, 2500);
+      };
+    }
+
+    function connectRadio() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const rWs = new WebSocket(`${proto}//${location.host}/ws/radio`);
+      rWs.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === 'ptt_state') {
+            radioState = (msg.state || 'IDLE').toUpperCase();
+            renderRadioUI();
+          } else if (msg.type === 'engineer_reply') {
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            if (msg.user_text) {
+              radioLogs.push({ sender: 'driver', speaker: msg.driver_name || 'Driver', text: msg.user_text, timestamp: nowStr });
+            }
+            const rep = msg.text || msg.reply;
+            if (rep) {
+              radioLogs.push({ sender: 'engineer', speaker: msg.engineer_name || 'Alex', text: rep, timestamp: nowStr });
+              isAiSpeaking = true;
+              setTimeout(() => { isAiSpeaking = false; renderRadioUI(); }, 3500);
+            }
+            if (radioLogs.length > 50) radioLogs = radioLogs.slice(-50);
+            renderRadioUI();
+          }
+        } catch (err) {}
+      };
+      rWs.onclose = () => setTimeout(connectRadio, 2500);
+    }
+
+    function connectWebSockets() {
+      connectTelemetry();
+      connectRadio();
+    }
+
+    window.addEventListener('resize', () => {
+      if (latestTelemetry && (activeTab === 'overview' || activeTab === 'map')) {
+        renderTrackMap(activeTab === 'overview' ? 'ov-canvas' : 'full-map-canvas', latestTelemetry);
+      }
+    });
+
+    fetch('/api/radio/history')
+      .then(r => r.json())
+      .then(data => {
+        if (Array.isArray(data.history)) radioLogs = data.history;
+        if (data.state) radioState = data.state.toUpperCase();
+        isAiSpeaking = Boolean(data.is_ai_speaking);
+        renderRadioUI();
+      })
+      .catch(() => {});
+
+    connectWebSockets();
+    requestWakeLock();
+  </script>
+</body>
+</html>

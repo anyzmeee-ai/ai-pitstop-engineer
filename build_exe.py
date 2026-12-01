@@ -29,6 +29,7 @@ def build():
     # Prepare data files (Windows path separator ;)
     add_data_args = [
         "--add-data", f"{_ROOT / 'preview.html'};.",
+        "--add-data", f"{_ROOT / 'phone.html'};.",
         "--add-data", f"{_ROOT / 'assets'};assets",
         "--add-data", f"{_ROOT / 'audio_samples'};audio_samples",
         "--add-data", f"{_ROOT / 'pitvoice-core'};pitvoice-core",
@@ -42,6 +43,11 @@ def build():
         "--collect-submodules", "uvicorn",
         "--hidden-import", "src.server",
         "--hidden-import", "src.main",
+        "--hidden-import", "src.overlay_hud",
+        "--hidden-import", "src.qr_svg",
+        "--hidden-import", "tkinter",
+        "--hidden-import", "_tkinter",
+        "--collect-submodules", "tkinter",
         "--hidden-import", "dotenv",
         "--hidden-import", "groq",
         "--hidden-import", "httpx",
