@@ -39,9 +39,9 @@ if str(_CORE_DIR) not in sys.path:
 
 
 def parse_launcher_args(args=None):
-    """Parses command-line arguments for the PitVoice launcher."""
+    """Parses command-line arguments for the RaceEng AI launcher."""
     parser = argparse.ArgumentParser(
-        description="PitVoice Pro: Assetto Corsa Competizione (ACC) AI Race Engineer Launcher"
+        description="RaceEng AI: Assetto Corsa Competizione (ACC) AI Race Engineer Launcher"
     )
     parser.add_argument(
         "--mode",
@@ -125,6 +125,148 @@ def wait_for_server(host: str, port: int, timeout_s: float = 10.0) -> bool:
     return False
 
 
+def calculate_window_rect(
+    work_rect_phys: tuple,
+    dpi: int = 96,
+    target_w: int = 1140,
+    target_h: int = 680,
+) -> tuple:
+    """
+    Computes DPI-aware logical `(x, y, width, height, min_w, min_h)` so the
+    desktop window fits comfortably within the monitor work area (~84%) and
+    opens centered regardless of Windows display scaling (e.g. 125%/150%).
+    """
+    wx, wy, wr, wb = [int(v) for v in work_rect_phys]
+    scale = max(1.0, float(dpi or 96) / 96.0)
+    work_x_log = wx / scale
+    work_y_log = wy / scale
+    work_w_log = max(640.0, (wr - wx) / scale)
+    work_h_log = max(480.0, (wb - wy) / scale)
+
+    max_fit_w = max(640, int(work_w_log - 32))
+    max_fit_h = max(480, int(work_h_log - 32))
+    win_w = max(860, min(int(target_w), int(round(work_w_log * 0.84))))
+    win_h = max(540, min(int(target_h), int(round(work_h_log * 0.84))))
+    win_w = min(win_w, max_fit_w)
+    win_h = min(win_h, max_fit_h)
+
+    win_x = int(round(work_x_log + (work_w_log - win_w) / 2.0))
+    win_y = int(round(work_y_log + (work_h_log - win_h) / 2.0))
+    min_w = min(960, win_w)
+    min_h = min(580, win_h)
+    return (win_x, win_y, win_w, win_h, min_w, min_h)
+
+
+def compute_centered_window_geometry(target_w: int = 1140, target_h: int = 680) -> tuple:
+    """Queries the primary monitor work area and DPI to return centered logical geometry."""
+    if os.name != "nt":
+        return (None, None, target_w, target_h, min(960, target_w), min(580, target_h))
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _MONITORINFO(ctypes.Structure):
+            _fields_ = [
+                ("cbSize", wintypes.DWORD),
+                ("rcMonitor", wintypes.RECT),
+                ("rcWork", wintypes.RECT),
+                ("dwFlags", wintypes.DWORD),
+            ]
+
+        user32 = ctypes.windll.user32
+        MONITOR_DEFAULTTOPRIMARY = 1
+        hmon = user32.MonitorFromPoint(wintypes.POINT(0, 0), MONITOR_DEFAULTTOPRIMARY)
+        mi = _MONITORINFO()
+        mi.cbSize = ctypes.sizeof(_MONITORINFO)
+        if not user32.GetMonitorInfoW(hmon, ctypes.byref(mi)):
+            return (None, None, target_w, target_h, min(960, target_w), min(580, target_h))
+
+        dpi_val = 96
+        try:
+            dpi_x = ctypes.c_uint(96)
+            dpi_y = ctypes.c_uint(96)
+            if ctypes.windll.shcore.GetDpiForMonitor(hmon, 0, ctypes.byref(dpi_x), ctypes.byref(dpi_y)) == 0:
+                dpi_val = int(dpi_x.value or 96)
+        except Exception:
+            try:
+                dpi_val = int(user32.GetDpiForSystem() or 96)
+            except Exception:
+                dpi_val = 96
+
+        work_rect = (mi.rcWork.left, mi.rcWork.top, mi.rcWork.right, mi.rcWork.bottom)
+        return calculate_window_rect(work_rect, dpi=dpi_val, target_w=target_w, target_h=target_h)
+    except Exception:
+        return (None, None, target_w, target_h, min(960, target_w), min(580, target_h))
+
+
+def _bring_window_to_front(win) -> None:
+    """
+    Promotes the newly created desktop window to the foreground / top Z-order
+    on startup, then clears temporary TopMost so normal app switching works.
+    """
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        hwnd = 0
+        native = getattr(win, "native", None)
+        if native is not None and hasattr(native, "Handle"):
+            hwnd = int(native.Handle.ToInt32())
+        if not hwnd:
+            return
+
+        user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
+        SW_RESTORE = 9
+        HWND_TOP = 0
+        HWND_TOPMOST = -1
+        HWND_NOTOPMOST = -2
+        SWP_NOMOVE = 0x0002
+        SWP_NOSIZE = 0x0001
+        SWP_SHOWWINDOW = 0x0040
+
+        if user32.IsIconic(hwnd):
+            user32.ShowWindow(hwnd, SW_RESTORE)
+
+        # Momentarily assert TopMost + attached foreground activation so Windows
+        # Explorer / launcher process does not push the cold-started window behind.
+        user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW)
+
+        fg_hwnd = user32.GetForegroundWindow()
+        curr_tid = kernel32.GetCurrentThreadId()
+        fg_tid = user32.GetWindowThreadProcessId(fg_hwnd, None) if fg_hwnd else 0
+        win_tid = user32.GetWindowThreadProcessId(hwnd, None)
+
+        attached_fg = False
+        attached_win = False
+        try:
+            if fg_tid and fg_tid != curr_tid:
+                attached_fg = bool(user32.AttachThreadInput(curr_tid, fg_tid, True))
+            if win_tid and win_tid != curr_tid:
+                attached_win = bool(user32.AttachThreadInput(curr_tid, win_tid, True))
+
+            user32.BringWindowToTop(hwnd)
+            user32.SetForegroundWindow(hwnd)
+            user32.SetActiveWindow(hwnd)
+        finally:
+            if attached_win:
+                user32.AttachThreadInput(curr_tid, win_tid, False)
+            if attached_fg:
+                user32.AttachThreadInput(curr_tid, fg_tid, False)
+
+        # Clear temporary TopMost while keeping the window at top of normal Z-order
+        try:
+            if getattr(win, "on_top", False):
+                win.on_top = False
+        except Exception:
+            pass
+        user32.SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+        user32.SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+    except Exception:
+        pass
+
+
 def launch():
     args = parse_launcher_args()
 
@@ -161,35 +303,52 @@ def launch():
 
         wait_for_server(args.host, port, timeout_s=10.0)
 
-        # Native Tkinter transparent click-through OSD overlay (Default-OFF on startup)
+        # Native Tkinter transparent click-through OSD overlay (Default-OFF on startup).
+        # Registered upfront cleanly; started once main_win is shown so Tcl/Tk never
+        # interferes with startup foreground window activation.
         overlay_hud = TkOverlayHUD(
             state_getter=get_overlay_live_state,
             layout_getter=get_overlay_layout_widgets,
             refresh_ms=50,
         )
-        overlay_hud.start(wait_ready=True, timeout_s=3.0)
         set_overlay_controller(
             overlay_hud.set_visible,
             reload_cb=overlay_hud.reload_layout,
             debug_cb=overlay_hud.get_debug_info,
         )
 
-        main_win = webview.create_window(
-            "RaceEng AI — PitVoice Pro",
-            url,
-            width=1360,
-            height=860,
-            min_size=(1024, 680),
-            background_color="#0B0D10"
+        win_x, win_y, win_w, win_h, min_w, min_h = compute_centered_window_geometry()
+        create_kwargs = dict(
+            width=win_w,
+            height=win_h,
+            min_size=(min_w, min_h),
+            on_top=True,
+            background_color="#0B0D10",
         )
+        if win_x is not None and win_y is not None:
+            create_kwargs["x"] = win_x
+            create_kwargs["y"] = win_y
+
+        main_win = webview.create_window(
+            "RaceEng AI",
+            url,
+            **create_kwargs,
+        )
+
+        def _on_main_shown():
+            _bring_window_to_front(main_win)
+
+        def _on_main_ready():
+            overlay_hud.start(wait_ready=True, timeout_s=3.0)
 
         def _on_main_closed():
             overlay_hud.stop()
 
+        main_win.events.shown += _on_main_shown
         main_win.events.closed += _on_main_closed
 
         try:
-            webview.start()
+            webview.start(_on_main_ready)
         finally:
             overlay_hud.stop()
             server.should_exit = True
@@ -197,7 +356,7 @@ def launch():
         import uvicorn
         url = f"http://{args.host}:{args.port}"
         print("=" * 72)
-        print("PITVOICE PRO: ASSETTO CORSA COMPETIZIONE AI RACE ENGINEER")
+        print("RACEENG AI: ASSETTO CORSA COMPETIZIONE AI RACE ENGINEER")
         print(f"Web Dashboard live at: {url}")
         print("   Press Ctrl+C to stop.")
         print("=" * 72)
@@ -222,11 +381,11 @@ if __name__ == "__main__":
     except Exception as exc:
         import traceback
         err_text = traceback.format_exc()
-        print(f"\n[ERROR] PitVoice Pro gagal dijalankan: {exc}")
+        print(f"\n[ERROR] RaceEng AI gagal dijalankan: {exc}")
         print(err_text)
         if getattr(sys, "frozen", False):
             try:
-                log_path = Path(sys.executable).resolve().parent / "pitvoice_crash.log"
+                log_path = Path(sys.executable).resolve().parent / "raceeng_crash.log"
                 log_path.write_text(err_text, encoding="utf-8")
             except Exception:
                 pass

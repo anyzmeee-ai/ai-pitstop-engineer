@@ -1,7 +1,9 @@
 app:
-  name: "PitVoice Pro"
+  name: "RaceEng AI"
   language: "en"             # "en" (English) or "id" (Indonesian)
   log_level: "INFO"          # DEBUG, INFO, WARNING, ERROR
+  intro_enabled: true
+  intro_sound_enabled: true
 
 telemetry:
   poll_rate_hz: 30           # Shared memory polling frequency (20 - 50 Hz)

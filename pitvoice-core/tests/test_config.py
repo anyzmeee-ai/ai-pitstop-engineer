@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.config import (
     load_config,
+    save_config,
     AppConfig,
     TelemetryConfig,
     AudioConfig,
@@ -91,3 +92,47 @@ def test_project_config_yaml_input_fields():
     assert cfg.overlay.enabled is False
     assert cfg.phone_companion.enabled is False
     assert cfg.phone_companion.port == 8765
+    assert cfg.app.intro_enabled is True
+    assert cfg.app.intro_sound_enabled is True
+
+
+def test_save_config_preserves_all_sections_and_intro_flags(tmp_path):
+    cfg_file = tmp_path / "config.yaml"
+    cfg_file.write_text("""
+app:
+  name: "PitVoice Pro"
+  language: "en"
+  log_level: "INFO"
+  intro_enabled: true
+  intro_sound_enabled: true
+input:
+  backend: "xinput"
+  device_index: 2
+  ptt_button_index: 7
+  keyboard_ptt_key: "v"
+  keyboard_fallback_vk: 0x56
+overlay:
+  enabled: true
+  profile: "GT3 Pro"
+phone_companion:
+  enabled: true
+  port: 9012
+""", encoding="utf-8")
+
+    cfg = load_config(str(cfg_file))
+    cfg.app.intro_enabled = False
+    cfg.app.intro_sound_enabled = False
+    save_config(cfg)
+
+    reloaded = load_config(str(cfg_file))
+    assert reloaded.app.intro_enabled is False
+    assert reloaded.app.intro_sound_enabled is False
+    assert reloaded.input.backend == "xinput"
+    assert reloaded.input.device_index == 2
+    assert reloaded.input.ptt_button_index == 7
+    assert reloaded.input.keyboard_ptt_key == "v"
+    assert reloaded.input.keyboard_fallback_vk == 0x56
+    assert reloaded.overlay.enabled is True
+    assert reloaded.overlay.profile == "GT3 Pro"
+    assert reloaded.phone_companion.enabled is True
+    assert reloaded.phone_companion.port == 9012

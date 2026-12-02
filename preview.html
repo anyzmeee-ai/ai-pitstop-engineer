@@ -8,7 +8,16 @@
   <!-- Google Fonts: Inter, Rajdhani, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      try {
+        if (localStorage.getItem('pitvoice_intro_enabled') === 'false') {
+          document.documentElement.classList.add('splash-boot-hidden');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="audio_samples/audio_data.js"></script>
   <script>
@@ -130,9 +139,289 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #FF8000;
     }
+
+    /* ============================================================================
+       MOTORSPORT RADIO BROADCAST STARTUP SPLASH INTRO
+       ============================================================================ */
+    html.splash-boot-hidden #splash-intro {
+      display: none !important;
+    }
+
+    #splash-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background-color: #0B0D10;
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 102, 0, 0.08) 0%, transparent 62%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 6px),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.38) 0px, rgba(0, 0, 0, 0.38) 2px, transparent 2px, transparent 6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    #splash-intro.splash-hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    #splash-intro.splash-fading-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.24) 3px
+      );
+      opacity: 0.72;
+    }
+
+    #splash-frame {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0.15;
+      transform: scale(0.988);
+      transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1), transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #splash-intro.splash-frame-on #splash-frame {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #splash-lockup {
+      width: min(860px, calc(100% - 48px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(20px, 3.4vh, 34px);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #splash-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 28px);
+    }
+
+    #splash-logo-wrap {
+      width: clamp(86px, 9.5vw, 104px);
+      height: clamp(86px, 9.5vw, 104px);
+      border-radius: 20px;
+      border: 1.5px solid rgba(255, 102, 0, 0.78);
+      box-shadow: 0 0 24px rgba(255, 102, 0, 0.36), inset 0 0 12px rgba(255, 102, 0, 0.16);
+      background: #0B0D10;
+      overflow: hidden;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateX(-22px) scale(0.92);
+      transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.12);
+      display: block;
+    }
+
+    #splash-intro.splash-logo-in #splash-logo-wrap {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    #splash-title-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(18px);
+      transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), transform 440ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #splash-intro.splash-title-in #splash-title-col {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .splash-title-main {
+      font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
+      font-weight: 800;
+      font-size: clamp(28px, 4.4vw, 46px);
+      line-height: 0.98;
+      letter-spacing: 0.1em;
+      color: #F4F6F9;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .splash-title-sub {
+      font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
+      font-weight: 800;
+      font-size: clamp(22px, 3.1vw, 34px);
+      line-height: 1.05;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-top: 4px;
+      background: linear-gradient(90deg, #FF6600 0%, #FF8000 60%, #FFA033 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 102, 0, 0.42));
+      white-space: nowrap;
+    }
+
+    #splash-waveform-wrap {
+      width: 100%;
+      max-width: 780px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #splash-waveform-canvas {
+      width: 100%;
+      height: 92px;
+      display: block;
+    }
+
+    #splash-quote-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 46px;
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .splash-quote-mark {
+      font-family: 'Space Grotesk', 'Rajdhani', serif;
+      font-size: clamp(32px, 4.5vw, 48px);
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1;
+      color: rgba(255, 102, 0, 0.25);
+      opacity: 0;
+      transition: opacity 320ms ease;
+    }
+
+    #splash-intro.splash-quote-ready .splash-quote-mark {
+      opacity: 1;
+    }
+
+    #splash-transcript-text {
+      font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
+      font-weight: 800;
+      font-style: italic;
+      font-size: clamp(16px, 2.3vw, 24px);
+      letter-spacing: 0.09em;
+      color: #F4F6F9;
+      text-transform: uppercase;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.38em;
+    }
+
+    .splash-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(7px);
+      transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .splash-word.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #splash-skip-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #5A6270;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 350ms ease;
+    }
+
+    #splash-intro.splash-frame-on #splash-skip-hint {
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body class="bg-[#0B0D10] text-[#F4F6F9] font-sans h-screen flex flex-col md:flex-row overflow-hidden antialiased selection:bg-[#FF8000] selection:text-white">
+
+  <!-- ============================================================================== -->
+  <!-- MOTORSPORT RADIO BROADCAST STARTUP SPLASH OVERLAY (DESKTOP ONLY) -->
+  <!-- ============================================================================== -->
+  <div id="splash-intro" onclick="skipSplashIntro()" role="presentation" aria-label="RaceEng AI Radio Startup Intro">
+    <div id="splash-scanlines"></div>
+    <div id="splash-frame">
+      <!-- Center Broadcast Lockup -->
+      <div id="splash-lockup">
+        <!-- Row 1: Logo + Title -->
+        <div id="splash-brand-row">
+          <div id="splash-logo-wrap">
+            <img src="assets/logo.png" alt="RaceEng AI Emblem">
+          </div>
+          <div id="splash-title-col">
+            <div class="splash-title-main">RACEENG AI</div>
+            <div class="splash-title-sub">RADIO</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Live Pulsing Stepped Radio Equalizer Canvas -->
+        <div id="splash-waveform-wrap">
+          <canvas id="splash-waveform-canvas"></canvas>
+        </div>
+
+        <!-- Row 3: Slanted Broadcast Transcript Quote -->
+        <div id="splash-quote-row">
+          <span class="splash-quote-mark" aria-hidden="true">&ldquo;</span>
+          <div id="splash-transcript-text">
+            <span class="splash-word" data-word-idx="0">RADIO</span>
+            <span class="splash-word" data-word-idx="1">CHECK.</span>
+            <span class="splash-word" data-word-idx="2">ENGINEER</span>
+            <span class="splash-word" data-word-idx="3">ONLINE.</span>
+          </div>
+          <span class="splash-quote-mark" aria-hidden="true">&rdquo;</span>
+        </div>
+      </div>
+
+      <!-- Bottom Skip Hint -->
+      <div id="splash-skip-hint">Klik atau tekan Space / Esc untuk lewati</div>
+    </div>
+  </div>
 
   <!-- ============================================================================== -->
   <!-- LEFT SIDEBAR -->
@@ -1481,7 +1770,7 @@
             <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="md:w-[40%] shrink-0 space-y-1">
                 <label class="font-semibold text-[#F4F6F9] text-[13px] block">In game overlay</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan HUD PitVoice di atas layar game saat balapan (mode Windowed / Borderless).</p>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan HUD RaceEng AI di atas layar game saat balapan (mode Windowed / Borderless).</p>
               </div>
               <div class="flex-1 flex md:justify-end">
                 <label class="relative inline-flex items-center cursor-pointer">
@@ -1514,7 +1803,7 @@
             <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="md:w-[40%] shrink-0 space-y-1">
                 <label class="font-semibold text-[#F4F6F9] text-[13px] block">Add icon desktop</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Buat shortcut aplikasi PitVoice Pro langsung di Desktop Windows.</p>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Buat shortcut aplikasi RaceEng AI langsung di Desktop Windows.</p>
               </div>
               <div class="flex-1 flex md:justify-end">
                 <button type="button" id="btn-add-desktop-shortcut" onclick="createDesktopShortcut()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer">
@@ -1532,7 +1821,7 @@
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="md:w-[44%] shrink-0 space-y-1">
                   <label class="font-semibold text-[#F4F6F9] text-[13px] block">Show on phone</label>
-                  <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan kokpit, live map, standings, dan radio PitVoice di HP atau tablet pada Wi-Fi yang sama. Aktifkan, lalu scan QR Code dengan kamera HP.</p>
+                  <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan kokpit, live map, standings, dan radio RaceEng AI di HP atau tablet pada Wi-Fi yang sama. Aktifkan, lalu scan QR Code dengan kamera HP.</p>
                 </div>
                 <div class="flex-1 flex flex-wrap items-center gap-3 md:justify-end">
                   <button type="button" id="phone-status-link" onclick="copyPhoneCompanionUrl()" class="hidden text-left text-[11px] font-mono-telemetry font-semibold text-[#00E676] hover:underline cursor-pointer" title="Klik untuk menyalin URL">
@@ -1577,7 +1866,7 @@
 
                     <!-- Windows Firewall Permission Banner / Active Badge -->
                     <div id="phone-firewall-banner" class="p-2.5 rounded-[8px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="background: rgba(255, 128, 0, 0.08); border: 1px solid rgba(255, 128, 0, 0.35);">
-                      <p class="text-[11px] text-[#F4F6F9] leading-relaxed">Agar HP dapat terhubung ke PC, PitVoice memerlukan izin Windows Firewall satu kali. Windows akan meminta konfirmasi.</p>
+                      <p class="text-[11px] text-[#F4F6F9] leading-relaxed">Agar HP dapat terhubung ke PC, RaceEng AI memerlukan izin Windows Firewall satu kali. Windows akan meminta konfirmasi.</p>
                       <button type="button" id="btn-allow-phone-firewall" onclick="requestPhoneFirewallAllow()" class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[11px] transition active:scale-95 cursor-pointer">
                         Izinkan di Firewall
                       </button>
@@ -1589,6 +1878,27 @@
                     <p class="text-[11px] text-[#949BA8] leading-relaxed">Pastikan HP dan PC berada di jaringan Wi-Fi yang sama (bukan Guest network) dan matikan VPN di PC.</p>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Intro pembuka (Startup Broadcast Splash) -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[44%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Intro pembuka</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan animasi radio pembuka RaceEng AI saat aplikasi pertama kali dijalankan.</p>
+              </div>
+              <div class="flex-1 flex flex-wrap items-center gap-3 md:justify-end">
+                <button type="button" id="btn-replay-intro" onclick="replayIntroSplash()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer">
+                  <svg class="w-4 h-4 text-[#FF8000]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                    <path d="M3 3v5h5"/>
+                  </svg>
+                  <span>Putar ulang</span>
+                </button>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="toggle-intro-pembuka" checked onchange="toggleIntroEnabled(this.checked)" class="sr-only peer">
+                  <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+                </label>
               </div>
             </div>
 
@@ -1720,7 +2030,7 @@
           <div class="w-7 h-7 rounded-[6px] bg-[#FF8000]/15 border border-[#FF8000]/50 flex items-center justify-center text-[#FF8000] font-bold text-xs font-mono-telemetry">
             HUD
           </div>
-          <span class="font-bold text-[15px] tracking-wider uppercase font-display text-[#F4F6F9]">PITVOICE <span class="text-[#FF8000]">OVERLAY</span></span>
+          <span class="font-bold text-[15px] tracking-wider uppercase font-display text-[#F4F6F9]">RACEENG AI <span class="text-[#FF8000]">OVERLAY</span></span>
         </div>
 
         <select id="overlay-profile-select" onchange="switchOverlayProfile(this.value)" class="bg-[#0B0D10] border border-[#2E3440] rounded-[8px] px-3 py-1.5 text-[12px] font-semibold text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] cursor-pointer">
@@ -2509,7 +2819,7 @@
         const res = await fetch('/api/desktop-shortcut', { method: 'POST' });
         const data = await res.json();
         if (res.ok && data.status === 'ok') {
-          showSessionToast('Shortcut PitVoice Pro berhasil ditambahkan ke Desktop!');
+          showSessionToast('Shortcut RaceEng AI berhasil ditambahkan ke Desktop!');
         } else {
           showSessionToast(data.message || 'Gagal membuat shortcut di Desktop.');
         }
@@ -3661,6 +3971,7 @@
 
     // Global keyboard listener: Hold bound PTT key (default Space) to talk, release to finish
     window.addEventListener('keydown', (e) => {
+      if (typeof isSplashIntroActive === 'function' && isSplashIntroActive()) return;
       if (isBoundPttKeyEvent(e)) {
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || (typeof isListeningForHardware !== 'undefined' && isListeningForHardware) || (typeof isMicCheckModalOpen !== 'undefined' && isMicCheckModalOpen)) return;
@@ -3672,6 +3983,11 @@
     });
 
     window.addEventListener('keyup', (e) => {
+      if (typeof splashSuppressPttKeyCode !== 'undefined' && splashSuppressPttKeyCode && e.code === splashSuppressPttKeyCode) {
+        splashSuppressPttKeyCode = null;
+        return;
+      }
+      if (typeof isSplashIntroActive === 'function' && isSplashIntroActive()) return;
       if (isBoundPttKeyEvent(e)) {
         const tag = (document.activeElement?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || (typeof isListeningForHardware !== 'undefined' && isListeningForHardware) || (typeof isMicCheckModalOpen !== 'undefined' && isMicCheckModalOpen)) return;
@@ -5319,6 +5635,15 @@
           if (cfg.language) {
             currentSelectedLanguage = cfg.language;
           }
+          if (typeof cfg.intro_enabled === 'boolean') {
+            appIntroEnabled = cfg.intro_enabled;
+            try { localStorage.setItem('pitvoice_intro_enabled', appIntroEnabled ? 'true' : 'false'); } catch(e) {}
+            const introChk = document.getElementById('toggle-intro-pembuka');
+            if (introChk) introChk.checked = appIntroEnabled;
+          }
+          if (typeof cfg.intro_sound_enabled === 'boolean') {
+            appIntroSoundEnabled = cfg.intro_sound_enabled;
+          }
           if (cfg.name) console.log('Loaded config for:', cfg.name);
         })
         .catch(() => {});
@@ -5888,6 +6213,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if (typeof isSplashIntroActive === 'function' && isSplashIntroActive()) return;
       if (!isOverlayEditorOpen) return;
       if (e.key === 'Escape') {
         const delModal = document.getElementById('overlay-delete-confirm-modal');
@@ -5917,12 +6243,565 @@
       }
     });
 
+    // ============================================================================
+    // NATIVE MOTORSPORT RADIO STARTUP SPLASH INTRO & WEB AUDIO SFX
+    // ============================================================================
+    let appIntroEnabled = true;
+    try {
+      if (localStorage.getItem('pitvoice_intro_enabled') === 'false') {
+        appIntroEnabled = false;
+      }
+    } catch (e) {}
+    let appIntroSoundEnabled = true;
+    let splashActive = false;
+    let splashFadingOut = false;
+    let splashSuppressPttKeyCode = null;
+    let splashAnimRafId = null;
+    let splashTimeoutIds = [];
+    let splashSfxMasterGain = null;
+    let splashSfxStopCallbacks = [];
+    let splashSfxEpoch = 0;
+
+    function isSplashIntroActive() {
+      if (splashActive) return true;
+      if (document.documentElement.classList.contains('splash-boot-hidden')) return false;
+      const el = document.getElementById('splash-intro');
+      return Boolean(el && !el.classList.contains('splash-hidden') && !el.classList.contains('splash-fading-out'));
+    }
+
+    function stopIntroRadioSFX() {
+      splashSfxEpoch += 1;
+      splashSfxStopCallbacks.forEach(fn => {
+        try { fn(); } catch (e) {}
+      });
+      splashSfxStopCallbacks = [];
+      if (splashSfxMasterGain) {
+        try {
+          if (audioCtx) {
+            const now = audioCtx.currentTime;
+            splashSfxMasterGain.gain.cancelScheduledValues(now);
+            splashSfxMasterGain.gain.setValueAtTime(0.0, now);
+          }
+          splashSfxMasterGain.disconnect();
+        } catch (e) {}
+        splashSfxMasterGain = null;
+      }
+    }
+
+    function scheduleIntroRadioNodes(ctx, startWallTs) {
+      const elapsedSec = Math.max(0, (performance.now() - (startWallTs || performance.now())) / 1000);
+      const t0 = ctx.currentTime - elapsedSec;
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(1.0, now);
+      master.connect(ctx.destination);
+      splashSfxMasterGain = master;
+
+      const registerStopper = (node) => {
+        splashSfxStopCallbacks.push(() => {
+          try { node.stop(); } catch (e) {}
+          try { node.disconnect(); } catch (e) {}
+        });
+      };
+
+      // 1) 0.15s: F1 team radio opening double-beep chime (1150 Hz -> 1480 Hz, ~70ms each, gain 0.12)
+      const scheduleTone = (freq, startOffset, dur) => {
+        const startT = Math.max(now, t0 + startOffset);
+        const endT = t0 + startOffset + dur;
+        if (endT <= now + 0.01) return;
+        const osc = ctx.createOscillator();
+        const subOsc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        subOsc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startT);
+        subOsc.frequency.setValueAtTime(freq, startT);
+
+        gain.gain.setValueAtTime(0.0001, startT);
+        gain.gain.linearRampToValueAtTime(0.12, Math.min(endT - 0.005, startT + 0.005));
+        gain.gain.setValueAtTime(0.12, Math.max(startT + 0.006, endT - 0.012));
+        gain.gain.exponentialRampToValueAtTime(0.0001, endT);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.22, startT);
+
+        osc.connect(gain);
+        subOsc.connect(subGain);
+        subGain.connect(gain);
+        gain.connect(master);
+
+        osc.start(startT);
+        osc.stop(endT + 0.005);
+        subOsc.start(startT);
+        subOsc.stop(endT + 0.005);
+        registerStopper(osc);
+        registerStopper(subOsc);
+      };
+
+      scheduleTone(1150, 0.15, 0.07);
+      scheduleTone(1480, 0.245, 0.07);
+
+      // 2) 0.4s - 2.5s: Subtle bandpassed RF radio static hiss (900 Hz - 2800 Hz, gain ~0.015)
+      const hissTargetStart = t0 + 0.40;
+      const hissTargetEnd = t0 + 2.50;
+      const hissStart = Math.max(now, hissTargetStart);
+      const hissDur = hissTargetEnd - hissStart;
+      if (hissDur > 0.05) {
+        const hissLen = Math.max(1, Math.floor(ctx.sampleRate * hissDur));
+        const hissBuf = ctx.createBuffer(1, hissLen, ctx.sampleRate);
+        const hissData = hissBuf.getChannelData(0);
+        for (let i = 0; i < hissLen; i++) {
+          hissData[i] = Math.random() * 2 - 1;
+        }
+        const hissSrc = ctx.createBufferSource();
+        hissSrc.buffer = hissBuf;
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(900, hissStart);
+        hp.Q.setValueAtTime(0.85, hissStart);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2800, hissStart);
+        lp.Q.setValueAtTime(0.85, hissStart);
+
+        const hissGain = ctx.createGain();
+        hissGain.gain.setValueAtTime(0.0001, hissStart);
+        hissGain.gain.linearRampToValueAtTime(0.015, Math.min(hissTargetEnd - 0.02, hissStart + 0.08));
+        hissGain.gain.setValueAtTime(0.015, Math.max(hissStart + 0.02, hissTargetEnd - 0.10));
+        hissGain.gain.exponentialRampToValueAtTime(0.0001, hissTargetEnd);
+
+        hissSrc.connect(hp);
+        hp.connect(lp);
+        lp.connect(hissGain);
+        hissGain.connect(master);
+        hissSrc.start(hissStart);
+        hissSrc.stop(hissTargetEnd + 0.02);
+        registerStopper(hissSrc);
+      }
+
+      // 3) 2.75s: Crisp closing radio mic squelch click (60ms filtered noise burst + subtle low pop)
+      const squelchStart = Math.max(now, t0 + 2.75);
+      const squelchDur = 0.06;
+      if (t0 + 2.82 > now) {
+        const sqLen = Math.max(1, Math.floor(ctx.sampleRate * squelchDur));
+        const sqBuf = ctx.createBuffer(1, sqLen, ctx.sampleRate);
+        const sqData = sqBuf.getChannelData(0);
+        for (let i = 0; i < sqLen; i++) {
+          sqData[i] = Math.random() * 2 - 1;
+        }
+        const sqSrc = ctx.createBufferSource();
+        sqSrc.buffer = sqBuf;
+
+        const sqBp = ctx.createBiquadFilter();
+        sqBp.type = 'bandpass';
+        sqBp.frequency.setValueAtTime(1850, squelchStart);
+        sqBp.Q.setValueAtTime(2.0, squelchStart);
+
+        const sqGain = ctx.createGain();
+        sqGain.gain.setValueAtTime(0.11, squelchStart);
+        sqGain.gain.exponentialRampToValueAtTime(0.0001, squelchStart + squelchDur);
+
+        sqSrc.connect(sqBp);
+        sqBp.connect(sqGain);
+        sqGain.connect(master);
+        sqSrc.start(squelchStart);
+        sqSrc.stop(squelchStart + squelchDur + 0.01);
+        registerStopper(sqSrc);
+
+        const popOsc = ctx.createOscillator();
+        const popGain = ctx.createGain();
+        popOsc.type = 'sine';
+        popOsc.frequency.setValueAtTime(165, squelchStart);
+        popOsc.frequency.exponentialRampToValueAtTime(52, squelchStart + 0.055);
+        popGain.gain.setValueAtTime(0.10, squelchStart);
+        popGain.gain.exponentialRampToValueAtTime(0.0001, squelchStart + 0.055);
+
+        popOsc.connect(popGain);
+        popGain.connect(master);
+        popOsc.start(squelchStart);
+        popOsc.stop(squelchStart + 0.06);
+        registerStopper(popOsc);
+      }
+    }
+
+    function playIntroRadioSFX(startWallTs) {
+      stopIntroRadioSFX();
+      if (!appIntroSoundEnabled) return;
+      try {
+        initAudioContext();
+        if (!audioCtx) return;
+        const wallTs = startWallTs || performance.now();
+        if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') {
+          const myEpoch = splashSfxEpoch;
+          Promise.resolve(audioCtx.resume())
+            .then(() => {
+              if (myEpoch === splashSfxEpoch && audioCtx && audioCtx.state === 'running' && isSplashIntroActive()) {
+                scheduleIntroRadioNodes(audioCtx, wallTs);
+              }
+            })
+            .catch(() => {});
+          return;
+        }
+        if (audioCtx.state !== 'running') return;
+        scheduleIntroRadioNodes(audioCtx, wallTs);
+      } catch (e) {}
+    }
+
+    function clearSplashTimers() {
+      splashTimeoutIds.forEach(id => clearTimeout(id));
+      splashTimeoutIds = [];
+      if (splashAnimRafId !== null) {
+        cancelAnimationFrame(splashAnimRafId);
+        splashAnimRafId = null;
+      }
+    }
+
+    function renderSplashWaveformFrame(sec) {
+      const canvas = document.getElementById('splash-waveform-canvas');
+      if (!canvas) return;
+      const cssW = canvas.clientWidth || 760;
+      const cssH = canvas.clientHeight || 92;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(1, Math.round(cssW * dpr));
+      const targetH = Math.max(1, Math.round(cssH * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const cy = cssH / 2;
+      const cx = cssW / 2;
+
+      // Baseline scanline sweep (0.0s - 0.6s)
+      const scanProgress = Math.max(0, Math.min(1, sec / 0.52));
+      const scanEase = 1 - Math.pow(1 - scanProgress, 3);
+      const lineHalfW = (cssW * 0.5) * scanEase;
+
+      ctx.strokeStyle = 'rgba(255, 102, 0, 0.34)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - lineHalfW, cy);
+      ctx.lineTo(cx + lineHalfW, cy);
+      ctx.stroke();
+
+      if (sec < 0.58) {
+        ctx.save();
+        ctx.strokeStyle = '#FF8000';
+        ctx.shadowColor = '#FF6600';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - lineHalfW, cy);
+        ctx.lineTo(cx + lineHalfW, cy);
+        ctx.stroke();
+
+        // Bright scanline leading nodes
+        ctx.fillStyle = '#FFA033';
+        ctx.beginPath();
+        ctx.arc(cx - lineHalfW, cy, 2.5, 0, Math.PI * 2);
+        ctx.arc(cx + lineHalfW, cy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      // Stepped digital equalizer bars across width (0.6s -> 2.9s)
+      const barCount = Math.max(38, Math.min(72, Math.floor(cssW / 11)));
+      const pitch = cssW / barCount;
+      const barW = Math.max(3, Math.floor(pitch * 0.52));
+      const maxBarHalfH = (cssH * 0.44);
+
+      // Compute overall energy envelope matching timeline milestones
+      let energyEnv = 0;
+      if (sec >= 0.58 && sec < 1.30) {
+        const p = (sec - 0.58) / 0.72;
+        energyEnv = 0.22 + 0.34 * Math.pow(p, 1.3);
+      } else if (sec >= 1.30 && sec < 2.70) {
+        // 4 speech syllables: RADIO | CHECK | ENGINEER | ONLINE
+        const syllableBurst = (center, width) => Math.exp(-Math.pow((sec - center) / width, 2));
+        const cadence =
+          0.95 * syllableBurst(1.42, 0.14) +
+          0.88 * syllableBurst(1.74, 0.13) +
+          1.00 * syllableBurst(2.10, 0.16) +
+          0.92 * syllableBurst(2.49, 0.15);
+        energyEnv = Math.min(1.05, 0.34 + 0.68 * cadence);
+      } else if (sec >= 2.70 && sec <= 2.95) {
+        const settleP = Math.max(0, Math.min(1, (sec - 2.70) / 0.22));
+        energyEnv = (1 - settleP) * 0.35;
+      }
+
+      // Reveal width across bars during spring-in (0.58s - 1.05s)
+      const spreadP = Math.max(0.15, Math.min(1, (sec - 0.55) / 0.48));
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, cy - maxBarHalfH, 0, cy + maxBarHalfH);
+      grad.addColorStop(0, '#FFA033');
+      grad.addColorStop(0.25, '#FF8000');
+      grad.addColorStop(0.5, '#FF6600');
+      grad.addColorStop(0.75, '#FF8000');
+      grad.addColorStop(1, '#FFA033');
+
+      for (let i = 0; i < barCount; i++) {
+        const normFromCenter = Math.abs((i + 0.5) / barCount - 0.5) * 2; // 0 at center, 1 at edge
+        if (normFromCenter > spreadP) continue;
+
+        const spatialBell = Math.exp(-Math.pow(normFromCenter * 1.48, 2));
+        const modA = Math.sin(sec * 18.0 + i * 0.58);
+        const modB = Math.cos(sec * 11.3 - i * 0.92);
+        const modC = Math.sin(sec * 27.5 + i * 1.45);
+        const rawWave = 0.42 + 0.32 * modA + 0.18 * modB + 0.08 * modC;
+
+        const rawAmp = maxBarHalfH * energyEnv * spatialBell * Math.max(0.08, rawWave);
+        // Quantize lightly into 3px vertical steps for crisp broadcast equalizer feel
+        const halfH = Math.max(1.5, Math.round(rawAmp / 3) * 3);
+        const x = i * pitch + (pitch - barW) * 0.5;
+        const y = cy - halfH;
+        const h = halfH * 2;
+
+        ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(255, 102, 0, 0.52)';
+        ctx.shadowBlur = halfH > maxBarHalfH * 0.45 ? 10 : 4;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') {
+          ctx.roundRect(x, y, barW, h, Math.min(2, barW / 2));
+        } else {
+          ctx.rect(x, y, barW, h);
+        }
+        ctx.fill();
+      }
+
+      // Brief radio squelch flash at ~2.75s
+      if (sec >= 2.72 && sec <= 2.90) {
+        const sqAlpha = Math.sin(((sec - 2.72) / 0.18) * Math.PI);
+        ctx.shadowColor = '#FFA033';
+        ctx.shadowBlur = 16;
+        ctx.strokeStyle = `rgba(255, 160, 51, ${Math.max(0, sqAlpha).toFixed(3)})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, cy);
+        ctx.lineTo(cssW, cy);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function hideSplashImmediately() {
+      clearSplashTimers();
+      stopIntroRadioSFX();
+      splashActive = false;
+      splashFadingOut = false;
+      document.documentElement.classList.remove('splash-boot-hidden');
+      const splash = document.getElementById('splash-intro');
+      if (splash) {
+        splash.classList.remove('splash-frame-on', 'splash-logo-in', 'splash-title-in', 'splash-quote-ready', 'splash-live-peak', 'splash-fading-out');
+        splash.classList.add('splash-hidden');
+      }
+    }
+
+    function beginSplashFadeOut() {
+      if (splashFadingOut) return;
+      splashFadingOut = true;
+      splashActive = false;
+      const splash = document.getElementById('splash-intro');
+      if (!splash) return;
+      splash.classList.remove('splash-live-peak');
+      splash.classList.add('splash-fading-out');
+      const finishTimer = setTimeout(() => {
+        clearSplashTimers();
+        stopIntroRadioSFX();
+        splashFadingOut = false;
+        splash.classList.add('splash-hidden');
+        splash.classList.remove('splash-fading-out', 'splash-frame-on', 'splash-logo-in', 'splash-title-in', 'splash-quote-ready');
+      }, 420);
+      splashTimeoutIds.push(finishTimer);
+    }
+
+    function skipSplashIntro() {
+      if (!isSplashIntroActive()) return;
+      clearSplashTimers();
+      stopIntroRadioSFX();
+      beginSplashFadeOut();
+    }
+
+    function playSplashIntro({ forceReplay = false } = {}) {
+      if (!forceReplay && !appIntroEnabled) {
+        hideSplashImmediately();
+        return;
+      }
+
+      const splash = document.getElementById('splash-intro');
+      if (!splash) return;
+
+      clearSplashTimers();
+      stopIntroRadioSFX();
+      document.documentElement.classList.remove('splash-boot-hidden');
+
+      splashFadingOut = false;
+      splashActive = true;
+      splash.classList.remove('splash-hidden', 'splash-fading-out', 'splash-frame-on', 'splash-logo-in', 'splash-title-in', 'splash-quote-ready', 'splash-live-peak');
+
+      const words = splash.querySelectorAll('.splash-word');
+      words.forEach(w => w.classList.remove('visible'));
+
+      // Frame 0 baseline paint + animate in cleanly
+      renderSplashWaveformFrame(0);
+      requestAnimationFrame(() => {
+        splash.classList.add('splash-frame-on');
+      });
+
+      const startTs = performance.now();
+      const stepWave = (now) => {
+        if (!splashActive && !splashFadingOut) return;
+        const sec = (now - startTs) / 1000;
+        renderSplashWaveformFrame(sec);
+        if (sec < 3.35) {
+          splashAnimRafId = requestAnimationFrame(stepWave);
+        } else {
+          splashAnimRafId = null;
+        }
+      };
+      splashAnimRafId = requestAnimationFrame(stepWave);
+
+      // Pure Web Audio F1 radio SFX
+      playIntroRadioSFX(startTs);
+
+      // Choreography checkpoints aligned to 0.0s - 3.3s timeline
+      const scheduleAt = (ms, fn) => {
+        const tid = setTimeout(fn, ms);
+        splashTimeoutIds.push(tid);
+      };
+
+      scheduleAt(140, () => splash.classList.add('splash-logo-in'));
+      scheduleAt(500, () => splash.classList.add('splash-title-in'));
+      scheduleAt(1250, () => splash.classList.add('splash-quote-ready'));
+      scheduleAt(1300, () => splash.classList.add('splash-live-peak'));
+
+      const wordTimes = [1320, 1630, 1950, 2350];
+      wordTimes.forEach((ms, idx) => {
+        scheduleAt(ms, () => {
+          const w = splash.querySelector(`.splash-word[data-word-idx="${idx}"]`);
+          if (w) w.classList.add('visible');
+        });
+      });
+
+      scheduleAt(2700, () => splash.classList.remove('splash-live-peak'));
+      scheduleAt(2900, () => beginSplashFadeOut());
+    }
+
+    function replayIntroSplash() {
+      try { initAudioContext(); } catch (e) {}
+      playSplashIntro({ forceReplay: true });
+    }
+
+    async function toggleIntroEnabled(checked) {
+      const want = Boolean(checked);
+      const chk = document.getElementById('toggle-intro-pembuka');
+      appIntroEnabled = want;
+      try { localStorage.setItem('pitvoice_intro_enabled', want ? 'true' : 'false'); } catch (e) {}
+
+      if (location.protocol === 'file:') {
+        showSessionToast(want ? 'Intro pembuka diaktifkan.' : 'Intro pembuka dinonaktifkan.');
+        return;
+      }
+
+      if (chk) chk.disabled = true;
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ intro_enabled: want })
+        });
+        if (!res.ok) throw new Error('Failed to save');
+        const data = await res.json();
+        const saved = data && data.settings && typeof data.settings.intro_enabled === 'boolean'
+          ? data.settings.intro_enabled
+          : want;
+        appIntroEnabled = saved;
+        try { localStorage.setItem('pitvoice_intro_enabled', saved ? 'true' : 'false'); } catch (e) {}
+        if (chk) chk.checked = saved;
+        showSessionToast(saved ? 'Intro pembuka diaktifkan.' : 'Intro pembuka dinonaktifkan.');
+      } catch (err) {
+        appIntroEnabled = !want;
+        try { localStorage.setItem('pitvoice_intro_enabled', !want ? 'true' : 'false'); } catch (e) {}
+        if (chk) chk.checked = !want;
+        showSessionToast('Gagal menyimpan pengaturan Intro pembuka.');
+      } finally {
+        if (chk) chk.disabled = false;
+      }
+    }
+
+    // High-priority capture listener for Space / Enter / Escape to skip active splash
+    window.addEventListener('keydown', (e) => {
+      if (!isSplashIntroActive()) return;
+      if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.code) splashSuppressPttKeyCode = e.code;
+        skipSplashIntro();
+      }
+    }, true);
+
+    async function bootSplashIntro() {
+      const chk = document.getElementById('toggle-intro-pembuka');
+      if (chk) chk.checked = appIntroEnabled;
+
+      if (location.protocol === 'file:') {
+        if (appIntroEnabled) {
+          playSplashIntro();
+        } else {
+          hideSplashImmediately();
+        }
+        return;
+      }
+
+      if (document.documentElement.classList.contains('splash-boot-hidden')) {
+        hideSplashImmediately();
+        return;
+      }
+
+      // Fetch authoritative backend config cleanly within 250ms while carbon backdrop prevents flash
+      try {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 250) : null;
+        const res = await fetch('/api/settings', ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          const cfg = await res.json();
+          if (typeof cfg.intro_enabled === 'boolean') {
+            appIntroEnabled = cfg.intro_enabled;
+            try { localStorage.setItem('pitvoice_intro_enabled', appIntroEnabled ? 'true' : 'false'); } catch (e) {}
+            if (chk) chk.checked = appIntroEnabled;
+          }
+          if (typeof cfg.intro_sound_enabled === 'boolean') {
+            appIntroSoundEnabled = cfg.intro_sound_enabled;
+          }
+        }
+      } catch (e) {}
+
+      if (appIntroEnabled) {
+        playSplashIntro();
+      } else {
+        hideSplashImmediately();
+      }
+    }
+
     initTelemetryHover();
     initDriverCallsign();
     initSettingsValues();
     setLiveMapLabelMode(liveMapLabelMode);
     initWebSockets();
     loadRemoteSettings();
+    bootSplashIntro();
   </script>
 </body>
 </html>

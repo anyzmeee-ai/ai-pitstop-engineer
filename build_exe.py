@@ -1,6 +1,6 @@
 """
-PitVoice Pro: Standalone Executable (.exe) Packager using PyInstaller.
-Builds a single-click Windows binary for PitVoice Pro.
+RaceEng AI: Standalone Executable (.exe) Packager using PyInstaller.
+Builds a single-click Windows binary for RaceEng AI.
 """
 
 import os
@@ -11,9 +11,61 @@ import sys
 
 _ROOT = Path(__file__).resolve().parent
 
+
+def _write_windows_version_file(target_path: Path) -> list:
+    """Generates a PyInstaller VSVersionInfo file so Windows shows 'RaceEng AI' in Taskbar & Task Manager."""
+    try:
+        from PyInstaller.utils.win32.versioninfo import (
+            VSVersionInfo,
+            FixedFileInfo,
+            StringFileInfo,
+            StringTable,
+            StringStruct,
+            VarFileInfo,
+            VarStruct,
+        )
+
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        vi = VSVersionInfo(
+            ffi=FixedFileInfo(
+                filevers=(1, 0, 0, 0),
+                prodvers=(1, 0, 0, 0),
+                mask=0x3F,
+                flags=0x0,
+                OS=0x40004,
+                fileType=0x1,
+                subtype=0x0,
+                date=(0, 0),
+            ),
+            kids=[
+                StringFileInfo(
+                    [
+                        StringTable(
+                            "040904B0",
+                            [
+                                StringStruct("CompanyName", "RaceEng AI"),
+                                StringStruct("FileDescription", "RaceEng AI"),
+                                StringStruct("FileVersion", "1.0.0.0"),
+                                StringStruct("InternalName", "RaceEng AI"),
+                                StringStruct("OriginalFilename", "RaceEng AI.exe"),
+                                StringStruct("ProductName", "RaceEng AI"),
+                                StringStruct("ProductVersion", "1.0.0.0"),
+                            ],
+                        )
+                    ]
+                ),
+                VarFileInfo([VarStruct("Translation", [1033, 1200])]),
+            ],
+        )
+        target_path.write_text(str(vi), encoding="utf-8")
+        return [f"--version-file={target_path}"]
+    except Exception:
+        return []
+
+
 def build():
     print("=" * 72)
-    print("📦 BUILDING PITVOICE PRO STANDALONE EXECUTABLE (.EXE)")
+    print("📦 BUILDING RACEENG AI STANDALONE EXECUTABLE (.EXE)")
     print("=" * 72)
 
     # Check if pyinstaller is installed
@@ -25,6 +77,7 @@ def build():
 
     icon_path = _ROOT / "assets" / "favicon.ico"
     icon_arg = [f"--icon={icon_path}"] if icon_path.exists() else []
+    version_arg = _write_windows_version_file(_ROOT / "build" / "version_info.txt")
 
     # Prepare data files (Windows path separator ;)
     add_data_args = [
@@ -70,11 +123,12 @@ def build():
 
     cmd = [
         sys.executable, "-m", "PyInstaller",
-        "--name", "PitVoice",
+        "--name", "RaceEng AI",
         "--onedir",
         "--windowed",
         "--noconfirm",
         *icon_arg,
+        *version_arg,
         *add_data_args,
         *hidden_imports,
         str(_ROOT / "run.py")
@@ -84,8 +138,8 @@ def build():
     print(" ".join(cmd))
     subprocess.check_call(cmd)
 
-    # Ensure persistent tracks/ folder exists beside PitVoice.exe and copy any pre-bundled tracks
-    dist_tracks_dir = _ROOT / "dist" / "PitVoice" / "tracks"
+    # Ensure persistent tracks/ folder exists beside RaceEng AI.exe and copy any pre-bundled tracks
+    dist_tracks_dir = _ROOT / "dist" / "RaceEng AI" / "tracks"
     dist_tracks_dir.mkdir(parents=True, exist_ok=True)
     src_tracks_dir = _ROOT / "tracks"
     if src_tracks_dir.exists():
@@ -93,7 +147,7 @@ def build():
             shutil.copy2(track_file, dist_tracks_dir / track_file.name)
 
     print("\n✅ Build complete! Executable is located in:")
-    print(f"   {_ROOT / 'dist' / 'PitVoice' / 'PitVoice.exe'}")
+    print(f"   {_ROOT / 'dist' / 'RaceEng AI' / 'RaceEng AI.exe'}")
 
 
 if __name__ == "__main__":

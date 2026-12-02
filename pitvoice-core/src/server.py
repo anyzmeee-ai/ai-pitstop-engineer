@@ -33,7 +33,7 @@ if str(_CORE_DIR) not in sys.path:
 
 from pydantic import BaseModel
 
-from src.config import load_config, save_config, AppConfig
+from src.config import load_config, save_config, AppConfig, _as_bool
 from src.telemetry import (
     BaseTelemetryProvider,
     TelemetrySnapshot,
@@ -1443,7 +1443,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="PitVoice Pro Web Bridge",
+    title="RaceEng AI Web Bridge",
     description="Real-time telemetry and AI radio bridge for Assetto Corsa Competizione",
     version="1.0.0",
     lifespan=lifespan
@@ -1577,6 +1577,8 @@ async def get_settings():
     return {
         "name": cfg.app.name,
         "language": cfg.app.language,
+        "intro_enabled": bool(getattr(cfg.app, "intro_enabled", True)),
+        "intro_sound_enabled": bool(getattr(cfg.app, "intro_sound_enabled", True)),
         "tts_voice_en": cfg.ai.tts_voice_en,
         "tts_voice_id": cfg.ai.tts_voice_id,
         "groq_stt_model": cfg.ai.groq_stt_model,
@@ -1593,6 +1595,10 @@ async def post_settings(payload: dict):
     cfg = telemetry_hub.config
     if "language" in payload:
         cfg.app.language = payload["language"]
+    if "intro_enabled" in payload:
+        cfg.app.intro_enabled = _as_bool(payload["intro_enabled"], True)
+    if "intro_sound_enabled" in payload:
+        cfg.app.intro_sound_enabled = _as_bool(payload["intro_sound_enabled"], True)
     if "tts_voice_en" in payload:
         cfg.ai.tts_voice_en = payload["tts_voice_en"]
     if "tts_voice_id" in payload:
@@ -1602,9 +1608,9 @@ async def post_settings(payload: dict):
     if "poll_rate_hz" in payload:
         cfg.telemetry.poll_rate_hz = int(payload["poll_rate_hz"])
     if "mock_telemetry_enabled" in payload:
-        cfg.telemetry.mock_telemetry_enabled = bool(payload["mock_telemetry_enabled"])
-    
-    # Save back to config.yaml
+        cfg.telemetry.mock_telemetry_enabled = _as_bool(payload["mock_telemetry_enabled"], False)
+
+    # Save back to config.yaml without resetting input, overlay, or phone_companion
     try:
         save_config(cfg)
     except Exception:
@@ -1614,6 +1620,8 @@ async def post_settings(payload: dict):
         "status": "ok",
         "settings": {
             "language": cfg.app.language,
+            "intro_enabled": bool(getattr(cfg.app, "intro_enabled", True)),
+            "intro_sound_enabled": bool(getattr(cfg.app, "intro_sound_enabled", True)),
             "tts_voice_en": cfg.ai.tts_voice_en,
             "tts_voice_id": cfg.ai.tts_voice_id,
             "mock_telemetry_enabled": cfg.telemetry.mock_telemetry_enabled
@@ -1755,13 +1763,13 @@ async def post_radio_query(req: RadioQueryRequest):
 
 @app.post("/api/desktop-shortcut")
 async def create_desktop_shortcut():
-    """Create a Windows Desktop shortcut (.lnk) for PitVoice Pro."""
+    """Create a Windows Desktop shortcut (.lnk) for RaceEng AI."""
     if os.name != "nt":
         return JSONResponse(status_code=400, content={"status": "error", "message": "Shortcut desktop hanya didukung di Windows."})
 
     import subprocess
 
-    exe_candidate = _PROJECT_ROOT / "dist" / "PitVoice" / "PitVoice.exe"
+    exe_candidate = _PROJECT_ROOT / "dist" / "RaceEng AI" / "RaceEng AI.exe"
     if getattr(sys, "frozen", False):
         target_path = sys.executable
         arguments = ""
@@ -1786,14 +1794,14 @@ async def create_desktop_shortcut():
 
     ps_script = (
         "$desktop = [Environment]::GetFolderPath('Desktop'); "
-        "$lnkPath = Join-Path $desktop 'PitVoice Pro.lnk'; "
+        "$lnkPath = Join-Path $desktop 'RaceEng AI.lnk'; "
         "$ws = New-Object -ComObject WScript.Shell; "
         "$sc = $ws.CreateShortcut($lnkPath); "
         f"$sc.TargetPath = '{_ps_esc(target_path)}'; "
         f"$sc.Arguments = '{_ps_esc(arguments)}'; "
         f"$sc.WorkingDirectory = '{_ps_esc(working_dir)}'; "
         f"$sc.IconLocation = '{_ps_esc(icon_path)},0'; "
-        "$sc.Description = 'PitVoice Pro - AI Race Engineer'; "
+        "$sc.Description = 'RaceEng AI - AI Race Engineer'; "
         "$sc.Save(); "
         "Write-Output $lnkPath"
     )
