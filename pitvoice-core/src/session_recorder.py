@@ -1,5 +1,5 @@
 """
-RaceEng AI / PitVoice Pro: Automatic Session Recorder & Telemetry Exporter.
+RaceEngAI: Automatic Session Recorder & Telemetry Exporter.
 Automatically captures real lap times, fuel usage, pit stops, top speed, and
 lap telemetry traces, exporting session JSON files to persistent user storage.
 """

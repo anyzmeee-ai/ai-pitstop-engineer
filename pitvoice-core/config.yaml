@@ -1,23 +1,20 @@
 app:
-  name: "RaceEng AI"
-  language: "en"             # "en" (English) or "id" (Indonesian)
-  log_level: "INFO"          # DEBUG, INFO, WARNING, ERROR
+  name: RaceEngAI
+  language: en
+  log_level: INFO
   intro_enabled: true
   intro_sound_enabled: true
-
 telemetry:
-  poll_rate_hz: 30           # Shared memory polling frequency (20 - 50 Hz)
-  acc_shared_memory_dir: ""  # Empty uses standard Windows Shared Memory
-  mock_telemetry_enabled: false # When true, generates realistic synthetic telemetry for offline testing
+  poll_rate_hz: 30
+  acc_shared_memory_dir: ''
+  mock_telemetry_enabled: false
   gt3_dry_window_min_psi: 26.8
   gt3_dry_window_max_psi: 27.3
-
 safety_guard:
   enabled: true
-  brake_threshold: 0.40      # Suppress proactive speech if brake > 40%
-  lateral_g_threshold: 1.20  # Suppress proactive speech if lateral G > 1.2G
-  stability_duration_ms: 500 # Must be stable on straight for 500ms before speaking
-
+  brake_threshold: 0.4
+  lateral_g_threshold: 1.2
+  stability_duration_ms: 500
 proactive_watcher:
   enabled: true
   eval_interval_ms: 500
@@ -26,66 +23,83 @@ proactive_watcher:
   routine_alert_cooldown_s: 90
   pit_window_alerts_enabled: true
   yellow_flag_alerts_enabled: true
-
+race_updates:
+  enabled: true
+  frequency: normal
 input:
-  backend: "auto"            # "auto", "pygame", or "xinput"
+  backend: auto
   device_index: 0
-  device_name_pattern: ""    # Empty = auto-select device_index
-  mode: "single"             # "single", "chord", or "long_press"
+  device_name_pattern: ''
+  mode: single
   ptt_button_index: 0
-  ptt_chord_buttons: [0, 1]  # Used when mode: "chord"
+  ptt_chord_buttons:
+  - 0
+  - 1
   long_press_duration_ms: 250
   keyboard_fallback_enabled: true
-  keyboard_ptt_key: "space"
-  keyboard_fallback_vk: 0x20 # Win32 Virtual-Key code (0x20 = Spacebar)
-
+  keyboard_ptt_key: space
+  keyboard_fallback_vk: 32
+  binding_code: Space
+  binding_label: Space (Default)
 audio:
-  input_device_index: null   # null = default Windows recording device
-  output_device_index: null  # null = default Windows playback device
-  input_device_name: "System default"
-  output_device_name: "System default"
+  input_device_index: null
+  output_device_index: null
+  input_device_name: System default
+  output_device_name: System default
   recording_sample_rate: 16000
   playback_sample_rate: 24000
   min_speech_duration_s: 0.4
-  radio_volume: 1.35          # 0.50 (50%) to 2.00 (200%)
-  beep_volume: 1.00           # 0.25 to 1.50
+  radio_volume: 1.35
+  beep_volume: 1.0
   ducking_enabled: true
-  ducking_level: 0.25         # ACC volume multiplier while radio is active (0.10 to 0.80)
+  ducking_level: 0.5
   ducking_processes:
-    - AC2-Win64-Shipping.exe
-    - acc.exe
-    - AssettoCorsaCompetizione.exe
-  
+  - AC2-Win64-Shipping.exe
+  - acc.exe
+  - AssettoCorsaCompetizione.exe
 ducking:
   enabled: true
-  target_process: "AC2-Win64-Shipping.exe"
-  duck_volume: 0.25          # 25% volume during radio chatter
+  target_process: AC2-Win64-Shipping.exe
+  duck_volume: 0.5
   ramp_down_ms: 50
   ramp_up_ms: 350
   release_hold_ms: 150
-
 dsp:
   enabled: true
   bandpass_low_hz: 300
   bandpass_high_hz: 4200
   saturation_gain: 1.35
   mic_clicks_enabled: true
-  radio_static_gain: 0.003    # Subtle background RF hiss
-
+  radio_static_gain: 0.003
 ai:
-  groq_stt_model: "whisper-large-v3-turbo"
-  groq_llm_model: "qwen/qwen3.8-27b"
-  tts_voice_en: "en-GB-RyanNeural"
-  tts_voice_id: "id-ID-ArdiNeural"
+  groq_stt_model: whisper-large-v3-turbo
+  groq_llm_model: llama-3.1-8b-instant
+  tts_engine: cloud
+  tts_voice_en: en-GB-RyanNeural
+  tts_voice_local: bm_george
+  tts_voice_id: id-ID-ArdiNeural
+  engineer_style: natural
   max_tokens: 80
   temperature: 0.3
-  history_max_turns: 4
+  history_max_turns: 3
   history_timeout_s: 120
-
 overlay:
   enabled: false
-  profile: "Race"
-
+  profile: Race
 phone_companion:
   enabled: false
   port: 8765
+ui:
+  driver_name: Zidane
+  engineer_name: Alex
+  speaking_speed: 1.05
+  radio_volume: 135
+  opponent_naming: car_position
+  startup_greeting: false
+  ai_provider: groq
+  use_ai: true
+  stt_profile: fast
+  spotter_enabled: true
+  spotter_calls: normal
+  spotter_style: classic
+  spotter_voice: same

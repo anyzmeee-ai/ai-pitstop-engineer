@@ -175,11 +175,11 @@ def test_audio_ducker_wasapi_com_lifecycle_and_multi_process(monkeypatch, caplog
         t.join(timeout=2.0)
 
     assert ducker.is_ducked is True
-    assert sessions[0].SimpleAudioVolume.vol == pytest.approx(0.25, abs=1e-4)
-    assert sessions[1].SimpleAudioVolume.vol == pytest.approx(0.20, abs=1e-4)
+    assert sessions[0].SimpleAudioVolume.vol == pytest.approx(0.50, abs=1e-4)
+    assert sessions[1].SimpleAudioVolume.vol == pytest.approx(0.40, abs=1e-4)
     assert sessions[2].SimpleAudioVolume.vol == pytest.approx(0.90, abs=1e-4)  # not targeted
     assert sessions[3].SimpleAudioVolume.vol == pytest.approx(0.90, abs=1e-4)  # unrelated
-    assert "Ducking AC2-Win64-Shipping.exe: 100% -> 25%" in caplog.text
+    assert "Ducking AC2-Win64-Shipping.exe: 100% -> 50%" in caplog.text
 
     with caplog.at_level(logging.INFO):
         ducker.restore()
@@ -194,10 +194,184 @@ def test_audio_ducker_wasapi_com_lifecycle_and_multi_process(monkeypatch, caplog
     # Custom target process + force_restore fail-safe
     ducker.config.target_processes = ["MyCustomSim.exe"]
     ducker.duck("custom")
-    assert sessions[2].SimpleAudioVolume.vol == pytest.approx(0.225, abs=1e-4)
+    assert sessions[2].SimpleAudioVolume.vol == pytest.approx(0.45, abs=1e-4)
     ducker.force_restore()
     assert ducker.is_ducked is False
     assert sessions[2].SimpleAudioVolume.vol == pytest.approx(0.90, abs=1e-4)
+
+
+def test_audio_ducker_ref_counted_holds_and_locked_50_percent(monkeypatch):
+    import types
+
+    fake_comtypes = types.SimpleNamespace(CoInitialize=lambda: None, CoUninitialize=lambda: None)
+    monkeypatch.setitem(sys.modules, "comtypes", fake_comtypes)
+
+    class FakeVol:
+        def __init__(self, v):
+            self.vol = v
+            self.set_calls = []
+
+        def GetMasterVolume(self):
+            return self.vol
+
+        def SetMasterVolume(self, v, _):
+            self.vol = float(v)
+            self.set_calls.append(float(v))
+
+    vol_acc = FakeVol(1.0)
+    fake_sess = types.SimpleNamespace(
+        Process=types.SimpleNamespace(pid=42, name=lambda: "AC2-Win64-Shipping.exe"),
+        SimpleAudioVolume=vol_acc,
+    )
+    fake_pycaw_mod = types.SimpleNamespace(AudioUtilities=types.SimpleNamespace(GetAllSessions=lambda: [fake_sess]))
+    monkeypatch.setitem(sys.modules, "pycaw", types.SimpleNamespace(pycaw=fake_pycaw_mod))
+    monkeypatch.setitem(sys.modules, "pycaw.pycaw", fake_pycaw_mod)
+
+    # Even if caller passes enabled=False / duck_volume=0.10, ducking locks at True & 50%
+    cfg = DuckingConfig(enabled=False, duck_volume=0.10, ramp_down_ms=0, ramp_up_ms=0)
+    assert cfg.enabled is True
+    assert cfg.duck_volume == pytest.approx(0.50, abs=1e-4)
+
+    ducker = AudioDucker(cfg)
+    ducker.acquire_duck("ptt_hold")
+    assert vol_acc.vol == pytest.approx(0.50, abs=1e-4)
+
+    ducker.acquire_duck("radio_queue")
+    # Releasing PTT while queue is still active must NOT restore ACC volume yet
+    assert ducker.release_duck("ptt_hold") is False
+    assert ducker.is_ducked is True
+    assert vol_acc.vol == pytest.approx(0.50, abs=1e-4)
+
+    # Direct restore() while a holder remains active also defers safely
+    ducker.restore()
+    assert ducker.is_ducked is True
+    assert vol_acc.vol == pytest.approx(0.50, abs=1e-4)
+
+    # Releasing last holder restores smoothly back to 100%
+    assert ducker.release_duck("radio_queue") is True
+    assert ducker.is_ducked is False
+    assert vol_acc.vol == pytest.approx(1.0, abs=1e-4)
+
+
+def test_radio_audio_queue_serialization_priority_and_stale_drop(monkeypatch):
+    import threading
+    import time
+    from src.audio_io import RadioAudioQueue
+
+    # Track calls and verify ZERO concurrent player overlap
+    playback_log = []
+    active_players = 0
+    max_concurrent = 0
+    first_eng_gate = threading.Event()
+    first_eng_started = threading.Event()
+    player_lock = threading.Lock()
+
+    class MockPlayer:
+        def __init__(self):
+            self.output_device = None
+
+        def play(self, pcm, sr, blocking=True):
+            nonlocal active_players, max_concurrent
+            tag = "tone" if len(pcm) == 12 else ("spotter" if len(pcm) == 20 else ("eng_gate" if len(pcm) == 30 else "eng2"))
+            with player_lock:
+                active_players += 1
+                max_concurrent = max(max_concurrent, active_players)
+                t0 = time.monotonic()
+            if tag == "eng_gate":
+                first_eng_started.set()
+                first_eng_gate.wait(timeout=2.0)
+            else:
+                time.sleep(0.05)
+            with player_lock:
+                t1 = time.monotonic()
+                active_players -= 1
+                playback_log.append((tag, t0, t1))
+
+        def stop(self):
+            pass
+
+    duck_calls = []
+    restore_calls = []
+
+    class MockDucker:
+        def __init__(self):
+            self._holders = set()
+            self._lock = threading.Lock()
+
+        def acquire_duck(self, holder_id="radio"):
+            with self._lock:
+                was_empty = len(self._holders) == 0
+                self._holders.add(holder_id)
+                if was_empty:
+                    duck_calls.append(holder_id)
+
+        def release_duck(self, holder_id="radio", hold_ms=0):
+            with self._lock:
+                self._holders.discard(holder_id)
+                if not self._holders:
+                    restore_calls.append(holder_id)
+
+    clock = [100.0]
+    queue = RadioAudioQueue(
+        player=MockPlayer(),
+        ducker=MockDucker(),
+        inter_clip_gap_s=0.12,
+        time_fn=lambda: clock[0],
+    )
+    try:
+        # Scenario 1: Spotter active when Engineer arrives -> Engineer waits behind Spotter + gap
+        spot_pcm = np.ones(20, dtype=np.float32) * 0.2
+        eng2_pcm = np.ones(40, dtype=np.float32) * 0.2
+        queue.enqueue(spot_pcm, 24000, channel="spotter", text="Car left")
+        queue.enqueue(eng2_pcm, 24000, channel="engineer", text="Box this lap")
+        assert queue.wait_until_idle(timeout_s=3.0) is True
+        assert max_concurrent == 1
+        assert len(playback_log) == 2
+        assert playback_log[0][0] == "spotter"
+        assert playback_log[1][0] == "eng2"
+        # Inter-clip spacing >= ~0.10s (nominal 0.12s)
+        assert (playback_log[1][1] - playback_log[0][2]) >= 0.09
+        # Ducker engaged once & restored once after BOTH clips finished (zero pumping)
+        assert len(duck_calls) == 1
+        assert len(restore_calls) == 1
+
+        # Scenario 2: Engineer speaking -> stale Spotter (>2.0s) dropped, fresh Spotter prioritizes ahead of Eng2
+        playback_log.clear()
+        first_eng_gate.clear()
+        first_eng_started.clear()
+        eng_gate_pcm = np.ones(30, dtype=np.float32) * 0.2
+        completed_flags = {}
+
+        queue.enqueue(eng_gate_pcm, 24000, channel="engineer", text="Long brief")
+        assert first_eng_started.wait(timeout=1.0) is True
+
+        # Enqueue Eng2 (priority 1), then Spotter_stale at t=100.0, then advance clock +2.5s
+        queue.enqueue(eng2_pcm, 24000, channel="engineer", text="Later engineer")
+        queue.enqueue(
+            spot_pcm,
+            24000,
+            channel="spotter",
+            text="Stale car left",
+            on_complete=lambda ok: completed_flags.__setitem__("stale", ok),
+        )
+        clock[0] = 102.5
+        queue.enqueue(
+            np.ones(12, dtype=np.float32) * 0.2,
+            24000,
+            channel="spotter",
+            text="Fresh Clear!",
+            on_complete=lambda ok: completed_flags.__setitem__("fresh", ok),
+        )
+        first_eng_gate.set()
+        assert queue.wait_until_idle(timeout_s=3.0) is True
+
+        assert max_concurrent == 1
+        assert completed_flags.get("stale") is False
+        assert completed_flags.get("fresh") is True
+        tags = [entry[0] for entry in playback_log]
+        assert tags == ["eng_gate", "tone", "eng2"]  # Fresh spotter jumped ahead of Eng2!
+    finally:
+        queue.stop()
 
 
 def test_radio_dsp_presence_makeup_gain_and_limiter():
@@ -257,3 +431,111 @@ def test_ptt_beeps_and_process_tts_mp3_bytes(monkeypatch):
     assert uri.startswith("data:audio/wav;base64,")
     raw_wav = base64.b64decode(uri.split(",", 1)[1])
     assert raw_wav[:4] == b"RIFF"
+
+
+def test_radio_audio_queue_update_priority_and_expiry():
+    import threading
+    from src.audio_io import RadioAudioQueue
+
+    clock = [100.0]
+    first_started = threading.Event()
+    release_first = threading.Event()
+    playback_order = []
+    status_flags = {}
+
+    class _OrderedPlayer:
+        def play(self, data, sample_rate=24000, blocking=True):
+            tag = float(data[0]) if len(data) else 0.0
+            playback_order.append(tag)
+            if abs(tag - 0.1) < 0.01:
+                first_started.set()
+                release_first.wait(timeout=2.0)
+
+        def stop(self):
+            pass
+
+    q = RadioAudioQueue(
+        player=_OrderedPlayer(),
+        inter_clip_gap_s=0.0,
+        time_fn=lambda: clock[0],
+    )
+    try:
+        # 1. Start blocker engineer item (0.1)
+        q.enqueue(np.full(16, 0.1, dtype=np.float32), 24000, channel="engineer", text="Active PTT")
+        assert first_started.wait(timeout=1.0) is True
+
+        # 2. Enqueue low-priority periodic update (tag 0.3 -> channel="update" defaults to priority=2)
+        upd_item = q.enqueue(
+            np.full(16, 0.3, dtype=np.float32),
+            24000,
+            channel="update",
+            text="Tyres look good.",
+            on_complete=lambda ok: status_flags.__setitem__("upd1", ok),
+        )
+        assert upd_item.priority == 2
+        assert upd_item.max_age_s == 15.0
+
+        # 3. Enqueue manual engineer reply (0.2 -> prio=1) and spotter (0.9 -> prio=0)
+        q.enqueue(np.full(16, 0.2, dtype=np.float32), 24000, channel="engineer", text="Queued PTT")
+        q.enqueue(np.full(16, 0.9, dtype=np.float32), 24000, channel="spotter", text="Car right")
+
+        release_first.set()
+        assert q.wait_until_idle(timeout_s=2.0) is True
+
+        # Expected playback order: active(0.1) -> spotter(0.9) -> engineer(0.2) -> update(0.3)
+        rounded = [round(x, 1) for x in playback_order]
+        assert rounded == [0.1, 0.9, 0.2, 0.3]
+        assert status_flags.get("upd1") is True
+
+        # 4. Stale update older than 15.0s is expired silently
+        playback_order.clear()
+        release_first.clear()
+        first_started.clear()
+        q.enqueue(np.full(16, 0.1, dtype=np.float32), 24000, channel="engineer", text="Long reply")
+        assert first_started.wait(timeout=1.0) is True
+        q.enqueue(
+            np.full(16, 0.4, dtype=np.float32),
+            24000,
+            channel="update",
+            text="Stale update",
+            on_complete=lambda ok: status_flags.__setitem__("upd_stale", ok),
+        )
+        clock[0] = 120.0  # +20s > 15s max_age_s
+        release_first.set()
+        assert q.wait_until_idle(timeout_s=2.0) is True
+        assert status_flags.get("upd_stale") is False
+        assert [round(x, 1) for x in playback_order] == [0.1]
+    finally:
+        q.stop()
+
+
+def test_radio_audio_queue_spotter_uses_250ms_duck_release():
+    from src.audio_io import RadioAudioQueue
+
+    release_calls = []
+
+    class _MockDucker:
+        def acquire_duck(self, holder_id="radio"):
+            return True
+
+        def release_duck(self, holder_id="radio", hold_ms=0, ramp_up_ms=None):
+            release_calls.append((holder_id, ramp_up_ms))
+            return True
+
+    class _InstantPlayer:
+        def play(self, data, sample_rate=24000, blocking=True):
+            pass
+
+        def stop(self):
+            pass
+
+    q = RadioAudioQueue(player=_InstantPlayer(), ducker=_MockDucker(), inter_clip_gap_s=0.0)
+    try:
+        q.enqueue(np.full(16, 0.1, dtype=np.float32), 24000, channel="spotter", text="Car left")
+        q.enqueue(np.full(16, 0.2, dtype=np.float32), 24000, channel="engineer", text="Box this lap")
+        assert q.wait_until_idle(timeout_s=2.0) is True
+        assert len(release_calls) == 2
+        assert release_calls[0][1] == 250
+        assert release_calls[1][1] is None
+    finally:
+        q.stop()

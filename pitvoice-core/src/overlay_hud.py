@@ -325,7 +325,7 @@ class TkOverlayHUD:
             enable_windows_dpi_awareness()
             root = tk.Tk()
             self._root = root
-            root.title("RaceEng AI Overlay")
+            root.title("RaceEngAI Overlay")
             root.overrideredirect(True)
 
             mon_x, mon_y, phys_w, phys_h = get_primary_monitor_physical_rect()

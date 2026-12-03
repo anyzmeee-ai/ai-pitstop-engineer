@@ -1,5 +1,5 @@
 """
-RaceEng AI: Configuration Loader, Persistent Path Resolver & Atomic Storage Helpers.
+RaceEngAI: Configuration Loader, Persistent Path Resolver & Atomic Storage Helpers.
 """
 
 from dataclasses import dataclass, field, fields
@@ -50,19 +50,67 @@ def get_core_bundle_dir() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+_LEGACY_MIGRATION_LOCK = threading.Lock()
+
+
+def _copy_if_missing(src: Path, dst: Path) -> None:
+    """Copies a file from legacy storage if the destination file does not exist yet."""
+    if dst.exists():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.copy2(src, dst)
+    except Exception:
+        pass
+
+
+def _migrate_legacy_user_data(legacy_dir: Path, target_dir: Path) -> None:
+    """
+    One-time non-destructive copy from legacy %APPDATA%\\PitVoice to %APPDATA%\\RaceEngAI
+    for config, layout presets, tracks, sessions, Kokoro models, spotter cache, and .env.
+    """
+    if not legacy_dir.exists() or not legacy_dir.is_dir():
+        return
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for fname in ("config.yaml", "overlay_layout.json", ".env"):
+        src_file = legacy_dir / fname
+        if src_file.is_file():
+            _copy_if_missing(src_file, target_dir / fname)
+    for dname in ("tracks", "sessions", "models", "spotter_cache"):
+        src_sub = legacy_dir / dname
+        if not src_sub.is_dir():
+            continue
+        dst_sub = target_dir / dname
+        for item in src_sub.rglob("*"):
+            if item.is_file():
+                try:
+                    rel = item.relative_to(src_sub)
+                    _copy_if_missing(item, dst_sub / rel)
+                except Exception:
+                    pass
+
+
 def is_persistent_user_data_mode() -> bool:
-    """Returns True when frozen (.exe) or explicitly redirected via PITVOICE_DATA_DIR."""
-    return bool(getattr(sys, "frozen", False) or os.environ.get("PITVOICE_DATA_DIR"))
+    """Returns True when frozen (.exe) or explicitly redirected via RACEENGAI_DATA_DIR / PITVOICE_DATA_DIR."""
+    return bool(
+        getattr(sys, "frozen", False)
+        or os.environ.get("RACEENGAI_DATA_DIR")
+        or os.environ.get("PITVOICE_DATA_DIR")
+    )
 
 
 def get_user_data_dir() -> Path:
     """
     Returns writable persistent directory:
-      - PITVOICE_DATA_DIR override if set
-      - %APPDATA%\\PitVoice on Windows when frozen
+      - RACEENGAI_DATA_DIR or PITVOICE_DATA_DIR override if set
+      - %APPDATA%\\RaceEngAI on Windows when frozen (auto-migrating legacy %APPDATA%\\PitVoice once)
       - Local repo root in dev mode
     """
-    env_override = (os.environ.get("PITVOICE_DATA_DIR") or "").strip()
+    env_override = (
+        os.environ.get("RACEENGAI_DATA_DIR")
+        or os.environ.get("PITVOICE_DATA_DIR")
+        or ""
+    ).strip()
     if env_override:
         p = Path(env_override).expanduser()
         p.mkdir(parents=True, exist_ok=True)
@@ -73,7 +121,13 @@ def get_user_data_dir() -> Path:
             base = Path(os.environ.get("APPDATA") or Path.home())
         else:
             base = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
-        user_dir = base / "PitVoice"
+        user_dir = base / "RaceEngAI"
+        legacy_dir = base / "PitVoice"
+        with _LEGACY_MIGRATION_LOCK:
+            if legacy_dir.exists() and (
+                not user_dir.exists() or not (user_dir / "config.yaml").exists()
+            ):
+                _migrate_legacy_user_data(legacy_dir, user_dir)
         user_dir.mkdir(parents=True, exist_ok=True)
         return user_dir
 
@@ -93,8 +147,8 @@ def _get_bundled_default_config_path() -> Path:
 def get_config_path() -> Path:
     """
     Resolves persistent config.yaml path.
-    In frozen mode (or PITVOICE_DATA_DIR), seeds %APPDATA%\\PitVoice\\config.yaml from
-    the bundled default config.yaml if it does not exist yet.
+    In frozen mode (or RACEENGAI_DATA_DIR / PITVOICE_DATA_DIR), seeds
+    %APPDATA%\\RaceEngAI\\config.yaml from the bundled default config.yaml if missing.
     """
     bundled_cfg = _get_bundled_default_config_path()
     if is_persistent_user_data_mode():
@@ -151,16 +205,30 @@ def get_sessions_dir() -> Path:
     return sessions_dir
 
 
+def get_spotter_cache_dir() -> Path:
+    """Returns persistent spotter_cache/ directory for pre-synthesized zero-latency callouts."""
+    spotter_dir = get_user_data_dir() / "spotter_cache"
+    spotter_dir.mkdir(parents=True, exist_ok=True)
+    return spotter_dir
+
+
+def get_kokoro_model_dir() -> Path:
+    """Returns persistent models/kokoro/ directory for on-demand INT8 weights (~88 MB, never bundled in exe)."""
+    kokoro_dir = get_user_data_dir() / "models" / "kokoro"
+    kokoro_dir.mkdir(parents=True, exist_ok=True)
+    return kokoro_dir
+
+
 def get_crash_log_path() -> Path:
-    """Returns persistent pitvoice_crash.log path inside user data directory."""
-    return get_user_data_dir() / "pitvoice_crash.log"
+    """Returns persistent raceengai_crash.log path inside user data directory."""
+    return get_user_data_dir() / "raceengai_crash.log"
 
 
 def load_app_env_files() -> None:
     """
     Loads .env files in priority order without overriding OS process env vars:
       1. Executable directory .env (when frozen)
-      2. Persistent user data dir .env (%APPDATA%\\PitVoice\\.env)
+      2. Persistent user data dir .env (%APPDATA%\\RaceEngAI\\.env)
       3. Bundled core / bundle root .env
       4. CWD default dotenv lookup
     """
@@ -219,7 +287,7 @@ def save_env_key(env_key: str, value: str, target_dir: Optional[Path] = None) ->
 
 @dataclass
 class AppSettings:
-    name: str = "RaceEng AI"
+    name: str = "RaceEngAI"
     language: str = "en"  # "en" or "id"
     log_level: str = "INFO"
     intro_enabled: bool = True
@@ -252,6 +320,19 @@ class ProactiveWatcherConfig:
     routine_alert_cooldown_s: int = 90
     pit_window_alerts_enabled: bool = True
     yellow_flag_alerts_enabled: bool = True
+
+
+@dataclass
+class RaceUpdatesConfig:
+    enabled: bool = True
+    frequency: str = "normal"  # "calm" | "normal" | "frequent"
+
+    def __post_init__(self) -> None:
+        self.enabled = _as_bool(self.enabled, True)
+        freq = str(self.frequency or "normal").strip().lower()
+        if freq not in ("calm", "normal", "frequent"):
+            freq = "normal"
+        self.frequency = freq
 
 
 @dataclass
@@ -289,6 +370,7 @@ DEFAULT_DUCKING_PROCESSES: Tuple[str, ...] = (
     "acc.exe",
     "AssettoCorsaCompetizione.exe",
 )
+ALWAYS_ON_DUCK_VOLUME: float = 0.50
 
 
 def _normalize_process_list(raw) -> List[str]:
@@ -321,7 +403,7 @@ class AudioConfig:
     radio_volume: float = 1.35
     beep_volume: float = 1.00
     ducking_enabled: bool = True
-    ducking_level: float = 0.25
+    ducking_level: float = ALWAYS_ON_DUCK_VOLUME
     ducking_processes: List[str] = field(default_factory=lambda: list(DEFAULT_DUCKING_PROCESSES))
 
     def __post_init__(self):
@@ -333,12 +415,10 @@ class AudioConfig:
             self.beep_volume = max(0.0, min(1.5, float(self.beep_volume)))
         except (TypeError, ValueError):
             self.beep_volume = 1.00
-        self.ducking_enabled = _as_bool(self.ducking_enabled, True)
-        try:
-            self.ducking_level = max(0.10, min(0.80, float(self.ducking_level)))
-        except (TypeError, ValueError):
-            self.ducking_level = 0.25
-        self.ducking_processes = _normalize_process_list(self.ducking_processes)
+        # Automatic WASAPI ducking is always built-in at 50% during any radio activity.
+        self.ducking_enabled = True
+        self.ducking_level = ALWAYS_ON_DUCK_VOLUME
+        self.ducking_processes = list(DEFAULT_DUCKING_PROCESSES)
 
 
 @dataclass
@@ -346,11 +426,15 @@ class DuckingConfig:
     enabled: bool = True
     target_process: str = "AC2-Win64-Shipping.exe"
     target_processes: Optional[List[str]] = None
-    duck_volume: float = 0.25
+    duck_volume: float = ALWAYS_ON_DUCK_VOLUME
     ramp_down_ms: int = 50
     ramp_up_ms: int = 350
     release_hold_ms: int = 150
     watchdog_timeout_s: float = 25.0
+
+    def __post_init__(self):
+        self.enabled = True
+        self.duck_volume = ALWAYS_ON_DUCK_VOLUME
 
 
 @dataclass
@@ -363,17 +447,57 @@ class DSPConfig:
     radio_static_gain: float = 0.003
 
 
+VALID_TTS_ENGINES: Tuple[str, ...] = ("cloud", "local")
+VALID_ENGINEER_STYLES: Tuple[str, ...] = ("concise", "natural", "detailed", "adaptive")
+VALID_LOCAL_KOKORO_VOICES: Tuple[str, ...] = (
+    "bm_george",
+    "bm_daniel",
+    "bm_lewis",
+    "am_michael",
+    "af_heart",
+)
+
+
+def normalize_tts_engine(val: Optional[str]) -> str:
+    low = str(val or "cloud").strip().lower()
+    return low if low in VALID_TTS_ENGINES else "cloud"
+
+
+def normalize_engineer_style(val: Optional[str]) -> str:
+    low = str(val or "adaptive").strip().lower()
+    aliases = {
+        "singkat": "concise",
+        "detail": "detailed",
+        "kombinasi": "adaptive",
+    }
+    low = aliases.get(low, low)
+    return low if low in VALID_ENGINEER_STYLES else "adaptive"
+
+
+def normalize_local_kokoro_voice(val: Optional[str]) -> str:
+    raw = str(val or "bm_george").strip()
+    return raw if raw in VALID_LOCAL_KOKORO_VOICES else "bm_george"
+
+
 @dataclass
 class AIConfig:
     groq_stt_model: str = "whisper-large-v3-turbo"
-    groq_llm_model: str = "llama-3.3-70b-versatile"
+    groq_llm_model: str = "llama-3.1-8b-instant"
+    tts_engine: str = "cloud"
     tts_voice_en: str = "en-GB-RyanNeural"
+    tts_voice_local: str = "bm_george"
     tts_voice_id: str = "id-ID-ArdiNeural"
+    engineer_style: str = "adaptive"
     max_tokens: int = 80
     temperature: float = 0.3
-    history_max_turns: int = 4
+    history_max_turns: int = 3
     history_timeout_s: int = 120
     groq_api_key: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        self.tts_engine = normalize_tts_engine(self.tts_engine)
+        self.tts_voice_local = normalize_local_kokoro_voice(self.tts_voice_local)
+        self.engineer_style = normalize_engineer_style(self.engineer_style)
 
 
 @dataclass
@@ -411,6 +535,7 @@ class AppConfig:
     telemetry: TelemetryConfig = field(default_factory=TelemetryConfig)
     safety_guard: SafetyGuardConfig = field(default_factory=SafetyGuardConfig)
     proactive_watcher: ProactiveWatcherConfig = field(default_factory=ProactiveWatcherConfig)
+    race_updates: RaceUpdatesConfig = field(default_factory=RaceUpdatesConfig)
     input: InputConfig = field(default_factory=InputConfig)
     audio: AudioConfig = field(default_factory=AudioConfig)
     ducking: DuckingConfig = field(default_factory=DuckingConfig)
@@ -500,6 +625,7 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
     telemetry_data = cfg_dict.get("telemetry", {}) or {}
     safety_data = cfg_dict.get("safety_guard", {}) or {}
     watcher_data = cfg_dict.get("proactive_watcher", {}) or {}
+    race_updates_data = cfg_dict.get("race_updates", {}) or {}
     input_data = cfg_dict.get("input", {}) or {}
     audio_data = cfg_dict.get("audio", {}) or {}
     ducking_data = cfg_dict.get("ducking", {}) or {}
@@ -510,7 +636,7 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
     ui_data = cfg_dict.get("ui", {}) or {}
 
     app_settings = AppSettings(
-        name=str(app_data.get("name", "RaceEng AI") or "RaceEng AI"),
+        name=str(app_data.get("name", "RaceEngAI") or "RaceEngAI"),
         language=str(app_data.get("language", "en") or "en"),
         log_level=str(app_data.get("log_level", "INFO") or "INFO"),
         intro_enabled=_as_bool(app_data.get("intro_enabled"), True),
@@ -519,12 +645,15 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
 
     ai_config = AIConfig(
         groq_stt_model=ai_data.get("groq_stt_model", "whisper-large-v3-turbo"),
-        groq_llm_model=ai_data.get("groq_llm_model", "llama-3.3-70b-versatile"),
+        groq_llm_model=ai_data.get("groq_llm_model", "llama-3.1-8b-instant"),
+        tts_engine=ai_data.get("tts_engine", "cloud"),
         tts_voice_en=ai_data.get("tts_voice_en", "en-GB-RyanNeural"),
+        tts_voice_local=ai_data.get("tts_voice_local", "bm_george"),
         tts_voice_id=ai_data.get("tts_voice_id", "id-ID-ArdiNeural"),
+        engineer_style=ai_data.get("engineer_style", "adaptive"),
         max_tokens=int(ai_data.get("max_tokens", 80) or 80),
         temperature=float(ai_data.get("temperature", 0.3) if ai_data.get("temperature") is not None else 0.3),
-        history_max_turns=int(ai_data.get("history_max_turns", 4) or 4),
+        history_max_turns=int(ai_data.get("history_max_turns", 3) or 3),
         history_timeout_s=int(ai_data.get("history_timeout_s", 120) or 120),
         groq_api_key=api_key or ai_data.get("groq_api_key"),
     )
@@ -538,34 +667,19 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
     user_duck = (user_dict.get("ducking") or {}) if isinstance(user_dict, dict) else {}
     user_ui = (user_dict.get("ui") or {}) if isinstance(user_dict, dict) else {}
 
-    # Reconcile legacy `ducking.*` with unified `audio.ducking_*` cleanly
-    if "ducking_enabled" in user_audio:
-        ducking_cfg.enabled = audio_cfg.ducking_enabled
-    elif "enabled" in user_duck:
-        audio_cfg.ducking_enabled = _as_bool(ducking_cfg.enabled, True)
+    # Automatic WASAPI ducking is hard-enabled at 50% for all ACC processes
+    audio_cfg.ducking_enabled = True
+    audio_cfg.ducking_level = ALWAYS_ON_DUCK_VOLUME
+    audio_cfg.ducking_processes = list(DEFAULT_DUCKING_PROCESSES)
+    ducking_cfg.enabled = True
+    ducking_cfg.duck_volume = ALWAYS_ON_DUCK_VOLUME
+    if "target_process" in user_duck and ducking_cfg.target_process and (
+        ducking_cfg.target_process.lower() not in {p.lower() for p in DEFAULT_DUCKING_PROCESSES}
+    ):
+        ducking_cfg.target_processes = [ducking_cfg.target_process]
     else:
-        ducking_cfg.enabled = audio_cfg.ducking_enabled
-
-    if "ducking_level" in user_audio:
-        ducking_cfg.duck_volume = audio_cfg.ducking_level
-    elif "duck_volume" in user_duck:
-        audio_cfg.ducking_level = max(0.0, min(1.0, float(ducking_cfg.duck_volume)))
-    else:
-        ducking_cfg.duck_volume = audio_cfg.ducking_level
-
-    if "ducking_processes" in user_audio:
-        ducking_cfg.target_processes = list(audio_cfg.ducking_processes)
-        if ducking_cfg.target_processes:
-            ducking_cfg.target_process = ducking_cfg.target_processes[0]
-    elif "target_process" in user_duck and ducking_cfg.target_process:
-        if ducking_cfg.target_process.lower() in {p.lower() for p in DEFAULT_DUCKING_PROCESSES}:
-            merged_procs = list(DEFAULT_DUCKING_PROCESSES)
-        else:
-            merged_procs = [ducking_cfg.target_process]
-        ducking_cfg.target_processes = merged_procs
-        audio_cfg.ducking_processes = list(merged_procs)
-    else:
-        ducking_cfg.target_processes = list(audio_cfg.ducking_processes)
+        ducking_cfg.target_process = DEFAULT_DUCKING_PROCESSES[0]
+        ducking_cfg.target_processes = list(DEFAULT_DUCKING_PROCESSES)
 
     # Reconcile `audio.radio_volume` (0.5..2.0 float) and `ui.radio_volume` (int %)
     if "radio_volume" in user_ui and "radio_volume" not in user_audio:
@@ -583,6 +697,7 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
         telemetry=_safe_dataclass_init(TelemetryConfig, telemetry_data),
         safety_guard=_safe_dataclass_init(SafetyGuardConfig, safety_data),
         proactive_watcher=_safe_dataclass_init(ProactiveWatcherConfig, watcher_data),
+        race_updates=_safe_dataclass_init(RaceUpdatesConfig, race_updates_data),
         input=_safe_dataclass_init(InputConfig, input_data),
         audio=audio_cfg,
         ducking=ducking_cfg,
@@ -645,7 +760,7 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
 
     data = {
         **{k: v for k, v in existing.items() if k not in (
-            "app", "telemetry", "safety_guard", "proactive_watcher",
+            "app", "telemetry", "safety_guard", "proactive_watcher", "race_updates",
             "input", "audio", "ducking", "dsp", "ai", "overlay", "phone_companion", "ui"
         )},
         "app": _merge("app", {
@@ -677,6 +792,10 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
             "pit_window_alerts_enabled": bool(config.proactive_watcher.pit_window_alerts_enabled),
             "yellow_flag_alerts_enabled": bool(config.proactive_watcher.yellow_flag_alerts_enabled),
         }),
+        "race_updates": _merge("race_updates", {
+            "enabled": bool(getattr(config.race_updates, "enabled", True)),
+            "frequency": str(getattr(config.race_updates, "frequency", "normal") or "normal"),
+        }),
         "input": _merge("input", {
             "backend": config.input.backend,
             "device_index": int(config.input.device_index),
@@ -701,14 +820,14 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
             "min_speech_duration_s": float(config.audio.min_speech_duration_s),
             "radio_volume": round(float(getattr(config.audio, "radio_volume", 1.35)), 2),
             "beep_volume": round(float(getattr(config.audio, "beep_volume", 1.00)), 2),
-            "ducking_enabled": bool(getattr(config.audio, "ducking_enabled", config.ducking.enabled)),
-            "ducking_level": round(float(getattr(config.audio, "ducking_level", config.ducking.duck_volume)), 2),
-            "ducking_processes": list(getattr(config.audio, "ducking_processes", DEFAULT_DUCKING_PROCESSES)),
+            "ducking_enabled": True,
+            "ducking_level": ALWAYS_ON_DUCK_VOLUME,
+            "ducking_processes": list(DEFAULT_DUCKING_PROCESSES),
         }),
         "ducking": _merge("ducking", {
-            "enabled": bool(config.ducking.enabled),
+            "enabled": True,
             "target_process": config.ducking.target_process,
-            "duck_volume": float(config.ducking.duck_volume),
+            "duck_volume": ALWAYS_ON_DUCK_VOLUME,
             "ramp_down_ms": int(config.ducking.ramp_down_ms),
             "ramp_up_ms": int(config.ducking.ramp_up_ms),
             "release_hold_ms": int(config.ducking.release_hold_ms),
@@ -724,8 +843,11 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
         "ai": _merge("ai", {
             "groq_stt_model": config.ai.groq_stt_model,
             "groq_llm_model": config.ai.groq_llm_model,
+            "tts_engine": normalize_tts_engine(getattr(config.ai, "tts_engine", "cloud")),
             "tts_voice_en": config.ai.tts_voice_en,
+            "tts_voice_local": normalize_local_kokoro_voice(getattr(config.ai, "tts_voice_local", "bm_george")),
             "tts_voice_id": config.ai.tts_voice_id,
+            "engineer_style": normalize_engineer_style(getattr(config.ai, "engineer_style", "adaptive")),
             "max_tokens": int(config.ai.max_tokens),
             "temperature": float(config.ai.temperature),
             "history_max_turns": int(config.ai.history_max_turns),

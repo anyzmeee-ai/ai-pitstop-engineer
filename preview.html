@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RaceEng AI - AI Race Engineer Dashboard</title>
+  <title>RaceEngAI</title>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <!-- Self-hosted Fonts & Static Tailwind CSS (100% Offline-First) -->
   <style>
@@ -345,6 +345,201 @@
     #splash-intro.splash-frame-on #splash-skip-hint {
       opacity: 0.85;
     }
+
+    /* ============================================================================
+       UNIFIED SETTINGS PAGE 2-COLUMN GRID & TOGGLE SWITCH
+       ============================================================================ */
+    .setting-list {
+      display: flex;
+      flex-direction: column;
+      font-size: 12px;
+    }
+
+    .setting-row-wrap {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .setting-row-wrap:last-child {
+      border-bottom: none;
+    }
+
+    .setting-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(380px, 460px);
+      column-gap: 36px;
+      align-items: center;
+      padding: 18px 0;
+    }
+
+    .setting-list > .setting-row {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .setting-list > .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info {
+      min-width: 0;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-info > label {
+      font-weight: 600;
+      font-size: 13px;
+      color: #F4F6F9;
+      display: block;
+    }
+
+    .setting-info > p {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #949BA8;
+    }
+
+    .setting-control {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .setting-pill-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      background-color: #0B0D10;
+      border: 1px solid #242933;
+      border-radius: 10px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .setting-pill-group > button,
+    .setting-pill-group > label {
+      white-space: nowrap !important;
+      flex-shrink: 0;
+      padding: 7px 14px !important;
+    }
+
+    .setting-control .setting-select {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .setting-control .setting-input {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+
+    .setting-control .setting-slider {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      accent-color: #FF8000;
+      cursor: pointer;
+    }
+
+    .setting-slider-val {
+      min-width: 52px;
+      width: 52px;
+      text-align: right;
+      color: #F4F6F9;
+      font-family: 'JetBrains Mono', Consolas, ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Unified 44x24 Orange Toggle Switch */
+    .race-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .race-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .race-toggle-track {
+      position: relative;
+      display: block;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #2A303C;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+      transition: background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .race-toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .race-toggle:hover .race-toggle-track {
+      background-color: #353D4D;
+    }
+
+    .race-toggle input:focus-visible + .race-toggle-track {
+      outline: 2px solid rgba(255, 128, 0, 0.6);
+      outline-offset: 2px;
+    }
+
+    .race-toggle input:checked + .race-toggle-track {
+      background-color: #FF8000;
+    }
+
+    .race-toggle:hover input:checked + .race-toggle-track {
+      background-color: #E67300;
+    }
+
+    .race-toggle input:checked + .race-toggle-track::after {
+      transform: translateX(20px);
+    }
+
+    @media (max-width: 820px) {
+      .setting-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .setting-control {
+        justify-content: flex-start;
+      }
+
+      .setting-pill-group {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+    }
   </style>
 </head>
 <body class="bg-[#0B0D10] text-[#F4F6F9] font-sans h-screen flex flex-col md:flex-row overflow-hidden antialiased selection:bg-[#FF8000] selection:text-white">
@@ -352,7 +547,7 @@
   <!-- ============================================================================== -->
   <!-- MOTORSPORT RADIO BROADCAST STARTUP SPLASH OVERLAY (DESKTOP ONLY) -->
   <!-- ============================================================================== -->
-  <div id="splash-intro" onclick="skipSplashIntro()" role="presentation" aria-label="RaceEng AI Radio Startup Intro">
+  <div id="splash-intro" onclick="skipSplashIntro()" role="presentation" aria-label="RaceEngAI Radio Startup Intro">
     <div id="splash-scanlines"></div>
     <div id="splash-frame">
       <!-- Center Broadcast Lockup -->
@@ -360,10 +555,10 @@
         <!-- Row 1: Logo + Title -->
         <div id="splash-brand-row">
           <div id="splash-logo-wrap">
-            <img src="assets/logo.png" alt="RaceEng AI Emblem">
+            <img src="assets/logo.png" alt="RaceEngAI Emblem">
           </div>
           <div id="splash-title-col">
-            <div class="splash-title-main">RACEENG AI</div>
+            <div class="splash-title-main">RACEENGAI</div>
             <div class="splash-title-sub">RADIO</div>
           </div>
         </div>
@@ -401,10 +596,10 @@
       
       <!-- Brand Logo & Title -->
       <div class="flex items-center gap-3 pb-3 border-b border-[#242933]">
-        <img src="assets/icon_128.png" alt="RaceEng AI Official Logo" class="w-10 h-10 rounded-[8px] object-cover border border-[#242933] hover:scale-105 transition shadow-sm">
+        <img src="assets/icon_128.png" alt="RaceEngAI Official Logo" class="w-10 h-10 rounded-[8px] object-cover border border-[#242933] hover:scale-105 transition shadow-sm">
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-[22px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">RaceEng<span class="text-[#FF8000]"> AI</span></h1>
+            <h1 class="text-[22px] font-bold tracking-[0.04em] uppercase text-[#F4F6F9] font-display">RaceEng<span class="text-[#FF8000]">AI</span></h1>
           </div>
           <p class="text-[12px] text-[#949BA8] font-medium tracking-wide">AI Race Engineer</p>
         </div>
@@ -1391,18 +1586,68 @@
             Voice and radio
           </h2>
 
-          <div class="divide-y divide-[#242933] text-xs">
+          <div class="setting-list">
+
+            <!-- 1.0 Voice Engine -->
+            <div class="setting-row-wrap">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label>Voice Engine</label>
+                  <p>
+                    Cloud memakai Edge-TTS ringan (0% beban CPU). Local memakai Kokoro ONNX untuk respons instan khusus Bahasa Inggris.
+                  </p>
+                </div>
+                <div class="setting-control">
+                  <div id="tts-engine-pills" class="setting-pill-group">
+                    <button type="button" onclick="onTtsEngineChange('cloud')" data-engine="cloud" class="tts-engine-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25">Cloud (Ringan)</button>
+                    <button type="button" onclick="onTtsEngineChange('local')" data-engine="local" class="tts-engine-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Local (Instan)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Conditional Local Kokoro Model Box -->
+              <div id="local-tts-model-box" class="hidden mb-4 bg-[#0B0D10] border border-[#242933] rounded-[10px] p-3.5 space-y-2.5">
+                <div id="local-tts-download-box" class="space-y-2">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <span class="text-[12px] text-[#F4F6F9] font-semibold">Model suara Kokoro INT8 ONNX belum terpasang di komputer Anda.</span>
+                    <button type="button" id="btn-download-local-tts" onclick="startLocalTtsDownload()" class="shrink-0 px-3.5 py-1.5 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/60 text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer">
+                      Unduh Model Suara (~88 MB)
+                    </button>
+                  </div>
+                  <div id="local-tts-progress-wrap" class="hidden space-y-1.5">
+                    <div class="w-full h-2 bg-[#1C2029] border border-[#242933] rounded-full overflow-hidden">
+                      <div id="local-tts-progress-bar" class="h-full bg-[#FF8000] rounded-full transition-all duration-200" style="width: 0%;"></div>
+                    </div>
+                    <div id="local-tts-progress-text" class="text-[11px] font-mono-telemetry font-bold text-[#FF8000]">Mengunduh model... 0%</div>
+                  </div>
+                  <div id="local-tts-error-text" class="hidden text-[11px] text-[#FF424A]"></div>
+                </div>
+
+                <div id="local-tts-ready-badge" class="hidden flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#00E676]/10 border border-[#00E676]/35 text-[#00E676] font-bold text-[11px]">
+                    &#10003; Model suara lokal siap digunakan
+                  </span>
+                  <span id="local-tts-deps-note" class="hidden text-[11px] text-[#FFB300]">
+                    Paket runtime kokoro-onnx belum terpasang; otomatis memakai Cloud Edge-TTS.
+                  </span>
+                </div>
+
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+                  Khusus Bahasa Inggris — otomatis beralih ke Cloud jika bahasa aplikasi disetel ke Indonesia.
+                </p>
+              </div>
+            </div>
 
             <!-- 1.1 Voice -->
-            <div class="py-4 flex flex-col md:flex-row md:items-start justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Voice</label>
-                <p id="voice-detail-desc" class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Voice</label>
+                <p id="voice-detail-desc">
                   Sangat tenang, lugas, dan berwibawa di kokpit bising. Karakter mirip Peter Bonnington (Bono) &amp; Gianpiero Lambiase (GP).
                 </p>
               </div>
-              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 md:justify-end">
-                <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="flex-1 max-w-md bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+              <div class="setting-control">
+                <select id="select-race-voice" onchange="onVoiceDropdownChange()" class="setting-select bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
                   <option value="en-GB-RyanNeural" selected>Voice 1 (Alex)</option>
                   <option value="en-GB-ThomasNeural">Voice 2 (Marcus)</option>
                   <option value="en-US-ChristopherNeural">Voice 3 (Lucas)</option>
@@ -1416,52 +1661,70 @@
               </div>
             </div>
 
-            <!-- 1.2 Speaking Speed -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Speaking speed</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Kecepatan bicara pesan radio pitstop sebelum memasuki zona pengereman.</p>
+            <!-- 1.15 Gaya Bicara Engineer -->
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Gaya Bicara Engineer</label>
+                <p>
+                  Singkat: padat tanpa basa-basi. Natural: santai ala pit wall. Detail: tambah konteks strategi. Kombinasi: otomatis menyesuaikan situasi balapan.
+                </p>
               </div>
-              <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
-                <input type="range" id="slider-speaking-speed" min="0.8" max="1.5" step="0.05" value="1.05" oninput="updateSpeakingSpeed(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
-                <span id="speaking-speed-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">1.05x</span>
+              <div class="setting-control">
+                <div id="engineer-style-pills" class="setting-pill-group">
+                  <button type="button" onclick="onEngineerStyleChange('concise')" data-style="concise" class="engineer-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Singkat</button>
+                  <button type="button" onclick="onEngineerStyleChange('natural')" data-style="natural" class="engineer-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Natural</button>
+                  <button type="button" onclick="onEngineerStyleChange('detailed')" data-style="detailed" class="engineer-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Detail</button>
+                  <button type="button" onclick="onEngineerStyleChange('adaptive')" data-style="adaptive" class="engineer-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25">Kombinasi</button>
+                </div>
               </div>
             </div>
 
-            <!-- 1.3 Volume Radio Engineer (DSP Vocal Boost) -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume Radio Engineer</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Volume suara AI Race Engineer (sudah melewati DSP vocal presence &amp; limiter -1 dBFS agar menembus suara mesin ACC).</p>
+            <!-- 1.2 Speaking Speed -->
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Speaking speed</label>
+                <p>Kecepatan bicara pesan radio pitstop sebelum memasuki zona pengereman.</p>
               </div>
-              <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
-                <input type="range" id="slider-radio-volume" min="50" max="200" step="5" value="135" oninput="updateRadioVolume(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
-                <span id="radio-volume-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">135%</span>
+              <div class="setting-control">
+                <input type="range" id="slider-speaking-speed" min="0.8" max="1.5" step="0.05" value="1.05" oninput="updateSpeakingSpeed(this.value)" class="setting-slider">
+                <span id="speaking-speed-val" class="setting-slider-val">1.05x</span>
+              </div>
+            </div>
+
+            <!-- 1.3 Volume Radio Engineer -->
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Volume Radio Engineer</label>
+                <p>Atur tingkat volume suara AI Race Engineer dan radio.</p>
+              </div>
+              <div class="setting-control">
+                <input type="range" id="slider-radio-volume" min="50" max="200" step="5" value="135" oninput="updateRadioVolume(this.value)" class="setting-slider">
+                <span id="radio-volume-val" class="setting-slider-val">135%</span>
               </div>
             </div>
 
             <!-- 1.4 PTT Beep Volume -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume Beep Radio (PTT)</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tingkat kekerasan nada bip buka/tutup radio saat menekan tombol PTT dan selesai bicara.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Volume Beep Radio (PTT)</label>
+                <p>Tingkat kekerasan nada bip buka/tutup radio saat menekan tombol PTT dan selesai bicara.</p>
               </div>
-              <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
-                <input type="range" id="slider-beep-volume" min="25" max="150" step="5" value="100" oninput="updateBeepVolume(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
-                <span id="beep-volume-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">100%</span>
+              <div class="setting-control">
+                <input type="range" id="slider-beep-volume" min="25" max="150" step="5" value="100" oninput="updateBeepVolume(this.value)" class="setting-slider">
+                <span id="beep-volume-val" class="setting-slider-val">100%</span>
               </div>
             </div>
 
             <!-- 1.5 Naming Opponents -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Naming opponents</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Naming opponents</label>
+                <p>
                   Contoh: <span class="text-[#FF8000] font-mono-telemetry font-bold" id="opponent-preview-txt">"Gap to Porsche in P3 is 1.4 seconds."</span>
                 </p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <select id="select-opponent-naming" onchange="onOpponentNamingChange(this.value)" class="w-full max-w-md bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+              <div class="setting-control">
+                <select id="select-opponent-naming" onchange="onOpponentNamingChange(this.value)" class="setting-select bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
                   <option value="car_position" selected>Berdasarkan Mobil &amp; Posisi</option>
                   <option value="driver_name">Berdasarkan Nama Pembalap</option>
                   <option value="both">Kombinasi Keduanya</option>
@@ -1470,33 +1733,33 @@
             </div>
 
             <!-- 1.6 Driver Callsign -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Driver callsign</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Driver callsign</label>
+                <p>
                   Contoh sapaan: <span class="text-[#FF8000] font-mono-telemetry font-bold" id="callsign-preview-txt">"Copy that, Zidane."</span>
                 </p>
               </div>
-              <div class="flex-1 flex gap-2 max-w-md md:justify-end">
+              <div class="setting-control">
                 <input type="text" id="input-driver-name" value="Zidane" placeholder="Masukkan nama panggilan Anda..." 
                   oninput="updateDriverCallsign(this.value)" 
-                  class="flex-1 bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry font-bold">
-                <button onclick="saveDriverCallsignAlert()" class="px-4 py-2 bg-[#FF8000] hover:bg-[#E67300] text-white font-bold rounded-[8px] text-xs transition active:scale-95 shadow-md shadow-[#FF8000]/20 cursor-pointer">
+                  class="setting-input bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry font-bold">
+                <button onclick="saveDriverCallsignAlert()" class="shrink-0 px-4 py-2 bg-[#FF8000] hover:bg-[#E67300] text-white font-bold rounded-[8px] text-xs transition active:scale-95 shadow-md shadow-[#FF8000]/20 cursor-pointer">
                   Simpan
                 </button>
               </div>
             </div>
 
             <!-- 1.7 Greeting -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Greeting</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Engineer melakukan radio check suara saat sistem pertama kali dinyalakan.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="check-startup-greeting">Greeting</label>
+                <p>Engineer melakukan radio check suara saat sistem pertama kali dinyalakan.</p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <label class="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" id="check-startup-greeting" onchange="toggleStartupGreeting(this.checked)" class="w-4 h-4 rounded border-[#242933] text-[#FF8000] accent-[#FF8000] cursor-pointer">
-                  <span class="text-[12px] font-semibold text-[#F4F6F9] group-hover:text-[#FF8000] transition">Aktifkan Voice Greeting</span>
+              <div class="setting-control">
+                <label class="race-toggle" aria-label="Greeting">
+                  <input type="checkbox" id="check-startup-greeting" onchange="toggleStartupGreeting(this.checked)">
+                  <span class="race-toggle-track"></span>
                 </label>
               </div>
             </div>
@@ -1512,34 +1775,34 @@
             Spotter
           </h2>
 
-          <div class="divide-y divide-[#242933] text-xs">
+          <div class="setting-list">
 
             <!-- Spotter Toggle -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Spotter</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-spotter-enabled">Spotter</label>
+                <p>
                   Calls "Car left", "Still there" and "Clear" instantly when someone is alongside you.
                 </p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" id="toggle-spotter-enabled" checked onchange="toggleSpotterEnabled(this.checked)" class="sr-only peer">
-                  <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+              <div class="setting-control">
+                <label class="race-toggle" aria-label="Spotter">
+                  <input type="checkbox" id="toggle-spotter-enabled" checked onchange="toggleSpotterEnabled(this.checked)">
+                  <span class="race-toggle-track"></span>
                 </label>
               </div>
             </div>
 
             <!-- Spotter Calls -->
-            <div id="spotter-row-calls" class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-opacity">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Spotter calls</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div id="spotter-row-calls" class="setting-row transition-opacity">
+              <div class="setting-info">
+                <label>Spotter calls</label>
+                <p>
                   Calm: only "Car left/right" and "Three wide". Normal: plus "Clear" and rarely "Still there". Chatty: every little thing.
                 </p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <div id="spotter-calls-pills" class="bg-[#0B0D10] border border-[#242933] rounded-[10px] p-1 inline-flex flex-wrap gap-1">
+              <div class="setting-control">
+                <div id="spotter-calls-pills" class="setting-pill-group">
                   <button type="button" onclick="onSpotterCallsChange('calm')" data-calls="calm" class="spotter-calls-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Calm</button>
                   <button type="button" onclick="onSpotterCallsChange('normal')" data-calls="normal" class="spotter-calls-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25">Normal</button>
                   <button type="button" onclick="onSpotterCallsChange('chatty')" data-calls="chatty" class="spotter-calls-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Chatty</button>
@@ -1548,15 +1811,15 @@
             </div>
 
             <!-- Spotter Style -->
-            <div id="spotter-row-style" class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-opacity">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Spotter style</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div id="spotter-row-style" class="setting-row transition-opacity">
+              <div class="setting-info">
+                <label>Spotter style</label>
+                <p>
                   Classic: "Car left", "Still there", "Clear". Ultra short: "Left!", "Clear!", "Middle!", the fastest.
                 </p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <div id="spotter-style-pills" class="bg-[#0B0D10] border border-[#242933] rounded-[10px] p-1 inline-flex flex-wrap gap-1">
+              <div class="setting-control">
+                <div id="spotter-style-pills" class="setting-pill-group">
                   <button type="button" onclick="onSpotterStyleChange('classic')" data-style="classic" class="spotter-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25">Classic</button>
                   <button type="button" onclick="onSpotterStyleChange('ultra_short')" data-style="ultra_short" class="spotter-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Ultra short</button>
                 </div>
@@ -1564,15 +1827,15 @@
             </div>
 
             <!-- Spotter Voice -->
-            <div id="spotter-row-voice" class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-opacity">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Spotter voice</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">
+            <div id="spotter-row-voice" class="setting-row transition-opacity">
+              <div class="setting-info">
+                <label>Spotter voice</label>
+                <p>
                   A different voice from the engineer, so it's instantly clear who's talking.
                 </p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <select id="select-spotter-voice" onchange="onSpotterVoiceChange(this.value)" class="w-full max-w-md bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+              <div class="setting-control">
+                <select id="select-spotter-voice" onchange="onSpotterVoiceChange(this.value)" class="setting-select bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
                   <option value="same" selected>Same as the engineer</option>
                   <option value="en-GB-RyanNeural">Voice 1 (Alex)</option>
                   <option value="en-GB-ThomasNeural">Voice 2 (Marcus)</option>
@@ -1588,6 +1851,52 @@
         </div>
 
         <!-- ============================================================================== -->
+        <!-- SECTION 1.6: RACE UPDATES -->
+        <!-- ============================================================================== -->
+        <div class="bg-[#13161C] border border-[#242933] rounded-[10px] px-5 sm:px-6 py-5 carbon-surface">
+          <h2 class="text-[16px] font-bold tracking-[0.02em] text-[#F4F6F9] font-display pb-3 border-b border-[#242933]">
+            Race Updates
+          </h2>
+
+          <div class="setting-list">
+
+            <!-- Race Updates Toggle -->
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-race-updates-enabled">Race updates</label>
+                <p>
+                  AI Race Engineer automatically shares brief tyre, fuel, gap, and pace check-ins on straightaways.
+                </p>
+              </div>
+              <div class="setting-control">
+                <label class="race-toggle" aria-label="Race updates">
+                  <input type="checkbox" id="toggle-race-updates-enabled" checked onchange="toggleRaceUpdatesEnabled(this.checked)">
+                  <span class="race-toggle-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Update Frequency -->
+            <div id="race-updates-row-frequency" class="setting-row transition-opacity">
+              <div class="setting-info">
+                <label>Update frequency</label>
+                <p>
+                  Calm: every 4 laps / 5 min. Normal: every 2 laps / 3 min. Frequent: every lap / 90 sec.
+                </p>
+              </div>
+              <div class="setting-control">
+                <div id="race-updates-freq-pills" class="setting-pill-group">
+                  <button type="button" onclick="onRaceUpdatesFrequencyChange('calm')" data-frequency="calm" class="race-updates-freq-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Calm</button>
+                  <button type="button" onclick="onRaceUpdatesFrequencyChange('normal')" data-frequency="normal" class="race-updates-freq-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25">Normal</button>
+                  <button type="button" onclick="onRaceUpdatesFrequencyChange('frequent')" data-frequency="frequent" class="race-updates-freq-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]">Frequent</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ============================================================================== -->
         <!-- SECTION 2: CONTROLS -->
         <!-- ============================================================================== -->
         <div class="bg-[#13161C] border border-[#242933] rounded-[10px] px-5 sm:px-6 py-5 carbon-surface">
@@ -1595,26 +1904,26 @@
             Controls
           </h2>
 
-          <div class="divide-y divide-[#242933] text-xs">
+          <div class="setting-list">
 
             <!-- 2.1 Radio Button (PTT) -->
-            <div class="py-4 space-y-3">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="md:w-[40%] shrink-0 space-y-1">
-                  <label class="font-semibold text-[#F4F6F9] text-[13px] block">Radio button (Push-to-Talk)</label>
-                  <p id="current-button-badge" class="text-[11px] text-[#FF8000] font-mono-telemetry font-bold">
+            <div class="setting-row-wrap">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label>Radio button (Push-to-Talk)</label>
+                  <p id="current-button-badge" class="font-mono-telemetry font-bold" style="color: #FF8000;">
                     Tombol Aktif: Space (Default)
                   </p>
                 </div>
-                <div class="flex-1 flex md:justify-end">
-                  <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full max-w-md py-2.5 px-4 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] font-bold text-[12px] flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer">
+                <div class="setting-control">
+                  <button onclick="enterHardwareListeningMode()" id="btn-assign-direct" class="w-full py-2.5 px-4 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] font-bold text-[12px] flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer">
                     <span id="btn-assign-text">Ganti Tombol Radio PTT Langsung</span>
                   </button>
                 </div>
               </div>
 
               <!-- Waiting State Banner -->
-              <div id="listening-state-card" class="hidden p-3.5 rounded-[8px] bg-[#FF1E27]/15 border border-[#FF1E27]/50 text-[#F4F6F9] flex items-center justify-between animate-pulse">
+              <div id="listening-state-card" class="hidden mb-4 p-3.5 rounded-[8px] bg-[#FF1E27]/15 border border-[#FF1E27]/50 text-[#F4F6F9] flex items-center justify-between animate-pulse">
                 <div class="flex items-center gap-3">
                   <div class="w-3 h-3 rounded-full bg-[#FF1E27] pulse-glow"></div>
                   <div>
@@ -1630,7 +1939,7 @@
               </div>
 
               <!-- Success Alert Box -->
-              <div id="save-success-box" class="hidden p-3 rounded-[8px] bg-[#00E676]/15 border border-[#00E676]/40 text-xs text-[#00E676] flex items-center justify-between">
+              <div id="save-success-box" class="hidden mb-4 p-3 rounded-[8px] bg-[#00E676]/15 border border-[#00E676]/40 text-xs text-[#00E676] flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span>✅</span>
                   <span id="save-success-text">Tombol baru berhasil dideteksi dan ditetapkan sebagai Radio PTT!</span>
@@ -1640,13 +1949,13 @@
             </div>
 
             <!-- 2.3 Microphone -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Microphone</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Pilih perangkat input audio dan uji level suara secara langsung.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Microphone</label>
+                <p>Pilih perangkat input audio dan uji level suara secara langsung.</p>
               </div>
-              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 md:justify-end">
-                <select id="select-mic-device" onchange="onMicDeviceChange(this.value)" class="flex-1 max-w-xs bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+              <div class="setting-control">
+                <select id="select-mic-device" onchange="onMicDeviceChange(this.value)" class="setting-select bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
                   <option value="System default" selected>System default</option>
                   <option value="Microphone (Senary Audio)">Microphone (Senary Audio)</option>
                   <option value="Microphone Array (Senary Audio)">Microphone Array (Senary Audio)</option>
@@ -1661,69 +1970,17 @@
             </div>
 
             <!-- 2.4 Output Device (Radio & Beeps) -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Output Device (Radio &amp; Beeps)</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Perangkat speaker/headset untuk suara AI Engineer dan nada bip PTT backend.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Output Device (Radio &amp; Beeps)</label>
+                <p>Perangkat speaker/headset untuk suara AI Engineer dan nada bip PTT backend.</p>
               </div>
-              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 md:justify-end">
-                <select id="select-output-device" onchange="onOutputDeviceChange(this.value)" class="flex-1 max-w-xs bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+              <div class="setting-control">
+                <select id="select-output-device" onchange="onOutputDeviceChange(this.value)" class="setting-select bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
                   <option value="System default" selected>System default</option>
                 </select>
                 <button type="button" onclick="loadAudioDevicesList(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#2E3440] text-[#949BA8] hover:text-[#F4F6F9] font-semibold text-[11px] transition cursor-pointer shrink-0">
                   <span>Refresh</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 2.5 Auto-Duck Game Volume (WASAPI) -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Auto-Duck Game Audio (WASAPI)</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Otomatis kecilkan volume mesin ACC saat Anda menahan tombol PTT atau saat AI Engineer berbicara.</p>
-              </div>
-              <div class="flex-1 flex items-center justify-between md:justify-end gap-3">
-                <span id="ducking-enabled-status" class="text-[11px] font-mono-telemetry text-[#10B981] font-bold">ACTIVE</span>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" id="toggle-ducking-enabled" checked onchange="toggleDuckingEnabled(this.checked)" class="sr-only peer">
-                  <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
-                </label>
-              </div>
-            </div>
-
-            <!-- 2.6 Game Volume During Radio -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume Game Saat Radio Aktif</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Persentase sisa volume ACC saat radio aktif (misal 25% = suara mesin dikecilkan 75%).</p>
-              </div>
-              <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
-                <input type="range" id="slider-ducking-level" min="10" max="80" step="5" value="25" oninput="updateDuckingLevel(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
-                <span id="ducking-level-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">25%</span>
-              </div>
-            </div>
-
-            <!-- 2.7 Target Game Processes -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Target Proses Game (.exe)</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Daftar nama proses Windows yang otomatis di-duck (pisahkan dengan koma).</p>
-              </div>
-              <div class="flex-1 flex items-center max-w-lg md:justify-end">
-                <input type="text" id="input-ducking-processes" value="AC2-Win64-Shipping.exe, acc.exe, AssettoCorsaCompetizione.exe" onchange="onDuckingProcessesChange(this.value)" placeholder="AC2-Win64-Shipping.exe, acc.exe" class="w-full bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] font-mono-telemetry text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
-              </div>
-            </div>
-
-            <!-- 2.8 Test Ducking & Radio -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Uji Ducking &amp; Audio Radio</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Putar nada bip PTT + contoh suara AI DSP sembari mengecilkan volume game sementara.</p>
-              </div>
-              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 md:justify-end">
-                <span id="audio-ducking-test-status" class="text-[11px] font-mono-telemetry text-[#949BA8]">Siap diuji</span>
-                <button type="button" id="btn-test-audio-ducking" onclick="testAudioAndDucking()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#FF8000]/15 hover:bg-[#FF8000]/25 border border-[#FF8000]/40 text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer shrink-0">
-                  <span>Test Ducking &amp; Audio</span>
                 </button>
               </div>
             </div>
@@ -1739,30 +1996,30 @@
             The others
           </h2>
 
-          <div class="divide-y divide-[#242933] text-xs">
+          <div class="setting-list">
 
             <!-- In game overlay (toggle on/off) -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">In game overlay</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan HUD RaceEng AI di atas layar game saat balapan (mode Windowed / Borderless).</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-ingame-overlay">In game overlay</label>
+                <p>Tampilkan HUD RaceEngAI di atas layar game saat balapan (mode Windowed / Borderless).</p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" id="toggle-ingame-overlay" onchange="toggleInGameOverlay(this.checked)" class="sr-only peer">
-                  <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+              <div class="setting-control">
+                <label class="race-toggle" aria-label="In game overlay">
+                  <input type="checkbox" id="toggle-ingame-overlay" onchange="toggleInGameOverlay(this.checked)">
+                  <span class="race-toggle-track"></span>
                 </label>
               </div>
             </div>
 
             <!-- Edit layout -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Edit layout</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Atur posisi, ukuran, transparansi, dan preset blok HUD overlay.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Edit layout</label>
+                <p>Atur posisi, ukuran, transparansi, dan preset blok HUD overlay.</p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <button type="button" onclick="openOverlayEditorModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer">
+              <div class="setting-control">
+                <button type="button" onclick="openOverlayEditorModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer shrink-0">
                   <svg class="w-4 h-4 text-[#FF8000]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <rect x="3" y="3" width="7" height="7" rx="1"/>
                     <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -1775,13 +2032,13 @@
             </div>
 
             <!-- Add icon desktop -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Add icon desktop</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Buat shortcut aplikasi RaceEng AI langsung di Desktop Windows.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>Add icon desktop</label>
+                <p>Buat shortcut aplikasi RaceEngAI langsung di Desktop Windows.</p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <button type="button" id="btn-add-desktop-shortcut" onclick="createDesktopShortcut()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer">
+              <div class="setting-control">
+                <button type="button" id="btn-add-desktop-shortcut" onclick="createDesktopShortcut()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer shrink-0">
                   <svg class="w-4 h-4 text-[#FF8000]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="12" rx="2"/>
                     <path d="M8 20h8M12 16v4"/>
@@ -1792,25 +2049,25 @@
             </div>
 
             <!-- Show on phone (LAN Companion) -->
-            <div class="py-4 space-y-3" id="show-on-phone-section">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="md:w-[44%] shrink-0 space-y-1">
-                  <label class="font-semibold text-[#F4F6F9] text-[13px] block">Show on phone</label>
-                  <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan kokpit, live map, standings, dan radio RaceEng AI di HP atau tablet pada Wi-Fi yang sama. Aktifkan, lalu scan QR Code dengan kamera HP.</p>
+            <div class="setting-row-wrap" id="show-on-phone-section">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label for="toggle-show-on-phone">Show on phone</label>
+                  <p>Tampilkan kokpit, live map, standings, dan radio RaceEngAI di HP atau tablet pada Wi-Fi yang sama. Aktifkan, lalu scan QR Code dengan kamera HP.</p>
                 </div>
-                <div class="flex-1 flex flex-wrap items-center gap-3 md:justify-end">
+                <div class="setting-control">
                   <button type="button" id="phone-status-link" onclick="copyPhoneCompanionUrl()" class="hidden text-left text-[11px] font-mono-telemetry font-semibold text-[#00E676] hover:underline cursor-pointer" title="Klik untuk menyalin URL">
                     Buka di HP: http://--:8765
                   </button>
-                  <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input type="checkbox" id="toggle-show-on-phone" onchange="toggleShowOnPhone(this.checked)" class="sr-only peer">
-                    <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+                  <label class="race-toggle" aria-label="Show on phone">
+                    <input type="checkbox" id="toggle-show-on-phone" onchange="toggleShowOnPhone(this.checked)">
+                    <span class="race-toggle-track"></span>
                   </label>
                 </div>
               </div>
 
               <!-- Expanded LAN Companion Card (Visible when toggle is ON) -->
-              <div id="phone-companion-card" class="hidden overflow-hidden transition-all duration-200 bg-[#13161C] border border-[#242933] rounded-lg p-4">
+              <div id="phone-companion-card" class="hidden mb-4 overflow-hidden transition-all duration-200 bg-[#13161C] border border-[#242933] rounded-lg p-4">
                 <div class="flex flex-col sm:flex-row gap-4 items-start">
                   <!-- Left Column: White Rounded QR Code Box -->
                   <div class="shrink-0 flex flex-col items-center">
@@ -1841,7 +2098,7 @@
 
                     <!-- Windows Firewall Permission Banner / Active Badge -->
                     <div id="phone-firewall-banner" class="p-2.5 rounded-[8px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="background: rgba(255, 128, 0, 0.08); border: 1px solid rgba(255, 128, 0, 0.35);">
-                      <p class="text-[11px] text-[#F4F6F9] leading-relaxed">Agar HP dapat terhubung ke PC, RaceEng AI memerlukan izin Windows Firewall satu kali. Windows akan meminta konfirmasi.</p>
+                      <p class="text-[11px] text-[#F4F6F9] leading-relaxed">Agar HP dapat terhubung ke PC, RaceEngAI memerlukan izin Windows Firewall satu kali. Windows akan meminta konfirmasi.</p>
                       <button type="button" id="btn-allow-phone-firewall" onclick="requestPhoneFirewallAllow()" class="shrink-0 inline-flex items-center justify-center px-3 py-1.5 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[11px] transition active:scale-95 cursor-pointer">
                         Izinkan di Firewall
                       </button>
@@ -1857,22 +2114,22 @@
             </div>
 
             <!-- Intro pembuka (Startup Broadcast Splash) -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[44%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Intro pembuka</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tampilkan animasi radio pembuka RaceEng AI saat aplikasi pertama kali dijalankan.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-intro-pembuka">Intro pembuka</label>
+                <p>Tampilkan animasi radio pembuka RaceEngAI saat aplikasi pertama kali dijalankan.</p>
               </div>
-              <div class="flex-1 flex flex-wrap items-center gap-3 md:justify-end">
-                <button type="button" id="btn-replay-intro" onclick="replayIntroSplash()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer">
+              <div class="setting-control">
+                <button type="button" id="btn-replay-intro" onclick="replayIntroSplash()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#FF8000]/50 text-[#F4F6F9] hover:text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer shrink-0">
                   <svg class="w-4 h-4 text-[#FF8000]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                     <path d="M3 3v5h5"/>
                   </svg>
                   <span>Putar ulang</span>
                 </button>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input type="checkbox" id="toggle-intro-pembuka" checked onchange="toggleIntroEnabled(this.checked)" class="sr-only peer">
-                  <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+                <label class="race-toggle" aria-label="Intro pembuka">
+                  <input type="checkbox" id="toggle-intro-pembuka" checked onchange="toggleIntroEnabled(this.checked)">
+                  <span class="race-toggle-track"></span>
                 </label>
               </div>
             </div>
@@ -1888,16 +2145,16 @@
             AI configuration
           </h2>
 
-          <div class="divide-y divide-[#242933] text-xs">
+          <div class="setting-list">
 
             <!-- 3.1 AI Runs -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">AI runs</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Pilih penyedia model AI untuk menganalisis telemetri dan menjawab radio.</p>
+            <div class="setting-row">
+              <div class="setting-info">
+                <label>AI runs</label>
+                <p>Pilih penyedia model AI untuk menganalisis telemetri dan menjawab radio.</p>
               </div>
-              <div class="flex-1 flex md:justify-end">
-                <div class="bg-[#0B0D10] border border-[#242933] rounded-[10px] p-1 inline-flex flex-wrap gap-1">
+              <div class="setting-control">
+                <div class="setting-pill-group">
                   <label class="px-3.5 py-1.5 rounded-[7px] cursor-pointer flex items-center transition font-bold text-[12px] bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25 ai-provider-card" id="card-ai-groq">
                     <span>Groq Cloud</span>
                     <input type="radio" name="ai_provider" value="groq" checked onchange="onAIProviderChange('groq')" class="hidden">
@@ -1915,13 +2172,13 @@
             </div>
 
             <!-- 3.2 API Key -->
-            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4" id="api-key-section">
-              <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block" id="api-key-label">API key</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Kunci otentikasi layanan AI yang dipilih (disimpan lokal).</p>
+            <div class="setting-row" id="api-key-section">
+              <div class="setting-info">
+                <label id="api-key-label">API key</label>
+                <p>Kunci otentikasi layanan AI yang dipilih (disimpan lokal).</p>
               </div>
-              <div class="flex-1 flex gap-2 max-w-md md:justify-end">
-                <div class="relative flex-1">
+              <div class="setting-control">
+                <div class="relative flex-1 min-w-0">
                   <input type="password" id="input-api-key" value="" placeholder="Masukkan API Key..." class="w-full bg-[#1C2029] border border-[#2E3440] rounded-[8px] pl-3.5 pr-10 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-mono-telemetry">
                   <button type="button" onclick="toggleAPIKeyVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#949BA8] hover:text-[#F4F6F9] cursor-pointer" title="Lihat/Sembunyikan API Key">
                     <span id="eye-icon">👁️</span>
@@ -1994,7 +2251,7 @@
   </div>
 
   <!-- ============================================================================== -->
-  <!-- OVERLAY LAYOUT EDITOR STUDIO WINDOW (PITVOICE PRO EDITION) -->
+  <!-- OVERLAY LAYOUT EDITOR STUDIO WINDOW (RACEENGAI EDITION) -->
   <!-- ============================================================================== -->
   <div id="overlay-editor-modal" class="fixed inset-0 z-50 hidden flex-col bg-[#0B0D10] text-[#F4F6F9] select-none">
 
@@ -2005,7 +2262,7 @@
           <div class="w-7 h-7 rounded-[6px] bg-[#FF8000]/15 border border-[#FF8000]/50 flex items-center justify-center text-[#FF8000] font-bold text-xs font-mono-telemetry">
             HUD
           </div>
-          <span class="font-bold text-[15px] tracking-wider uppercase font-display text-[#F4F6F9]">RACEENG AI <span class="text-[#FF8000]">OVERLAY</span></span>
+          <span class="font-bold text-[15px] tracking-wider uppercase font-display text-[#F4F6F9]">RACEENGAI <span class="text-[#FF8000]">OVERLAY</span></span>
         </div>
 
         <select id="overlay-profile-select" onchange="switchOverlayProfile(this.value)" class="bg-[#0B0D10] border border-[#2E3440] rounded-[8px] px-3 py-1.5 text-[12px] font-semibold text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] cursor-pointer">
@@ -2643,18 +2900,82 @@
         sampleKey: null,
         title: 'Voice 6 (Claire) • American Female',
         desc: 'Artikulasi jernih dan tegas. Suara American Female pit-wall engineer.'
+      },
+      'bm_george': {
+        name: 'George — British Engineer',
+        engineerName: 'George',
+        isFemale: false,
+        badge: 'George (Local)',
+        sampleKey: null,
+        title: 'George • British Engineer (Local INT8)',
+        desc: 'Suara pit-wall British yang tenang dan berwibawa. Diproses lokal instan lewat Kokoro ONNX.'
+      },
+      'bm_daniel': {
+        name: 'Daniel — British',
+        engineerName: 'Daniel',
+        isFemale: false,
+        badge: 'Daniel (Local)',
+        sampleKey: null,
+        title: 'Daniel • British (Local INT8)',
+        desc: 'Artikulasi British jernih dan ringan untuk info stint cepat (Kokoro ONNX lokal).'
+      },
+      'bm_lewis': {
+        name: 'Lewis — British',
+        engineerName: 'Lewis',
+        isFemale: false,
+        badge: 'Lewis (Local)',
+        sampleKey: null,
+        title: 'Lewis • British (Local INT8)',
+        desc: 'Nada British tegas untuk panduan strategi pitstop (Kokoro ONNX lokal).'
+      },
+      'am_michael': {
+        name: 'Michael — US',
+        engineerName: 'Michael',
+        isFemale: false,
+        badge: 'Michael (Local)',
+        sampleKey: null,
+        title: 'Michael • US Male (Local INT8)',
+        desc: 'Gaya crew chief balap ketahanan Amerika yang lugas (Kokoro ONNX lokal).'
+      },
+      'af_heart': {
+        name: 'Heart — US Female',
+        engineerName: 'Claire',
+        isFemale: true,
+        badge: 'Heart (Local)',
+        sampleKey: null,
+        title: 'Heart • US Female (Local INT8)',
+        desc: 'Artikulasi Bahasa Inggris Amerika yang jernih dan tenang (Kokoro ONNX lokal).'
       }
     };
+
+    const CLOUD_VOICE_OPTIONS = [
+      { value: 'en-GB-RyanNeural', label: 'Voice 1 (Alex)' },
+      { value: 'en-GB-ThomasNeural', label: 'Voice 2 (Marcus)' },
+      { value: 'en-US-ChristopherNeural', label: 'Voice 3 (Lucas)' },
+      { value: 'en-US-BrianNeural', label: 'Voice 4 (Julian)' },
+      { value: 'en-GB-SoniaNeural', label: 'Voice 5 (Elena)' },
+      { value: 'en-US-JennyNeural', label: 'Voice 6 (Claire)' }
+    ];
+
+    const LOCAL_VOICE_OPTIONS = [
+      { value: 'bm_george', label: 'George — British Engineer' },
+      { value: 'bm_daniel', label: 'Daniel — British' },
+      { value: 'bm_lewis', label: 'Lewis — British' },
+      { value: 'am_michael', label: 'Michael — US' },
+      { value: 'af_heart', label: 'Heart — US Female' }
+    ];
 
     // ============================================================================
     // SETTINGS STATE & HANDLERS (VOICE & RADIO, CONTROLS, AI)
     // ============================================================================
+    let ttsEngine = 'cloud';
+    let currentCloudVoice = 'en-GB-RyanNeural';
+    let currentLocalVoice = 'bm_george';
+    let engineerStyle = 'adaptive';
+    let localTtsPollTimer = null;
     let speakingSpeed = 1.05;
     let radioVolume = 135;
     let beepVolume = 100;
-    let duckingEnabled = true;
-    let duckingLevel = 25;
-    let duckingProcesses = ['AC2-Win64-Shipping.exe', 'acc.exe', 'AssettoCorsaCompetizione.exe'];
     let engineerName = 'Alex';
     let opponentNaming = 'car_position';
     let startupGreetingEnabled = false;
@@ -2669,8 +2990,172 @@
     let aiProvider = 'groq';
     let isAPIKeyVisible = false;
 
+    function renderVoiceDropdownOptions(engine = ttsEngine) {
+      const sel = document.getElementById('select-race-voice');
+      if (!sel) return;
+      const isLocal = (engine === 'local');
+      const opts = isLocal ? LOCAL_VOICE_OPTIONS : CLOUD_VOICE_OPTIONS;
+      const targetVal = isLocal ? currentLocalVoice : currentCloudVoice;
+      sel.innerHTML = '';
+      opts.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.textContent = item.label;
+        if (item.value === targetVal) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.value = opts.some(o => o.value === targetVal) ? targetVal : opts[0].value;
+      applyVoiceMetadataUI(sel.value);
+    }
+
+    function applyLocalTtsStatusUI(st) {
+      const readyBadge = document.getElementById('local-tts-ready-badge');
+      const depsNote = document.getElementById('local-tts-deps-note');
+      const dlBox = document.getElementById('local-tts-download-box');
+      const dlBtn = document.getElementById('btn-download-local-tts');
+      const progWrap = document.getElementById('local-tts-progress-wrap');
+      const progBar = document.getElementById('local-tts-progress-bar');
+      const progTxt = document.getElementById('local-tts-progress-text');
+      const errTxt = document.getElementById('local-tts-error-text');
+      if (!st || typeof st !== 'object') return;
+
+      const isReady = !!st.available || !!st.files_present;
+      if (isReady && !st.downloading) {
+        if (dlBox) dlBox.classList.add('hidden');
+        if (readyBadge) {
+          readyBadge.classList.remove('hidden');
+          readyBadge.classList.add('inline-flex');
+        }
+        if (depsNote) {
+          if (st.deps_available === false) depsNote.classList.remove('hidden');
+          else depsNote.classList.add('hidden');
+        }
+        stopLocalTtsPolling();
+        return;
+      }
+
+      if (readyBadge) {
+        readyBadge.classList.add('hidden');
+        readyBadge.classList.remove('inline-flex');
+      }
+      if (dlBox) dlBox.classList.remove('hidden');
+
+      const pct = Math.max(0, Math.min(100, parseInt(st.progress_pct || 0, 10) || 0));
+      if (st.downloading) {
+        if (progWrap) progWrap.classList.remove('hidden');
+        if (progBar) progBar.style.width = `${pct}%`;
+        if (progTxt) progTxt.innerText = `Mengunduh model... ${pct}%`;
+        if (dlBtn) { dlBtn.disabled = true; dlBtn.classList.add('opacity-50', 'pointer-events-none'); }
+      } else {
+        if (progWrap) progWrap.classList.add('hidden');
+        if (dlBtn) { dlBtn.disabled = false; dlBtn.classList.remove('opacity-50', 'pointer-events-none'); }
+      }
+
+      if (errTxt) {
+        if (st.error) {
+          errTxt.innerText = `Gagal mengunduh: ${st.error}`;
+          errTxt.classList.remove('hidden');
+        } else {
+          errTxt.classList.add('hidden');
+        }
+      }
+    }
+
+    function stopLocalTtsPolling() {
+      if (localTtsPollTimer) {
+        clearInterval(localTtsPollTimer);
+        localTtsPollTimer = null;
+      }
+    }
+
+    function refreshLocalTtsStatus() {
+      if (location.protocol === 'file:') return Promise.resolve(null);
+      return fetch('/api/tts/local/status')
+        .then(r => r.json())
+        .then(st => {
+          applyLocalTtsStatusUI(st);
+          if (st && st.downloading && !localTtsPollTimer) {
+            localTtsPollTimer = setInterval(refreshLocalTtsStatus, 1000);
+          } else if (st && !st.downloading) {
+            stopLocalTtsPolling();
+          }
+          return st;
+        })
+        .catch(() => null);
+    }
+
+    function startLocalTtsDownload() {
+      if (location.protocol === 'file:') {
+        showSessionToast('Jalankan server aplikasi untuk mengunduh model lokal.');
+        return;
+      }
+      applyLocalTtsStatusUI({ downloading: true, progress_pct: 0, available: false });
+      fetch('/api/tts/local/download', { method: 'POST' })
+        .then(r => r.json())
+        .then(st => {
+          applyLocalTtsStatusUI(st);
+          stopLocalTtsPolling();
+          if (st && st.downloading) {
+            localTtsPollTimer = setInterval(refreshLocalTtsStatus, 1000);
+          }
+        })
+        .catch(() => {
+          applyLocalTtsStatusUI({ downloading: false, available: false, error: 'Koneksi ke server lokal gagal.' });
+        });
+    }
+
+    function onTtsEngineChange(val, silent = false) {
+      const normalized = (String(val || 'cloud').toLowerCase() === 'local') ? 'local' : 'cloud';
+      ttsEngine = normalized;
+      document.querySelectorAll('#tts-engine-pills .tts-engine-pill').forEach(btn => {
+        if (btn.getAttribute('data-engine') === normalized) {
+          btn.className = 'tts-engine-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25';
+        } else {
+          btn.className = 'tts-engine-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]';
+        }
+      });
+
+      const localBox = document.getElementById('local-tts-model-box');
+      if (localBox) {
+        if (normalized === 'local') {
+          localBox.classList.remove('hidden');
+          refreshLocalTtsStatus();
+        } else {
+          localBox.classList.add('hidden');
+          stopLocalTtsPolling();
+        }
+      }
+
+      renderVoiceDropdownOptions(normalized);
+      try { localStorage.setItem('pitvoice_tts_engine', normalized); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ tts_engine: normalized });
+        showSessionToast(normalized === 'local' ? 'Voice Engine: Local (Kokoro INT8)' : 'Voice Engine: Cloud (Edge-TTS)');
+      }
+    }
+
+    function onEngineerStyleChange(val, silent = false) {
+      const raw = String(val || 'adaptive').toLowerCase();
+      const aliases = { singkat: 'concise', detail: 'detailed', kombinasi: 'adaptive' };
+      const mapped = aliases[raw] || raw;
+      const normalized = ['concise', 'natural', 'detailed', 'adaptive'].includes(mapped) ? mapped : 'adaptive';
+      engineerStyle = normalized;
+
+      document.querySelectorAll('#engineer-style-pills .engineer-style-pill').forEach(btn => {
+        if (btn.getAttribute('data-style') === normalized) {
+          btn.className = 'engineer-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25';
+        } else {
+          btn.className = 'engineer-style-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]';
+        }
+      });
+
+      try { localStorage.setItem('pitvoice_engineer_style', normalized); } catch(e) {}
+      if (!silent) persistSettingsToBackend({ engineer_style: normalized });
+    }
+
     function applyVoiceMetadataUI(voiceId) {
-      const meta = VOICE_METADATA[voiceId] || VOICE_METADATA['en-GB-RyanNeural'];
+      const fallbackId = (ttsEngine === 'local') ? 'bm_george' : 'en-GB-RyanNeural';
+      const meta = VOICE_METADATA[voiceId] || VOICE_METADATA[fallbackId];
       currentSelectedVoice = voiceId;
       const sel = document.getElementById('select-race-voice');
       if (sel && sel.value !== voiceId) sel.value = voiceId;
@@ -2700,8 +3185,15 @@
       updateEngineerNamePills(engineerName);
       applyVoiceMetadataUI(voiceId);
       try { localStorage.setItem('pitvoice_engineer_name', engineerName); } catch(e) {}
-      try { localStorage.setItem('pitvoice_selected_voice', voiceId); } catch(e) {}
-      persistSettingsToBackend({ tts_voice_en: voiceId, engineer_name: engineerName });
+      if (ttsEngine === 'local') {
+        currentLocalVoice = voiceId;
+        try { localStorage.setItem('pitvoice_local_voice', voiceId); } catch(e) {}
+        persistSettingsToBackend({ tts_voice_local: voiceId, engineer_name: engineerName });
+      } else {
+        currentCloudVoice = voiceId;
+        try { localStorage.setItem('pitvoice_selected_voice', voiceId); } catch(e) {}
+        persistSettingsToBackend({ tts_voice_en: voiceId, engineer_name: engineerName });
+      }
       syncEngineStateToBackend();
       playCurrentVoiceSample();
     }
@@ -2769,64 +3261,6 @@
         persistSettingsToBackend({
           beep_volume: Number((beepVolume / 100).toFixed(2)),
         }, 200);
-      }
-    }
-
-    function toggleDuckingEnabled(enabled, silent = false) {
-      duckingEnabled = !!enabled;
-      const chk = document.getElementById('toggle-ducking-enabled');
-      if (chk) chk.checked = duckingEnabled;
-      const statusEl = document.getElementById('ducking-enabled-status');
-      if (statusEl) {
-        statusEl.innerText = duckingEnabled ? 'ACTIVE' : 'OFF';
-        statusEl.className = duckingEnabled
-          ? 'text-[11px] font-mono-telemetry text-[#10B981] font-bold'
-          : 'text-[11px] font-mono-telemetry text-[#949BA8] font-bold';
-      }
-      const levelSlider = document.getElementById('slider-ducking-level');
-      if (levelSlider) {
-        levelSlider.classList.toggle('opacity-50', !duckingEnabled);
-      }
-      try { localStorage.setItem('pitvoice_ducking_enabled', duckingEnabled ? '1' : '0'); } catch(e) {}
-      if (!silent) {
-        persistSettingsToBackend({ ducking_enabled: duckingEnabled });
-      }
-    }
-
-    function updateDuckingLevel(val, silent = false) {
-      duckingLevel = normalizePercentScale(val, 25, 10, 80);
-      const slider = document.getElementById('slider-ducking-level');
-      if (slider && parseInt(slider.value, 10) !== duckingLevel) slider.value = duckingLevel;
-      const badge = document.getElementById('ducking-level-val');
-      if (badge) badge.innerText = `${duckingLevel}%`;
-      try { localStorage.setItem('pitvoice_ducking_level', duckingLevel); } catch(e) {}
-      if (!silent) {
-        persistSettingsToBackend({
-          ducking_level: Number((duckingLevel / 100).toFixed(2)),
-        }, 200);
-      }
-    }
-
-    function onDuckingProcessesChange(val, silent = false) {
-      let items = Array.isArray(val)
-        ? val
-        : String(val || '').split(',').map(s => s.trim());
-      items = items.filter(Boolean);
-      if (items.length === 0) {
-        items = ['AC2-Win64-Shipping.exe', 'acc.exe', 'AssettoCorsaCompetizione.exe'];
-      }
-      const seen = new Set();
-      duckingProcesses = items.filter(proc => {
-        const key = proc.toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-      const inputEl = document.getElementById('input-ducking-processes');
-      if (inputEl) inputEl.value = duckingProcesses.join(', ');
-      try { localStorage.setItem('pitvoice_ducking_processes', JSON.stringify(duckingProcesses)); } catch(e) {}
-      if (!silent) {
-        persistSettingsToBackend({ ducking_processes: duckingProcesses });
       }
     }
 
@@ -2970,7 +3404,7 @@
         const res = await fetch('/api/desktop-shortcut', { method: 'POST' });
         const data = await res.json();
         if (res.ok && data.status === 'ok') {
-          showSessionToast('Shortcut RaceEng AI berhasil ditambahkan ke Desktop!');
+          showSessionToast('Shortcut RaceEngAI berhasil ditambahkan ke Desktop!');
         } else {
           showSessionToast(data.message || 'Gagal membuat shortcut di Desktop.');
         }
@@ -3013,6 +3447,44 @@
       if (selSV && selSV.value !== val) selSV.value = val;
       try { localStorage.setItem('pitvoice_spotter_voice', val); } catch(e) {}
       if (!silent) persistSettingsToBackend({ spotter_voice: val });
+    }
+
+    let raceUpdatesEnabled = true;
+    let raceUpdatesFrequency = 'normal';
+
+    function toggleRaceUpdatesEnabled(checked, silent = false) {
+      raceUpdatesEnabled = !!checked;
+      const chk = document.getElementById('toggle-race-updates-enabled');
+      if (chk) chk.checked = raceUpdatesEnabled;
+      const row = document.getElementById('race-updates-row-frequency');
+      if (row) {
+        if (raceUpdatesEnabled) {
+          row.classList.remove('opacity-40', 'pointer-events-none');
+        } else {
+          row.classList.add('opacity-40', 'pointer-events-none');
+        }
+      }
+      try { localStorage.setItem('pitvoice_race_updates_enabled', raceUpdatesEnabled ? '1' : '0'); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ race_updates_enabled: raceUpdatesEnabled });
+        showSessionToast(raceUpdatesEnabled ? 'Race updates diaktifkan' : 'Race updates dinonaktifkan');
+      }
+    }
+
+    function onRaceUpdatesFrequencyChange(val, silent = false) {
+      const normalized = ['calm', 'normal', 'frequent'].includes(String(val || '').toLowerCase())
+        ? String(val).toLowerCase()
+        : 'normal';
+      raceUpdatesFrequency = normalized;
+      document.querySelectorAll('#race-updates-freq-pills .race-updates-freq-pill').forEach(btn => {
+        if (btn.getAttribute('data-frequency') === normalized) {
+          btn.className = 'race-updates-freq-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-bold transition cursor-pointer bg-[#FF8000] text-white shadow-md shadow-[#FF8000]/25';
+        } else {
+          btn.className = 'race-updates-freq-pill px-3.5 py-1.5 rounded-[7px] text-[12px] font-semibold transition cursor-pointer text-[#949BA8] hover:text-[#F4F6F9]';
+        }
+      });
+      try { localStorage.setItem('pitvoice_race_updates_frequency', normalized); } catch(e) {}
+      if (!silent) persistSettingsToBackend({ race_updates_frequency: normalized });
     }
 
     function _filterCleanAudioDevices(list) {
@@ -3152,62 +3624,13 @@
       }).then(r => r.ok ? r.json() : null).catch(() => null);
     }
 
-    async function testAudioAndDucking() {
-      const btn = document.getElementById('btn-test-audio-ducking');
-      const statusEl = document.getElementById('audio-ducking-test-status');
-      if (btn) btn.disabled = true;
-      if (statusEl) {
-        statusEl.innerText = duckingEnabled
-          ? `Menguji ducking WASAPI (${duckingLevel}%)...`
-          : 'Menguji audio radio (ducking OFF)...';
-        statusEl.className = 'text-[11px] font-mono-telemetry text-[#FF8000] font-bold';
-      }
-
-      if (location.protocol === 'file:') {
-        playRadioLeadClick();
-        setTimeout(() => playRadioTailClick(), 700);
-        if (statusEl) {
-          statusEl.innerText = 'Uji lokal selesai (mode offline file)';
-          statusEl.className = 'text-[11px] font-mono-telemetry text-[#10B981]';
-        }
-        if (btn) btn.disabled = false;
-        return;
-      }
-
-      try {
-        const resp = await fetch('/api/audio/test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}),
-        });
-        const data = await resp.json();
-        const duckTxt = data.is_ducked
-          ? `Game di-duck -> ${Math.round((data.ducking_level ?? 0.25) * 100)}%`
-          : (data.ducking_enabled ? 'Game ACC tidak terdeteksi berjalan (DSP aktif)' : 'Ducking dimatikan (DSP aktif)');
-
-        if (statusEl) {
-          statusEl.innerText = duckTxt;
-          statusEl.className = 'text-[11px] font-mono-telemetry text-[#10B981] font-bold';
-        }
-
-        if (data.audio_base64) {
-          playNeuralBase64(data.audio_base64, 'Radio check, loud and clear.', {
-            skipLeadClick: true,
-            duckAlreadyActive: true,
-            duckReason: 'audio_test',
-          });
-        } else {
-          await requestBackendDuck(false, 'audio_test_no_audio');
-        }
-      } catch(e) {
-        if (statusEl) {
-          statusEl.innerText = 'Gagal menguji audio backend';
-          statusEl.className = 'text-[11px] font-mono-telemetry text-[#EF4444]';
-        }
-        requestBackendDuck(false, 'audio_test_error');
-      } finally {
-        if (btn) btn.disabled = false;
-      }
+    function notifyBackendPlayback(active, reason = 'web_engineer') {
+      if (location.protocol === 'file:') return Promise.resolve(null);
+      return fetch('/api/radio/playback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !!active, reason }),
+      }).then(r => r.ok ? r.json() : null).catch(() => null);
     }
 
     // ============================================================================
@@ -3506,12 +3929,17 @@
     function initSettingsValues() {
       // 1. Voice (also sets Engineer Name automatically)
       try {
+        const savedEngine = localStorage.getItem('pitvoice_tts_engine');
+        if (savedEngine) ttsEngine = (savedEngine === 'local') ? 'local' : 'cloud';
         const savedVoice = localStorage.getItem('pitvoice_selected_voice');
-        const activeVoice = (savedVoice && VOICE_METADATA[savedVoice]) ? savedVoice : 'en-GB-RyanNeural';
-        currentSelectedVoice = activeVoice;
-        const selVoice = document.getElementById('select-race-voice');
-        if (selVoice) selVoice.value = activeVoice;
-        const meta = VOICE_METADATA[activeVoice];
+        if (savedVoice && VOICE_METADATA[savedVoice]) currentCloudVoice = savedVoice;
+        const savedLocalVoice = localStorage.getItem('pitvoice_local_voice');
+        if (savedLocalVoice && VOICE_METADATA[savedLocalVoice]) currentLocalVoice = savedLocalVoice;
+        const savedStyle = localStorage.getItem('pitvoice_engineer_style');
+        if (savedStyle) onEngineerStyleChange(savedStyle, true);
+        onTtsEngineChange(ttsEngine, true);
+        const activeVoice = (ttsEngine === 'local') ? currentLocalVoice : currentCloudVoice;
+        const meta = VOICE_METADATA[activeVoice] || VOICE_METADATA['en-GB-RyanNeural'];
         engineerName = meta.engineerName || 'Alex';
         const dashEng = document.getElementById('dash-engineer-name');
         if (dashEng) dashEng.innerText = engineerName;
@@ -3556,7 +3984,7 @@
       // 4. Engineer Name
       try {
         const savedEng = localStorage.getItem('pitvoice_engineer_name');
-        const validEngs = ['Alex', 'Marcus', 'Lucas', 'Julian', 'Elena', 'Claire', 'Sophia', 'Maya'];
+        const validEngs = ['Alex', 'Marcus', 'Lucas', 'Julian', 'Elena', 'Claire', 'Sophia', 'Maya', 'George', 'Daniel', 'Lewis', 'Michael'];
         if (savedEng && validEngs.includes(savedEng)) {
           engineerName = savedEng;
         } else {
@@ -3592,7 +4020,7 @@
         }
       } catch(e) {}
 
-      // 7. Microphone, Output Device, & WASAPI Ducking
+      // 7. Microphone & Output Device
       try {
         const savedMic = localStorage.getItem('pitvoice_mic_device');
         if (savedMic) {
@@ -3604,16 +4032,6 @@
       try {
         const savedOut = localStorage.getItem('pitvoice_output_device_name');
         onOutputDeviceChange(savedOut || 'System default', true);
-      } catch(e) {}
-      try {
-        const savedDuckEn = localStorage.getItem('pitvoice_ducking_enabled');
-        toggleDuckingEnabled(savedDuckEn === null ? true : savedDuckEn === '1', true);
-        const savedDuckLvl = localStorage.getItem('pitvoice_ducking_level');
-        updateDuckingLevel(savedDuckLvl || 25, true);
-        const savedDuckProcs = localStorage.getItem('pitvoice_ducking_processes');
-        if (savedDuckProcs) {
-          onDuckingProcessesChange(JSON.parse(savedDuckProcs), true);
-        }
       } catch(e) {}
 
       // 8. STT Engine
@@ -3694,6 +4112,12 @@
         if (savedSpotterVoice) {
           onSpotterVoiceChange(savedSpotterVoice, true);
         }
+        const savedRaceUpdatesOn = localStorage.getItem('pitvoice_race_updates_enabled');
+        toggleRaceUpdatesEnabled(savedRaceUpdatesOn !== '0', true);
+        const savedRaceUpdatesFreq = localStorage.getItem('pitvoice_race_updates_frequency');
+        if (savedRaceUpdatesFreq) {
+          onRaceUpdatesFrequencyChange(savedRaceUpdatesFreq, true);
+        }
       } catch(e) {}
 
       updatePttUIState('IDLE');
@@ -3736,7 +4160,8 @@
       isPttTranscribing = false;
       isRadioQueryInFlight = false;
       updatePttUIState('IDLE');
-      requestBackendDuck(false, 'offline_notice');
+      notifyBackendPlayback(false, 'web_engineer');
+      requestBackendDuck(false, 'web_ptt');
 
       const c = document.getElementById('radio-offline-banner-cockpit');
       const ct = document.getElementById('radio-offline-text-cockpit');
@@ -3758,11 +4183,11 @@
     function speakLiveWithSelectedVoice(text, fallbackClipKey) {
       if (isAudioMuted) {
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'muted');
+        notifyBackendPlayback(false, 'web_engineer');
+        requestBackendDuck(false, 'web_ptt');
         return;
       }
       if (location.protocol !== 'file:' && navigator.onLine !== false) {
-        requestBackendDuck(true, 'voice_sample');
         fetch('/api/radio/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3775,7 +4200,7 @@
         .then(r => r.json())
         .then(data => {
           if (data && data.audio_base64) {
-            playNeuralBase64(data.audio_base64, text, { duckAlreadyActive: true, duckReason: 'voice_sample' });
+            playNeuralBase64(data.audio_base64, text, { duckReason: 'web_engineer' });
           } else {
             speakEngineerAudio(text, fallbackClipKey);
           }
@@ -3836,19 +4261,15 @@
     }
 
     function playNeuralBase64(base64Data, fallbackText, opts = {}) {
+      const duckReason = opts.duckReason || 'web_engineer';
       if (isAudioMuted) {
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'muted');
+        notifyBackendPlayback(false, duckReason);
+        requestBackendDuck(false, 'web_ptt');
         return;
       }
       initAudioContext();
       const isPreprocessedWav = String(base64Data || '').startsWith('data:audio/wav');
-      if (!opts.duckAlreadyActive) {
-        requestBackendDuck(true, opts.duckReason || 'ai_reply');
-      }
-      if (!opts.skipLeadClick) {
-        playRadioLeadClick();
-      }
 
       if (activeAudioElem) {
         try { activeAudioElem.pause(); } catch(e) {}
@@ -3857,57 +4278,93 @@
         activeAudioIsPreprocessedWav = false;
       }
 
-      try {
-        const audio = new Audio(base64Data);
-        attachRadioAudioBoost(audio, isPreprocessedWav);
-        activeAudioElem = audio;
-        audio.onplay = () => {
-          updatePttUIState('ENGINEER_SPEAKING');
-        };
-        audio.onended = () => {
-          if (!isPreprocessedWav) {
-            playRadioTailClick();
-          }
-          updatePttUIState('IDLE');
-          requestBackendDuck(false, 'playback_ended');
-          activeAudioElem = null;
-          activeGainNode = null;
-          activeAudioIsPreprocessedWav = false;
-        };
-        audio.onerror = () => {
-          activeAudioElem = null;
-          activeGainNode = null;
-          activeAudioIsPreprocessedWav = false;
-          updatePttUIState('IDLE');
+      const startPlayback = () => {
+        if (!opts.skipLeadClick) {
+          playRadioLeadClick();
+        }
+        try {
+          const audio = new Audio(base64Data);
+          attachRadioAudioBoost(audio, isPreprocessedWav);
+          activeAudioElem = audio;
+          audio.onplay = () => {
+            updatePttUIState('ENGINEER_SPEAKING');
+          };
+          audio.onended = () => {
+            if (!isPreprocessedWav) {
+              playRadioTailClick();
+            }
+            updatePttUIState('IDLE');
+            notifyBackendPlayback(false, duckReason);
+            requestBackendDuck(false, 'web_ptt');
+            activeAudioElem = null;
+            activeGainNode = null;
+            activeAudioIsPreprocessedWav = false;
+          };
+          audio.onerror = () => {
+            activeAudioElem = null;
+            activeGainNode = null;
+            activeAudioIsPreprocessedWav = false;
+            updatePttUIState('IDLE');
+            fallbackSpeech(fallbackText);
+          };
+          audio.play().catch(() => {
+            fallbackSpeech(fallbackText);
+          });
+        } catch(e) {
           fallbackSpeech(fallbackText);
-        };
-        audio.play().catch(() => {
-          fallbackSpeech(fallbackText);
-        });
-      } catch(e) {
-        fallbackSpeech(fallbackText);
-      }
+        }
+      };
+
+      // Serialize behind any active Spotter call via RadioAudioQueue and hold 50% ducking
+      notifyBackendPlayback(true, duckReason).finally(startPlayback);
     }
 
     function playNeuralAudio(clipKey, fallbackText) {
       if (isAudioMuted) {
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'muted');
+        notifyBackendPlayback(false, 'neural_clip');
+        requestBackendDuck(false, 'web_ptt');
         return;
       }
       initAudioContext();
-      requestBackendDuck(true, 'neural_clip');
-      playRadioLeadClick();
-
       if (activeAudioElem) {
         try { activeAudioElem.pause(); } catch(e) {}
         activeAudioElem = null;
       }
 
-      // 1. Try Base64 embedded neural audio
-      if (window.AUDIO_SAMPLES && window.AUDIO_SAMPLES[clipKey]) {
+      const startClip = () => {
+        playRadioLeadClick();
+
+        // 1. Try Base64 embedded neural audio
+        if (window.AUDIO_SAMPLES && window.AUDIO_SAMPLES[clipKey]) {
+          try {
+            const audio = new Audio(window.AUDIO_SAMPLES[clipKey]);
+            attachRadioAudioBoost(audio, false);
+            audio.playbackRate = speakingSpeed || 1.05;
+            activeAudioElem = audio;
+            audio.onplay = () => updatePttUIState('ENGINEER_SPEAKING');
+            audio.onended = () => {
+              playRadioTailClick();
+              updatePttUIState('IDLE');
+              notifyBackendPlayback(false, 'neural_clip');
+              requestBackendDuck(false, 'web_ptt');
+              activeAudioElem = null;
+              activeGainNode = null;
+            };
+            audio.onerror = () => {
+              updatePttUIState('IDLE');
+              fallbackSpeech(fallbackText);
+            };
+            audio.play().catch(() => {
+              fallbackSpeech(fallbackText);
+            });
+            return;
+          } catch(e) {}
+        }
+
+        // 2. Try external MP3 file
         try {
-          const audio = new Audio(window.AUDIO_SAMPLES[clipKey]);
+          const audio = new Audio(`audio_samples/${clipKey}.mp3`);
           attachRadioAudioBoost(audio, false);
           audio.playbackRate = speakingSpeed || 1.05;
           activeAudioElem = audio;
@@ -3915,7 +4372,8 @@
           audio.onended = () => {
             playRadioTailClick();
             updatePttUIState('IDLE');
-            requestBackendDuck(false, 'clip_ended');
+            notifyBackendPlayback(false, 'neural_clip');
+            requestBackendDuck(false, 'web_ptt');
             activeAudioElem = null;
             activeGainNode = null;
           };
@@ -3928,43 +4386,25 @@
           });
           return;
         } catch(e) {}
-      }
 
-      // 2. Try external MP3 file
-      try {
-        const audio = new Audio(`audio_samples/${clipKey}.mp3`);
-        attachRadioAudioBoost(audio, false);
-        audio.playbackRate = speakingSpeed || 1.05;
-        activeAudioElem = audio;
-        audio.onplay = () => updatePttUIState('ENGINEER_SPEAKING');
-        audio.onended = () => {
-          playRadioTailClick();
-          updatePttUIState('IDLE');
-          requestBackendDuck(false, 'clip_ended');
-          activeAudioElem = null;
-          activeGainNode = null;
-        };
-        audio.onerror = () => {
-          updatePttUIState('IDLE');
-          fallbackSpeech(fallbackText);
-        };
-        audio.play().catch(() => {
-          fallbackSpeech(fallbackText);
-        });
-        return;
-      } catch(e) {}
+        // 3. Fallback
+        fallbackSpeech(fallbackText);
+      };
 
-      // 3. Fallback
-      fallbackSpeech(fallbackText);
+      notifyBackendPlayback(true, 'neural_clip').finally(startClip);
     }
 
     function fallbackSpeech(text) {
       if (isAudioMuted || !text) {
-        requestBackendDuck(false, 'speech_skipped');
+        notifyBackendPlayback(false, 'web_engineer');
+        notifyBackendPlayback(false, 'neural_clip');
+        requestBackendDuck(false, 'web_ptt');
         return;
       }
       if (!('speechSynthesis' in window)) {
-        requestBackendDuck(false, 'speech_unavailable');
+        notifyBackendPlayback(false, 'web_engineer');
+        notifyBackendPlayback(false, 'neural_clip');
+        requestBackendDuck(false, 'web_ptt');
         return;
       }
       window.speechSynthesis.cancel();
@@ -3989,11 +4429,15 @@
       utterance.onend = () => {
         playRadioTailClick();
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'speech_ended');
+        notifyBackendPlayback(false, 'web_engineer');
+        notifyBackendPlayback(false, 'neural_clip');
+        requestBackendDuck(false, 'web_ptt');
       };
       utterance.onerror = () => {
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'speech_error');
+        notifyBackendPlayback(false, 'web_engineer');
+        notifyBackendPlayback(false, 'neural_clip');
+        requestBackendDuck(false, 'web_ptt');
       };
       window.speechSynthesis.speak(utterance);
     }
@@ -4023,7 +4467,9 @@
           activeAudioElem = null;
         }
         if (window.speechSynthesis) window.speechSynthesis.cancel();
-        requestBackendDuck(false, 'muted');
+        notifyBackendPlayback(false, 'web_engineer');
+        notifyBackendPlayback(false, 'neural_clip');
+        requestBackendDuck(false, 'web_ptt');
         if (icon) icon.innerText = '🔇';
         if (label) label.innerText = 'Audio: Muted';
         if (rIcon) rIcon.innerText = '🔇';
@@ -4186,7 +4632,7 @@
         submitRadioQuery(fullText);
       } else {
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'empty_ptt');
+        requestBackendDuck(false, 'web_ptt');
       }
     }
 
@@ -4275,7 +4721,7 @@
       const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
       if (!isPttHeld) {
         stream.getTracks().forEach(t => t.stop());
-        requestBackendDuck(false, 'ptt_released_early');
+        requestBackendDuck(false, 'web_ptt');
         return;
       }
 
@@ -4303,13 +4749,13 @@
         pttMediaRecorder = null;
         if (!chunks.length || isPttTranscribing) {
           updatePttUIState('IDLE');
-          requestBackendDuck(false, 'ptt_no_chunks');
+          requestBackendDuck(false, 'web_ptt');
           return;
         }
         const blob = new Blob(chunks, { type: recorderMime });
         if (blob.size < 1200) {
           updatePttUIState('IDLE');
-          requestBackendDuck(false, 'ptt_too_short');
+          requestBackendDuck(false, 'web_ptt');
           showSessionToast('Tahan tombol PTT sambil berbicara agak lebih lama.');
           return;
         }
@@ -4335,7 +4781,7 @@
               showRadioOfflineNotice(res.message || OFFLINE_RADIO_MSG);
             } else {
               updatePttUIState('IDLE');
-              requestBackendDuck(false, 'ptt_unclear');
+              requestBackendDuck(false, 'web_ptt');
               showSessionToast('Suara tidak terdengar jelas, coba ulangi.');
             }
           })
@@ -4381,7 +4827,7 @@
         startPttWithMediaRecorder().catch(err => {
           console.warn('MediaRecorder PTT error, falling back to SpeechRecognition:', err);
           if (!isPttHeld) {
-            requestBackendDuck(false, 'ptt_aborted');
+            requestBackendDuck(false, 'web_ptt');
             return;
           }
           const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -4395,7 +4841,7 @@
           isPttHeld = false;
           isPttRecordingActive = false;
           updatePttUIState('IDLE');
-          requestBackendDuck(false, 'ptt_error');
+          requestBackendDuck(false, 'web_ptt');
         });
         return;
       }
@@ -4409,7 +4855,7 @@
         if (promptText) {
           submitRadioQuery(promptText);
         } else {
-          requestBackendDuck(false, 'ptt_cancelled');
+          requestBackendDuck(false, 'web_ptt');
         }
         return;
       }
@@ -4424,7 +4870,7 @@
         isPttHeld = false;
         isPttRecordingActive = false;
         updatePttUIState('IDLE');
-        requestBackendDuck(false, 'ptt_error');
+        requestBackendDuck(false, 'web_ptt');
       }
     }
 
@@ -4437,7 +4883,7 @@
           pttMediaRecorder.stop();
         } catch(e) {
           updatePttUIState('IDLE');
-          requestBackendDuck(false, 'ptt_stop_error');
+          requestBackendDuck(false, 'web_ptt');
         }
         return;
       }
@@ -5647,10 +6093,14 @@
                   if (comms) { comms.appendChild(mkDrv()); comms.scrollTop = comms.scrollHeight; }
                   if (commsFull) { commsFull.appendChild(mkDrv()); commsFull.scrollTop = commsFull.scrollHeight; }
                 }
+                const isPeriodicUpdate = (msg.tag === 'UPDATE' || msg.is_proactive_update === true);
+                const updateBadgeHtml = isPeriodicUpdate
+                  ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-[#FF8000]/20 border border-[#FF8000]/40 text-[#FF8000] text-[9px] font-bold tracking-wider">UPDATE</span>'
+                  : '';
                 const mkEng = () => {
                   const d = document.createElement('div');
                   d.className = 'flex flex-col items-start w-full my-1.5';
-                  d.innerHTML = `<div class="max-w-[85%] bg-[#1C2029] border border-[#2E3440] rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs text-[#F4F6F9] shadow-sm"><div class="text-[10px] font-bold text-[#00E676] mb-0.5">${msg.engineer_name || 'Alex'} • ${now}</div><div>${msg.text}</div></div>`;
+                  d.innerHTML = `<div class="max-w-[85%] bg-[#1C2029] border ${isPeriodicUpdate ? 'border-[#FF8000]/40' : 'border-[#2E3440]'} rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs text-[#F4F6F9] shadow-sm"><div class="text-[10px] font-bold text-[#00E676] mb-0.5 flex items-center">${msg.engineer_name || 'Alex'} • ${now}${updateBadgeHtml}</div><div>${msg.text}</div></div>`;
                   return d;
                 };
                 if (comms) { comms.appendChild(mkEng()); comms.scrollTop = comms.scrollHeight; }
@@ -6519,8 +6969,20 @@
             onEngineerNameChange(cfg.engineer_name, true);
           }
           if (cfg.tts_voice_en && VOICE_METADATA[cfg.tts_voice_en]) {
-            applyVoiceMetadataUI(cfg.tts_voice_en);
+            currentCloudVoice = cfg.tts_voice_en;
             try { localStorage.setItem('pitvoice_selected_voice', cfg.tts_voice_en); } catch(e) {}
+          }
+          if (cfg.tts_voice_local && VOICE_METADATA[cfg.tts_voice_local]) {
+            currentLocalVoice = cfg.tts_voice_local;
+            try { localStorage.setItem('pitvoice_local_voice', cfg.tts_voice_local); } catch(e) {}
+          }
+          if (cfg.tts_engine) {
+            onTtsEngineChange(cfg.tts_engine, true);
+          } else {
+            renderVoiceDropdownOptions(ttsEngine);
+          }
+          if (cfg.engineer_style) {
+            onEngineerStyleChange(cfg.engineer_style, true);
           }
           if (typeof cfg.speaking_speed === 'number') {
             const spSlider = document.getElementById('slider-speaking-speed');
@@ -6534,15 +6996,6 @@
           }
           if (typeof cfg.beep_volume === 'number') {
             updateBeepVolume(cfg.beep_volume, true);
-          }
-          if (typeof cfg.ducking_enabled === 'boolean') {
-            toggleDuckingEnabled(cfg.ducking_enabled, true);
-          }
-          if (typeof cfg.ducking_level === 'number') {
-            updateDuckingLevel(cfg.ducking_level, true);
-          }
-          if (Array.isArray(cfg.ducking_processes)) {
-            onDuckingProcessesChange(cfg.ducking_processes, true);
           }
           if (cfg.driver_name) {
             updateDriverCallsign(cfg.driver_name, true);
@@ -6564,6 +7017,12 @@
           }
           if (cfg.spotter_voice) {
             onSpotterVoiceChange(cfg.spotter_voice, true);
+          }
+          if (typeof cfg.race_updates_enabled === 'boolean') {
+            toggleRaceUpdatesEnabled(cfg.race_updates_enabled, true);
+          }
+          if (cfg.race_updates_frequency) {
+            onRaceUpdatesFrequencyChange(cfg.race_updates_frequency, true);
           }
           if (cfg.mic_device) {
             onMicDeviceChange(cfg.mic_device, true);

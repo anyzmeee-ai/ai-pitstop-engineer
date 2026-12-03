@@ -1,5 +1,5 @@
 """
-Unit tests for PitVoice Pro Web Server & Telemetry WebSocket.
+Unit tests for RaceEngAI Web Server & Telemetry WebSocket.
 """
 import pytest
 from fastapi.testclient import TestClient
@@ -54,7 +54,7 @@ def test_root_serves_preview_html(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers.get("content-type", "")
-    assert "PitVoice" in response.text or "ACC" in response.text or "RaceEng" in response.text
+    assert "RaceEngAI" in response.text
 
 
 def test_telemetry_websocket(client):
@@ -327,6 +327,7 @@ def test_overlay_default_off_toggle_and_transparent_html(client):
 
         res_html = client.get("/overlay")
         assert res_html.status_code == 200
+        assert "<title>RaceEngAI HUD Overlay</title>" in res_html.text
         assert "background: transparent !important" in res_html.text
         assert "rgba(0, 0, 0, 0) !important" in res_html.text
         assert "color-scheme: normal !important" in res_html.text
@@ -410,7 +411,7 @@ def test_phone_companion_routes_and_toggle_lifecycle(client, monkeypatch):
         with no_proxy_opener.open(f"http://127.0.0.1:{test_port}/", timeout=3) as resp:
             html_body = resp.read().decode("utf-8")
             assert resp.status == 200
-            assert "PitVoice Pro — Phone Companion" in html_body
+            assert "RaceEngAI — Companion" in html_body
         with no_proxy_opener.open(f"http://127.0.0.1:{test_port}/assets/vendor/fonts.css", timeout=3) as fresp:
             assert fresp.status == 200
             assert "/assets/vendor/fonts/" in fresp.read().decode("utf-8")
@@ -662,3 +663,27 @@ def test_session_history_api_endpoints_and_ui_wiring(client, tmp_path):
             assert marker in root_html
     finally:
         server.telemetry_hub.session_recorder = orig_recorder
+
+
+def test_firewall_rule_accepts_raceengai_and_legacy_pitvoice_rule(monkeypatch):
+    from types import SimpleNamespace
+    from src import server
+
+    assert server.FIREWALL_RULE_NAME == "RaceEngAI Phone Companion"
+    assert server.LEGACY_FIREWALL_RULE_NAME == "PitVoice Phone Companion"
+
+    if server.os.name != "nt":
+        return
+
+    seen_args = []
+
+    def _fake_run(cmd, **kw):
+        seen_args.append(cmd[-1])
+        if cmd[-1] == "name=PitVoice Phone Companion":
+            return SimpleNamespace(returncode=0, stdout="LocalPort: 8765")
+        return SimpleNamespace(returncode=1, stdout="")
+
+    monkeypatch.setattr(server.subprocess, "run", _fake_run)
+    assert server.is_phone_firewall_allowed(8765) is True
+    assert "name=RaceEngAI Phone Companion" in seen_args
+    assert "name=PitVoice Phone Companion" in seen_args

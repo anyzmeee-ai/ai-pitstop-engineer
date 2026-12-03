@@ -8,6 +8,7 @@ import atexit
 import base64
 import collections
 import contextlib
+from dataclasses import dataclass, field
 import io
 import logging
 import math
@@ -15,14 +16,20 @@ import threading
 import time
 import wave
 import weakref
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
 import scipy.io.wavfile as wavfile
 import scipy.signal as signal
 import sounddevice as sd
 
-from src.config import AudioConfig, DEFAULT_DUCKING_PROCESSES, DSPConfig, DuckingConfig
+from src.config import (
+    ALWAYS_ON_DUCK_VOLUME,
+    AudioConfig,
+    DEFAULT_DUCKING_PROCESSES,
+    DSPConfig,
+    DuckingConfig,
+)
 
 logger = logging.getLogger("raceeng.audio")
 
@@ -77,6 +84,59 @@ def decode_mp3_bytes_to_pcm(mp3_bytes: bytes, sample_rate: int = 24000) -> np.nd
     return np.frombuffer(decoded.samples, dtype=np.float32).copy()
 
 
+def trim_silence_pcm(
+    pcm_data: np.ndarray,
+    sample_rate: int = 16000,
+    threshold: float = 0.012,
+    pad_ms: float = 80.0,
+) -> np.ndarray:
+    """
+    Trims leading and trailing microphone silence around speech while preserving `pad_ms` margin,
+    shrinking compact 16 kHz WAV uploads cleanly without clipping consonants.
+    """
+    if pcm_data is None or len(pcm_data) == 0:
+        return np.zeros(0, dtype=np.float32)
+    arr = np.asarray(pcm_data, dtype=np.float32).flatten()
+    peak = float(np.max(np.abs(arr))) if len(arr) else 0.0
+    if peak <= 1e-6:
+        return arr
+    eff_thresh = min(float(threshold), peak * 0.25)
+    nz = np.where(np.abs(arr) > eff_thresh)[0]
+    if len(nz) == 0:
+        return arr
+    sr = max(8000, int(sample_rate or 16000))
+    pad = max(0, int(sr * (float(pad_ms) / 1000.0)))
+    start = max(0, int(nz[0]) - pad)
+    end = min(len(arr), int(nz[-1]) + pad + 1)
+    trimmed = arr[start:end]
+    # Guarantee minimum 100ms slice if speech pulse was minuscule
+    if len(trimmed) < int(sr * 0.1):
+        return arr
+    return np.ascontiguousarray(trimmed, dtype=np.float32)
+
+
+def encode_pcm16_wav_bytes(
+    pcm_data: np.ndarray,
+    sample_rate: int = 16000,
+    trim_silence: bool = True,
+) -> Tuple[io.BytesIO, float]:
+    """Encodes Float32 mono PCM into a compact 16-bit PCM WAV buffer and returns `(buf, duration_s)`."""
+    arr = np.asarray(pcm_data, dtype=np.float32).flatten() if pcm_data is not None else np.zeros(0, dtype=np.float32)
+    sr = max(8000, int(sample_rate or 16000))
+    if trim_silence and len(arr) > 0:
+        arr = trim_silence_pcm(arr, sample_rate=sr)
+    duration_s = float(len(arr)) / float(sr) if len(arr) > 0 else 0.0
+    pcm16 = (np.clip(arr, -1.0, 1.0) * 32767.0).astype(np.int16)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm16.tobytes())
+    buf.seek(0)
+    return buf, duration_s
+
+
 def encode_pcm_to_wav_base64(pcm_data: np.ndarray, sample_rate: int) -> str:
     """Encodes Float32 PCM samples into an in-memory base64 WAV data URI."""
     if len(pcm_data) == 0:
@@ -92,25 +152,35 @@ def encode_pcm_to_wav_base64(pcm_data: np.ndarray, sample_rate: int) -> str:
     return "data:audio/wav;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def process_tts_mp3_bytes(
-    mp3_bytes: bytes,
+def process_tts_pcm_samples(
+    pcm_data: np.ndarray,
     dsp: Optional["RadioDSPFilter"] = None,
-    sample_rate: int = 24000,
+    src_sample_rate: int = 24000,
+    target_sample_rate: int = 24000,
     radio_volume: float = 1.35,
     dsp_enabled: bool = True,
     tail_pcm: Optional[np.ndarray] = None,
+    include_base64: bool = True,
 ) -> Tuple[np.ndarray, int, str]:
     """
-    Decodes Edge-TTS MP3 in RAM, applies vocal presence DSP + RMS normalization +
-    limiter + radio_volume gain, optionally appends closing squelch, and returns
-    (float32_pcm, sample_rate, wav_data_uri).
+    Shared pit-wall DSP processor for BOTH Cloud Edge-TTS and Local Kokoro PCM output:
+    resamples if needed, applies bandpass + vocal presence EQ + RMS leveling + limiter +
+    optional closing squelch beep, and returns `(float32_pcm, sample_rate, wav_data_uri)`.
     """
-    pcm = decode_mp3_bytes_to_pcm(mp3_bytes, sample_rate=sample_rate)
+    out_sr = max(8000, int(target_sample_rate or 24000))
+    in_sr = max(8000, int(src_sample_rate or out_sr))
+    pcm = np.asarray(pcm_data, dtype=np.float32).flatten() if pcm_data is not None else np.zeros(0, dtype=np.float32)
     if len(pcm) == 0:
-        return pcm, int(sample_rate), ""
+        return pcm, out_sr, ""
+
+    if in_sr != out_sr:
+        new_len = max(1, int(round(len(pcm) * float(out_sr) / float(in_sr))))
+        x_old = np.linspace(0.0, 1.0, len(pcm), endpoint=False)
+        x_new = np.linspace(0.0, 1.0, new_len, endpoint=False)
+        pcm = np.interp(x_new, x_old, pcm).astype(np.float32)
 
     if dsp_enabled and dsp is not None:
-        processed = dsp.apply(pcm, sample_rate, radio_volume=radio_volume)
+        processed = dsp.apply(pcm, out_sr, radio_volume=radio_volume)
     else:
         scaled = pcm.astype(np.float32) * max(0.0, float(radio_volume))
         processed = np.tanh(scaled).astype(np.float32)
@@ -123,7 +193,34 @@ def process_tts_mp3_bytes(
     else:
         final_pcm = processed
 
-    return final_pcm, int(sample_rate), encode_pcm_to_wav_base64(final_pcm, sample_rate)
+    b64 = encode_pcm_to_wav_base64(final_pcm, out_sr) if include_base64 else ""
+    return final_pcm, out_sr, b64
+
+
+def process_tts_mp3_bytes(
+    mp3_bytes: bytes,
+    dsp: Optional["RadioDSPFilter"] = None,
+    sample_rate: int = 24000,
+    radio_volume: float = 1.35,
+    dsp_enabled: bool = True,
+    tail_pcm: Optional[np.ndarray] = None,
+    include_base64: bool = True,
+) -> Tuple[np.ndarray, int, str]:
+    """
+    Decodes Edge-TTS MP3 in RAM, applies shared radio DSP + optional closing squelch,
+    and returns `(float32_pcm, sample_rate, wav_data_uri)`.
+    """
+    pcm = decode_mp3_bytes_to_pcm(mp3_bytes, sample_rate=sample_rate)
+    return process_tts_pcm_samples(
+        pcm,
+        dsp=dsp,
+        src_sample_rate=sample_rate,
+        target_sample_rate=sample_rate,
+        radio_volume=radio_volume,
+        dsp_enabled=dsp_enabled,
+        tail_pcm=tail_pcm,
+        include_base64=include_base64,
+    )
 
 
 def list_audio_devices() -> Dict[str, List[dict]]:
@@ -449,6 +546,7 @@ class AudioDucker:
         self._lock = threading.RLock()
         # Maps session key -> {"proc_name": str, "original_volume": float, "volume_iface": Any}
         self._saved_sessions: Dict[Any, Dict[str, Any]] = {}
+        self._active_holders: Set[str] = set()
         self._generation: int = 0
         self._watchdog_timer: Optional[threading.Timer] = None
         atexit.register(_atexit_restore_ducker, weakref.ref(self))
@@ -456,6 +554,41 @@ class AudioDucker:
     @property
     def is_ducked(self) -> bool:
         return self._is_ducked
+
+    @property
+    def active_holders(self) -> Set[str]:
+        with self._lock:
+            return set(self._active_holders)
+
+    def acquire_duck(self, holder_id: str = "radio") -> bool:
+        """
+        Reference-counted duck acquire so back-to-back radio clips / PTT holds
+        keep ACC smoothly at 50% without volume pumping between items.
+        """
+        hid = str(holder_id or "radio")
+        with self._lock:
+            newly_added = hid not in self._active_holders
+            self._active_holders.add(hid)
+        self.duck(reason=hid)
+        return newly_added
+
+    def release_duck(
+        self,
+        holder_id: str = "radio",
+        hold_ms: int = 0,
+        ramp_up_ms: Optional[int] = None,
+    ) -> bool:
+        """
+        Releases a reference-counted duck holder; restores game volume to 100%
+        only once ALL active holders are released.
+        """
+        hid = str(holder_id or "radio")
+        with self._lock:
+            self._active_holders.discard(hid)
+            if self._active_holders:
+                return False
+        self.restore(hold_ms=hold_ms, ramp_up_ms=ramp_up_ms)
+        return True
 
     def _resolve_target_names(self) -> List[str]:
         explicit_list = getattr(self.config, "target_processes", None)
@@ -562,16 +695,14 @@ class AudioDucker:
                 time.sleep(step_sleep)
 
     def duck(self, reason: str = "radio"):
-        """Attenuates target ACC WASAPI sessions smoothly down to `orig * duck_volume`."""
-        if not getattr(self.config, "enabled", True):
-            return
-
+        """Always-on built-in WASAPI ducking: attenuates target ACC sessions smoothly down to 50%."""
         with self._lock:
             self._generation += 1
             gen = self._generation
             self._start_watchdog_unlocked()
             already_ducked = self._is_ducked
-            duck_mult = max(0.05, min(0.95, float(getattr(self.config, "duck_volume", 0.25))))
+            # Locked at 50% during any radio activity
+            duck_mult = ALWAYS_ON_DUCK_VOLUME
             ramp_down_ms = int(getattr(self.config, "ramp_down_ms", 50) or 0)
 
         with _com_apartment():
@@ -615,22 +746,25 @@ class AudioDucker:
             if ramp_items:
                 self._ramp_volume(ramp_items, ramp_down_ms, gen)
 
-    def restore(self, hold_ms: int = 0):
-        """Smoothly restores target ACC WASAPI sessions back to captured original volumes."""
+    def restore(self, hold_ms: int = 0, ramp_up_ms: Optional[int] = None):
+        """Smoothly restores target ACC WASAPI sessions back to captured original volumes when idle."""
         with self._lock:
+            if self._active_holders:
+                # Another channel/holder is still active; defer restore to release_duck()
+                return
             self._cancel_watchdog_unlocked()
             if not self._is_ducked and not self._saved_sessions:
                 return
             self._generation += 1
             gen = self._generation
-            ramp_up_ms = int(getattr(self.config, "ramp_up_ms", 350) or 0)
+            ramp_up_ms = int(ramp_up_ms) if ramp_up_ms is not None else int(getattr(self.config, "ramp_up_ms", 350) or 0)
             saved_copy = dict(self._saved_sessions)
 
         try:
             if hold_ms > 0:
                 time.sleep(hold_ms / 1000.0)
                 with self._lock:
-                    if self._generation != gen:
+                    if self._generation != gen or self._active_holders:
                         return
 
             if not saved_copy:
@@ -650,7 +784,7 @@ class AudioDucker:
                     try:
                         cur_vol = max(0.0, min(1.0, float(vol_iface.GetMasterVolume())))
                     except Exception:
-                        cur_vol = max(0.0, min(1.0, orig_vol * float(getattr(self.config, "duck_volume", 0.25))))
+                        cur_vol = max(0.0, min(1.0, orig_vol * ALWAYS_ON_DUCK_VOLUME))
                     ramp_items.append((vol_iface, cur_vol, orig_vol))
                     if pname.lower() not in logged_names:
                         logged_names.add(pname.lower())
@@ -668,6 +802,7 @@ class AudioDucker:
         """Immediate failsafe restoration (used on shutdown/watchdog)."""
         with self._lock:
             saved_copy = dict(self._saved_sessions)
+            self._active_holders.clear()
             self._cancel_watchdog_unlocked()
             self._generation += 1
             self._saved_sessions.clear()
@@ -761,8 +896,8 @@ class AudioRecorder:
                 for s in samples:
                     self._ring_buffer.append(s)
 
-    def get_recorded_wav(self) -> Tuple[io.BytesIO, float]:
-        """Concatenates recorded chunks into an in-memory WAV buffer."""
+    def get_recorded_wav(self, trim_silence: bool = True) -> Tuple[io.BytesIO, float]:
+        """Concatenates recorded chunks into a trimmed compact 16 kHz mono WAV buffer."""
         with self._lock:
             if not self._active_buffer:
                 empty_wav = io.BytesIO()
@@ -771,14 +906,7 @@ class AudioRecorder:
                 return empty_wav, 0.0
 
             all_samples = np.concatenate(self._active_buffer)
-            duration_s = len(all_samples) / float(self.sample_rate)
-
-            pcm16 = (np.clip(all_samples, -1.0, 1.0) * 32767).astype(np.int16)
-
-            wav_io = io.BytesIO()
-            wavfile.write(wav_io, self.sample_rate, pcm16)
-            wav_io.seek(0)
-            return wav_io, duration_s
+            return encode_pcm16_wav_bytes(all_samples, sample_rate=self.sample_rate, trim_silence=trim_silence)
 
     def clear(self):
         with self._lock:
@@ -836,3 +964,391 @@ class AudioPlayer:
         except Exception:
             pass
         self._is_playing = False
+
+
+# ==============================================================================
+# SINGLE-CHANNEL SERIALIZED RADIO AUDIO QUEUE
+# ==============================================================================
+
+@dataclass
+class RadioQueueItem:
+    pcm_data: np.ndarray
+    sample_rate: int
+    channel: str = "engineer"          # "spotter" | "engineer" | "alert"
+    text: str = ""
+    priority: int = 1                  # 0 = spotter/urgent, 1 = engineer
+    created_at: float = 0.0
+    max_age_s: Optional[float] = None  # e.g. 2.0s max shelf life for spotter calls
+    on_start: Optional[Callable[[], None]] = None
+    on_complete: Optional[Callable[[bool], None]] = None
+    _seq: int = 0
+
+
+class RadioAudioQueue:
+    """
+    Single-channel serialized playback queue shared by Spotter and AI Race Engineer.
+    Guarantees zero overlapping voices, ~150ms spacing between consecutive clips,
+    priority ordering with 2.0s stale-spotter expiry, and continuous 50% ducking
+    across back-to-back clips via reference-counted AudioDucker holds.
+    """
+
+    def __init__(
+        self,
+        player: AudioPlayer,
+        ducker: Optional[AudioDucker] = None,
+        inter_clip_gap_s: float = 0.15,
+        time_fn: Callable[[], float] = time.monotonic,
+        auto_start: bool = True,
+    ):
+        self.player = player
+        self.ducker = ducker
+        self.inter_clip_gap_s = max(0.0, float(inter_clip_gap_s))
+        self._time_fn = time_fn
+
+        self._lock = threading.Lock()
+        self._cond = threading.Condition(self._lock)
+        self._queue: List[RadioQueueItem] = []
+        self._seq_counter: int = 0
+        self._is_playing: bool = False
+        self._current_item: Optional[RadioQueueItem] = None
+        self._stopped: bool = False
+        self._last_clip_end_wall: float = 0.0
+        # Active WebView/browser audio leases keyed by claim_id -> expiry wall timestamp
+        self._external_claims: Dict[str, float] = {}
+        self._worker: Optional[threading.Thread] = None
+
+        if auto_start:
+            self.start()
+
+    @property
+    def is_playing(self) -> bool:
+        with self._lock:
+            self._prune_expired_external_claims_unlocked()
+            return self._is_playing or bool(self._external_claims)
+
+    @property
+    def pending_count(self) -> int:
+        with self._lock:
+            return len(self._queue)
+
+    @property
+    def is_busy(self) -> bool:
+        with self._lock:
+            self._prune_expired_external_claims_unlocked()
+            return self._is_playing or len(self._queue) > 0 or bool(self._external_claims)
+
+    @property
+    def current_channel(self) -> Optional[str]:
+        with self._lock:
+            if self._current_item is not None:
+                return self._current_item.channel
+            self._prune_expired_external_claims_unlocked()
+            if self._external_claims:
+                return "engineer"
+            return None
+
+    def start(self) -> None:
+        with self._lock:
+            if self._worker is not None and self._worker.is_alive():
+                return
+            self._stopped = False
+            self._worker = threading.Thread(
+                target=self._worker_loop,
+                name="RaceEng-RadioAudioQueue",
+                daemon=True,
+            )
+            self._worker.start()
+
+    def stop(self, timeout_s: float = 1.0) -> None:
+        dropped: List[RadioQueueItem] = []
+        with self._lock:
+            self._stopped = True
+            dropped = list(self._queue)
+            self._queue.clear()
+            ext_keys = list(self._external_claims.keys())
+            self._external_claims.clear()
+            self._cond.notify_all()
+            worker = self._worker
+
+        try:
+            self.player.stop()
+        except Exception:
+            pass
+
+        for item in dropped:
+            self._safe_invoke_complete(item, False)
+            if self.ducker is not None:
+                try:
+                    self.ducker.release_duck(f"rq:{item._seq}")
+                except Exception:
+                    pass
+        if self.ducker is not None:
+            for cid in ext_keys:
+                try:
+                    self.ducker.release_duck(f"ext:{cid}")
+                except Exception:
+                    pass
+
+        if worker is not None and worker.is_alive() and worker is not threading.current_thread():
+            worker.join(timeout=timeout_s)
+
+    def _prune_expired_external_claims_unlocked(self) -> None:
+        if not self._external_claims:
+            return
+        now_wall = time.monotonic()
+        expired = [k for k, exp in self._external_claims.items() if now_wall >= exp]
+        for k in expired:
+            self._external_claims.pop(k, None)
+            if self.ducker is not None:
+                try:
+                    self.ducker.release_duck(f"ext:{k}")
+                except Exception:
+                    pass
+
+    def _insert_sorted_unlocked(self, item: RadioQueueItem) -> None:
+        """Maintains `(priority, _seq)` ordering so Spotter (0) preempts queued Engineer (1)."""
+        idx = len(self._queue)
+        for i, existing in enumerate(self._queue):
+            if (item.priority, item._seq) < (existing.priority, existing._seq):
+                idx = i
+                break
+        self._queue.insert(idx, item)
+
+    @staticmethod
+    def _safe_invoke_start(item: RadioQueueItem) -> None:
+        if item.on_start is not None:
+            try:
+                item.on_start()
+            except Exception:
+                pass
+
+    @staticmethod
+    def _safe_invoke_complete(item: RadioQueueItem, played: bool) -> None:
+        if item.on_complete is not None:
+            try:
+                item.on_complete(played)
+            except Exception:
+                pass
+
+    def enqueue(
+        self,
+        pcm_data: Optional[np.ndarray],
+        sample_rate: int = 24000,
+        channel: str = "engineer",
+        *,
+        text: str = "",
+        priority: Optional[int] = None,
+        max_age_s: Optional[float] = None,
+        on_start: Optional[Callable[[], None]] = None,
+        on_complete: Optional[Callable[[bool], None]] = None,
+    ) -> RadioQueueItem:
+        chan = str(channel or "engineer").lower()
+        if priority is not None:
+            prio = int(priority)
+        elif chan == "spotter":
+            prio = 0
+        elif chan in ("update", "race_update"):
+            prio = 2
+        else:
+            prio = 1
+
+        if max_age_s is not None:
+            age_limit = max_age_s
+        elif chan == "spotter":
+            age_limit = 2.0
+        elif chan in ("update", "race_update"):
+            age_limit = 15.0
+        else:
+            age_limit = None
+        created = float(self._time_fn())
+
+        item = RadioQueueItem(
+            pcm_data=pcm_data if pcm_data is not None else np.zeros(0, dtype=np.float32),
+            sample_rate=int(sample_rate or 24000),
+            channel=chan,
+            text=str(text or ""),
+            priority=prio,
+            created_at=created,
+            max_age_s=age_limit,
+            on_start=on_start,
+            on_complete=on_complete,
+        )
+
+        if item.pcm_data is None or len(item.pcm_data) == 0:
+            self._safe_invoke_complete(item, False)
+            return item
+
+        with self._lock:
+            self._seq_counter += 1
+            item._seq = self._seq_counter
+            if self._stopped:
+                self._safe_invoke_complete(item, False)
+                return item
+            holder_id = f"rq:{item._seq}"
+            self._insert_sorted_unlocked(item)
+            self._cond.notify_all()
+
+        # Acquire duck holder outside queue lock so worker playback/wait never blocks enqueue()
+        if self.ducker is not None:
+            try:
+                self.ducker.acquire_duck(holder_id)
+            except Exception:
+                pass
+
+        return item
+
+    def wait_until_idle(self, timeout_s: float = 5.0) -> bool:
+        """Blocks until queued & currently playing items finish."""
+        deadline = time.monotonic() + max(0.0, float(timeout_s))
+        with self._lock:
+            while not self._stopped:
+                self._prune_expired_external_claims_unlocked()
+                if not self._is_playing and not self._queue and not self._external_claims:
+                    return True
+                rem = deadline - time.monotonic()
+                if rem <= 0:
+                    return False
+                self._cond.wait(timeout=min(0.1, rem))
+        return True
+
+    def wait_for_spotter_idle(self, timeout_s: float = 4.0) -> bool:
+        """Waits only until active/pending Spotter items finish before starting Web Engineer playback."""
+        deadline = time.monotonic() + max(0.0, float(timeout_s))
+        with self._lock:
+            while not self._stopped:
+                spotter_busy = (
+                    (self._is_playing and self._current_item is not None and self._current_item.channel == "spotter")
+                    or any(it.channel == "spotter" for it in self._queue)
+                )
+                if not spotter_busy and not self._is_playing:
+                    return True
+                rem = deadline - time.monotonic()
+                if rem <= 0:
+                    return False
+                self._cond.wait(timeout=min(0.05, rem))
+        return True
+
+    def begin_external_playback(
+        self,
+        claim_id: str = "web_radio",
+        wait_timeout_s: float = 5.0,
+        lease_timeout_s: float = 12.0,
+    ) -> bool:
+        """
+        Arbitrates single-channel exclusivity for Chromium/WebView `<audio>` playback.
+        Holds external ducking continuously, waits for any active Spotter/native clip to finish,
+        and pauses subsequent Spotter calls until `<audio>` completes.
+        """
+        cid = str(claim_id or "web_radio")
+        if self.ducker is not None:
+            try:
+                self.ducker.acquire_duck(f"ext:{cid}")
+            except Exception:
+                pass
+        self.wait_for_spotter_idle(timeout_s=wait_timeout_s)
+
+        with self._lock:
+            if self._last_clip_end_wall > 0.0 and self.inter_clip_gap_s > 0.0:
+                gap_rem = self.inter_clip_gap_s - (time.monotonic() - self._last_clip_end_wall)
+            else:
+                gap_rem = 0.0
+            self._external_claims[cid] = time.monotonic() + max(1.0, float(lease_timeout_s))
+            self._cond.notify_all()
+
+        if gap_rem > 0:
+            time.sleep(min(0.25, gap_rem))
+        return True
+
+    def end_external_playback(self, claim_id: str = "web_radio") -> None:
+        """Releases WebView audio claim so queued Spotter callouts can play after ~150ms gap."""
+        cid = str(claim_id or "web_radio")
+        with self._lock:
+            self._external_claims.pop(cid, None)
+            self._last_clip_end_wall = time.monotonic()
+            self._cond.notify_all()
+
+        if self.ducker is not None:
+            try:
+                self.ducker.release_duck(f"ext:{cid}")
+            except Exception:
+                pass
+
+    def _worker_loop(self) -> None:
+        while True:
+            item: Optional[RadioQueueItem] = None
+            gap_wait_s = 0.0
+
+            with self._lock:
+                while not self._stopped:
+                    self._prune_expired_external_claims_unlocked()
+                    if self._queue and not self._external_claims:
+                        item = self._queue.pop(0)
+                        self._current_item = item
+                        self._is_playing = True
+                        if self._last_clip_end_wall > 0.0 and self.inter_clip_gap_s > 0.0:
+                            elapsed_wall = time.monotonic() - self._last_clip_end_wall
+                            if elapsed_wall < self.inter_clip_gap_s:
+                                gap_wait_s = self.inter_clip_gap_s - elapsed_wall
+                        break
+                    self._cond.wait(timeout=0.2)
+
+                if self._stopped and item is None:
+                    return
+
+            if item is None:
+                continue
+
+            played = False
+            try:
+                if gap_wait_s > 0.0:
+                    time.sleep(gap_wait_s)
+
+                with self._lock:
+                    stopped_now = self._stopped
+                if stopped_now:
+                    continue
+
+                # Re-check staleness after waiting (e.g. >2.0s old Spotter call behind long Engineer speech)
+                if item.max_age_s is not None:
+                    age_s = float(self._time_fn()) - item.created_at
+                    if age_s > float(item.max_age_s):
+                        logger.info(
+                            "[AUDIO_QUEUE] Dropped stale %s call '%s' (age=%.2fs > %.2fs)",
+                            item.channel,
+                            item.text,
+                            age_s,
+                            float(item.max_age_s),
+                        )
+                        continue
+
+                if self.ducker is not None:
+                    try:
+                        self.ducker.acquire_duck(f"rq:{item._seq}")
+                    except Exception:
+                        pass
+
+                self._safe_invoke_start(item)
+                self.player.play(item.pcm_data, item.sample_rate, blocking=True)
+                played = True
+            except Exception:
+                logger.exception("[AUDIO_QUEUE] Playback failed for %s item", item.channel)
+            finally:
+                if played:
+                    with self._lock:
+                        self._last_clip_end_wall = time.monotonic()
+                with self._lock:
+                    self._is_playing = False
+                    self._current_item = None
+                    self._cond.notify_all()
+                self._safe_invoke_complete(item, played)
+                if self.ducker is not None:
+                    try:
+                        if item.channel == "spotter":
+                            try:
+                                self.ducker.release_duck(f"rq:{item._seq}", ramp_up_ms=250)
+                            except TypeError:
+                                self.ducker.release_duck(f"rq:{item._seq}")
+                        else:
+                            self.ducker.release_duck(f"rq:{item._seq}")
+                    except Exception:
+                        pass

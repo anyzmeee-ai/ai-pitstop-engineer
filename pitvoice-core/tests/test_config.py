@@ -9,11 +9,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.config import (
     load_config,
     save_config,
+    ALWAYS_ON_DUCK_VOLUME,
     get_bundle_dir,
     get_user_data_dir,
     get_config_path,
     get_tracks_dir,
     get_sessions_dir,
+    get_spotter_cache_dir,
     get_overlay_layout_path,
     get_crash_log_path,
     AppConfig,
@@ -62,9 +64,13 @@ ai:
     assert cfg.app.language == "en"
     assert cfg.telemetry.poll_rate_hz == 30
     assert cfg.telemetry.mock_telemetry_enabled is True
-    assert cfg.ducking.duck_volume == 0.35
+    assert cfg.ducking.enabled is True
+    assert cfg.ducking.duck_volume == ALWAYS_ON_DUCK_VOLUME
+    assert cfg.audio.ducking_enabled is True
+    assert cfg.audio.ducking_level == ALWAYS_ON_DUCK_VOLUME
     assert cfg.ai.groq_stt_model == "whisper-large-v3-turbo"
     assert cfg.dsp.bandpass_low_hz == 300
+    assert get_spotter_cache_dir().name == "spotter_cache"
 
 def test_config_env_groq_api_key(tmp_path, monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key_12345")
@@ -152,7 +158,7 @@ def test_frozen_user_data_dir_seeds_and_persists_outside_meipass(tmp_path, monke
     bundled_cfg = bundle_dir / "pitvoice-core" / "config.yaml"
     bundled_cfg.write_text("""
 app:
-  name: "RaceEng AI"
+  name: "RaceEngAI"
   language: "en"
   intro_enabled: true
   intro_sound_enabled: true
@@ -168,26 +174,27 @@ ai:
     appdata_dir = tmp_path / "appdata"
     exe_dir = tmp_path / "exe_folder"
     exe_dir.mkdir(parents=True)
-    (exe_dir / "RaceEng AI.exe").write_text("", encoding="utf-8")
+    (exe_dir / "RaceEngAI.exe").write_text("", encoding="utf-8")
 
+    monkeypatch.delenv("RACEENGAI_DATA_DIR", raising=False)
     monkeypatch.delenv("PITVOICE_DATA_DIR", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setenv("APPDATA", str(appdata_dir))
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "_MEIPASS", str(bundle_dir), raising=False)
-    monkeypatch.setattr(sys, "executable", str(exe_dir / "RaceEng AI.exe"))
+    monkeypatch.setattr(sys, "executable", str(exe_dir / "RaceEngAI.exe"))
 
     assert get_bundle_dir() == bundle_dir
-    expected_user_dir = appdata_dir / "PitVoice"
+    expected_user_dir = appdata_dir / "RaceEngAI"
     assert get_user_data_dir() == expected_user_dir
 
-    # First run seeds APPDATA/PitVoice/config.yaml & tracks/*.json
+    # First run seeds APPDATA/RaceEngAI/config.yaml & tracks/*.json
     cfg_path = get_config_path()
     assert cfg_path == expected_user_dir / "config.yaml"
     assert cfg_path.exists()
     assert get_overlay_layout_path() == expected_user_dir / "overlay_layout.json"
     assert get_sessions_dir() == expected_user_dir / "sessions"
-    assert get_crash_log_path() == expected_user_dir / "pitvoice_crash.log"
+    assert get_crash_log_path() == expected_user_dir / "raceengai_crash.log"
     tracks_dir = get_tracks_dir()
     assert tracks_dir == expected_user_dir / "tracks"
     assert (tracks_dir / "monza.json").exists()
@@ -231,3 +238,136 @@ input:
     # Missing keys filled from defaults cleanly
     assert loaded.app.intro_enabled is True
     assert loaded.phone_companion.port == 8765
+
+
+def test_race_updates_config_persists_and_normalizes(tmp_path):
+    from src.config import RaceUpdatesConfig
+
+    cfg_path = tmp_path / "config.yaml"
+    cfg_path.write_text("""
+app:
+  name: "RaceEng AI"
+race_updates:
+  enabled: false
+  frequency: "frequent"
+input:
+  ptt_button_index: 7
+overlay:
+  enabled: true
+""", encoding="utf-8")
+
+    cfg = load_config(str(cfg_path))
+    assert cfg.race_updates.enabled is False
+    assert cfg.race_updates.frequency == "frequent"
+
+    # Invalid frequency safely normalizes to "normal"
+    bad = RaceUpdatesConfig(enabled=True, frequency="every_second")
+    assert bad.frequency == "normal"
+
+    # Mutate & save back -> persists cleanly alongside other sections
+    cfg.race_updates.enabled = True
+    cfg.race_updates.frequency = "calm"
+    save_config(cfg, str(cfg_path))
+
+    reloaded = load_config(str(cfg_path))
+    assert reloaded.race_updates.enabled is True
+    assert reloaded.race_updates.frequency == "calm"
+    assert reloaded.input.ptt_button_index == 7
+    assert reloaded.overlay.enabled is True
+
+
+def test_ai_tts_engine_local_voice_and_style_persist(tmp_path):
+    from src.config import AIConfig
+
+    cfg_path = tmp_path / "config.yaml"
+    cfg_path.write_text("""
+app:
+  name: "RaceEng AI"
+ai:
+  tts_engine: "local"
+  tts_voice_en: "en-GB-ThomasNeural"
+  tts_voice_local: "bm_daniel"
+  engineer_style: "concise"
+input:
+  ptt_button_index: 8
+spotter:
+  enabled: true
+""", encoding="utf-8")
+
+    cfg = load_config(str(cfg_path))
+    assert cfg.ai.tts_engine == "local"
+    assert cfg.ai.tts_voice_local == "bm_daniel"
+    assert cfg.ai.engineer_style == "concise"
+
+    # Normalizer guards invalid inputs cleanly
+    bad_ai = AIConfig(tts_engine="bogus", tts_voice_local="unknown", engineer_style="kombinasi")
+    assert bad_ai.tts_engine == "cloud"
+    assert bad_ai.tts_voice_local == "bm_george"
+    assert bad_ai.engineer_style == "adaptive"
+
+    # Mutate & save back -> persists alongside all other sections
+    cfg.ai.tts_engine = "cloud"
+    cfg.ai.tts_voice_local = "bm_lewis"
+    cfg.ai.engineer_style = "detailed"
+    save_config(cfg, str(cfg_path))
+
+    reloaded = load_config(str(cfg_path))
+    assert reloaded.ai.tts_engine == "cloud"
+    assert reloaded.ai.tts_voice_local == "bm_lewis"
+    assert reloaded.ai.engineer_style == "detailed"
+    assert reloaded.input.ptt_button_index == 8
+
+
+def test_frozen_mode_auto_migrates_legacy_pitvoice_appdata(tmp_path, monkeypatch):
+    bundle_dir = tmp_path / "meipass_bundle"
+    (bundle_dir / "pitvoice-core").mkdir(parents=True)
+    (bundle_dir / "pitvoice-core" / "config.yaml").write_text(
+        'app:\n  name: "RaceEngAI"\ninput:\n  ptt_button_index: 0\n',
+        encoding="utf-8",
+    )
+
+    appdata_dir = tmp_path / "appdata"
+    legacy_dir = appdata_dir / "PitVoice"
+    for sub in ("tracks", "sessions", "models/kokoro", "spotter_cache"):
+        (legacy_dir / sub).mkdir(parents=True, exist_ok=True)
+    (legacy_dir / "config.yaml").write_text(
+        'app:\n  name: "PitVoice Pro"\ninput:\n  ptt_button_index: 12\nai:\n  tts_voice_en: "en-GB-ThomasNeural"\n',
+        encoding="utf-8",
+    )
+    (legacy_dir / "overlay_layout.json").write_text('{"profile": "GT3"}', encoding="utf-8")
+    (legacy_dir / ".env").write_text("GROQ_API_KEY=gsk_legacy_migrated\n", encoding="utf-8")
+    (legacy_dir / "tracks" / "spa.json").write_text('{"track_id": "spa"}', encoding="utf-8")
+    (legacy_dir / "sessions" / "s1.json").write_text('{"session": {"track": "SPA"}}', encoding="utf-8")
+    (legacy_dir / "models" / "kokoro" / "kokoro-v1.0.int8.onnx").write_bytes(b"onnx-stub")
+    (legacy_dir / "spotter_cache" / "clear.wav").write_bytes(b"RIFFstub")
+
+    exe_dir = tmp_path / "exe_folder"
+    exe_dir.mkdir(parents=True)
+    (exe_dir / "RaceEngAI.exe").write_text("", encoding="utf-8")
+
+    monkeypatch.delenv("RACEENGAI_DATA_DIR", raising=False)
+    monkeypatch.delenv("PITVOICE_DATA_DIR", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("APPDATA", str(appdata_dir))
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle_dir), raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe_dir / "RaceEngAI.exe"))
+
+    target_dir = get_user_data_dir()
+    assert target_dir == appdata_dir / "RaceEngAI"
+    assert (target_dir / "overlay_layout.json").read_text(encoding="utf-8") == '{"profile": "GT3"}'
+    assert (target_dir / "tracks" / "spa.json").exists()
+    assert (target_dir / "sessions" / "s1.json").exists()
+    assert (target_dir / "models" / "kokoro" / "kokoro-v1.0.int8.onnx").read_bytes() == b"onnx-stub"
+    assert (target_dir / "spotter_cache" / "clear.wav").read_bytes() == b"RIFFstub"
+
+    cfg = load_config()
+    assert cfg.input.ptt_button_index == 12
+    assert cfg.ai.tts_voice_en == "en-GB-ThomasNeural"
+    assert cfg.ai.groq_api_key == "gsk_legacy_migrated"
+
+    # Subsequent startups must never clobber edited RaceEngAI config with legacy PitVoice config
+    cfg.input.ptt_button_index = 15
+    save_config(cfg)
+    assert get_user_data_dir() == target_dir
+    assert load_config().input.ptt_button_index == 15

@@ -1,5 +1,5 @@
 """
-PitVoice Pro: Master Orchestrator, Radio Coordinator, and 5-Tab Interactive Terminal UI.
+RaceEngAI: Master Orchestrator, Radio Coordinator, and 5-Tab Interactive Terminal UI.
 Assetto Corsa Competizione (ACC) AI Race Engineer.
 """
 
@@ -81,7 +81,7 @@ class TabbedTerminalUI:
         # 1. Top Header Bar
         sim_status = f"{Fore.GREEN}● ACC CONNECTED (LIVE){Style.RESET_ALL}" if snap.is_live else f"{Fore.YELLOW}○ STANDBY / DISCONNECTED{Style.RESET_ALL}"
         lines.append(f"{Fore.CYAN}================================================================================")
-        lines.append(f"{Fore.RED}🎧 {Fore.WHITE}{Style.BRIGHT}PITVOICE PRO v1.0{Style.RESET_ALL} | {Fore.YELLOW}{snap.car_model.upper()} @ {snap.track.upper()}{Style.RESET_ALL}   {sim_status}")
+        lines.append(f"{Fore.RED}🎧 {Fore.WHITE}{Style.BRIGHT}RACEENGAI v1.0{Style.RESET_ALL} | {Fore.YELLOW}{snap.car_model.upper()} @ {snap.track.upper()}{Style.RESET_ALL}   {sim_status}")
         lines.append(f"{Fore.CYAN}================================================================================")
 
         # 2. Navigation Tab Bar
@@ -257,7 +257,7 @@ class TabbedTerminalUI:
 
 
 # ==============================================================================
-# PITVOICE PRO MASTER ORCHESTRATOR
+# RACEENGAI MASTER ORCHESTRATOR
 # ==============================================================================
 
 class PitVoiceApp:
@@ -628,7 +628,7 @@ def main():
     except ImportError:
         has_msvcrt = False
 
-    print(f"\n{Fore.GREEN}Starting PitVoice Pro...{Style.RESET_ALL}\n")
+    print(f"\n{Fore.GREEN}Starting RaceEngAI...{Style.RESET_ALL}\n")
     try:
         while True:
             # Non-blocking keyboard input polling on Windows
@@ -672,7 +672,7 @@ def main():
             print(rendered)
             time.sleep(0.15)
     except KeyboardInterrupt:
-        print(f"\n{Fore.YELLOW}Shutting down PitVoice Pro...{Style.RESET_ALL}")
+        print(f"\n{Fore.YELLOW}Shutting down RaceEngAI...{Style.RESET_ALL}")
     finally:
         app.stop()
 

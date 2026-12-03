@@ -31,7 +31,7 @@ def test_tabbed_ui_render_all_tabs():
 
     # Tab 1: Live Dashboard
     out1 = ui.render_tab_view(1, snap, coordinator, logs)
-    assert "PITVOICE PRO" in out1
+    assert "RACEENGAI" in out1
     assert "TYRES" in out1 or "TELEMETRY" in out1
     assert "Front Left:" in out1
 

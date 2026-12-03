@@ -1,5 +1,5 @@
 """
-PitVoice Pro: Web Bridge Server & Real-Time Telemetry Streaming.
+RaceEngAI: Web Bridge Server & Real-Time Telemetry Streaming.
 FastAPI and WebSocket bridge connecting ACC Shared Memory to the Web Dashboard.
 """
 
@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 import ctypes
 import ipaddress
 import json
+import logging
 import math
 import os
 from pathlib import Path
@@ -39,15 +40,20 @@ from src.config import (
     load_config,
     save_config,
     AppConfig,
+    ALWAYS_ON_DUCK_VOLUME,
     DEFAULT_DUCKING_PROCESSES,
     _as_bool,
     _normalize_process_list,
     atomic_write_text,
     get_bundle_dir,
     get_sessions_dir,
+    get_spotter_cache_dir,
     get_tracks_dir as resolve_tracks_dir,
     get_overlay_layout_path,
     is_persistent_user_data_mode,
+    normalize_engineer_style,
+    normalize_local_kokoro_voice,
+    normalize_tts_engine,
     save_env_key,
 )
 from src.telemetry import (
@@ -60,17 +66,43 @@ from src.telemetry import (
 from src.audio_io import (
     AudioDucker,
     AudioPlayer,
+    RadioAudioQueue,
     RadioDSPFilter,
     RadioSquelchSynthesizer,
+    encode_pcm16_wav_bytes,
     list_audio_devices,
     process_tts_mp3_bytes,
+    process_tts_pcm_samples,
     resolve_output_device_index,
 )
 from src.session_recorder import SessionRecorder
-from src.engineer import RaceEngineer
-from src.speech import EdgeTTSWrapper, GroqSTT, OFFLINE_RADIO_MESSAGE, is_network_offline_error
-from src.proactive_watcher import RadioState, RadioCoordinator
+from src.engineer import RaceEngineer, normalize_for_speech
+from src.speech import DualTTSEngine, EdgeTTSWrapper, GroqSTT, OFFLINE_RADIO_MESSAGE, is_network_offline_error
+from src.proactive_watcher import (
+    ProactiveAlert,
+    ProactiveWatcher,
+    RadioCoordinator,
+    RadioState,
+)
+from src.spotter import (
+    SPOTTER_TTS_RATE,
+    SPOTTER_VOLUME_SCALE,
+    SpotterAudioCache,
+    SpotterCallout,
+    SpotterEngine,
+    create_spotter_dsp_filter,
+    resolve_spotter_voice,
+)
 from src.qr_svg import generate_qr_svg
+
+logger = logging.getLogger("raceeng.server")
+_raceeng_logger = logging.getLogger("raceeng")
+_raceeng_logger.setLevel(logging.INFO)
+if not os.environ.get("PYTEST_CURRENT_TEST") and not _raceeng_logger.handlers:
+    _stream_handler = logging.StreamHandler()
+    _stream_handler.setLevel(logging.INFO)
+    _stream_handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
+    _raceeng_logger.addHandler(_stream_handler)
 
 
 async def _send_to_connections(conns: Dict[WebSocket, asyncio.AbstractEventLoop], payload: dict) -> None:
@@ -233,19 +265,10 @@ class GlobalPttListener:
         if not self._rec_chunks:
             return None, duration_s
         try:
-            import io
-            import wave
             import numpy as np
             audio_np = np.concatenate(self._rec_chunks, axis=0).flatten()
-            pcm16 = (np.clip(audio_np, -1.0, 1.0) * 32767.0).astype(np.int16)
-            buf = io.BytesIO()
-            with wave.open(buf, "wb") as wf:
-                wf.setnchannels(1)
-                wf.setsampwidth(2)
-                wf.setframerate(16000)
-                wf.writeframes(pcm16.tobytes())
-            buf.seek(0)
-            return buf, duration_s
+            buf, trimmed_dur = encode_pcm16_wav_bytes(audio_np, sample_rate=16000, trim_silence=True)
+            return buf, max(trimmed_dur, duration_s if len(audio_np) >= 6400 else trimmed_dur)
         except Exception:
             return None, duration_s
 
@@ -298,36 +321,25 @@ class GlobalPttListener:
                 return
 
             prof = dict(self.profile)
-            res = await self.hub.process_query(
+            res = await self.hub.process_and_stream_ptt_query(
                 query=text.strip(),
                 language=str(prof.get("language") or "en"),
                 driver_name=str(prof.get("driver_name") or "Driver"),
                 engineer_name=str(prof.get("engineer_name") or "Alex"),
                 voice=prof.get("voice"),
                 speaking_speed=float(prof.get("speaking_speed") or 1.05),
-                generate_audio=True,
-                _return_pcm=True,
             )
             reply_text = res.get("reply") or ""
-            pcm_audio = res.pop("pcm_audio", None)
-            pcm_sr = int(res.pop("pcm_sample_rate", 24000) or 24000)
-
-            await self.hub.broadcast({
-                "type": "engineer_reply",
-                "user_text": text.strip(),
-                "text": reply_text,
-                "engineer_name": str(prof.get("engineer_name") or "Alex"),
-                "driver_name": str(prof.get("driver_name") or "Driver"),
-            })
-
-            if pcm_audio is not None and len(pcm_audio) > 0:
-                await self.hub.broadcast({"type": "ptt_state", "state": "ENGINEER_SPEAKING"})
-                await asyncio.to_thread(self._play_pcm_native_blocking, pcm_audio, pcm_sr)
+            if reply_text and getattr(self.hub, "proactive_watcher", None) is not None:
+                snap = globals().get("telemetry_hub").latest_snapshot if "telemetry_hub" in globals() else None
+                self.hub.proactive_watcher.notify_ptt_completed(
+                    completed_laps=getattr(snap, "completed_laps", None)
+                )
         except Exception:
             pass
         finally:
             try:
-                await asyncio.to_thread(self.hub.ducker.restore)
+                await asyncio.to_thread(self.hub.ducker.release_duck, "global_ptt")
             except Exception:
                 pass
             await self.hub.broadcast({"type": "ptt_state", "state": "IDLE"})
@@ -341,9 +353,13 @@ class GlobalPttListener:
                     return  # already recording
                 self._handling_bg_ptt = True
             try:
-                self.hub.player.stop()  # Instant barge-in preemption if engineer was speaking
-                self.hub.ducker.duck("global_ptt")
-                self._play_radio_beep("open")
+                # Barge-in only preempts earlier Engineer chatter, NEVER safety-critical Spotter calls
+                spotter_active = (self.hub.audio_queue.current_channel == "spotter")
+                if not spotter_active and self.hub.audio_queue.is_playing:
+                    self.hub.player.stop()
+                self.hub.ducker.acquire_duck("global_ptt")
+                if not spotter_active and not self.hub.audio_queue.is_playing:
+                    self._play_radio_beep("open")
                 self._start_backend_recording()
                 asyncio.run_coroutine_threadsafe(
                     self.hub.broadcast({"type": "ptt_state", "state": "DRIVER_SPEAKING"}),
@@ -352,13 +368,14 @@ class GlobalPttListener:
             except Exception:
                 with self._lock:
                     self._handling_bg_ptt = False
-                self.hub.ducker.restore()
+                self.hub.ducker.release_duck("global_ptt")
         elif action == "stop":
             with self._lock:
                 if not self._handling_bg_ptt:
                     return
                 self._handling_bg_ptt = False
-            self._play_radio_beep("close")
+            if self.hub.audio_queue.current_channel != "spotter" and not self.hub.audio_queue.is_playing:
+                self._play_radio_beep("close")
             wav_io, duration_s = self._stop_backend_recording()
             try:
                 asyncio.run_coroutine_threadsafe(
@@ -366,7 +383,7 @@ class GlobalPttListener:
                     self._loop,
                 )
             except Exception:
-                self.hub.ducker.restore()
+                self.hub.ducker.release_duck("global_ptt")
 
     def _matches_pynput_key(self, key, code: str) -> bool:
         from pynput import keyboard
@@ -670,7 +687,7 @@ class RadioHub:
     def __init__(self, config: Optional[AppConfig] = None):
         self.config: AppConfig = config or load_config()
         self.engineer: RaceEngineer = RaceEngineer(self.config)
-        self.tts: EdgeTTSWrapper = EdgeTTSWrapper(getattr(self.config.audio, "playback_sample_rate", 24000))
+        self.tts: DualTTSEngine = DualTTSEngine(getattr(self.config.audio, "playback_sample_rate", 24000))
         self.stt: GroqSTT = GroqSTT(self.config.ai)
         self.ducker: AudioDucker = AudioDucker(self.config.ducking)
         self.dsp: RadioDSPFilter = RadioDSPFilter(
@@ -681,6 +698,25 @@ class RadioHub:
         )
         self.squelch: RadioSquelchSynthesizer = RadioSquelchSynthesizer()
         self.player: AudioPlayer = AudioPlayer(output_device=self.config.audio.output_device_index)
+        self.audio_queue: RadioAudioQueue = RadioAudioQueue(
+            player=self.player,
+            ducker=self.ducker,
+            inter_clip_gap_s=0.15,
+        )
+        self.spotter_engine: SpotterEngine = SpotterEngine()
+        self.spotter_dsp: RadioDSPFilter = create_spotter_dsp_filter()
+        self.spotter_cache: SpotterAudioCache = SpotterAudioCache(
+            cache_dir=get_spotter_cache_dir(),
+            sample_rate=int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000),
+        )
+        self.proactive_watcher: ProactiveWatcher = ProactiveWatcher(
+            self.config.proactive_watcher,
+            race_updates_config=self.config.race_updates,
+            telemetry_config=self.config.telemetry,
+            safety_guard_config=self.config.safety_guard,
+        )
+        self._periodic_update_in_flight: bool = False
+        self._last_spotter_active_ts: float = 0.0
         self.active_connections: Dict[WebSocket, asyncio.AbstractEventLoop] = {}
         self.current_state: str = "IDLE"
         self.latest_radio_text: str = "Radio standby..."
@@ -689,24 +725,211 @@ class RadioHub:
         self.radio_history: List[dict] = []
 
     def sync_audio_config(self) -> None:
-        """Synchronizes live AudioDucker, RadioDSPFilter, and AudioPlayer with config changes."""
+        """Synchronizes live AudioDucker, RadioDSPFilter, DualTTSEngine, SpotterAudioCache, and AudioPlayer with config."""
+        sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
         self.ducker.config = self.config.ducking
         self.dsp.bandpass_low = int(self.config.dsp.bandpass_low_hz)
         self.dsp.bandpass_high = int(self.config.dsp.bandpass_high_hz)
         self.dsp.saturation_gain = float(self.config.dsp.saturation_gain)
         self.dsp.static_gain = float(self.config.dsp.radio_static_gain) if self.config.dsp.enabled else 0.0
         self.player.output_device = self.config.audio.output_device_index
-        self.tts.target_sample_rate = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
+        self.tts.sync_sample_rate(sr)
+        if normalize_tts_engine(getattr(self.config.ai, "tts_engine", "cloud")) != "local":
+            self.tts.local.unload()
+        self.spotter_cache.sample_rate = sr
+        if getattr(self, "proactive_watcher", None) is not None:
+            self.proactive_watcher.config = self.config.proactive_watcher
+            self.proactive_watcher.race_updates_config = self.config.race_updates
+            self.proactive_watcher.telemetry_config = self.config.telemetry
+            self.proactive_watcher.safety_guard.config = self.config.safety_guard
+        if getattr(self, "engineer", None) is not None:
+            self.engineer.config = self.config
+            self.engineer.sync_config()
 
-    def _record_history(self, sender: str, speaker: str, text: str) -> None:
+    async def warm_spotter_cache_async(self) -> int:
+        """Pre-synthesizes short spotter phrases in the background for <50ms live playback."""
+        try:
+            ui_cfg = getattr(self.config, "ui", None)
+            if ui_cfg is not None and not bool(getattr(ui_cfg, "spotter_enabled", True)):
+                return 0
+            voice = resolve_spotter_voice(self.config)
+            style = getattr(ui_cfg, "spotter_style", "classic") if ui_cfg else "classic"
+            return await self.spotter_cache.warm_voice_style(
+                self.tts,
+                voice,
+                style,
+                rate=SPOTTER_TTS_RATE,
+            )
+        except Exception:
+            logger.exception("[SPOTTER] Cache warmup failed")
+            return 0
+
+    async def enqueue_spotter_callout(self, callout: SpotterCallout) -> None:
+        """Resolves warm-filtered spotter PCM (no radio beeps) and schedules at priority=0."""
+        try:
+            radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
+            if radio_vol <= 0.0:
+                return
+            dsp_enabled = bool(getattr(self.config.dsp, "enabled", True))
+            res = self.spotter_cache.get_processed_pcm(
+                callout.phrase_key,
+                callout.voice,
+                callout.style,
+                dsp=self.spotter_dsp,
+                radio_volume=radio_vol,
+                dsp_enabled=dsp_enabled,
+                volume_scale=SPOTTER_VOLUME_SCALE,
+            )
+            if res is None:
+                # Cache miss: synthesize this single phrase at calm +8% rate & cache cleanly
+                await self.spotter_cache.warm_voice_style(
+                    self.tts,
+                    callout.voice,
+                    callout.style,
+                    rate=SPOTTER_TTS_RATE,
+                    phrase_keys=[callout.phrase_key],
+                )
+                res = self.spotter_cache.get_processed_pcm(
+                    callout.phrase_key,
+                    callout.voice,
+                    callout.style,
+                    dsp=self.spotter_dsp,
+                    radio_volume=radio_vol,
+                    dsp_enabled=dsp_enabled,
+                    volume_scale=SPOTTER_VOLUME_SCALE,
+                )
+
+            if res is None:
+                logger.warning(
+                    "[SPOTTER] Audio unavailable for '%s' (voice=%s); skipping harsh beep fallback",
+                    callout.phrase_key,
+                    callout.voice,
+                )
+                return
+
+            pcm, sr = res
+            if pcm is None or len(pcm) == 0:
+                return
+
+            logger.info("[SPOTTER] Callout '%s' -> %s (%s)", callout.text, callout.state, callout.calls_mode)
+            self._last_spotter_active_ts = time.time()
+            self.audio_queue.enqueue(
+                pcm,
+                sr,
+                channel="spotter",
+                text=callout.text,
+                priority=0,
+                max_age_s=2.0,
+            )
+            await self.broadcast({
+                "type": "spotter_callout",
+                "state": callout.state,
+                "phrase_key": callout.phrase_key,
+                "text": callout.text,
+            })
+        except Exception:
+            logger.exception("[SPOTTER] enqueue_spotter_callout failed")
+
+    async def enqueue_periodic_update(self, alert: ProactiveAlert) -> None:
+        """Synthesizes a deterministic periodic check-in and plays it at low priority (priority=2)."""
+        if getattr(self, "_periodic_update_in_flight", False):
+            return
+        self._periodic_update_in_flight = True
+        try:
+            ui_cfg = getattr(self.config, "ui", None)
+            eng_name = str(getattr(ui_cfg, "engineer_name", "Alex") or "Alex")
+            drv_name = str(getattr(ui_cfg, "driver_name", "Driver") or "Driver")
+            lang = str(getattr(self.config.app, "language", "en") or "en").lower()
+            speaking_speed = float(getattr(ui_cfg, "speaking_speed", 1.05) or 1.05)
+            radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
+
+            if lang == "id":
+                voice = (
+                    self.config.ai.tts_voice_id
+                    if (self.config.ai.tts_voice_id and "id-ID" in self.config.ai.tts_voice_id)
+                    else "id-ID-ArdiNeural"
+                )
+            else:
+                voice = self.config.ai.tts_voice_en or "en-GB-RyanNeural"
+
+            payload = {
+                "type": "engineer_reply",
+                "text": alert.message_text,
+                "engineer_name": eng_name,
+                "driver_name": drv_name,
+                "tag": "UPDATE",
+                "is_proactive_update": True,
+                "event_type": alert.event_type,
+            }
+
+            pcm_audio = None
+            pcm_sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
+            if radio_vol > 0.0:
+                try:
+                    pcm_audio, pcm_sr, _b64 = await self.synthesize_processed_radio(
+                        alert.message_text,
+                        voice,
+                        speaking_speed=speaking_speed,
+                        include_squelch=True,
+                    )
+                except Exception:
+                    logger.exception("[PROACTIVE] TTS synthesis failed for periodic update")
+                    pcm_audio = None
+
+            # Abort silently if driver pressed PTT during TTS synthesis
+            if self.current_state in ("DRIVER_SPEAKING", "PROCESSING", "ENGINEER_SPEAKING"):
+                logger.info("[PROACTIVE] Cancelled update before playback because PTT state=%s", self.current_state)
+                return
+            if getattr(globals().get("global_ptt_listener"), "_handling_bg_ptt", False):
+                logger.info("[PROACTIVE] Cancelled update before playback because global PTT is active")
+                return
+
+            if pcm_audio is not None and len(pcm_audio) > 0:
+                loop = asyncio.get_running_loop()
+                play_done = asyncio.Event()
+                _broadcast_fut = [None]
+
+                def _on_update_start():
+                    if not loop.is_closed():
+                        _broadcast_fut[0] = asyncio.run_coroutine_threadsafe(self.broadcast(payload), loop)
+
+                def _on_update_done(_played: bool):
+                    if not loop.is_closed():
+                        loop.call_soon_threadsafe(play_done.set)
+
+                self.audio_queue.enqueue(
+                    pcm_audio,
+                    pcm_sr,
+                    channel="update",
+                    text=alert.message_text,
+                    priority=2,
+                    max_age_s=15.0,
+                    on_start=_on_update_start,
+                    on_complete=_on_update_done,
+                )
+                await play_done.wait()
+                if _broadcast_fut[0] is not None:
+                    await asyncio.wrap_future(_broadcast_fut[0])
+            else:
+                logger.info("[PROACTIVE] Broadcasting text-only periodic update (no TTS PCM)")
+                await self.broadcast(payload)
+        except Exception:
+            logger.exception("[PROACTIVE] enqueue_periodic_update failed")
+        finally:
+            self._periodic_update_in_flight = False
+
+    def _record_history(self, sender: str, speaker: str, text: str, tag: Optional[str] = None) -> None:
         if not text:
             return
-        self.radio_history.append({
+        entry = {
             "sender": sender,
             "speaker": speaker,
             "text": str(text),
             "timestamp": time.strftime("%H:%M:%S"),
-        })
+        }
+        if tag:
+            entry["tag"] = str(tag)
+        self.radio_history.append(entry)
         if len(self.radio_history) > 50:
             self.radio_history = self.radio_history[-50:]
 
@@ -731,42 +954,96 @@ class RadioHub:
                 self.latest_radio_text = str(reply_txt)
                 self.latest_engineer_name = eng_name
                 self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(self.latest_radio_text) * 0.065))
-                self._record_history("engineer", eng_name, self.latest_radio_text)
+                self._record_history(
+                    "engineer",
+                    eng_name,
+                    self.latest_radio_text,
+                    tag=message.get("tag"),
+                )
 
         await _send_to_connections(self.active_connections, message)
 
     async def handle_ptt(self, action: str):
         if action == "ptt_start":
             self.current_state = "DRIVER_SPEAKING"
-            await asyncio.to_thread(self.ducker.duck, "ws_ptt")
+            await asyncio.to_thread(self.ducker.acquire_duck, "ws_ptt")
             await self.broadcast({"type": "ptt_state", "state": "DRIVER_SPEAKING"})
         elif action == "ptt_stop":
             self.current_state = "PROCESSING"
             await self.broadcast({"type": "ptt_state", "state": "PROCESSING"})
         elif action == "ptt_done":
-            await asyncio.to_thread(self.ducker.restore)
+            await asyncio.to_thread(self.ducker.release_duck, "ws_ptt")
             self.current_state = "IDLE"
             await self.broadcast({"type": "ptt_state", "state": "IDLE"})
+
+    def _resolve_voices_and_engine(
+        self,
+        *,
+        language: Optional[str] = None,
+        voice: Optional[str] = None,
+        engine_pref: Optional[str] = None,
+        local_voice: Optional[str] = None,
+    ) -> Tuple[str, str, str, str]:
+        from src.config import VALID_LOCAL_KOKORO_VOICES
+        lang = str(language or getattr(self.config.app, "language", "en") or "en").lower()
+        pref = normalize_tts_engine(engine_pref or getattr(self.config.ai, "tts_engine", "cloud"))
+        raw_voice = str(voice or "").strip()
+        explicit_local = raw_voice if raw_voice in VALID_LOCAL_KOKORO_VOICES else None
+
+        if raw_voice and not explicit_local:
+            cloud_voice = raw_voice
+        elif lang.startswith("id"):
+            cloud_voice = (
+                self.config.ai.tts_voice_id
+                if (self.config.ai.tts_voice_id and "id-ID" in self.config.ai.tts_voice_id)
+                else "id-ID-ArdiNeural"
+            )
+        else:
+            cloud_voice = self.config.ai.tts_voice_en or "en-GB-RyanNeural"
+
+        loc_voice = normalize_local_kokoro_voice(
+            local_voice or explicit_local or getattr(self.config.ai, "tts_voice_local", "bm_george")
+        )
+        return lang, pref, cloud_voice, loc_voice
 
     async def synthesize_processed_radio(
         self,
         text: str,
-        voice: str,
+        voice: Optional[str] = None,
         speaking_speed: float = 1.05,
         include_squelch: bool = True,
+        *,
+        normalize_speech: bool = True,
+        language: Optional[str] = None,
+        engine_pref: Optional[str] = None,
+        local_voice: Optional[str] = None,
+        include_base64: bool = True,
     ) -> Tuple[Optional[object], int, Optional[str]]:
         """
-        Streams Edge-TTS MP3 in memory, applies 300 Hz HPF + 2.4 kHz presence boost +
-        RMS normalization + soft-clip compressor + limiter + radio_volume gain, and
-        returns `(float32_pcm, sample_rate, wav_data_uri)`.
+        Synthesizes speech via DualTTSEngine (Cloud streaming Edge-TTS or Local Kokoro INT8),
+        applies spoken-number radio normalization + vocal EQ + RMS normalization + limiter + squelch,
+        and returns `(float32_pcm, sample_rate, wav_data_uri)`.
         """
         sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
-        speed_clamped = max(0.8, min(1.5, float(speaking_speed or 1.05)))
-        pct = int(round((speed_clamped - 1.0) * 100))
-        rate_str = f"+{pct}%" if pct >= 0 else f"{pct}%"
+        lang, pref, cloud_voice, loc_voice = self._resolve_voices_and_engine(
+            language=language,
+            voice=voice,
+            engine_pref=engine_pref,
+            local_voice=local_voice,
+        )
+        spoken = normalize_for_speech(text, language=lang) if normalize_speech else str(text or "").strip()
+        if not spoken:
+            return None, sr, None
 
-        mp3_bytes = await self.tts._stream_edge_tts_mp3(text.strip(), voice, rate=rate_str)
-        if not mp3_bytes:
+        pcm, src_sr, _used_engine = await self.tts.synthesize_to_pcm(
+            spoken,
+            engine_pref=pref,
+            cloud_voice=cloud_voice,
+            local_voice=loc_voice,
+            language=lang,
+            speaking_speed=speaking_speed,
+        )
+        if pcm is None or len(pcm) == 0:
             return None, sr, None
 
         radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
@@ -780,15 +1057,142 @@ class RadioHub:
             )
 
         pcm_out, out_sr, wav_b64 = await asyncio.to_thread(
-            process_tts_mp3_bytes,
-            mp3_bytes,
+            process_tts_pcm_samples,
+            pcm,
             self.dsp,
+            src_sr,
             sr,
             radio_vol,
             bool(getattr(self.config.dsp, "enabled", True)),
             tail_pcm,
+            include_base64,
         )
         return pcm_out, out_sr, (wav_b64 or None)
+
+    async def process_and_stream_ptt_query(
+        self,
+        query: str,
+        language: str = "en",
+        driver_name: str = "Driver",
+        engineer_name: str = "Alex",
+        voice: Optional[str] = None,
+        speaking_speed: float = 1.05,
+    ) -> dict:
+        """
+        Low-latency streaming PTT pipeline:
+        Routes Fast-Path in 0ms or streams Groq `llama-3.1-8b-instant` sentences, normalizing numbers
+        for speech and streaming each sentence chunk directly into `RadioAudioQueue` as it finishes.
+        """
+        snap = telemetry_hub.latest_snapshot
+        if language:
+            self.config.app.language = language
+
+        lang, pref, cloud_voice, loc_voice = self._resolve_voices_and_engine(language=language, voice=voice)
+        sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
+        radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
+        beep_vol = float(getattr(self.config.audio, "beep_volume", 1.0))
+        dsp_enabled = bool(getattr(self.config.dsp, "enabled", True))
+        loop = asyncio.get_running_loop()
+
+        full_parts: List[str] = []
+        last_stats: dict = {}
+        is_fast_route = True
+        play_events: List[asyncio.Event] = []
+        started_speaking = [False]
+
+        async for sent_text, is_final, meta in self.engineer.stream_query_sentences(
+            query,
+            snap,
+            engineer_name=engineer_name,
+            driver_name=driver_name,
+            spotter_last_active_ts=self._last_spotter_active_ts,
+        ):
+            is_fast_route = bool(meta.get("is_fast", is_fast_route))
+            last_stats = meta
+            if meta.get("offline"):
+                await self.broadcast({
+                    "type": "radio_status",
+                    "offline": True,
+                    "message": OFFLINE_RADIO_MESSAGE,
+                })
+                return {"reply": OFFLINE_RADIO_MESSAGE, "is_fast": False, "stats": meta}
+
+            if sent_text:
+                full_parts.append(sent_text)
+
+            spoken_chunk = meta.get("spoken_text") or (normalize_for_speech(sent_text, language=lang) if sent_text else "")
+            if spoken_chunk and radio_vol > 0.0:
+                tail_pcm = None
+                if is_final and getattr(self.config.dsp, "mic_clicks_enabled", True):
+                    tail_pcm = self.squelch.generate_ptt_close_beep(
+                        sample_rate=sr,
+                        beep_volume=min(1.0, beep_vol * 0.75),
+                        radio_volume=radio_vol,
+                    )
+                try:
+                    raw_pcm, src_sr, _used = await self.tts.synthesize_to_pcm(
+                        spoken_chunk,
+                        engine_pref=pref,
+                        cloud_voice=cloud_voice,
+                        local_voice=loc_voice,
+                        language=lang,
+                        speaking_speed=speaking_speed,
+                    )
+                    if raw_pcm is not None and len(raw_pcm) > 0:
+                        proc_pcm, out_sr, _b64 = await asyncio.to_thread(
+                            process_tts_pcm_samples,
+                            raw_pcm,
+                            self.dsp,
+                            src_sr,
+                            sr,
+                            radio_vol,
+                            dsp_enabled,
+                            tail_pcm,
+                            False,
+                        )
+                        if len(proc_pcm) > 0:
+                            done_evt = asyncio.Event()
+                            play_events.append(done_evt)
+
+                            def _on_chunk_start():
+                                if not started_speaking[0]:
+                                    started_speaking[0] = True
+                                    if not loop.is_closed():
+                                        asyncio.run_coroutine_threadsafe(
+                                            self.broadcast({"type": "ptt_state", "state": "ENGINEER_SPEAKING"}),
+                                            loop,
+                                        )
+
+                            def _on_chunk_done(_played: bool, _evt=done_evt):
+                                if not loop.is_closed():
+                                    loop.call_soon_threadsafe(_evt.set)
+
+                            self.audio_queue.enqueue(
+                                proc_pcm,
+                                out_sr,
+                                channel="engineer",
+                                text=sent_text or spoken_chunk,
+                                priority=1,
+                                on_start=_on_chunk_start,
+                                on_complete=_on_chunk_done,
+                            )
+                except Exception:
+                    logger.exception("[RADIO] Sentence TTS chunk failed")
+
+        reply_text = str(last_stats.get("full_reply") or " ".join(full_parts)).strip()
+        if reply_text:
+            await self.broadcast({
+                "type": "engineer_reply",
+                "user_text": query.strip(),
+                "text": reply_text,
+                "engineer_name": str(engineer_name or "Alex"),
+                "driver_name": str(driver_name or "Driver"),
+            })
+
+        for evt in play_events:
+            await evt.wait()
+
+        return {"reply": reply_text, "is_fast": is_fast_route, "stats": last_stats}
 
     async def process_query(
         self,
@@ -808,7 +1212,8 @@ class RadioHub:
             query,
             snap,
             engineer_name=engineer_name,
-            driver_name=driver_name
+            driver_name=driver_name,
+            spotter_last_active_ts=self._last_spotter_active_ts,
         )
         if reply_text:
             self.latest_radio_text = str(reply_text)
@@ -816,28 +1221,29 @@ class RadioHub:
             self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(self.latest_radio_text) * 0.065))
             self._record_history("driver", str(driver_name or "Driver"), str(query))
             self._record_history("engineer", self.latest_engineer_name, self.latest_radio_text)
-        
+            if getattr(self, "proactive_watcher", None) is not None:
+                self.proactive_watcher.notify_ptt_completed(
+                    completed_laps=getattr(snap, "completed_laps", None)
+                )
+
         audio_base64 = None
         pcm_audio = None
         pcm_sample_rate = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
         if generate_audio and reply_text and not (isinstance(stats, dict) and stats.get("offline")):
             try:
-                if voice:
-                    tts_voice = voice
-                elif language == "id":
-                    tts_voice = self.config.ai.tts_voice_id if (self.config.ai.tts_voice_id and "id-ID" in self.config.ai.tts_voice_id) else "id-ID-ArdiNeural"
-                else:
-                    tts_voice = self.config.ai.tts_voice_en or "en-GB-RyanNeural"
-
+                _lang, _pref, cloud_voice, _loc = self._resolve_voices_and_engine(language=language, voice=voice)
                 pcm_audio, pcm_sample_rate, audio_base64 = await self.synthesize_processed_radio(
                     reply_text,
-                    tts_voice,
+                    cloud_voice,
                     speaking_speed=speaking_speed,
                     include_squelch=True,
                 )
             except Exception:
                 audio_base64 = None
                 pcm_audio = None
+
+        if not _return_pcm and audio_base64:
+            await asyncio.to_thread(self.audio_queue.wait_for_spotter_idle, 4.0)
 
         result = {
             "reply": reply_text,
@@ -1528,6 +1934,11 @@ class TelemetryHub:
         self.provider = provider
         self.track_recorder.reset_recording()
         self.leaderboard_tracker.reset()
+        hub = globals().get("radio_hub")
+        if hub is not None and getattr(hub, "spotter_engine", None) is not None:
+            hub.spotter_engine.reset()
+        if hub is not None and getattr(hub, "proactive_watcher", None) is not None:
+            hub.proactive_watcher.reset_periodic_state()
         self.latest_snapshot = self.provider.get_snapshot()
         self.track_recorder.update(self.latest_snapshot)
 
@@ -1621,6 +2032,45 @@ class TelemetryHub:
                 self.track_recorder.update(snap)
                 saved_session_path = self.session_recorder.observe_snapshot(snap)
 
+                hub = globals().get("radio_hub")
+                spotter_callout = None
+                try:
+                    if hub is not None and getattr(hub, "spotter_engine", None) is not None:
+                        spotter_callout = hub.spotter_engine.evaluate(snap, self.config)
+                        if spotter_callout is not None:
+                            asyncio.create_task(hub.enqueue_spotter_callout(spotter_callout))
+                except Exception:
+                    logger.exception("[SPOTTER] broadcast_loop evaluate failed")
+
+                try:
+                    if (
+                        hub is not None
+                        and getattr(hub, "proactive_watcher", None) is not None
+                        and not getattr(hub, "_periodic_update_in_flight", False)
+                    ):
+                        spotter_state = str(getattr(hub.spotter_engine, "confirmed_state", "CLEAR") or "CLEAR").upper()
+                        spotter_active = (
+                            spotter_callout is not None
+                            or hub.audio_queue.current_channel == "spotter"
+                            or spotter_state != "CLEAR"
+                        )
+                        ptt_active = (
+                            hub.current_state in ("DRIVER_SPEAKING", "PROCESSING", "ENGINEER_SPEAKING")
+                            or hub.audio_queue.current_channel == "engineer"
+                            or bool(getattr(global_ptt_listener, "_handling_bg_ptt", False))
+                        )
+                        lang = str(getattr(self.config.app, "language", "en") or "en")
+                        periodic_alert = hub.proactive_watcher.evaluate_periodic_update(
+                            snap,
+                            language=lang,
+                            is_spotter_active=spotter_active,
+                            is_ptt_active=ptt_active,
+                        )
+                        if periodic_alert is not None:
+                            asyncio.create_task(hub.enqueue_periodic_update(periodic_alert))
+                except Exception:
+                    logger.exception("[PROACTIVE] broadcast_loop watcher evaluation failed")
+
                 # Update circuit trace data point
                 # If provider is mock or live, use real throttle & brake inputs
                 thr_raw = getattr(snap, "throttle_input", None)
@@ -1653,7 +2103,7 @@ class TelemetryHub:
 
             except Exception:
                 # Keep loop alive even on transient read errors
-                pass
+                logger.exception("[TELEMETRY] broadcast_loop iteration error")
 
             await asyncio.sleep(self.poll_interval)
 
@@ -1763,7 +2213,8 @@ global_ptt_listener.profile.update({
     "volume": max(0.0, min(1.0, float(telemetry_hub.config.ui.radio_volume) / 100.0)),
 })
 
-FIREWALL_RULE_NAME = "PitVoice Phone Companion"
+FIREWALL_RULE_NAME = "RaceEngAI Phone Companion"
+LEGACY_FIREWALL_RULE_NAME = "PitVoice Phone Companion"
 
 
 def _is_valid_lan_ip(ip_str: str) -> bool:
@@ -1818,18 +2269,21 @@ def is_phone_firewall_allowed(port: int = 8765) -> bool:
     """Checks whether Windows Firewall inbound rule exists for the Phone Companion TCP port."""
     if os.name != "nt":
         return True
-    try:
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        proc = subprocess.run(
-            ["netsh", "advfirewall", "firewall", "show", "rule", f"name={FIREWALL_RULE_NAME}"],
-            capture_output=True,
-            text=True,
-            timeout=3,
-            creationflags=flags,
-        )
-        return proc.returncode == 0 and str(int(port)) in (proc.stdout or "")
-    except Exception:
-        return False
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    for rule_name in (FIREWALL_RULE_NAME, LEGACY_FIREWALL_RULE_NAME):
+        try:
+            proc = subprocess.run(
+                ["netsh", "advfirewall", "firewall", "show", "rule", f"name={rule_name}"],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                creationflags=flags,
+            )
+            if proc.returncode == 0 and str(int(port)) in (proc.stdout or ""):
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def allow_phone_firewall(port: int = 8765) -> dict:
@@ -1927,21 +2381,28 @@ class PhoneCompanionServerManager:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
+    radio_hub.audio_queue.start()
     telemetry_hub.start()
     global_ptt_listener.start(asyncio.get_running_loop())
     if getattr(getattr(telemetry_hub.config, "phone_companion", None), "enabled", False):
         phone_manager.start()
+    warm_task = None
+    if getattr(getattr(telemetry_hub.config, "ui", None), "spotter_enabled", True) and not os.environ.get("PYTEST_CURRENT_TEST"):
+        warm_task = asyncio.create_task(radio_hub.warm_spotter_cache_async())
     yield
     # Shutdown
+    if warm_task is not None and not warm_task.done():
+        warm_task.cancel()
     phone_manager.stop()
     global_ptt_listener.stop()
+    radio_hub.audio_queue.stop()
     radio_hub.player.stop()
     radio_hub.ducker.force_restore()
     telemetry_hub.stop()
 
 
 app = FastAPI(
-    title="RaceEng AI Web Bridge",
+    title="RaceEngAI Web Bridge",
     description="Real-time telemetry and AI radio bridge for Assetto Corsa Competizione",
     version="1.0.0",
     lifespan=lifespan
@@ -1981,7 +2442,7 @@ async def get_index(request: Request):
     preview_file = _BUNDLE_ROOT / "preview.html"
     if preview_file.exists():
         return FileResponse(str(preview_file), media_type="text/html")
-    return JSONResponse({"status": "ok", "message": "PitVoice Pro Server running. preview.html not found."})
+    return JSONResponse({"status": "ok", "message": "RaceEngAI Server running. preview.html not found."})
 
 
 @app.get("/phone")
@@ -2081,8 +2542,11 @@ def _build_settings_response(cfg: AppConfig) -> dict:
         "language": cfg.app.language,
         "intro_enabled": bool(getattr(cfg.app, "intro_enabled", True)),
         "intro_sound_enabled": bool(getattr(cfg.app, "intro_sound_enabled", True)),
+        "tts_engine": normalize_tts_engine(getattr(cfg.ai, "tts_engine", "cloud")),
         "tts_voice_en": cfg.ai.tts_voice_en,
+        "tts_voice_local": normalize_local_kokoro_voice(getattr(cfg.ai, "tts_voice_local", "bm_george")),
         "tts_voice_id": cfg.ai.tts_voice_id,
+        "engineer_style": normalize_engineer_style(getattr(cfg.ai, "engineer_style", "adaptive")),
         "groq_stt_model": cfg.ai.groq_stt_model,
         "groq_llm_model": cfg.ai.groq_llm_model,
         "groq_api_key": cfg.ai.groq_api_key or "",
@@ -2101,9 +2565,9 @@ def _build_settings_response(cfg: AppConfig) -> dict:
         "output_device_name": getattr(cfg.audio, "output_device_name", "System default") or "System default",
         "audio_radio_volume": round(float(getattr(cfg.audio, "radio_volume", 1.35)), 2),
         "beep_volume": round(float(getattr(cfg.audio, "beep_volume", 1.0)), 2),
-        "ducking_enabled": bool(getattr(cfg.audio, "ducking_enabled", cfg.ducking.enabled)),
-        "ducking_level": round(float(getattr(cfg.audio, "ducking_level", cfg.ducking.duck_volume)), 2),
-        "ducking_processes": list(getattr(cfg.audio, "ducking_processes", DEFAULT_DUCKING_PROCESSES)),
+        "ducking_enabled": True,
+        "ducking_level": ALWAYS_ON_DUCK_VOLUME,
+        "ducking_processes": list(DEFAULT_DUCKING_PROCESSES),
         "phone_companion_enabled": bool(cfg.phone_companion.enabled),
         "phone_companion_port": int(cfg.phone_companion.port),
         "driver_name": ui_cfg.driver_name if ui_cfg else "Zidane",
@@ -2119,6 +2583,8 @@ def _build_settings_response(cfg: AppConfig) -> dict:
         "spotter_calls": ui_cfg.spotter_calls if ui_cfg else "normal",
         "spotter_style": ui_cfg.spotter_style if ui_cfg else "classic",
         "spotter_voice": ui_cfg.spotter_voice if ui_cfg else "same",
+        "race_updates_enabled": bool(getattr(cfg.race_updates, "enabled", True)),
+        "race_updates_frequency": str(getattr(cfg.race_updates, "frequency", "normal") or "normal"),
     }
 
 
@@ -2137,10 +2603,16 @@ async def post_settings(payload: dict):
     if "intro_sound_enabled" in payload:
         cfg.app.intro_sound_enabled = _as_bool(payload["intro_sound_enabled"], True)
 
+    if "tts_engine" in payload and payload["tts_engine"]:
+        cfg.ai.tts_engine = normalize_tts_engine(payload["tts_engine"])
     if "tts_voice_en" in payload and payload["tts_voice_en"]:
         cfg.ai.tts_voice_en = str(payload["tts_voice_en"])
+    if "tts_voice_local" in payload and payload["tts_voice_local"]:
+        cfg.ai.tts_voice_local = normalize_local_kokoro_voice(payload["tts_voice_local"])
     if "tts_voice_id" in payload and payload["tts_voice_id"]:
         cfg.ai.tts_voice_id = str(payload["tts_voice_id"])
+    if "engineer_style" in payload and payload["engineer_style"]:
+        cfg.ai.engineer_style = normalize_engineer_style(payload["engineer_style"])
     if "groq_stt_model" in payload and payload["groq_stt_model"]:
         cfg.ai.groq_stt_model = str(payload["groq_stt_model"])
     if "groq_llm_model" in payload and payload["groq_llm_model"]:
@@ -2156,7 +2628,13 @@ async def post_settings(payload: dict):
                 pass
         if getattr(radio_hub, "stt", None) is not None:
             try:
+                radio_hub.stt.close()
                 radio_hub.stt = GroqSTT(cfg.ai)
+            except Exception:
+                pass
+        if getattr(radio_hub, "engineer", None) is not None:
+            try:
+                radio_hub.engineer.update_api_key(new_key)
             except Exception:
                 pass
 
@@ -2225,25 +2703,14 @@ async def post_settings(payload: dict):
             bv = bv / 100.0
         cfg.audio.beep_volume = round(max(0.0, min(1.5, bv)), 2)
 
-    if "ducking_enabled" in payload:
-        enabled_val = _as_bool(payload["ducking_enabled"], True)
-        cfg.audio.ducking_enabled = enabled_val
-        cfg.ducking.enabled = enabled_val
-
-    if "ducking_level" in payload and payload["ducking_level"] is not None:
-        dl = float(payload["ducking_level"])
-        if dl > 2.5:
-            dl = dl / 100.0
-        dl = round(max(0.10, min(0.80, dl)), 2)
-        cfg.audio.ducking_level = dl
-        cfg.ducking.duck_volume = dl
-
-    if "ducking_processes" in payload and payload["ducking_processes"] is not None:
-        proc_list = _normalize_process_list(payload["ducking_processes"])
-        cfg.audio.ducking_processes = proc_list
-        cfg.ducking.target_processes = list(proc_list)
-        if proc_list:
-            cfg.ducking.target_process = proc_list[0]
+    # Always enforce automatic 50% WASAPI ducking across ACC processes
+    cfg.audio.ducking_enabled = True
+    cfg.audio.ducking_level = ALWAYS_ON_DUCK_VOLUME
+    cfg.audio.ducking_processes = list(DEFAULT_DUCKING_PROCESSES)
+    cfg.ducking.enabled = True
+    cfg.ducking.duck_volume = ALWAYS_ON_DUCK_VOLUME
+    cfg.ducking.target_process = DEFAULT_DUCKING_PROCESSES[0]
+    cfg.ducking.target_processes = list(DEFAULT_DUCKING_PROCESSES)
 
     # Phone companion settings persistence
     if "phone_companion_enabled" in payload:
@@ -2277,12 +2744,35 @@ async def post_settings(payload: dict):
         ui_cfg.spotter_style = str(payload["spotter_style"])
     if "spotter_voice" in payload and payload["spotter_voice"]:
         ui_cfg.spotter_voice = str(payload["spotter_voice"])
+    if "race_updates_enabled" in payload:
+        cfg.race_updates.enabled = _as_bool(payload["race_updates_enabled"], True)
+    if "race_updates_frequency" in payload and payload["race_updates_frequency"]:
+        freq_val = str(payload["race_updates_frequency"]).strip().lower()
+        if freq_val in ("calm", "normal", "frequent"):
+            cfg.race_updates.frequency = freq_val
 
     # Sync shared radio/PTT hub references
     radio_hub.config = cfg
     radio_hub.sync_audio_config()
     if getattr(radio_hub, "engineer", None) is not None:
         radio_hub.engineer.config = cfg
+    if "race_updates_enabled" in payload or "race_updates_frequency" in payload:
+        if "race_updates_enabled" in payload and not cfg.race_updates.enabled:
+            if getattr(radio_hub, "proactive_watcher", None) is not None:
+                radio_hub.proactive_watcher.reset_periodic_state()
+        logger.info(
+            "[PROACTIVE] Settings updated live | enabled=%s | freq=%s",
+            bool(cfg.race_updates.enabled),
+            cfg.race_updates.frequency,
+        )
+    if any(k in payload for k in ("spotter_enabled", "spotter_style", "spotter_voice", "tts_voice_en")):
+        if not ui_cfg.spotter_enabled or "spotter_enabled" in payload:
+            radio_hub.spotter_engine.reset()
+        if ui_cfg.spotter_enabled and not os.environ.get("PYTEST_CURRENT_TEST"):
+            try:
+                asyncio.create_task(radio_hub.warm_spotter_cache_async())
+            except Exception:
+                pass
     global_ptt_listener.update_state(
         global_ptt_listener.is_engine_running,
         profile_updates={
@@ -2541,20 +3031,37 @@ async def post_radio_duck(payload: dict):
     active = _as_bool(payload.get("active") if isinstance(payload, dict) else False, False)
     reason = str((payload.get("reason") if isinstance(payload, dict) else None) or "ui")
     if active:
-        await asyncio.to_thread(radio_hub.ducker.duck, reason)
+        await asyncio.to_thread(radio_hub.ducker.acquire_duck, reason)
     else:
-        await asyncio.to_thread(radio_hub.ducker.restore)
+        await asyncio.to_thread(radio_hub.ducker.release_duck, reason)
     return {
         "status": "ok",
         "is_ducked": radio_hub.ducker.is_ducked,
-        "ducking_enabled": bool(getattr(radio_hub.config.audio, "ducking_enabled", True)),
-        "ducking_level": float(getattr(radio_hub.config.audio, "ducking_level", 0.25)),
+        "ducking_enabled": True,
+        "ducking_level": ALWAYS_ON_DUCK_VOLUME,
+    }
+
+
+@app.post("/api/radio/playback")
+async def post_radio_playback(payload: dict):
+    """Coordinates WebView `<audio>` playback with the single-channel RadioAudioQueue."""
+    active = _as_bool(payload.get("active") if isinstance(payload, dict) else False, False)
+    reason = str((payload.get("reason") if isinstance(payload, dict) else None) or "web_radio")
+    if active:
+        await asyncio.to_thread(radio_hub.audio_queue.begin_external_playback, reason)
+    else:
+        await asyncio.to_thread(radio_hub.audio_queue.end_external_playback, reason)
+    return {
+        "status": "ok",
+        "is_ducked": radio_hub.ducker.is_ducked,
+        "queue_busy": radio_hub.audio_queue.is_busy,
+        "ducking_level": ALWAYS_ON_DUCK_VOLUME,
     }
 
 
 @app.post("/api/audio/test")
 async def post_audio_test():
-    """Tests WASAPI ACC ducking, crisp PTT chirp, and vocal DSP voice sample on output device."""
+    """Tests automatic 50% WASAPI ACC ducking, crisp PTT chirp, and vocal DSP voice sample."""
     audio_cfg = getattr(radio_hub.config, "audio", None)
     sr = int(getattr(audio_cfg, "playback_sample_rate", 24000) or 24000)
     beep_vol = float(getattr(audio_cfg, "beep_volume", 1.0) if audio_cfg is not None else 1.0)
@@ -2563,15 +3070,12 @@ async def post_audio_test():
     speed = float(getattr(radio_hub.config.ui, "speaking_speed", 1.05) or 1.05)
 
     def _play_test_sync():
-        radio_hub.ducker.duck("audio_test")
-        try:
-            open_pcm = RadioSquelchSynthesizer.generate_ptt_open_beep(
-                sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
-            )
-            if len(open_pcm) > 0:
-                radio_hub.player.play(open_pcm, sr, blocking=True)
-        finally:
-            pass
+        radio_hub.ducker.acquire_duck("audio_test")
+        open_pcm = RadioSquelchSynthesizer.generate_ptt_open_beep(
+            sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
+        )
+        if len(open_pcm) > 0:
+            radio_hub.player.play(open_pcm, sr, blocking=True)
 
     audio_b64 = None
     try:
@@ -2583,7 +3087,7 @@ async def post_audio_test():
             include_squelch=True,
         )
         if pcm_audio is not None and len(pcm_audio) > 0 and not audio_b64:
-            await asyncio.to_thread(radio_hub.player.play, pcm_audio, out_sr, True)
+            radio_hub.audio_queue.enqueue(pcm_audio, out_sr, channel="engineer", text="Audio test", priority=1)
         if not audio_b64:
             close_pcm = RadioSquelchSynthesizer.generate_ptt_close_beep(
                 sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
@@ -2591,17 +3095,17 @@ async def post_audio_test():
             await asyncio.to_thread(radio_hub.player.play, close_pcm, sr, True)
     finally:
         if not audio_b64:
-            await asyncio.to_thread(radio_hub.ducker.restore)
+            await asyncio.to_thread(radio_hub.ducker.release_duck, "audio_test")
 
     return {
         "status": "ok",
         "audio_base64": audio_b64,
         "is_ducked": radio_hub.ducker.is_ducked,
-        "ducking_enabled": bool(getattr(audio_cfg, "ducking_enabled", True)),
-        "ducking_level": float(getattr(audio_cfg, "ducking_level", 0.25)),
+        "ducking_enabled": True,
+        "ducking_level": ALWAYS_ON_DUCK_VOLUME,
         "radio_volume": radio_vol,
         "beep_volume": beep_vol,
-        "ducking_processes": list(getattr(audio_cfg, "ducking_processes", DEFAULT_DUCKING_PROCESSES)),
+        "ducking_processes": list(DEFAULT_DUCKING_PROCESSES),
     }
 
 
@@ -2637,15 +3141,28 @@ async def post_radio_query(req: RadioQueryRequest):
     return res
 
 
+@app.get("/api/tts/local/status")
+async def get_local_tts_status():
+    """Returns installation, download progress, and voice catalog for Local Kokoro INT8 ONNX."""
+    return radio_hub.tts.local.get_status()
+
+
+@app.post("/api/tts/local/download")
+async def download_local_tts_models():
+    """Starts asynchronous background download of Kokoro INT8 model + voices into user data dir."""
+    return radio_hub.tts.local.start_download_background()
+
+
 @app.post("/api/desktop-shortcut")
 async def create_desktop_shortcut():
-    """Create a Windows Desktop shortcut (.lnk) for RaceEng AI."""
+    """Create a Windows Desktop shortcut (.lnk) for RaceEngAI."""
     if os.name != "nt":
         return JSONResponse(status_code=400, content={"status": "error", "message": "Shortcut desktop hanya didukung di Windows."})
 
     import subprocess
 
-    exe_candidate = _PROJECT_ROOT / "dist" / "RaceEng AI" / "RaceEng AI.exe"
+    exe_candidate = _PROJECT_ROOT / "dist" / "RaceEngAI" / "RaceEngAI.exe"
+    legacy_exe_candidate = _PROJECT_ROOT / "dist" / "RaceEng AI" / "RaceEng AI.exe"
     if getattr(sys, "frozen", False):
         target_path = sys.executable
         arguments = ""
@@ -2656,6 +3173,11 @@ async def create_desktop_shortcut():
         arguments = ""
         working_dir = str(exe_candidate.parent)
         icon_path = str(exe_candidate)
+    elif legacy_exe_candidate.exists():
+        target_path = str(legacy_exe_candidate)
+        arguments = ""
+        working_dir = str(legacy_exe_candidate.parent)
+        icon_path = str(legacy_exe_candidate)
     else:
         py_exe = Path(sys.executable)
         pyw_exe = py_exe.with_name("pythonw.exe")
@@ -2670,14 +3192,14 @@ async def create_desktop_shortcut():
 
     ps_script = (
         "$desktop = [Environment]::GetFolderPath('Desktop'); "
-        "$lnkPath = Join-Path $desktop 'RaceEng AI.lnk'; "
+        "$lnkPath = Join-Path $desktop 'RaceEngAI.lnk'; "
         "$ws = New-Object -ComObject WScript.Shell; "
         "$sc = $ws.CreateShortcut($lnkPath); "
         f"$sc.TargetPath = '{_ps_esc(target_path)}'; "
         f"$sc.Arguments = '{_ps_esc(arguments)}'; "
         f"$sc.WorkingDirectory = '{_ps_esc(working_dir)}'; "
         f"$sc.IconLocation = '{_ps_esc(icon_path)},0'; "
-        "$sc.Description = 'RaceEng AI - AI Race Engineer'; "
+        "$sc.Description = 'RaceEngAI - AI Race Engineer'; "
         "$sc.Save(); "
         "Write-Output $lnkPath"
     )
@@ -2957,7 +3479,7 @@ async def get_overlay_hud():
 <head>
   <meta charset="UTF-8" />
   <meta name="color-scheme" content="normal" />
-  <title>PitVoice HUD Overlay</title>
+  <title>RaceEngAI HUD Overlay</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #overlay-root, #hud-root, .overlay-wrapper {

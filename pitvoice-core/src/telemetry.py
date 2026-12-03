@@ -403,6 +403,15 @@ class TelemetrySnapshot:
     penalty_time: float = 0.0
     distance_traveled: float = 0.0
     track_length_m: float = 0.0
+    heading_rad: Optional[float] = None
+    world_vel_x: float = 0.0
+    world_vel_z: float = 0.0
+    acc_status: int = 2
+    steer_angle: float = 0.0
+    active_cars: int = 1
+    car_damage: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0, 0.0, 0.0])
+    track_grip_status: int = 2
+    rain_intensity: int = 0
     cars: List[dict] = field(default_factory=list)
     timestamp: float = field(default_factory=time.time)
 
@@ -482,6 +491,8 @@ class MockTelemetryProvider(BaseTelemetryProvider):
 
         player_norm = round((elapsed % 108.0) / 108.0, 4)
         px, pz = self._mock_track_coords(player_norm)
+        tx, tz = self._mock_track_coords(player_norm + 0.001)
+        mock_heading = round(math.atan2(tx - px, tz - pz), 5)
         a1x, a1z = self._mock_track_coords(player_norm + 0.014)
         a2x, a2z = self._mock_track_coords(player_norm + 0.065)
         b1x, b1z = self._mock_track_coords(player_norm - 0.025)
@@ -541,6 +552,15 @@ class MockTelemetryProvider(BaseTelemetryProvider):
             session_type_id=2,
             distance_traveled=round(elapsed * 53.6, 1),
             track_length_m=5793.0,
+            heading_rad=mock_heading,
+            world_vel_x=round(62.5 * math.sin(mock_heading), 3),
+            world_vel_z=round(62.5 * math.cos(mock_heading), 3),
+            acc_status=2,
+            steer_angle=round(0.08 * math.sin(elapsed * 0.5), 3),
+            active_cars=len(mock_cars),
+            car_damage=[0.0, 0.0, 0.0, 0.0, 0.0],
+            track_grip_status=2,
+            rain_intensity=0,
             cars=mock_cars,
             timestamp=time.time(),
         )
@@ -629,7 +649,7 @@ class ACCUdpBroadcastClient:
             return
         pkt = (
             struct.pack("<BB", self.OUTBOUND_REGISTER, self.PROTOCOL_VERSION)
-            + self._encode_str("PitVoice Pro")
+            + self._encode_str("RaceEngAI")
             + self._encode_str(self.password)
             + struct.pack("<i", 250)
             + self._encode_str(self.command_password)
@@ -759,7 +779,16 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
             kernel32.CloseHandle.restype = ctypes.c_bool
 
             matched_prefix = None
-            for prefix in ("Local\\", "", "Global\\"):
+            prefixes = ("Local\\", "", "Global\\")
+            if self.PHYSICS_TAG != "Local\\acpmf_physics":
+                # Respect monkeypatched PHYSICS_TAG in unit tests even when live ACC is running
+                h_phys = kernel32.OpenFileMappingW(FILE_MAP_READ, False, self.PHYSICS_TAG)
+                if not h_phys:
+                    return False
+                kernel32.CloseHandle(h_phys)
+                prefixes = ("Local\\",)
+
+            for prefix in prefixes:
                 h_phys = kernel32.OpenFileMappingW(FILE_MAP_READ, False, f"{prefix}acpmf_physics")
                 if not h_phys:
                     continue
@@ -839,6 +868,9 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 cid = int(graphics.carID[idx])
                 coords = graphics.carCoordinates[idx]
                 is_player = (cid == player_id)
+                cx, cy, cz = float(coords[0]), float(coords[1]), float(coords[2])
+                if not is_player and abs(cx) < 1e-4 and abs(cy) < 1e-4 and abs(cz) < 1e-4:
+                    continue
                 udp_info = udp_client.get_car_enrichment(cid) if udp_client is not None else {}
                 udp_pos = udp_info.get("position")
                 udp_loc = udp_info.get("car_location")
@@ -858,8 +890,8 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                     "is_player": is_player,
                     "is_in_pit": is_in_pit,
                     "pit_source": pit_source,
-                    "x": round(float(coords[0]), 2),
-                    "z": round(float(coords[2]), 2),
+                    "x": round(cx, 2),
+                    "z": round(cz, 2),
                     "normalized_pos": player_norm if is_player else udp_info.get("spline_pos"),
                     "position": udp_pos if udp_pos else (int(graphics.position) if is_player and int(graphics.position) > 0 else None),
                     "position_source": "udp" if udp_pos else ("shared_memory" if is_player else None),
@@ -904,6 +936,16 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
             dist_traveled = float(graphics.distanceTraveled)
             if not (0.0 <= dist_traveled <= 10_000_000.0):
                 dist_traveled = 0.0
+
+            raw_heading = float(physics.heading)
+            heading_rad = round(raw_heading, 5) if math.isfinite(raw_heading) else None
+            vel_x = round(float(physics.velocity[0]), 3) if math.isfinite(float(physics.velocity[0])) else 0.0
+            vel_z = round(float(physics.velocity[2]), 3) if math.isfinite(float(physics.velocity[2])) else 0.0
+            steer_val = round(float(physics.steerAngle), 4) if math.isfinite(float(physics.steerAngle)) else 0.0
+            car_dmg = [
+                round(float(physics.carDamage[i]), 1) if math.isfinite(float(physics.carDamage[i])) else 0.0
+                for i in range(5)
+            ]
 
             return TelemetrySnapshot(
                 speed_kmh=round(float(physics.speedKmh), 1),
@@ -951,6 +993,15 @@ class LiveSharedMemoryProvider(BaseTelemetryProvider):
                 penalty_time=round(penalty_t, 2),
                 distance_traveled=round(dist_traveled, 1),
                 track_length_m=round(spline_len, 1),
+                heading_rad=heading_rad,
+                world_vel_x=vel_x,
+                world_vel_z=vel_z,
+                acc_status=int(graphics.status),
+                steer_angle=steer_val,
+                active_cars=active_count,
+                car_damage=car_dmg,
+                track_grip_status=int(graphics.trackGripStatus),
+                rain_intensity=int(graphics.rainIntensity),
                 cars=cars,
                 timestamp=time.time(),
             )

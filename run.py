@@ -1,5 +1,5 @@
 """
-PitVoice Pro: Root Application Launcher & Web Dashboard Bridge.
+RaceEngAI: Root Application Launcher & Web Dashboard Bridge.
 Assetto Corsa Competizione (ACC) AI Race Engineer.
 """
 
@@ -38,10 +38,13 @@ if str(_CORE_DIR) not in sys.path:
     sys.path.insert(0, str(_CORE_DIR))
 
 
+APP_WINDOW_TITLE = "RaceEngAI"
+
+
 def parse_launcher_args(args=None):
-    """Parses command-line arguments for the RaceEng AI launcher."""
+    """Parses command-line arguments for the RaceEngAI launcher."""
     parser = argparse.ArgumentParser(
-        description="RaceEng AI: Assetto Corsa Competizione (ACC) AI Race Engineer Launcher"
+        description="RaceEngAI: Assetto Corsa Competizione (ACC) AI Race Engineer Launcher"
     )
     parser.add_argument(
         "--mode",
@@ -345,7 +348,7 @@ def launch():
             create_kwargs["y"] = win_y
 
         main_win = webview.create_window(
-            "RaceEng AI",
+            APP_WINDOW_TITLE,
             url,
             **create_kwargs,
         )
@@ -378,7 +381,7 @@ def launch():
         print(f"[STORAGE] Config: {get_config_path()} | Data dir: {get_user_data_dir()}")
         url = f"http://{args.host}:{args.port}"
         print("=" * 72)
-        print("RACEENG AI: ASSETTO CORSA COMPETIZIONE AI RACE ENGINEER")
+        print("RACEENGAI: ASSETTO CORSA COMPETIZIONE AI RACE ENGINEER")
         print(f"Web Dashboard live at: {url}")
         print("   Press Ctrl+C to stop.")
         print("=" * 72)
@@ -403,7 +406,7 @@ if __name__ == "__main__":
     except Exception as exc:
         import traceback
         err_text = traceback.format_exc()
-        print(f"\n[ERROR] RaceEng AI gagal dijalankan: {exc}")
+        print(f"\n[ERROR] RaceEngAI gagal dijalankan: {exc}")
         print(err_text)
         if getattr(sys, "frozen", False):
             try:
@@ -412,7 +415,7 @@ if __name__ == "__main__":
                 atomic_write_text(get_crash_log_path(), err_text, encoding="utf-8")
             except Exception:
                 try:
-                    log_path = Path(sys.executable).resolve().parent / "pitvoice_crash.log"
+                    log_path = Path(sys.executable).resolve().parent / "raceengai_crash.log"
                     log_path.write_text(err_text, encoding="utf-8")
                 except Exception:
                     pass

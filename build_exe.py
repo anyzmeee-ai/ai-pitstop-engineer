@@ -1,8 +1,9 @@
 """
-RaceEng AI: Standalone Executable (.exe) Packager using PyInstaller.
-Builds a single-click Windows binary for RaceEng AI.
+RaceEngAI: Standalone Executable (.exe) Packager using PyInstaller.
+Builds a single-click Windows binary for RaceEngAI.
 """
 
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -13,7 +14,7 @@ _ROOT = Path(__file__).resolve().parent
 
 
 def _write_windows_version_file(target_path: Path) -> list:
-    """Generates a PyInstaller VSVersionInfo file so Windows shows 'RaceEng AI' in Taskbar & Task Manager."""
+    """Generates a PyInstaller VSVersionInfo file so Windows shows 'RaceEngAI' in Taskbar & Task Manager."""
     try:
         from PyInstaller.utils.win32.versioninfo import (
             VSVersionInfo,
@@ -43,12 +44,12 @@ def _write_windows_version_file(target_path: Path) -> list:
                         StringTable(
                             "040904B0",
                             [
-                                StringStruct("CompanyName", "RaceEng AI"),
-                                StringStruct("FileDescription", "RaceEng AI"),
+                                StringStruct("CompanyName", "RaceEngAI"),
+                                StringStruct("FileDescription", "RaceEngAI"),
                                 StringStruct("FileVersion", "1.0.0.0"),
-                                StringStruct("InternalName", "RaceEng AI"),
-                                StringStruct("OriginalFilename", "RaceEng AI.exe"),
-                                StringStruct("ProductName", "RaceEng AI"),
+                                StringStruct("InternalName", "RaceEngAI"),
+                                StringStruct("OriginalFilename", "RaceEngAI.exe"),
+                                StringStruct("ProductName", "RaceEngAI"),
                                 StringStruct("ProductVersion", "1.0.0.0"),
                             ],
                         )
@@ -65,7 +66,7 @@ def _write_windows_version_file(target_path: Path) -> list:
 
 def build():
     print("=" * 72)
-    print("📦 BUILDING RACEENG AI STANDALONE EXECUTABLE (.EXE)")
+    print("📦 BUILDING RACEENGAI STANDALONE EXECUTABLE (.EXE)")
     print("=" * 72)
 
     # Check if pyinstaller is installed
@@ -97,6 +98,7 @@ def build():
         "--collect-submodules", "uvicorn",
         "--hidden-import", "src.server",
         "--hidden-import", "src.main",
+        "--hidden-import", "src.spotter",
         "--hidden-import", "src.overlay_hud",
         "--hidden-import", "src.qr_svg",
         "--hidden-import", "tkinter",
@@ -105,6 +107,8 @@ def build():
         "--hidden-import", "dotenv",
         "--hidden-import", "groq",
         "--hidden-import", "httpx",
+        "--hidden-import", "onnxruntime",
+        "--collect-data", "onnxruntime",
         "--hidden-import", "websockets",
         "--hidden-import", "sounddevice",
         "--collect-submodules", "sounddevice",
@@ -117,6 +121,11 @@ def build():
         "--hidden-import", "miniaudio",
         "--hidden-import", "scipy.signal",
         "--hidden-import", "edge_tts",
+        "--hidden-import", "soundfile",
+    ]
+    if importlib.util.find_spec("kokoro_onnx") is not None:
+        hidden_imports.extend(["--hidden-import", "kokoro_onnx"])
+    hidden_imports += [
         "--hidden-import", "colorama",
         "--hidden-import", "pynput.keyboard._win32",
         "--collect-submodules", "pynput",
@@ -131,7 +140,7 @@ def build():
 
     cmd = [
         sys.executable, "-m", "PyInstaller",
-        "--name", "RaceEng AI",
+        "--name", "RaceEngAI",
         "--onedir",
         "--windowed",
         "--noconfirm",
@@ -146,8 +155,8 @@ def build():
     print(" ".join(cmd))
     subprocess.check_call(cmd)
 
-    # Ensure persistent tracks/ folder exists beside RaceEng AI.exe and copy any pre-bundled tracks
-    dist_tracks_dir = _ROOT / "dist" / "RaceEng AI" / "tracks"
+    # Ensure persistent tracks/ folder exists beside RaceEngAI.exe and copy any pre-bundled tracks
+    dist_tracks_dir = _ROOT / "dist" / "RaceEngAI" / "tracks"
     dist_tracks_dir.mkdir(parents=True, exist_ok=True)
     src_tracks_dir = _ROOT / "tracks"
     if src_tracks_dir.exists():
@@ -155,7 +164,7 @@ def build():
             shutil.copy2(track_file, dist_tracks_dir / track_file.name)
 
     print("\n✅ Build complete! Executable is located in:")
-    print(f"   {_ROOT / 'dist' / 'RaceEng AI' / 'RaceEng AI.exe'}")
+    print(f"   {_ROOT / 'dist' / 'RaceEngAI' / 'RaceEngAI.exe'}")
 
 
 if __name__ == "__main__":

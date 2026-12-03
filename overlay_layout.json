@@ -1,0 +1,57 @@
+{
+  "active_profile": "Race",
+  "profiles": [
+    "Race",
+    "Qualifying",
+    "Practice"
+  ],
+  "layouts": {
+    "Race": [
+      {
+        "type": "position",
+        "x": 2,
+        "y": 3,
+        "w": 16,
+        "h": 13,
+        "opacity": 90,
+        "uid": "ov_srv_0"
+      },
+      {
+        "type": "delta",
+        "x": 42,
+        "y": 3,
+        "w": 16,
+        "h": 11,
+        "opacity": 90,
+        "uid": "ov_srv_1"
+      },
+      {
+        "type": "radio",
+        "x": 72,
+        "y": 3,
+        "w": 26,
+        "h": 18,
+        "opacity": 92,
+        "uid": "ov_srv_2"
+      },
+      {
+        "type": "tyres",
+        "x": 2,
+        "y": 74,
+        "w": 18,
+        "h": 22,
+        "opacity": 90,
+        "uid": "ov_srv_3"
+      },
+      {
+        "type": "relative",
+        "x": 74,
+        "y": 74,
+        "w": 24,
+        "h": 22,
+        "opacity": 90,
+        "uid": "ov_srv_4"
+      }
+    ]
+  }
+}
