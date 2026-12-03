@@ -9,6 +9,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.config import (
     load_config,
     save_config,
+    get_bundle_dir,
+    get_user_data_dir,
+    get_config_path,
+    get_tracks_dir,
+    get_sessions_dir,
+    get_overlay_layout_path,
+    get_crash_log_path,
     AppConfig,
     TelemetryConfig,
     AudioConfig,
@@ -136,3 +143,91 @@ phone_companion:
     assert reloaded.overlay.profile == "GT3 Pro"
     assert reloaded.phone_companion.enabled is True
     assert reloaded.phone_companion.port == 9012
+
+
+def test_frozen_user_data_dir_seeds_and_persists_outside_meipass(tmp_path, monkeypatch):
+    bundle_dir = tmp_path / "meipass_bundle"
+    (bundle_dir / "pitvoice-core").mkdir(parents=True)
+    (bundle_dir / "tracks").mkdir(parents=True)
+    bundled_cfg = bundle_dir / "pitvoice-core" / "config.yaml"
+    bundled_cfg.write_text("""
+app:
+  name: "RaceEng AI"
+  language: "en"
+  intro_enabled: true
+  intro_sound_enabled: true
+input:
+  ptt_button_index: 0
+  keyboard_ptt_key: "space"
+ai:
+  tts_voice_en: "en-GB-RyanNeural"
+""", encoding="utf-8")
+    (bundle_dir / "tracks" / "monza.json").write_text('{"track_id":"monza","points":[[0,0]]}', encoding="utf-8")
+    (bundle_dir / "pitvoice-core" / ".env").write_text("GROQ_API_KEY=gsk_bundled_low\n", encoding="utf-8")
+
+    appdata_dir = tmp_path / "appdata"
+    exe_dir = tmp_path / "exe_folder"
+    exe_dir.mkdir(parents=True)
+    (exe_dir / "RaceEng AI.exe").write_text("", encoding="utf-8")
+
+    monkeypatch.delenv("PITVOICE_DATA_DIR", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("APPDATA", str(appdata_dir))
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "_MEIPASS", str(bundle_dir), raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe_dir / "RaceEng AI.exe"))
+
+    assert get_bundle_dir() == bundle_dir
+    expected_user_dir = appdata_dir / "PitVoice"
+    assert get_user_data_dir() == expected_user_dir
+
+    # First run seeds APPDATA/PitVoice/config.yaml & tracks/*.json
+    cfg_path = get_config_path()
+    assert cfg_path == expected_user_dir / "config.yaml"
+    assert cfg_path.exists()
+    assert get_overlay_layout_path() == expected_user_dir / "overlay_layout.json"
+    assert get_sessions_dir() == expected_user_dir / "sessions"
+    assert get_crash_log_path() == expected_user_dir / "pitvoice_crash.log"
+    tracks_dir = get_tracks_dir()
+    assert tracks_dir == expected_user_dir / "tracks"
+    assert (tracks_dir / "monza.json").exists()
+
+    # Load, mutate PTT button + voice + intro toggle, save back -> persists in APPDATA, not MEIPASS
+    cfg = load_config()
+    assert cfg.ai.groq_api_key == "gsk_bundled_low"
+    cfg.input.ptt_button_index = 9
+    cfg.ai.tts_voice_en = "en-GB-ThomasNeural"
+    cfg.app.intro_enabled = False
+    save_config(cfg)
+
+    reloaded = load_config()
+    assert reloaded.input.ptt_button_index == 9
+    assert reloaded.ai.tts_voice_en == "en-GB-ThomasNeural"
+    assert reloaded.app.intro_enabled is False
+    # Bundled _MEIPASS copy remained untouched
+    assert "ptt_button_index: 9" not in bundled_cfg.read_text(encoding="utf-8")
+
+    # .env priority: APPDATA > bundle, and exe dir > APPDATA
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    (expected_user_dir / ".env").write_text("GROQ_API_KEY=gsk_appdata_mid\n", encoding="utf-8")
+    assert load_config().ai.groq_api_key == "gsk_appdata_mid"
+
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    (exe_dir / ".env").write_text("GROQ_API_KEY=gsk_exedir_top\n", encoding="utf-8")
+    assert load_config().ai.groq_api_key == "gsk_exedir_top"
+
+
+def test_load_config_deep_merges_missing_defaults_without_clobbering(tmp_path):
+    old_user_cfg = tmp_path / "config.yaml"
+    old_user_cfg.write_text("""
+app:
+  name: "Custom User App"
+input:
+  ptt_button_index: 11
+""", encoding="utf-8")
+    loaded = load_config(str(old_user_cfg))
+    assert loaded.app.name == "Custom User App"
+    assert loaded.input.ptt_button_index == 11
+    # Missing keys filled from defaults cleanly
+    assert loaded.app.intro_enabled is True
+    assert loaded.phone_companion.port == 8765

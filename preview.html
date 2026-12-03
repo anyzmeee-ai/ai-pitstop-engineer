@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RaceEng AI - AI Race Engineer Dashboard</title>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
-  <!-- Google Fonts: Inter, Rajdhani, JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Rajdhani:wght@600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <!-- Self-hosted Fonts & Static Tailwind CSS (100% Offline-First) -->
+  <style>
+    [hidden], .hidden { display: none !important; }
+    html, body { background-color: #0B0D10; color: #F4F6F9; }
+  </style>
+  <link rel="stylesheet" href="/assets/vendor/fonts.css">
+  <link rel="stylesheet" href="/assets/vendor/tailwind.min.css">
   <script>
     (function() {
       try {
@@ -18,42 +21,7 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="audio_samples/audio_data.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'canvas': '#0B0D10',
-            'surface': '#13161C',
-            'elevated': '#1C2029',
-            'border-subtle': '#242933',
-            'accent-cyan': '#FF8000',
-            'accent-cyan-hover': '#FFA033',
-            'accent-red': '#FF1E27',
-            'accent-red-hover': '#FF424A',
-            'text-primary': '#F4F6F9',
-            'text-secondary': '#949BA8',
-            'text-muted': '#5A6270',
-            'status-optimal': '#00E676',
-            'status-warning': '#FFB300',
-            'status-danger': '#FF1E27',
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Rajdhani', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          borderRadius: {
-            'card': '8px',
-            'elem': '6px',
-            'micro': '4px',
-          }
-        }
-      }
-    }
-  </script>
   <style>
     :root {
       --bg-canvas: #0B0D10;
@@ -74,15 +42,15 @@
     body {
       background-color: #0B0D10;
       color: #F4F6F9;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     .font-display {
-      font-family: 'Rajdhani', sans-serif;
+      font-family: 'Rajdhani', 'Segoe UI', sans-serif;
     }
 
     .font-mono-telemetry {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'JetBrains Mono', Consolas, ui-monospace, monospace;
       font-variant-numeric: tabular-nums;
     }
 
@@ -266,7 +234,7 @@
     }
 
     .splash-title-main {
-      font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
+      font-family: 'Space Grotesk', 'Rajdhani', 'Segoe UI', sans-serif;
       font-weight: 800;
       font-size: clamp(28px, 4.4vw, 46px);
       line-height: 0.98;
@@ -277,7 +245,7 @@
     }
 
     .splash-title-sub {
-      font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
+      font-family: 'Space Grotesk', 'Rajdhani', 'Segoe UI', sans-serif;
       font-weight: 800;
       font-size: clamp(22px, 3.1vw, 34px);
       line-height: 1.05;
@@ -318,7 +286,7 @@
     }
 
     .splash-quote-mark {
-      font-family: 'Space Grotesk', 'Rajdhani', serif;
+      font-family: 'Space Grotesk', 'Rajdhani', 'Segoe UI', serif;
       font-size: clamp(32px, 4.5vw, 48px);
       font-weight: 800;
       font-style: italic;
@@ -333,7 +301,7 @@
     }
 
     #splash-transcript-text {
-      font-family: 'Space Grotesk', 'Rajdhani', sans-serif;
+      font-family: 'Space Grotesk', 'Rajdhani', 'Segoe UI', sans-serif;
       font-weight: 800;
       font-style: italic;
       font-size: clamp(16px, 2.3vw, 24px);
@@ -363,7 +331,7 @@
       bottom: 28px;
       left: 50%;
       transform: translateX(-50%);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
       font-size: 11px;
       font-weight: 500;
       letter-spacing: 0.04em;
@@ -666,12 +634,18 @@
           </div>
 
           <!-- Session Live Context Indicator -->
-          <div id="live-session-context-pill" class="hidden sm:flex items-center gap-3 text-xs font-mono-telemetry text-[#5A6270]">
+          <div id="live-session-context-pill" class="hidden sm:flex items-center gap-2.5 text-[11px] font-mono-telemetry text-[#5A6270] flex-wrap justify-end">
             <span id="live-context-track" class="text-[#949BA8] font-bold">STANDBY (NO ACTIVE SESSION)</span>
             <span class="text-[#242933]">|</span>
             <span id="live-context-laps">LAP <strong class="text-[#5A6270]" id="live-context-cur-lap">0</strong>/<span id="live-context-tot-lap">0</span></span>
             <span class="text-[#242933]">|</span>
             <span id="live-context-pos" class="text-[#5A6270] font-bold">POS --</span>
+            <span class="text-[#242933]">|</span>
+            <span>CUR <strong id="current-lap-hud" class="text-[#5A6270]">--:--.---</strong></span>
+            <span class="text-[#242933]">|</span>
+            <span>LAST <strong id="last-lap-hud" class="text-[#5A6270]">--:--.---</strong></span>
+            <span class="text-[#242933]">|</span>
+            <span>BEST <strong id="best-lap-hud" class="text-[#5A6270]">--:--.---</strong></span>
           </div>
         </div>
 
@@ -700,7 +674,7 @@
                   <span id="metric-speed">0</span>
                   <span class="text-[10px] font-semibold text-[#5A6270]">KM/H</span>
                 </div>
-                <div class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Top: -- km/h</div>
+                <div id="metric-top-speed" class="text-[10px] text-[#5A6270] mt-1 font-mono-telemetry">Top: -- km/h</div>
               </div>
 
               <!-- 2. Current Gear -->
@@ -858,6 +832,15 @@
                 <span id="transmitting-text-cockpit" class="font-bold text-[#FF1E27] tracking-wider uppercase text-[11px]">🔴 TRANSMITTING (MIC ACTIVE)...</span>
               </div>
               <span class="text-[10px] text-[#949BA8] font-semibold hidden sm:inline">Lepas PTT untuk kirim</span>
+            </div>
+
+            <!-- Offline Radio Non-Blocking Status Banner (Cockpit) -->
+            <div id="radio-offline-banner-cockpit" class="hidden shrink-0 mt-2 p-2 rounded-[6px] bg-[#FFB300]/10 border border-[#FFB300]/45 flex items-center justify-between gap-2 text-[11px] font-mono-telemetry text-[#FFB300]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-[#FFB300] shrink-0"></span>
+                <span id="radio-offline-text-cockpit" class="font-semibold truncate">Offline — koneksi internet dibutuhkan untuk AI Voice Engineer</span>
+              </div>
+              <button type="button" onclick="clearRadioOfflineNotice()" class="text-[10px] text-[#949BA8] hover:text-[#F4F6F9] shrink-0 cursor-pointer px-1" aria-label="Tutup pemberitahuan">✕</button>
             </div>
 
             <!-- Transkrip Radio Stream (flex-1 min-h-0 overflow-y-auto: ONLY CHAT AREA) -->
@@ -1044,6 +1027,15 @@
             <span class="text-[11px] text-[#949BA8] font-semibold hidden sm:inline">Lepas Spasi / Klik PTT untuk kirim</span>
           </div>
 
+          <!-- Offline Radio Non-Blocking Status Banner (Full Radio) -->
+          <div id="radio-offline-banner-full" class="hidden shrink-0 mt-2.5 p-2.5 rounded-[6px] bg-[#FFB300]/10 border border-[#FFB300]/45 flex items-center justify-between gap-2 text-xs font-mono-telemetry text-[#FFB300]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#FFB300] shrink-0"></span>
+              <span id="radio-offline-text-full" class="font-semibold">Offline — koneksi internet dibutuhkan untuk AI Voice Engineer</span>
+            </div>
+            <button type="button" onclick="clearRadioOfflineNotice()" class="text-[11px] text-[#949BA8] hover:text-[#F4F6F9] shrink-0 cursor-pointer px-1.5" aria-label="Tutup pemberitahuan">✕</button>
+          </div>
+
           <!-- Full Width Comms Stream (flex-1 min-h-0 overflow-y-auto: ONLY CHAT MESSAGES) -->
           <div id="comms-log-full" class="flex-1 min-h-0 my-3 space-y-3 overflow-y-auto pr-2 bg-[#0B0D10] p-3.5 sm:p-4 rounded-[6px] border border-[#242933] flex flex-col">
             <!-- Clean Empty State for Comms Full Log -->
@@ -1096,7 +1088,7 @@
           <!-- Kanan: Status Auto-Save Sesi & Tombol Buka File -->
           <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-start md:justify-end">
 
-            <!-- File Info Pill -->
+            <!-- File Info Pill & Saved Sessions Switcher -->
             <div class="px-3 py-1.5 rounded-[6px] bg-[#1C2029] border border-[#242933] flex items-center gap-2">
               <span class="text-sm">📄</span>
               <div class="text-left font-mono-telemetry">
@@ -1105,6 +1097,8 @@
                 </div>
                 <span id="session-filename" class="text-xs font-bold text-[#5A6270] block mt-0.5">Belum ada berkas sesi (.json)</span>
               </div>
+              <select id="session-history-select" onchange="selectSavedSession(this.value)" title="Pilih sesi tersimpan lainnya" class="hidden ml-1 bg-[#13161C] border border-[#242933] hover:border-[#FF8000]/50 rounded-[4px] px-2 py-1 text-[11px] font-mono-telemetry text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] cursor-pointer max-w-[200px]">
+              </select>
             </div>
 
             <!-- Hidden File Input for JSON session file loading -->
@@ -1188,9 +1182,9 @@
           </div>
 
           <div id="analysis-laptime-content" class="hidden space-y-3">
-          <!-- SVG Laptime Chart (Minimalist & Focused) -->
+          <!-- SVG Laptime Chart (Dynamic from real session laps) -->
           <div class="w-full h-40 sm:h-44">
-            <svg viewBox="0 0 800 140" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+            <svg id="laptimeSvg" viewBox="0 0 800 140" class="w-full h-full overflow-visible" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="laptimeGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#FF8000" stop-opacity="0.18"></stop>
@@ -1204,34 +1198,18 @@
               <line x1="45" y1="85" x2="770" y2="85" stroke="#242933" stroke-width="0.8" stroke-dasharray="2,3"></line>
               <line x1="45" y1="115" x2="770" y2="115" stroke="#242933" stroke-width="0.8"></line>
 
-              <!-- Y-Axis Clean Pace Timestamps -->
-              <text x="38" y="28" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:47.5</text>
-              <text x="38" y="58" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:48.0</text>
-              <text x="38" y="88" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:48.5</text>
-              <text x="38" y="118" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">1:49.0</text>
+              <!-- Y-Axis Dynamic Timestamps -->
+              <g id="laptime-y-labels"></g>
 
-              <!-- Continuous Pace Curve Area (Laps 1 - 28) -->
-              <path d="M 50 88 L 76 76 L 103 68 L 129 62 L 182 58 L 234 55 L 287 54 L 339 56 L 392 62 L 418 68 L 445 73 L 471 78 L 497 62 L 550 55 L 602 50 L 655 38 L 708 60 L 760 54 L 760 115 L 50 115 Z" fill="url(#laptimeGrad)"></path>
-              
-              <!-- Continuous Pace Curve Line (Unbroken Laps 1 - 28) -->
-              <path d="M 50 88 L 76 76 L 103 68 L 129 62 L 182 58 L 234 55 L 287 54 L 339 56 L 392 62 L 418 68 L 445 73 L 471 78 L 497 62 L 550 55 L 602 50 L 655 38 L 708 60 L 760 54" fill="none" stroke="#FF8000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Continuous Pace Curve Area & Line -->
+              <path id="laptime-area-path" d="" fill="url(#laptimeGrad)"></path>
+              <path id="laptime-line-path" d="" fill="none" stroke="#FF8000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
 
-              <!-- Minimalist Pit Stop Marker (Lap 16) -->
-              <line x1="445" y1="20" x2="445" y2="115" stroke="#5A6270" stroke-width="1" stroke-dasharray="3,3" opacity="0.45"></line>
-              <text x="445" y="14" fill="#949BA8" font-size="8" text-anchor="middle" font-family="JetBrains Mono">PIT STOP (L16)</text>
+              <!-- Dynamic Pit Stop & Best Lap (PB) Markers -->
+              <g id="laptime-markers-group"></g>
 
-              <!-- Best Lap Indicator (Lap 24 - PB) -->
-              <circle cx="655" cy="38" r="4.5" fill="#A855F7" stroke="#F4F6F9" stroke-width="1.5"></circle>
-              <text x="655" y="26" fill="#A855F7" font-size="9" text-anchor="middle" font-family="JetBrains Mono" font-weight="bold">PB</text>
-
-              <!-- X-Axis Uniform Lap Identifiers -->
-              <text x="50" y="132" fill="#5A6270" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">L1</text>
-              <text x="155" y="132" fill="#5A6270" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">L5</text>
-              <text x="287" y="132" fill="#5A6270" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">L10</text>
-              <text x="445" y="132" fill="#949BA8" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono" font-weight="bold">L16</text>
-              <text x="550" y="132" fill="#5A6270" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">L20</text>
-              <text x="655" y="132" fill="#A855F7" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono" font-weight="bold">L24</text>
-              <text x="760" y="132" fill="#5A6270" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">L28</text>
+              <!-- Dynamic X-Axis Lap Identifiers -->
+              <g id="laptime-x-labels"></g>
             </svg>
           </div>
 
@@ -1297,41 +1275,26 @@
                 </linearGradient>
               </defs>
 
-              <!-- Track Corner Guides (Subtle) -->
-              <line x1="208" y1="18" x2="208" y2="220" stroke="#1E232D" stroke-width="0.8" stroke-dasharray="2,2"></line>
-              <line x1="301" y1="18" x2="301" y2="220" stroke="#1E232D" stroke-width="0.8" stroke-dasharray="2,2"></line>
-              <line x1="384" y1="18" x2="384" y2="220" stroke="#1E232D" stroke-width="0.8" stroke-dasharray="2,2"></line>
-              <line x1="470" y1="18" x2="470" y2="220" stroke="#1E232D" stroke-width="0.8" stroke-dasharray="2,2"></line>
-              <line x1="680" y1="18" x2="680" y2="220" stroke="#1E232D" stroke-width="0.8" stroke-dasharray="2,2"></line>
-              <line x1="822" y1="18" x2="822" y2="220" stroke="#1E232D" stroke-width="0.8" stroke-dasharray="2,2"></line>
-
-              <!-- Track Corner Headers along Top (Clickable to jump directly to corner apex) -->
-              <text onclick="snapTelemetryToCorner(1200, 'TURN 1')" x="208" y="14" fill="#858D9D" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" class="cursor-pointer hover:fill-[#FF8000] transition select-none">TURN 1</text>
-              <text onclick="snapTelemetryToCorner(1700, 'TURN 3')" x="301" y="14" fill="#858D9D" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" class="cursor-pointer hover:fill-[#FF8000] transition select-none">TURN 3</text>
-              <text onclick="snapTelemetryToCorner(2260, 'TURN 4')" x="384" y="14" fill="#858D9D" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" class="cursor-pointer hover:fill-[#FF8000] transition select-none">TURN 4</text>
-              <text onclick="snapTelemetryToCorner(2720, 'TURN 6')" x="470" y="14" fill="#858D9D" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" class="cursor-pointer hover:fill-[#FF8000] transition select-none">TURN 6</text>
-              <text onclick="snapTelemetryToCorner(4280, 'TURN 8')" x="680" y="14" fill="#858D9D" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" class="cursor-pointer hover:fill-[#FF8000] transition select-none">TURN 8</text>
-              <text onclick="snapTelemetryToCorner(5440, 'TURN 11')" x="822" y="14" fill="#858D9D" font-size="8" text-anchor="middle" font-family="JetBrains Mono" font-weight="600" class="cursor-pointer hover:fill-[#FF8000] transition select-none">TURN 11</text>
+              <!-- Track Corner Guides & Headers (Populated dynamically per session) -->
+              <g id="tel-corner-markers"></g>
 
               <!-- ================= SPEED CHART AXIS & GRID ================= -->
               <line x1="60" y1="30" x2="880" y2="30" stroke="#242933" stroke-width="0.6"></line>
-              <text x="56" y="33" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">250</text>
-
               <line x1="60" y1="52" x2="880" y2="52" stroke="#242933" stroke-width="0.6" stroke-dasharray="2,2"></line>
-              <text x="56" y="55" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">200</text>
-
               <line x1="60" y1="74" x2="880" y2="74" stroke="#242933" stroke-width="0.6" stroke-dasharray="2,2"></line>
-              <text x="56" y="77" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">150</text>
-
               <line x1="60" y1="96" x2="880" y2="96" stroke="#242933" stroke-width="0.6" stroke-dasharray="2,2"></line>
-              <text x="56" y="99" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">100</text>
-
               <line x1="60" y1="118" x2="880" y2="118" stroke="#242933" stroke-width="0.6"></line>
-              <text x="56" y="121" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">50</text>
+              <g id="tel-y-labels">
+                <text x="56" y="33" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">250</text>
+                <text x="56" y="55" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">200</text>
+                <text x="56" y="77" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">150</text>
+                <text x="56" y="99" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">100</text>
+                <text x="56" y="121" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">50</text>
+              </g>
 
               <!-- Speed Area & Line -->
-              <path id="pathSpeedFill" d="M 60.0 87.3 L 64.6 86.6 L 69.2 84.7 L 73.7 82.3 L 78.3 79.2 L 82.9 76.1 L 87.5 73.7 L 92.1 72.1 L 96.6 71.8 L 101.2 71.6 L 105.8 70.7 L 110.4 69.7 L 115.0 68.3 L 119.6 66.8 L 124.1 65.0 L 128.7 63.3 L 133.3 61.7 L 137.9 60.5 L 142.5 59.5 L 147.0 58.8 L 151.6 58.7 L 156.2 58.5 L 160.8 58.0 L 165.4 57.2 L 169.9 56.2 L 174.5 55.1 L 179.1 53.7 L 183.7 52.6 L 188.3 51.6 L 192.8 50.9 L 197.4 50.3 L 202.0 50.2 L 206.6 49.4 L 211.2 48.4 L 214.1 48.0 L 220.3 57.4 L 224.9 83.7 L 229.5 108.0 L 234.1 102.3 L 238.7 94.7 L 243.2 87.5 L 247.8 78.4 L 252.4 71.8 L 257.0 71.2 L 261.6 69.2 L 266.1 66.6 L 270.7 62.9 L 275.3 58.6 L 279.9 54.6 L 284.5 50.3 L 289.1 47.0 L 293.6 44.8 L 298.2 43.3 L 302.8 43.2 L 307.4 42.6 L 312.0 41.2 L 316.5 39.2 L 321.1 37.1 L 325.7 34.4 L 330.3 31.9 L 334.9 29.2 L 339.4 26.7 L 344.0 24.7 L 348.6 23.4 L 353.2 22.5 L 357.8 22.0 L 362.4 23.0 L 366.9 31.0 L 371.5 56.7 L 376.1 71.1 L 380.7 87.2 L 385.3 89.1 L 389.8 88.8 L 394.4 79.9 L 399.0 75.5 L 403.6 64.8 L 408.2 61.5 L 412.7 57.2 L 417.3 49.4 L 421.9 41.5 L 426.5 37.0 L 431.1 37.1 L 435.6 38.8 L 440.2 49.4 L 444.8 65.0 L 449.4 67.4 L 454.0 69.6 L 458.5 64.9 L 463.1 56.8 L 467.7 52.8 L 472.3 50.2 L 476.9 44.6 L 481.5 41.5 L 486.0 42.3 L 490.6 43.3 L 495.2 60.1 L 499.8 70.7 L 504.4 72.9 L 508.9 73.6 L 513.5 70.0 L 518.1 64.0 L 522.7 58.5 L 527.3 56.4 L 531.8 56.0 L 536.4 54.6 L 541.0 52.8 L 545.6 50.4 L 550.2 47.2 L 554.7 44.1 L 559.3 41.0 L 563.9 37.8 L 568.5 35.3 L 573.1 33.2 L 577.6 31.6 L 582.2 31.0 L 586.8 30.7 L 591.4 30.4 L 596.0 29.8 L 600.6 28.9 L 605.1 27.8 L 609.7 26.5 L 614.3 25.1 L 618.9 23.8 L 623.5 22.5 L 628.0 21.0 L 632.6 20.2 L 637.2 19.4 L 641.8 18.7 L 646.4 18.6 L 650.9 19.1 L 655.5 20.2 L 660.1 33.8 L 664.7 54.4 L 669.3 60.0 L 673.9 67.8 L 678.4 68.7 L 683.0 69.6 L 687.6 66.6 L 692.2 62.3 L 696.8 60.4 L 701.3 54.0 L 705.9 47.9 L 710.5 46.6 L 715.1 45.9 L 719.7 44.7 L 724.3 43.0 L 728.8 40.5 L 733.4 38.0 L 738.0 35.4 L 742.6 32.6 L 747.2 29.9 L 751.7 27.6 L 756.3 26.0 L 760.9 24.5 L 765.5 23.9 L 770.1 23.9 L 774.6 23.3 L 779.2 22.6 L 783.8 21.8 L 788.4 20.5 L 793.0 19.2 L 797.5 18.2 L 802.1 17.3 L 806.7 16.8 L 811.3 16.8 L 815.9 18.0 L 820.4 20.6 L 825.0 38.4 L 829.6 51.8 L 834.2 56.2 L 838.8 64.2 L 843.4 65.6 L 847.9 62.6 L 852.5 60.9 L 857.1 56.7 L 861.7 49.7 L 866.3 47.2 L 870.8 40.3 L 875.4 37.4 L 880.0 33.5 L 880.0 135 L 60.0 135 Z" fill="url(#speedGrad)"></path>
-              <path id="pathSpeedLine" d="M 60.0 87.3 L 64.6 86.6 L 69.2 84.7 L 73.7 82.3 L 78.3 79.2 L 82.9 76.1 L 87.5 73.7 L 92.1 72.1 L 96.6 71.8 L 101.2 71.6 L 105.8 70.7 L 110.4 69.7 L 115.0 68.3 L 119.6 66.8 L 124.1 65.0 L 128.7 63.3 L 133.3 61.7 L 137.9 60.5 L 142.5 59.5 L 147.0 58.8 L 151.6 58.7 L 156.2 58.5 L 160.8 58.0 L 165.4 57.2 L 169.9 56.2 L 174.5 55.1 L 179.1 53.7 L 183.7 52.6 L 188.3 51.6 L 192.8 50.9 L 197.4 50.3 L 202.0 50.2 L 206.6 49.4 L 211.2 48.4 L 214.1 48.0 L 220.3 57.4 L 224.9 83.7 L 229.5 108.0 L 234.1 102.3 L 238.7 94.7 L 243.2 87.5 L 247.8 78.4 L 252.4 71.8 L 257.0 71.2 L 261.6 69.2 L 266.1 66.6 L 270.7 62.9 L 275.3 58.6 L 279.9 54.6 L 284.5 50.3 L 289.1 47.0 L 293.6 44.8 L 298.2 43.3 L 302.8 43.2 L 307.4 42.6 L 312.0 41.2 L 316.5 39.2 L 321.1 37.1 L 325.7 34.4 L 330.3 31.9 L 334.9 29.2 L 339.4 26.7 L 344.0 24.7 L 348.6 23.4 L 353.2 22.5 L 357.8 22.0 L 362.4 23.0 L 366.9 31.0 L 371.5 56.7 L 376.1 71.1 L 380.7 87.2 L 385.3 89.1 L 389.8 88.8 L 394.4 79.9 L 399.0 75.5 L 403.6 64.8 L 408.2 61.5 L 412.7 57.2 L 417.3 49.4 L 421.9 41.5 L 426.5 37.0 L 431.1 37.1 L 435.6 38.8 L 440.2 49.4 L 444.8 65.0 L 449.4 67.4 L 454.0 69.6 L 458.5 64.9 L 463.1 56.8 L 467.7 52.8 L 472.3 50.2 L 476.9 44.6 L 481.5 41.5 L 486.0 42.3 L 490.6 43.3 L 495.2 60.1 L 499.8 70.7 L 504.4 72.9 L 508.9 73.6 L 513.5 70.0 L 518.1 64.0 L 522.7 58.5 L 527.3 56.4 L 531.8 56.0 L 536.4 54.6 L 541.0 52.8 L 545.6 50.4 L 550.2 47.2 L 554.7 44.1 L 559.3 41.0 L 563.9 37.8 L 568.5 35.3 L 573.1 33.2 L 577.6 31.6 L 582.2 31.0 L 586.8 30.7 L 591.4 30.4 L 596.0 29.8 L 600.6 28.9 L 605.1 27.8 L 609.7 26.5 L 614.3 25.1 L 618.9 23.8 L 623.5 22.5 L 628.0 21.0 L 632.6 20.2 L 637.2 19.4 L 641.8 18.7 L 646.4 18.6 L 650.9 19.1 L 655.5 20.2 L 660.1 33.8 L 664.7 54.4 L 669.3 60.0 L 673.9 67.8 L 678.4 68.7 L 683.0 69.6 L 687.6 66.6 L 692.2 62.3 L 696.8 60.4 L 701.3 54.0 L 705.9 47.9 L 710.5 46.6 L 715.1 45.9 L 719.7 44.7 L 724.3 43.0 L 728.8 40.5 L 733.4 38.0 L 738.0 35.4 L 742.6 32.6 L 747.2 29.9 L 751.7 27.6 L 756.3 26.0 L 760.9 24.5 L 765.5 23.9 L 770.1 23.9 L 774.6 23.3 L 779.2 22.6 L 783.8 21.8 L 788.4 20.5 L 793.0 19.2 L 797.5 18.2 L 802.1 17.3 L 806.7 16.8 L 811.3 16.8 L 815.9 18.0 L 820.4 20.6 L 825.0 38.4 L 829.6 51.8 L 834.2 56.2 L 838.8 64.2 L 843.4 65.6 L 847.9 62.6 L 852.5 60.9 L 857.1 56.7 L 861.7 49.7 L 866.3 47.2 L 870.8 40.3 L 875.4 37.4 L 880.0 33.5" fill="none" stroke="#FF8000" stroke-width="1.8" stroke-linecap="round"></path>
+              <path id="pathSpeedFill" d="" fill="url(#speedGrad)"></path>
+              <path id="pathSpeedLine" d="" fill="none" stroke="#FF8000" stroke-width="1.8" stroke-linecap="round"></path>
 
               <!-- Chart Separator -->
               <line x1="60" y1="135" x2="880" y2="135" stroke="#242933" stroke-width="0.8"></line>
@@ -1342,19 +1305,13 @@
               <line x1="60" y1="220" x2="880" y2="220" stroke="#242933" stroke-width="1"></line>
 
               <!-- Pedal Fills & Lines -->
-              <path id="pathThrottleFill" d="M 60.0 155.1 L 64.6 154.6 L 69.2 153.0 L 73.7 152.0 L 78.3 151.5 L 82.9 151.2 L 87.5 150.7 L 92.1 148.6 L 96.6 148.7 L 101.2 148.0 L 105.8 148.0 L 110.4 148.5 L 115.0 148.0 L 119.6 148.9 L 124.1 148.0 L 128.7 148.0 L 133.3 148.2 L 137.9 148.4 L 142.5 148.0 L 147.0 148.0 L 151.6 148.0 L 156.2 148.8 L 160.8 149.2 L 165.4 149.3 L 169.9 148.6 L 174.5 149.2 L 179.1 149.4 L 183.7 148.9 L 188.3 149.9 L 192.8 150.0 L 197.4 148.8 L 202.0 149.7 L 206.6 149.4 L 211.2 150.7 L 214.1 150.2 L 220.3 220 L 224.9 220 L 229.5 220 L 234.1 190.7 L 238.7 168.1 L 243.2 154.3 L 247.8 151.5 L 252.4 148.7 L 257.0 148.0 L 261.6 148.7 L 266.1 148.2 L 270.7 149.0 L 275.3 148.1 L 279.9 148.4 L 284.5 148.4 L 289.1 148.2 L 293.6 148.0 L 298.2 148.0 L 302.8 148.2 L 307.4 148.0 L 312.0 148.4 L 316.5 148.0 L 321.1 148.6 L 325.7 148.8 L 330.3 148.0 L 334.9 148.0 L 339.4 148.8 L 344.0 148.2 L 348.6 148.2 L 353.2 148.6 L 357.8 152.7 L 362.4 200.0 L 366.9 220 L 371.5 220 L 376.1 220 L 380.7 220 L 385.3 220 L 389.8 209.3 L 394.4 177.4 L 399.0 162.6 L 403.6 154.3 L 408.2 148.0 L 412.7 148.2 L 417.3 148.7 L 421.9 148.1 L 426.5 148.7 L 431.1 173.6 L 435.6 212.2 L 440.2 220 L 444.8 220 L 449.4 201.4 L 454.0 182.5 L 458.5 171.6 L 463.1 159.6 L 467.7 148.0 L 472.3 148.0 L 476.9 148.4 L 481.5 148.0 L 486.0 184.1 L 490.6 220 L 495.2 220 L 499.8 214.7 L 504.4 191.2 L 508.9 173.9 L 513.5 168.2 L 518.1 161.5 L 522.7 155.0 L 527.3 148.0 L 531.8 148.0 L 536.4 148.4 L 541.0 148.0 L 545.6 148.0 L 550.2 148.6 L 554.7 148.1 L 559.3 148.0 L 563.9 148.1 L 568.5 148.0 L 573.1 148.0 L 577.6 148.8 L 582.2 148.0 L 586.8 148.9 L 591.4 148.6 L 596.0 148.1 L 600.6 148.1 L 605.1 148.0 L 609.7 148.0 L 614.3 148.4 L 618.9 148.6 L 623.5 148.0 L 628.0 148.3 L 632.6 148.0 L 637.2 148.7 L 641.8 148.0 L 646.4 148.0 L 650.9 178.2 L 655.5 220 L 660.1 220 L 664.7 220 L 669.3 212.5 L 673.9 203.4 L 678.4 194.9 L 683.0 187.0 L 687.6 175.8 L 692.2 164.1 L 696.8 156.4 L 701.3 153.8 L 705.9 150.4 L 710.5 148.0 L 715.1 148.6 L 719.7 148.1 L 724.3 149.1 L 728.8 148.0 L 733.4 148.1 L 738.0 148.1 L 742.6 148.9 L 747.2 148.0 L 751.7 148.0 L 756.3 148.7 L 760.9 148.9 L 765.5 148.0 L 770.1 148.1 L 774.6 148.0 L 779.2 148.0 L 783.8 148.0 L 788.4 148.0 L 793.0 148.0 L 797.5 148.0 L 802.1 148.6 L 806.7 148.9 L 811.3 156.6 L 815.9 196.0 L 820.4 220 L 825.0 220 L 829.6 220 L 834.2 215.0 L 838.8 208.3 L 843.4 201.0 L 847.9 189.3 L 852.5 177.5 L 857.1 168.4 L 861.7 159.9 L 866.3 153.5 L 870.8 150.4 L 875.4 148.0 L 880.0 148.0 L 880.0 220 L 60.0 220 Z" fill="url(#throttleGrad)"></path>
-              <path id="pathBrakeFill" d="M 60.0 220 L 64.6 220 L 69.2 220 L 73.7 220 L 78.3 220 L 82.9 220 L 87.5 220 L 92.1 220 L 96.6 220 L 101.2 220 L 105.8 220 L 110.4 220 L 115.0 220 L 119.6 220 L 124.1 220 L 128.7 220 L 133.3 220 L 137.9 220 L 142.5 220 L 147.0 220 L 151.6 220 L 156.2 220 L 160.8 220 L 165.4 220 L 169.9 220 L 174.5 220 L 179.1 220 L 183.7 220 L 188.3 220 L 192.8 220 L 197.4 220 L 202.0 220 L 206.6 220 L 211.2 220 L 214.1 220 L 220.3 160.7 L 224.9 189.0 L 229.5 220 L 234.1 220 L 238.7 220 L 243.2 220 L 247.8 220 L 252.4 220 L 257.0 220 L 261.6 220 L 266.1 220 L 270.7 220 L 275.3 220 L 279.9 220 L 284.5 220 L 289.1 220 L 293.6 220 L 298.2 220 L 302.8 220 L 307.4 220 L 312.0 220 L 316.5 220 L 321.1 220 L 325.7 220 L 330.3 220 L 334.9 220 L 339.4 220 L 344.0 220 L 348.6 220 L 353.2 220 L 357.8 214.2 L 362.4 170.0 L 366.9 151.5 L 371.5 157.4 L 376.1 176.6 L 380.7 201.0 L 385.3 211.9 L 389.8 220 L 394.4 220 L 399.0 220 L 403.6 220 L 408.2 220 L 412.7 220 L 417.3 220 L 421.9 220 L 426.5 220 L 431.1 200.4 L 435.6 170.4 L 440.2 180.2 L 444.8 201.7 L 449.4 211.3 L 454.0 220 L 458.5 220 L 463.1 220 L 467.7 220 L 472.3 220 L 476.9 220 L 481.5 220 L 486.0 194.4 L 490.6 169.9 L 495.2 189.0 L 499.8 207.2 L 504.4 214.5 L 508.9 220 L 513.5 220 L 518.1 220 L 522.7 220 L 527.3 220 L 531.8 220 L 536.4 220 L 541.0 220 L 545.6 220 L 550.2 220 L 554.7 220 L 559.3 220 L 563.9 220 L 568.5 220 L 573.1 220 L 577.6 220 L 582.2 220 L 586.8 220 L 591.4 220 L 596.0 220 L 600.6 220 L 605.1 220 L 609.7 220 L 614.3 220 L 618.9 220 L 623.5 220 L 628.0 220 L 632.6 220 L 637.2 220 L 641.8 220 L 646.4 220 L 650.9 190.8 L 655.5 153.9 L 660.1 160.0 L 664.7 170.1 L 669.3 191.4 L 673.9 220 L 678.4 220 L 683.0 220 L 687.6 220 L 692.2 220 L 696.8 220 L 701.3 220 L 705.9 220 L 710.5 220 L 715.1 220 L 719.7 220 L 724.3 220 L 728.8 220 L 733.4 220 L 738.0 220 L 742.6 220 L 747.2 220 L 751.7 220 L 756.3 220 L 760.9 220 L 765.5 220 L 770.1 220 L 774.6 220 L 779.2 220 L 783.8 220 L 788.4 220 L 793.0 220 L 797.5 220 L 802.1 220 L 806.7 220 L 811.3 212.3 L 815.9 177.2 L 820.4 161.0 L 825.0 175.0 L 829.6 187.8 L 834.2 200.6 L 838.8 213.0 L 843.4 220 L 847.9 220 L 852.5 220 L 857.1 220 L 861.7 220 L 866.3 220 L 870.8 220 L 875.4 220 L 880.0 220 L 880.0 220 L 60.0 220 Z" fill="url(#brakeGrad)"></path>
-              <path id="pathThrottleLine" d="M 60.0 155.1 L 64.6 154.6 L 69.2 153.0 L 73.7 152.0 L 78.3 151.5 L 82.9 151.2 L 87.5 150.7 L 92.1 148.6 L 96.6 148.7 L 101.2 148.0 L 105.8 148.0 L 110.4 148.5 L 115.0 148.0 L 119.6 148.9 L 124.1 148.0 L 128.7 148.0 L 133.3 148.2 L 137.9 148.4 L 142.5 148.0 L 147.0 148.0 L 151.6 148.0 L 156.2 148.8 L 160.8 149.2 L 165.4 149.3 L 169.9 148.6 L 174.5 149.2 L 179.1 149.4 L 183.7 148.9 L 188.3 149.9 L 192.8 150.0 L 197.4 148.8 L 202.0 149.7 L 206.6 149.4 L 211.2 150.7 L 214.1 150.2 L 220.3 220 L 224.9 220 L 229.5 220 L 234.1 190.7 L 238.7 168.1 L 243.2 154.3 L 247.8 151.5 L 252.4 148.7 L 257.0 148.0 L 261.6 148.7 L 266.1 148.2 L 270.7 149.0 L 275.3 148.1 L 279.9 148.4 L 284.5 148.4 L 289.1 148.2 L 293.6 148.0 L 298.2 148.0 L 302.8 148.2 L 307.4 148.0 L 312.0 148.4 L 316.5 148.0 L 321.1 148.6 L 325.7 148.8 L 330.3 148.0 L 334.9 148.0 L 339.4 148.8 L 344.0 148.2 L 348.6 148.2 L 353.2 148.6 L 357.8 152.7 L 362.4 200.0 L 366.9 220 L 371.5 220 L 376.1 220 L 380.7 220 L 385.3 220 L 389.8 209.3 L 394.4 177.4 L 399.0 162.6 L 403.6 154.3 L 408.2 148.0 L 412.7 148.2 L 417.3 148.7 L 421.9 148.1 L 426.5 148.7 L 431.1 173.6 L 435.6 212.2 L 440.2 220 L 444.8 220 L 449.4 201.4 L 454.0 182.5 L 458.5 171.6 L 463.1 159.6 L 467.7 148.0 L 472.3 148.0 L 476.9 148.4 L 481.5 148.0 L 486.0 184.1 L 490.6 220 L 495.2 220 L 499.8 214.7 L 504.4 191.2 L 508.9 173.9 L 513.5 168.2 L 518.1 161.5 L 522.7 155.0 L 527.3 148.0 L 531.8 148.0 L 536.4 148.4 L 541.0 148.0 L 545.6 148.0 L 550.2 148.6 L 554.7 148.1 L 559.3 148.0 L 563.9 148.1 L 568.5 148.0 L 573.1 148.0 L 577.6 148.8 L 582.2 148.0 L 586.8 148.9 L 591.4 148.6 L 596.0 148.1 L 600.6 148.1 L 605.1 148.0 L 609.7 148.0 L 614.3 148.4 L 618.9 148.6 L 623.5 148.0 L 628.0 148.3 L 632.6 148.0 L 637.2 148.7 L 641.8 148.0 L 646.4 148.0 L 650.9 178.2 L 655.5 220 L 660.1 220 L 664.7 220 L 669.3 212.5 L 673.9 203.4 L 678.4 194.9 L 683.0 187.0 L 687.6 175.8 L 692.2 164.1 L 696.8 156.4 L 701.3 153.8 L 705.9 150.4 L 710.5 148.0 L 715.1 148.6 L 719.7 148.1 L 724.3 149.1 L 728.8 148.0 L 733.4 148.1 L 738.0 148.1 L 742.6 148.9 L 747.2 148.0 L 751.7 148.0 L 756.3 148.7 L 760.9 148.9 L 765.5 148.0 L 770.1 148.1 L 774.6 148.0 L 779.2 148.0 L 783.8 148.0 L 788.4 148.0 L 793.0 148.0 L 797.5 148.0 L 802.1 148.6 L 806.7 148.9 L 811.3 156.6 L 815.9 196.0 L 820.4 220 L 825.0 220 L 829.6 220 L 834.2 215.0 L 838.8 208.3 L 843.4 201.0 L 847.9 189.3 L 852.5 177.5 L 857.1 168.4 L 861.7 159.9 L 866.3 153.5 L 870.8 150.4 L 875.4 148.0 L 880.0 148.0" fill="none" stroke="#00E676" stroke-width="1.7" stroke-linecap="round"></path>
-              <path id="pathBrakeLine" d="M 60.0 220 L 64.6 220 L 69.2 220 L 73.7 220 L 78.3 220 L 82.9 220 L 87.5 220 L 92.1 220 L 96.6 220 L 101.2 220 L 105.8 220 L 110.4 220 L 115.0 220 L 119.6 220 L 124.1 220 L 128.7 220 L 133.3 220 L 137.9 220 L 142.5 220 L 147.0 220 L 151.6 220 L 156.2 220 L 160.8 220 L 165.4 220 L 169.9 220 L 174.5 220 L 179.1 220 L 183.7 220 L 188.3 220 L 192.8 220 L 197.4 220 L 202.0 220 L 206.6 220 L 211.2 220 L 214.1 220 L 220.3 160.7 L 224.9 189.0 L 229.5 220 L 234.1 220 L 238.7 220 L 243.2 220 L 247.8 220 L 252.4 220 L 257.0 220 L 261.6 220 L 266.1 220 L 270.7 220 L 275.3 220 L 279.9 220 L 284.5 220 L 289.1 220 L 293.6 220 L 298.2 220 L 302.8 220 L 307.4 220 L 312.0 220 L 316.5 220 L 321.1 220 L 325.7 220 L 330.3 220 L 334.9 220 L 339.4 220 L 344.0 220 L 348.6 220 L 353.2 220 L 357.8 214.2 L 362.4 170.0 L 366.9 151.5 L 371.5 157.4 L 376.1 176.6 L 380.7 201.0 L 385.3 211.9 L 389.8 220 L 394.4 220 L 399.0 220 L 403.6 220 L 408.2 220 L 412.7 220 L 417.3 220 L 421.9 220 L 426.5 220 L 431.1 200.4 L 435.6 170.4 L 440.2 180.2 L 444.8 201.7 L 449.4 211.3 L 454.0 220 L 458.5 220 L 463.1 220 L 467.7 220 L 472.3 220 L 476.9 220 L 481.5 220 L 486.0 194.4 L 490.6 169.9 L 495.2 189.0 L 499.8 207.2 L 504.4 214.5 L 508.9 220 L 513.5 220 L 518.1 220 L 522.7 220 L 527.3 220 L 531.8 220 L 536.4 220 L 541.0 220 L 545.6 220 L 550.2 220 L 554.7 220 L 559.3 220 L 563.9 220 L 568.5 220 L 573.1 220 L 577.6 220 L 582.2 220 L 586.8 220 L 591.4 220 L 596.0 220 L 600.6 220 L 605.1 220 L 609.7 220 L 614.3 220 L 618.9 220 L 623.5 220 L 628.0 220 L 632.6 220 L 637.2 220 L 641.8 220 L 646.4 220 L 650.9 190.8 L 655.5 153.9 L 660.1 160.0 L 664.7 170.1 L 669.3 191.4 L 673.9 220 L 678.4 220 L 683.0 220 L 687.6 220 L 692.2 220 L 696.8 220 L 701.3 220 L 705.9 220 L 710.5 220 L 715.1 220 L 719.7 220 L 724.3 220 L 728.8 220 L 733.4 220 L 738.0 220 L 742.6 220 L 747.2 220 L 751.7 220 L 756.3 220 L 760.9 220 L 765.5 220 L 770.1 220 L 774.6 220 L 779.2 220 L 783.8 220 L 788.4 220 L 793.0 220 L 797.5 220 L 802.1 220 L 806.7 220 L 811.3 212.3 L 815.9 177.2 L 820.4 161.0 L 825.0 175.0 L 829.6 187.8 L 834.2 200.6 L 838.8 213.0 L 843.4 220 L 847.9 220 L 852.5 220 L 857.1 220 L 861.7 220 L 866.3 220 L 870.8 220 L 875.4 220 L 880.0 220" fill="none" stroke="#FF1E27" stroke-width="1.7" stroke-linecap="round"></path>
+              <path id="pathThrottleFill" d="" fill="url(#throttleGrad)"></path>
+              <path id="pathBrakeFill" d="" fill="url(#brakeGrad)"></path>
+              <path id="pathThrottleLine" d="" fill="none" stroke="#00E676" stroke-width="1.7" stroke-linecap="round"></path>
+              <path id="pathBrakeLine" d="" fill="none" stroke="#FF1E27" stroke-width="1.7" stroke-linecap="round"></path>
 
               <!-- ================= X-AXIS DISTANCE LABELS ================= -->
-              <text x="60" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">0 m</text>
-              <text x="201" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">1.0 km</text>
-              <text x="343" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">2.0 km</text>
-              <text x="484" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">3.0 km</text>
-              <text x="626" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">4.0 km</text>
-              <text x="767" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">5.0 km</text>
-              <text x="880" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">5.8 km</text>
+              <g id="tel-x-labels"></g>
 
               <!-- ================= INTERACTIVE TRACKING ELEMENTS ================= -->
               <line id="telCrosshair" x1="214.1" y1="18" x2="214.1" y2="220" stroke="#E2E8F0" stroke-width="1" stroke-opacity="0.45"></line>
@@ -1414,70 +1371,8 @@
             </p>
           </div>
 
-          <!-- 3 Kartu Tikungan & Sektor yang Bisa Di-Improve -->
-          <div id="analysis-slowest-cards" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            
-            <!-- Turn 1-2 (Prima Variante) - Sector 1 -->
-            <div class="p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[#FF8000] font-mono-telemetry text-[11px] font-bold">TURN 1 - 2</span>
-                  <span class="text-[10px] font-semibold text-[#949BA8] font-mono-telemetry">SECTOR 1</span>
-                </div>
-                <span class="text-xs font-bold font-mono-telemetry text-[#FF424A]">+0.210s</span>
-              </div>
-              
-              <p class="text-xs text-[#C8CDD6] leading-relaxed">
-                Titik pengereman dilakukan pada 168m (18m terlalu awal) dengan apex speed 68 km/h (PB: 74 km/h).
-              </p>
-
-              <div class="p-2.5 bg-[#13161C] rounded-[4px] border border-[#242933] text-[11px] text-[#F4F6F9] space-y-1">
-                <div class="text-[9px] font-bold text-[#FF8000] uppercase font-mono-telemetry">Saran Race Engineer:</div>
-                <p class="leading-relaxed">Tahan rem sampai tanda <strong>150 meter</strong>. Terapkan <em>trail-braking</em> halus hingga apex Turn 2 agar momentum keluar menuju Curva Grande tetap maksimal.</p>
-              </div>
-            </div>
-
-            <!-- Turn 4-5 (Variante della Roggia) - Sector 2 -->
-            <div class="p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[#FF8000] font-mono-telemetry text-[11px] font-bold">TURN 4 - 5</span>
-                  <span class="text-[10px] font-semibold text-[#949BA8] font-mono-telemetry">SECTOR 2</span>
-                </div>
-                <span class="text-xs font-bold font-mono-telemetry text-[#FF424A]">+0.170s</span>
-              </div>
-
-              <p class="text-xs text-[#C8CDD6] leading-relaxed">
-                Terjadi Snap Oversteer akibat impak kerb kiri, sehingga throttle application tertunda 0.35s (Exit T5).
-              </p>
-
-              <div class="p-2.5 bg-[#13161C] rounded-[4px] border border-[#242933] text-[11px] text-[#F4F6F9] space-y-1">
-                <div class="text-[9px] font-bold text-[#FF8000] uppercase font-mono-telemetry">Saran Race Engineer:</div>
-                <p class="leading-relaxed">Hindari memotong terlalu dalam di <em>sausage kerb</em> kiri Turn 4. Jaga stabilitas lantai mobil agar ban belakang siap menerima 100% gas lebih awal.</p>
-              </div>
-            </div>
-
-            <!-- Turn 8-10 (Variante Ascari) - Sector 3 -->
-            <div class="p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[#FF8000] font-mono-telemetry text-[11px] font-bold">TURN 8 - 10</span>
-                  <span class="text-[10px] font-semibold text-[#949BA8] font-mono-telemetry">SECTOR 3</span>
-                </div>
-                <span class="text-xs font-bold font-mono-telemetry text-[#FF424A]">+0.138s</span>
-              </div>
-
-              <p class="text-xs text-[#C8CDD6] leading-relaxed">
-                Kondisi trek terhambat traffic mobil backmarker dengan exit speed 218 km/h (PB: 226 km/h).
-              </p>
-
-              <div class="p-2.5 bg-[#13161C] rounded-[4px] border border-[#242933] text-[11px] text-[#F4F6F9] space-y-1">
-                <div class="text-[9px] font-bold text-[#FF8000] uppercase font-mono-telemetry">Saran Race Engineer:</div>
-                <p class="leading-relaxed">Kehilangan waktu murni akibat terhalang mobil GT3 lain saat entry Turn 8. Pada kondisi lintasan bersih, buka sudut masuk dan pertahankan <em>full throttle</em> di Turn 9-10.</p>
-              </div>
-            </div>
-
-          </div>
+          <!-- 3 Kartu Sektor/Tikungan (Populated dynamically per session) -->
+          <div id="analysis-slowest-cards" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
 
         </div>
 
@@ -1533,15 +1428,27 @@
               </div>
             </div>
 
-            <!-- 1.3 Volume -->
+            <!-- 1.3 Volume Radio Engineer (DSP Vocal Boost) -->
             <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="md:w-[40%] shrink-0 space-y-1">
-                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume</label>
-                <p class="text-[11px] text-[#949BA8] leading-relaxed">Volume audio radio engineer ke headset atau speaker pembalap.</p>
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume Radio Engineer</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Volume suara AI Race Engineer (sudah melewati DSP vocal presence &amp; limiter -1 dBFS agar menembus suara mesin ACC).</p>
               </div>
               <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
-                <input type="range" id="slider-radio-volume" min="0" max="250" step="5" value="120" oninput="updateRadioVolume(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
-                <span id="radio-volume-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">120%</span>
+                <input type="range" id="slider-radio-volume" min="50" max="200" step="5" value="135" oninput="updateRadioVolume(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
+                <span id="radio-volume-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">135%</span>
+              </div>
+            </div>
+
+            <!-- 1.4 PTT Beep Volume -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[40%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume Beep Radio (PTT)</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Tingkat kekerasan nada bip buka/tutup radio saat menekan tombol PTT dan selesai bicara.</p>
+              </div>
+              <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
+                <input type="range" id="slider-beep-volume" min="25" max="150" step="5" value="100" oninput="updateBeepVolume(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
+                <span id="beep-volume-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">100%</span>
               </div>
             </div>
 
@@ -1749,6 +1656,74 @@
                     <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
                   </svg>
                   <span>Microphone check</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2.4 Output Device (Radio & Beeps) -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[40%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Output Device (Radio &amp; Beeps)</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Perangkat speaker/headset untuk suara AI Engineer dan nada bip PTT backend.</p>
+              </div>
+              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 md:justify-end">
+                <select id="select-output-device" onchange="onOutputDeviceChange(this.value)" class="flex-1 max-w-xs bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] text-[#F4F6F9] focus:outline-none focus:border-[#FF8000] font-semibold cursor-pointer">
+                  <option value="System default" selected>System default</option>
+                </select>
+                <button type="button" onclick="loadAudioDevicesList(true)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] bg-[#1C2029] hover:bg-[#242933] border border-[#2E3440] text-[#949BA8] hover:text-[#F4F6F9] font-semibold text-[11px] transition cursor-pointer shrink-0">
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2.5 Auto-Duck Game Volume (WASAPI) -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[40%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Auto-Duck Game Audio (WASAPI)</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Otomatis kecilkan volume mesin ACC saat Anda menahan tombol PTT atau saat AI Engineer berbicara.</p>
+              </div>
+              <div class="flex-1 flex items-center justify-between md:justify-end gap-3">
+                <span id="ducking-enabled-status" class="text-[11px] font-mono-telemetry text-[#10B981] font-bold">ACTIVE</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="toggle-ducking-enabled" checked onchange="toggleDuckingEnabled(this.checked)" class="sr-only peer">
+                  <div class="w-11 h-6 bg-[#242933] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF8000] shadow-inner"></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2.6 Game Volume During Radio -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[40%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Volume Game Saat Radio Aktif</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Persentase sisa volume ACC saat radio aktif (misal 25% = suara mesin dikecilkan 75%).</p>
+              </div>
+              <div class="flex-1 flex items-center gap-4 max-w-lg md:justify-end">
+                <input type="range" id="slider-ducking-level" min="10" max="80" step="5" value="25" oninput="updateDuckingLevel(this.value)" class="flex-1 accent-[#FF8000] cursor-pointer">
+                <span id="ducking-level-val" class="w-12 text-right text-[#F4F6F9] font-mono-telemetry font-bold text-[12px]">25%</span>
+              </div>
+            </div>
+
+            <!-- 2.7 Target Game Processes -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[40%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Target Proses Game (.exe)</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Daftar nama proses Windows yang otomatis di-duck (pisahkan dengan koma).</p>
+              </div>
+              <div class="flex-1 flex items-center max-w-lg md:justify-end">
+                <input type="text" id="input-ducking-processes" value="AC2-Win64-Shipping.exe, acc.exe, AssettoCorsaCompetizione.exe" onchange="onDuckingProcessesChange(this.value)" placeholder="AC2-Win64-Shipping.exe, acc.exe" class="w-full bg-[#1C2029] border border-[#2E3440] rounded-[8px] px-3.5 py-2 text-[12px] font-mono-telemetry text-[#F4F6F9] focus:outline-none focus:border-[#FF8000]">
+              </div>
+            </div>
+
+            <!-- 2.8 Test Ducking & Radio -->
+            <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="md:w-[40%] shrink-0 space-y-1">
+                <label class="font-semibold text-[#F4F6F9] text-[13px] block">Uji Ducking &amp; Audio Radio</label>
+                <p class="text-[11px] text-[#949BA8] leading-relaxed">Putar nada bip PTT + contoh suara AI DSP sembari mengecilkan volume game sementara.</p>
+              </div>
+              <div class="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 md:justify-end">
+                <span id="audio-ducking-test-status" class="text-[11px] font-mono-telemetry text-[#949BA8]">Siap diuji</span>
+                <button type="button" id="btn-test-audio-ducking" onclick="testAudioAndDucking()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[#FF8000]/15 hover:bg-[#FF8000]/25 border border-[#FF8000]/40 text-[#FF8000] font-bold text-[12px] transition active:scale-95 cursor-pointer shrink-0">
+                  <span>Test Ducking &amp; Audio</span>
                 </button>
               </div>
             </div>
@@ -2286,19 +2261,45 @@
       if (mapTag) mapTag.innerText = `${userCallsign.toUpperCase()} #27 (P2)`;
     }
 
-    function updateDriverCallsign(newName) {
+    let _settingsPersistTimer = null;
+    let _pendingSettingsPatch = {};
+    function persistSettingsToBackend(patch, debounceMs = 0) {
+      if (location.protocol === 'file:' || !patch || typeof patch !== 'object') return;
+      if (debounceMs > 0) {
+        Object.assign(_pendingSettingsPatch, patch);
+        if (_settingsPersistTimer) clearTimeout(_settingsPersistTimer);
+        _settingsPersistTimer = setTimeout(() => {
+          const batch = { ..._pendingSettingsPatch };
+          _pendingSettingsPatch = {};
+          _settingsPersistTimer = null;
+          persistSettingsToBackend(batch, 0);
+        }, debounceMs);
+        return;
+      }
+      fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      }).catch(() => {});
+    }
+
+    function updateDriverCallsign(newName, silent = false) {
       if (!newName || !newName.trim()) return;
       userCallsign = newName.trim();
       try {
         localStorage.setItem('raceeng_driver_callsign', userCallsign);
       } catch(e) {}
       initDriverCallsign();
+      if (!silent) {
+        persistSettingsToBackend({ driver_name: userCallsign }, 350);
+      }
     }
 
     function saveDriverCallsignAlert() {
       const input = document.getElementById('input-driver-name');
       if (input && input.value.trim()) {
-        updateDriverCallsign(input.value);
+        updateDriverCallsign(input.value, true);
+        persistSettingsToBackend({ driver_name: userCallsign }, 0);
         showSessionToast(`Nama panggilan driver diperbarui: "${userCallsign}"`);
       }
     }
@@ -2406,6 +2407,8 @@
 
       if (tabNum === 2) {
         switchRaceSubTab(currentRaceSubTab);
+      } else if (tabNum === 1 || tabNum === 3) {
+        if (typeof loadSessionHistory === 'function') loadSessionHistory(false);
       }
     }
 
@@ -2509,21 +2512,26 @@
         initAudioContext();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
+        const beepScale = Math.max(0.25, Math.min(1.5, (typeof beepVolume === 'number' ? beepVolume : 100) / 100));
+        const volGain = Math.min(0.55, 0.32 * beepScale);
 
-        // 1. High frequency sine chirp (1800 Hz)
+        // 1. Crisp PTT Open ascending chirp (1200 Hz -> 1500 Hz, ~75ms)
         const osc = audioCtx.createOscillator();
         const oscGain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(1800, now);
-        oscGain.gain.setValueAtTime(0.25, now);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.frequency.setValueAtTime(1200, now);
+        osc.frequency.setValueAtTime(1500, now + 0.036);
+        oscGain.gain.setValueAtTime(0.001, now);
+        oscGain.gain.linearRampToValueAtTime(volGain, now + 0.006);
+        oscGain.gain.setValueAtTime(volGain, now + 0.055);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
 
         osc.connect(oscGain);
         oscGain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + 0.04);
+        osc.stop(now + 0.08);
 
-        // 2. White noise burst
+        // 2. Band-limited radio squelch burst (~2200 Hz)
         const bufferSize = Math.floor(audioCtx.sampleRate * 0.025);
         const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
@@ -2536,11 +2544,11 @@
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'bandpass';
         filter.frequency.value = 2200;
-        filter.Q.value = 3.0;
+        filter.Q.value = 2.5;
 
         const noiseGain = audioCtx.createGain();
-        noiseGain.gain.setValueAtTime(0.18, now);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        noiseGain.gain.setValueAtTime(Math.min(0.28, 0.16 * beepScale), now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
 
         noise.connect(filter);
         filter.connect(noiseGain);
@@ -2557,20 +2565,22 @@
         initAudioContext();
         if (!audioCtx) return;
         const now = audioCtx.currentTime;
+        const beepScale = Math.max(0.25, Math.min(1.5, (typeof beepVolume === 'number' ? beepVolume : 100) / 100));
+        const volGain = Math.min(0.50, 0.28 * beepScale);
 
-        // Double chirp
-        [0, 0.025].forEach((offset, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(idx === 0 ? 2400 : 1600, now + offset);
-          gain.gain.setValueAtTime(0.2, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.02);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.025);
-        });
+        // Crisp closing squelch (950 Hz tone, ~65ms)
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(950, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(volGain, now + 0.006);
+        gain.gain.setValueAtTime(volGain, now + 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
       } catch (e) {}
     }
 
@@ -2640,27 +2650,33 @@
     // SETTINGS STATE & HANDLERS (VOICE & RADIO, CONTROLS, AI)
     // ============================================================================
     let speakingSpeed = 1.05;
-    let radioVolume = 120;
+    let radioVolume = 135;
+    let beepVolume = 100;
+    let duckingEnabled = true;
+    let duckingLevel = 25;
+    let duckingProcesses = ['AC2-Win64-Shipping.exe', 'acc.exe', 'AssettoCorsaCompetizione.exe'];
     let engineerName = 'Alex';
     let opponentNaming = 'car_position';
     let startupGreetingEnabled = false;
     let micDevice = 'System default';
+    let micDeviceIndex = null;
+    let outputDeviceName = 'System default';
+    let outputDeviceIndex = null;
+    let cachedAudioDevices = { inputs: [], outputs: [] };
+    let activeAudioIsPreprocessedWav = false;
     let speechRecognitionEngine = 'fast';
     let useAIEnabled = true;
     let aiProvider = 'groq';
     let isAPIKeyVisible = false;
 
-    function onVoiceDropdownChange() {
-      const sel = document.getElementById('select-race-voice');
-      const voiceId = sel.value;
-      currentSelectedVoice = voiceId;
+    function applyVoiceMetadataUI(voiceId) {
       const meta = VOICE_METADATA[voiceId] || VOICE_METADATA['en-GB-RyanNeural'];
+      currentSelectedVoice = voiceId;
+      const sel = document.getElementById('select-race-voice');
+      if (sel && sel.value !== voiceId) sel.value = voiceId;
 
-      // Sync engineerName automatically from the chosen voice
-      engineerName = meta.engineerName || 'Alex';
       const dashEng = document.getElementById('dash-engineer-name');
       if (dashEng) dashEng.innerText = engineerName;
-      try { localStorage.setItem('pitvoice_engineer_name', engineerName); } catch(e) {}
 
       const badge = document.getElementById('active-voice-badge');
       if (badge) badge.innerText = meta.badge;
@@ -2672,12 +2688,25 @@
 
       const dashVoice = document.getElementById('dash-voice-name');
       if (dashVoice) dashVoice.innerText = meta.name;
+    }
 
+    function onVoiceDropdownChange() {
+      const sel = document.getElementById('select-race-voice');
+      const voiceId = sel.value;
+      const meta = VOICE_METADATA[voiceId] || VOICE_METADATA['en-GB-RyanNeural'];
+
+      // Sync engineerName automatically from the chosen voice
+      engineerName = meta.engineerName || 'Alex';
+      updateEngineerNamePills(engineerName);
+      applyVoiceMetadataUI(voiceId);
+      try { localStorage.setItem('pitvoice_engineer_name', engineerName); } catch(e) {}
       try { localStorage.setItem('pitvoice_selected_voice', voiceId); } catch(e) {}
+      persistSettingsToBackend({ tts_voice_en: voiceId, engineer_name: engineerName });
+      syncEngineStateToBackend();
       playCurrentVoiceSample();
     }
 
-    function updateSpeakingSpeed(val) {
+    function updateSpeakingSpeed(val, silent = false) {
       speakingSpeed = Math.max(0.8, Math.min(1.5, parseFloat(val) || 1.05));
       const badge = document.getElementById('speaking-speed-val');
       if (badge) {
@@ -2687,18 +2716,118 @@
         try { activeAudioElem.playbackRate = speakingSpeed; } catch(e) {}
       }
       try { localStorage.setItem('pitvoice_speaking_speed', speakingSpeed); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ speaking_speed: speakingSpeed }, 250);
+      }
     }
 
-    function updateRadioVolume(val) {
-      radioVolume = Math.max(0, Math.min(250, parseInt(val, 10) || 0));
+    function normalizePercentScale(val, fallbackPct, minPct, maxPct) {
+      let num = parseFloat(val);
+      if (!Number.isFinite(num)) return fallbackPct;
+      if (num > 0 && num <= 2.5) {
+        num = num * 100;
+      }
+      return Math.max(minPct, Math.min(maxPct, Math.round(num)));
+    }
+
+    function updateRadioVolume(val, silent = false) {
+      radioVolume = normalizePercentScale(val, 135, 50, 200);
+      const slider = document.getElementById('slider-radio-volume');
+      if (slider && parseInt(slider.value, 10) !== radioVolume) slider.value = radioVolume;
       const badge = document.getElementById('radio-volume-val');
       if (badge) badge.innerText = `${radioVolume}%`;
       if (activeGainNode) {
-        try { activeGainNode.gain.value = (radioVolume / 100) * 1.4; } catch(e) {}
+        try {
+          activeGainNode.gain.value = activeAudioIsPreprocessedWav
+            ? 1.0
+            : Math.max(0.5, Math.min(2.0, radioVolume / 100));
+        } catch(e) {}
       } else if (activeAudioElem) {
-        try { activeAudioElem.volume = Math.max(0, Math.min(1, radioVolume / 100)); } catch(e) {}
+        try {
+          activeAudioElem.volume = activeAudioIsPreprocessedWav
+            ? 1.0
+            : Math.max(0, Math.min(1, radioVolume / 100));
+        } catch(e) {}
       }
       try { localStorage.setItem('pitvoice_radio_volume', radioVolume); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({
+          radio_volume: radioVolume,
+          audio_radio_volume: Number((radioVolume / 100).toFixed(2)),
+        }, 250);
+      }
+    }
+
+    function updateBeepVolume(val, silent = false) {
+      beepVolume = normalizePercentScale(val, 100, 25, 150);
+      const slider = document.getElementById('slider-beep-volume');
+      if (slider && parseInt(slider.value, 10) !== beepVolume) slider.value = beepVolume;
+      const badge = document.getElementById('beep-volume-val');
+      if (badge) badge.innerText = `${beepVolume}%`;
+      try { localStorage.setItem('pitvoice_beep_volume', beepVolume); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({
+          beep_volume: Number((beepVolume / 100).toFixed(2)),
+        }, 200);
+      }
+    }
+
+    function toggleDuckingEnabled(enabled, silent = false) {
+      duckingEnabled = !!enabled;
+      const chk = document.getElementById('toggle-ducking-enabled');
+      if (chk) chk.checked = duckingEnabled;
+      const statusEl = document.getElementById('ducking-enabled-status');
+      if (statusEl) {
+        statusEl.innerText = duckingEnabled ? 'ACTIVE' : 'OFF';
+        statusEl.className = duckingEnabled
+          ? 'text-[11px] font-mono-telemetry text-[#10B981] font-bold'
+          : 'text-[11px] font-mono-telemetry text-[#949BA8] font-bold';
+      }
+      const levelSlider = document.getElementById('slider-ducking-level');
+      if (levelSlider) {
+        levelSlider.classList.toggle('opacity-50', !duckingEnabled);
+      }
+      try { localStorage.setItem('pitvoice_ducking_enabled', duckingEnabled ? '1' : '0'); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ ducking_enabled: duckingEnabled });
+      }
+    }
+
+    function updateDuckingLevel(val, silent = false) {
+      duckingLevel = normalizePercentScale(val, 25, 10, 80);
+      const slider = document.getElementById('slider-ducking-level');
+      if (slider && parseInt(slider.value, 10) !== duckingLevel) slider.value = duckingLevel;
+      const badge = document.getElementById('ducking-level-val');
+      if (badge) badge.innerText = `${duckingLevel}%`;
+      try { localStorage.setItem('pitvoice_ducking_level', duckingLevel); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({
+          ducking_level: Number((duckingLevel / 100).toFixed(2)),
+        }, 200);
+      }
+    }
+
+    function onDuckingProcessesChange(val, silent = false) {
+      let items = Array.isArray(val)
+        ? val
+        : String(val || '').split(',').map(s => s.trim());
+      items = items.filter(Boolean);
+      if (items.length === 0) {
+        items = ['AC2-Win64-Shipping.exe', 'acc.exe', 'AssettoCorsaCompetizione.exe'];
+      }
+      const seen = new Set();
+      duckingProcesses = items.filter(proc => {
+        const key = proc.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      const inputEl = document.getElementById('input-ducking-processes');
+      if (inputEl) inputEl.value = duckingProcesses.join(', ');
+      try { localStorage.setItem('pitvoice_ducking_processes', JSON.stringify(duckingProcesses)); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ ducking_processes: duckingProcesses });
+      }
     }
 
     function updateEngineerNamePills(val) {
@@ -2714,18 +2843,23 @@
       if (hiddenInput) hiddenInput.value = val;
     }
 
-    function onEngineerNameChange(val) {
+    function onEngineerNameChange(val, silent = false) {
       if (!val) return;
       engineerName = val;
       updateEngineerNamePills(engineerName);
       const dashEng = document.getElementById('dash-engineer-name');
       if (dashEng) dashEng.innerText = engineerName;
       try { localStorage.setItem('pitvoice_engineer_name', engineerName); } catch(e) {}
-      showSessionToast(`Race Engineer diatur ke: ${engineerName}`);
+      if (!silent) {
+        persistSettingsToBackend({ engineer_name: engineerName });
+        showSessionToast(`Race Engineer diatur ke: ${engineerName}`);
+      }
     }
 
-    function onOpponentNamingChange(val) {
+    function onOpponentNamingChange(val, silent = false) {
       opponentNaming = val;
+      const selOpp = document.getElementById('select-opponent-naming');
+      if (selOpp && selOpp.value !== val) selOpp.value = val;
       const preview = document.getElementById('opponent-preview-txt');
       if (preview) {
         if (val === 'car_position') {
@@ -2737,11 +2871,19 @@
         }
       }
       try { localStorage.setItem('pitvoice_opponent_naming', opponentNaming); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ opponent_naming: opponentNaming });
+      }
     }
 
-    function toggleStartupGreeting(checked) {
-      startupGreetingEnabled = checked;
-      try { localStorage.setItem('pitvoice_startup_greeting', checked ? '1' : '0'); } catch(e) {}
+    function toggleStartupGreeting(checked, silent = false) {
+      startupGreetingEnabled = !!checked;
+      const chkEl = document.getElementById('check-startup-greeting');
+      if (chkEl) chkEl.checked = startupGreetingEnabled;
+      try { localStorage.setItem('pitvoice_startup_greeting', startupGreetingEnabled ? '1' : '0'); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ startup_greeting: startupGreetingEnabled });
+      }
     }
 
     // ============================================================================
@@ -2767,7 +2909,10 @@
         }
       });
       try { localStorage.setItem('pitvoice_spotter_enabled', spotterEnabled ? '1' : '0'); } catch(e) {}
-      if (!silent) showSessionToast(spotterEnabled ? 'Spotter diaktifkan' : 'Spotter dinonaktifkan');
+      if (!silent) {
+        persistSettingsToBackend({ spotter_enabled: spotterEnabled });
+        showSessionToast(spotterEnabled ? 'Spotter diaktifkan' : 'Spotter dinonaktifkan');
+      }
     }
 
     let inGameOverlayEnabled = false;
@@ -2799,6 +2944,10 @@
           overlayWidgets = widgetsToSend;
           overlayProfileLoaded = true;
         }
+        const safeWidgets = Array.isArray(widgetsToSend) ? widgetsToSend : [];
+        if (typeof overlayLayoutsByProfile === 'object' && overlayLayoutsByProfile) {
+          overlayLayoutsByProfile[currentOverlayProfile] = safeWidgets;
+        }
         fetch('/api/overlay/config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2806,7 +2955,9 @@
             enabled: inGameOverlayEnabled,
             is_running: isEngineRunning,
             profile: currentOverlayProfile,
-            widgets: Array.isArray(widgetsToSend) ? widgetsToSend : []
+            widgets: safeWidgets,
+            profiles: typeof getStoredOverlayProfiles === 'function' ? getStoredOverlayProfiles() : ['Race', 'Qualifying', 'Practice'],
+            layouts: typeof overlayLayoutsByProfile === 'object' ? overlayLayoutsByProfile : undefined
           })
         }).catch(() => {});
       } catch(e) {}
@@ -2830,7 +2981,7 @@
       }
     }
 
-    function onSpotterCallsChange(val) {
+    function onSpotterCallsChange(val, silent = false) {
       spotterCalls = val;
       document.querySelectorAll('#spotter-calls-pills .spotter-calls-pill').forEach(btn => {
         if (btn.getAttribute('data-calls') === val) {
@@ -2840,9 +2991,10 @@
         }
       });
       try { localStorage.setItem('pitvoice_spotter_calls', val); } catch(e) {}
+      if (!silent) persistSettingsToBackend({ spotter_calls: val });
     }
 
-    function onSpotterStyleChange(val) {
+    function onSpotterStyleChange(val, silent = false) {
       spotterStyle = val;
       document.querySelectorAll('#spotter-style-pills .spotter-style-pill').forEach(btn => {
         if (btn.getAttribute('data-style') === val) {
@@ -2852,23 +3004,210 @@
         }
       });
       try { localStorage.setItem('pitvoice_spotter_style', val); } catch(e) {}
+      if (!silent) persistSettingsToBackend({ spotter_style: val });
     }
 
-    function onSpotterVoiceChange(val) {
+    function onSpotterVoiceChange(val, silent = false) {
       spotterVoice = val;
+      const selSV = document.getElementById('select-spotter-voice');
+      if (selSV && selSV.value !== val) selSV.value = val;
       try { localStorage.setItem('pitvoice_spotter_voice', val); } catch(e) {}
+      if (!silent) persistSettingsToBackend({ spotter_voice: val });
     }
 
-    function onMicDeviceChange(val) {
-      micDevice = val;
+    function _filterCleanAudioDevices(list) {
+      if (!Array.isArray(list)) return [];
+      const cleaned = [];
+      const seenNames = new Set();
+      for (const item of list) {
+        if (!item || !item.name) continue;
+        const rawName = String(item.name).replace(/[\r\n]+/g, ' ').trim();
+        if (!rawName) continue;
+        if (rawName.includes('@System32\\') && list.some(other => other && other.name && !String(other.name).includes('@System32\\'))) {
+          continue;
+        }
+        const key = rawName.toLowerCase();
+        if (seenNames.has(key)) continue;
+        seenNames.add(key);
+        cleaned.push({ ...item, cleanName: rawName });
+      }
+      return cleaned;
+    }
+
+    function _populateAudioSelect(selectEl, devices, selectedName) {
+      if (!selectEl) return;
+      const targetVal = selectedName || 'System default';
+      selectEl.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = 'System default';
+      defOpt.text = 'System default';
+      selectEl.appendChild(defOpt);
+      devices.forEach(dev => {
+        if (dev.cleanName.toLowerCase() === 'system default') return;
+        const opt = document.createElement('option');
+        opt.value = dev.cleanName;
+        opt.text = dev.hostapi ? `${dev.cleanName} [${dev.hostapi}]` : dev.cleanName;
+        selectEl.appendChild(opt);
+      });
+      if (targetVal !== 'System default' && !Array.from(selectEl.options).some(o => o.value === targetVal)) {
+        const extra = document.createElement('option');
+        extra.value = targetVal;
+        extra.text = targetVal;
+        selectEl.appendChild(extra);
+      }
+      selectEl.value = targetVal;
+    }
+
+    function _findAudioDeviceIndex(devices, deviceName) {
+      if (!deviceName || deviceName === 'System default' || !Array.isArray(devices)) return null;
+      const needle = String(deviceName).toLowerCase().trim();
+      const exact = devices.find(d => String(d.name || '').replace(/[\r\n]+/g, ' ').trim().toLowerCase() === needle);
+      if (exact && typeof exact.index === 'number') return exact.index;
+      const partial = devices.find(d => String(d.name || '').toLowerCase().includes(needle));
+      return (partial && typeof partial.index === 'number') ? partial.index : null;
+    }
+
+    async function loadAudioDevicesList(notifyUser = false) {
+      if (location.protocol === 'file:') return;
+      try {
+        const resp = await fetch('/api/audio/devices');
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const inputs = _filterCleanAudioDevices(data.inputs || []);
+        const outputs = _filterCleanAudioDevices(data.outputs || []);
+        cachedAudioDevices = { inputs: data.inputs || [], outputs: data.outputs || [] };
+
+        _populateAudioSelect(document.getElementById('select-mic-device'), inputs, micDevice);
+        _populateAudioSelect(document.getElementById('modal-select-mic-device'), inputs, micDevice);
+        _populateAudioSelect(document.getElementById('select-output-device'), outputs, outputDeviceName);
+
+        micDeviceIndex = _findAudioDeviceIndex(cachedAudioDevices.inputs, micDevice);
+        outputDeviceIndex = _findAudioDeviceIndex(cachedAudioDevices.outputs, outputDeviceName);
+        if (notifyUser) {
+          showSessionToast(`Daftar perangkat audio diperbarui (${inputs.length} input, ${outputs.length} output)`);
+        }
+      } catch(e) {}
+    }
+
+    function onMicDeviceChange(val, silent = false) {
+      micDevice = val || 'System default';
+      micDeviceIndex = _findAudioDeviceIndex(cachedAudioDevices.inputs, micDevice);
+      const selMic = document.getElementById('select-mic-device');
+      if (selMic) {
+        const hasOpt = Array.from(selMic.options).some(o => o.value === micDevice);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = micDevice;
+          opt.text = micDevice;
+          selMic.appendChild(opt);
+        }
+        selMic.value = micDevice;
+      }
       const dashMic = document.getElementById('dash-mic-name');
-      if (dashMic) dashMic.innerText = val;
+      if (dashMic) dashMic.innerText = micDevice;
       const modalMic = document.getElementById('modal-select-mic-device');
-      if (modalMic && modalMic.value !== val) modalMic.value = val;
+      if (modalMic && modalMic.value !== micDevice) modalMic.value = micDevice;
       const micBadge = document.getElementById('mic-status-badge');
       if (micBadge) micBadge.innerText = 'CONNECTED';
-      try { localStorage.setItem('pitvoice_mic_device', val); } catch(e) {}
-      showSessionToast(`Mikrofon kokpit aktif: ${val}`);
+      try { localStorage.setItem('pitvoice_mic_device', micDevice); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({
+          mic_device: micDevice,
+          input_audio_device_index: micDevice === 'System default' ? null : micDeviceIndex,
+        });
+        showSessionToast(`Mikrofon kokpit aktif: ${micDevice}`);
+      }
+    }
+
+    function onOutputDeviceChange(val, silent = false) {
+      outputDeviceName = val || 'System default';
+      outputDeviceIndex = _findAudioDeviceIndex(cachedAudioDevices.outputs, outputDeviceName);
+      const selOut = document.getElementById('select-output-device');
+      if (selOut) {
+        const hasOpt = Array.from(selOut.options).some(o => o.value === outputDeviceName);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = outputDeviceName;
+          opt.text = outputDeviceName;
+          selOut.appendChild(opt);
+        }
+        selOut.value = outputDeviceName;
+      }
+      try { localStorage.setItem('pitvoice_output_device_name', outputDeviceName); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({
+          output_device_name: outputDeviceName,
+          output_audio_device_index: outputDeviceName === 'System default' ? null : outputDeviceIndex,
+        });
+        showSessionToast(`Output radio aktif: ${outputDeviceName}`);
+      }
+    }
+
+    function requestBackendDuck(active, reason = 'web_ptt') {
+      if (location.protocol === 'file:') return Promise.resolve(null);
+      return fetch('/api/radio/duck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !!active, reason }),
+      }).then(r => r.ok ? r.json() : null).catch(() => null);
+    }
+
+    async function testAudioAndDucking() {
+      const btn = document.getElementById('btn-test-audio-ducking');
+      const statusEl = document.getElementById('audio-ducking-test-status');
+      if (btn) btn.disabled = true;
+      if (statusEl) {
+        statusEl.innerText = duckingEnabled
+          ? `Menguji ducking WASAPI (${duckingLevel}%)...`
+          : 'Menguji audio radio (ducking OFF)...';
+        statusEl.className = 'text-[11px] font-mono-telemetry text-[#FF8000] font-bold';
+      }
+
+      if (location.protocol === 'file:') {
+        playRadioLeadClick();
+        setTimeout(() => playRadioTailClick(), 700);
+        if (statusEl) {
+          statusEl.innerText = 'Uji lokal selesai (mode offline file)';
+          statusEl.className = 'text-[11px] font-mono-telemetry text-[#10B981]';
+        }
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      try {
+        const resp = await fetch('/api/audio/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        });
+        const data = await resp.json();
+        const duckTxt = data.is_ducked
+          ? `Game di-duck -> ${Math.round((data.ducking_level ?? 0.25) * 100)}%`
+          : (data.ducking_enabled ? 'Game ACC tidak terdeteksi berjalan (DSP aktif)' : 'Ducking dimatikan (DSP aktif)');
+
+        if (statusEl) {
+          statusEl.innerText = duckTxt;
+          statusEl.className = 'text-[11px] font-mono-telemetry text-[#10B981] font-bold';
+        }
+
+        if (data.audio_base64) {
+          playNeuralBase64(data.audio_base64, 'Radio check, loud and clear.', {
+            skipLeadClick: true,
+            duckAlreadyActive: true,
+            duckReason: 'audio_test',
+          });
+        } else {
+          await requestBackendDuck(false, 'audio_test_no_audio');
+        }
+      } catch(e) {
+        if (statusEl) {
+          statusEl.innerText = 'Gagal menguji audio backend';
+          statusEl.className = 'text-[11px] font-mono-telemetry text-[#EF4444]';
+        }
+        requestBackendDuck(false, 'audio_test_error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     // ============================================================================
@@ -3029,8 +3368,10 @@
       }
     });
 
-    function onSpeechEngineChange(val) {
+    function onSpeechEngineChange(val, silent = false) {
       speechRecognitionEngine = val;
+      const selSTT = document.getElementById('select-stt-engine');
+      if (selSTT && selSTT.value !== val) selSTT.value = val;
       const badge = document.getElementById('stt-speed-badge');
       const title = document.getElementById('stt-info-title');
       const desc = document.getElementById('stt-info-desc');
@@ -3049,35 +3390,45 @@
         if (desc) desc.innerText = 'Akurasi terbaik untuk pengenalan istilah teknis balap yang rumit, logat bervariasi, dan kalimat panjang.';
       }
       try { localStorage.setItem('pitvoice_stt_engine', val); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ stt_profile: val });
+      }
     }
 
-    function toggleUseAI(checked) {
-      useAIEnabled = checked;
+    function toggleUseAI(checked, silent = false) {
+      useAIEnabled = !!checked;
+      const chkEl = document.getElementById('toggle-use-ai');
+      if (chkEl && chkEl.checked !== useAIEnabled) chkEl.checked = useAIEnabled;
       const badge = document.getElementById('ai-active-status-badge');
       const pill = document.getElementById('ai-mode-pill');
       const container = document.getElementById('ai-provider-container');
       const dashAI = document.getElementById('dash-ai-name');
       const dashAIStatus = document.getElementById('dash-ai-status');
 
-      if (checked) {
+      if (useAIEnabled) {
         if (badge) { badge.innerText = 'AI ACTIVE'; badge.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold tracking-[0.08em] bg-[#00E676]/10 px-2.5 py-1 rounded border border-[#00E676]/20'; }
         if (pill) { pill.innerText = 'LLM REASONING ENABLED'; pill.className = 'px-2 py-0.5 rounded text-[10px] font-mono-telemetry font-bold bg-[#FF8000]/20 text-[#FF8000] border border-[#FF8000]/40'; }
         if (container) container.classList.remove('opacity-40', 'pointer-events-none');
         if (dashAIStatus) { dashAIStatus.innerText = 'CONNECTED'; dashAIStatus.className = 'text-[11px] text-[#00E676] font-mono-telemetry font-bold'; }
-        onAIProviderChange(aiProvider);
+        onAIProviderChange(aiProvider, true);
       } else {
         if (badge) { badge.innerText = 'RULES ENGINE ONLY'; badge.className = 'text-[11px] text-[#949BA8] font-mono-telemetry font-bold tracking-[0.08em] bg-[#1C2029] px-2.5 py-1 rounded border border-[#242933]'; }
         if (pill) { pill.innerText = 'RULES ENGINE (OFFLINE)'; pill.className = 'px-2 py-0.5 rounded text-[10px] font-mono-telemetry font-bold bg-[#5A6270]/20 text-[#949BA8] border border-[#5A6270]/40'; }
         if (container) container.classList.add('opacity-40', 'pointer-events-none');
         if (dashAI) dashAI.innerText = 'Deterministic Rules Engine';
         if (dashAIStatus) { dashAIStatus.innerText = 'OFFLINE RULES'; dashAIStatus.className = 'text-[11px] text-[#FF8000] font-mono-telemetry font-bold'; }
-        showSessionToast("AI Race Engineer dinonaktifkan: beralih ke mode Deterministic Rules.");
+        if (!silent) showSessionToast("AI Race Engineer dinonaktifkan: beralih ke mode Deterministic Rules.");
       }
-      try { localStorage.setItem('pitvoice_use_ai', checked ? '1' : '0'); } catch(e) {}
+      try { localStorage.setItem('pitvoice_use_ai', useAIEnabled ? '1' : '0'); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ use_ai: useAIEnabled });
+      }
     }
 
-    function onAIProviderChange(provider) {
+    function onAIProviderChange(provider, silent = false) {
       aiProvider = provider;
+      const radio = document.querySelector(`input[name="ai_provider"][value="${provider}"]`);
+      if (radio) radio.checked = true;
       const cardGroq = document.getElementById('card-ai-groq');
       const cardGemini = document.getElementById('card-ai-gemini');
       const cardLocal = document.getElementById('card-ai-local');
@@ -3112,6 +3463,9 @@
         }
       }
       try { localStorage.setItem('pitvoice_ai_provider', provider); } catch(e) {}
+      if (!silent) {
+        persistSettingsToBackend({ ai_provider: provider });
+      }
     }
 
     function toggleAPIKeyVisibility() {
@@ -3133,6 +3487,9 @@
       if (input) {
         const val = input.value.trim();
         try { localStorage.setItem(`pitvoice_api_key_${aiProvider}`, val); } catch(e) {}
+        if (aiProvider === 'groq') {
+          persistSettingsToBackend({ groq_api_key: val, ai_provider: aiProvider });
+        }
         const status = document.getElementById('api-key-status');
         if (status) {
           status.innerText = 'Status: Disimpan Aman';
@@ -3174,17 +3531,25 @@
         if (savedSpeed) {
           const slider = document.getElementById('slider-speaking-speed');
           if (slider) slider.value = savedSpeed;
-          updateSpeakingSpeed(savedSpeed);
+          updateSpeakingSpeed(savedSpeed, true);
         }
       } catch(e) {}
 
-      // 3. Volume
+      // 3. Volume & Beep Volume
       try {
         const savedVol = localStorage.getItem('pitvoice_radio_volume');
         if (savedVol) {
-          const slider = document.getElementById('slider-radio-volume');
-          if (slider) slider.value = savedVol;
-          updateRadioVolume(savedVol);
+          updateRadioVolume(savedVol, true);
+        } else {
+          updateRadioVolume(135, true);
+        }
+      } catch(e) {}
+      try {
+        const savedBeep = localStorage.getItem('pitvoice_beep_volume');
+        if (savedBeep) {
+          updateBeepVolume(savedBeep, true);
+        } else {
+          updateBeepVolume(100, true);
         }
       } catch(e) {}
 
@@ -3209,7 +3574,7 @@
           opponentNaming = savedOpp;
           const selOpp = document.getElementById('select-opponent-naming');
           if (selOpp) selOpp.value = savedOpp;
-          onOpponentNamingChange(savedOpp);
+          onOpponentNamingChange(savedOpp, true);
         }
       } catch(e) {}
 
@@ -3227,21 +3592,27 @@
         }
       } catch(e) {}
 
-      // 7. Microphone
+      // 7. Microphone, Output Device, & WASAPI Ducking
       try {
         const savedMic = localStorage.getItem('pitvoice_mic_device');
-        const selMic = document.getElementById('select-mic-device');
-        const validMics = ['System default', 'Microphone (Senary Audio)', 'Microphone Array (Senary Audio)'];
-        if (savedMic && validMics.includes(savedMic)) {
-          micDevice = savedMic;
-          if (selMic) selMic.value = savedMic;
-          const dashMic = document.getElementById('dash-mic-name');
-          if (dashMic) dashMic.innerText = savedMic;
+        if (savedMic) {
+          onMicDeviceChange(savedMic, true);
         } else {
-          micDevice = 'System default';
-          if (selMic) selMic.value = 'System default';
-          const dashMic = document.getElementById('dash-mic-name');
-          if (dashMic) dashMic.innerText = 'System default';
+          onMicDeviceChange('System default', true);
+        }
+      } catch(e) {}
+      try {
+        const savedOut = localStorage.getItem('pitvoice_output_device_name');
+        onOutputDeviceChange(savedOut || 'System default', true);
+      } catch(e) {}
+      try {
+        const savedDuckEn = localStorage.getItem('pitvoice_ducking_enabled');
+        toggleDuckingEnabled(savedDuckEn === null ? true : savedDuckEn === '1', true);
+        const savedDuckLvl = localStorage.getItem('pitvoice_ducking_level');
+        updateDuckingLevel(savedDuckLvl || 25, true);
+        const savedDuckProcs = localStorage.getItem('pitvoice_ducking_processes');
+        if (savedDuckProcs) {
+          onDuckingProcessesChange(JSON.parse(savedDuckProcs), true);
         }
       } catch(e) {}
 
@@ -3253,7 +3624,7 @@
           const selSTT = document.getElementById('select-stt-engine');
           if (selSTT) {
             selSTT.value = savedSTT;
-            onSpeechEngineChange(savedSTT);
+            onSpeechEngineChange(savedSTT, true);
           }
         }
       } catch(e) {}
@@ -3265,7 +3636,7 @@
           const chk = savedUseAI === '1';
           const chkEl = document.getElementById('toggle-use-ai');
           if (chkEl) chkEl.checked = chk;
-          toggleUseAI(chk);
+          toggleUseAI(chk, true);
         }
       } catch(e) {}
 
@@ -3276,7 +3647,7 @@
           aiProvider = savedProv;
           const radio = document.querySelector(`input[name="ai_provider"][value="${savedProv}"]`);
           if (radio) radio.checked = true;
-          onAIProviderChange(savedProv);
+          onAIProviderChange(savedProv, true);
         }
       } catch(e) {}
 
@@ -3304,9 +3675,11 @@
         }
       } catch(e) {}
 
-      // 13. In-game Overlay Toggle (Default OFF on startup until user toggles ON)
+      // 13. In-game Overlay Toggle UI (Default OFF on startup until backend state loads)
       try {
-        toggleInGameOverlay(false, true);
+        inGameOverlayEnabled = false;
+        const ovChk = document.getElementById('toggle-ingame-overlay');
+        if (ovChk) ovChk.checked = false;
       } catch(e) {}
 
       // 12. Spotter Settings
@@ -3314,26 +3687,82 @@
         const savedSpotterOn = localStorage.getItem('pitvoice_spotter_enabled');
         toggleSpotterEnabled(savedSpotterOn !== '0', true);
         const savedSpotterCalls = localStorage.getItem('pitvoice_spotter_calls');
-        if (savedSpotterCalls) onSpotterCallsChange(savedSpotterCalls);
+        if (savedSpotterCalls) onSpotterCallsChange(savedSpotterCalls, true);
         const savedSpotterStyle = localStorage.getItem('pitvoice_spotter_style');
-        if (savedSpotterStyle) onSpotterStyleChange(savedSpotterStyle);
+        if (savedSpotterStyle) onSpotterStyleChange(savedSpotterStyle, true);
         const savedSpotterVoice = localStorage.getItem('pitvoice_spotter_voice');
         if (savedSpotterVoice) {
-          spotterVoice = savedSpotterVoice;
-          const selSV = document.getElementById('select-spotter-voice');
-          if (selSV) selSV.value = savedSpotterVoice;
+          onSpotterVoiceChange(savedSpotterVoice, true);
         }
       } catch(e) {}
 
       updatePttUIState('IDLE');
     }
 
+    const OFFLINE_RADIO_MSG = 'Offline — koneksi internet dibutuhkan untuk AI Voice Engineer';
+    let _offlineBannerTimer = null;
+
+    function isOfflineNetworkErrorText(errText) {
+      const s = String(errText || '').toLowerCase();
+      return (
+        !s ||
+        s.includes('offline') ||
+        s.includes('network') ||
+        s.includes('connection') ||
+        s.includes('connecterror') ||
+        s.includes('apiconnection') ||
+        s.includes('getaddrinfo') ||
+        s.includes('name resolution') ||
+        s.includes('timed out') ||
+        s.includes('failed to fetch')
+      );
+    }
+
+    function clearRadioOfflineNotice() {
+      if (_offlineBannerTimer) {
+        clearTimeout(_offlineBannerTimer);
+        _offlineBannerTimer = null;
+      }
+      const c = document.getElementById('radio-offline-banner-cockpit');
+      const f = document.getElementById('radio-offline-banner-full');
+      if (c) c.classList.add('hidden');
+      if (f) f.classList.add('hidden');
+    }
+
+    function showRadioOfflineNotice(msg = OFFLINE_RADIO_MSG) {
+      const text = msg || OFFLINE_RADIO_MSG;
+      isPttHeld = false;
+      isPttRecordingActive = false;
+      isPttTranscribing = false;
+      isRadioQueryInFlight = false;
+      updatePttUIState('IDLE');
+      requestBackendDuck(false, 'offline_notice');
+
+      const c = document.getElementById('radio-offline-banner-cockpit');
+      const ct = document.getElementById('radio-offline-text-cockpit');
+      const f = document.getElementById('radio-offline-banner-full');
+      const ft = document.getElementById('radio-offline-text-full');
+      if (ct) ct.innerText = text;
+      if (ft) ft.innerText = text;
+      if (c) c.classList.remove('hidden');
+      if (f) f.classList.remove('hidden');
+
+      if (_offlineBannerTimer) clearTimeout(_offlineBannerTimer);
+      _offlineBannerTimer = setTimeout(() => {
+        if (navigator.onLine !== false) clearRadioOfflineNotice();
+      }, 7000);
+    }
+
+    window.addEventListener('online', () => clearRadioOfflineNotice());
+
     function speakLiveWithSelectedVoice(text, fallbackClipKey) {
       if (isAudioMuted) {
         updatePttUIState('IDLE');
+        requestBackendDuck(false, 'muted');
         return;
       }
-      if (location.protocol !== 'file:') {
+      if (location.protocol !== 'file:' && navigator.onLine !== false) {
+        requestBackendDuck(true, 'voice_sample');
         fetch('/api/radio/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3346,7 +3775,7 @@
         .then(r => r.json())
         .then(data => {
           if (data && data.audio_base64) {
-            playNeuralBase64(data.audio_base64, text);
+            playNeuralBase64(data.audio_base64, text, { duckAlreadyActive: true, duckReason: 'voice_sample' });
           } else {
             speakEngineerAudio(text, fallbackClipKey);
           }
@@ -3369,8 +3798,9 @@
     let activeAudioElem = null;
     let activeGainNode = null;
 
-    function attachRadioAudioBoost(audioElem) {
+    function attachRadioAudioBoost(audioElem, isPreprocessedWav = false) {
       activeGainNode = null;
+      activeAudioIsPreprocessedWav = !!isPreprocessedWav;
       try {
         initAudioContext();
         if (audioCtx && audioCtx.state !== 'closed') {
@@ -3378,54 +3808,76 @@
             audioCtx.resume().catch(() => {});
           }
           const src = audioCtx.createMediaElementSource(audioElem);
-          const comp = audioCtx.createDynamicsCompressor();
-          comp.threshold.value = -14;
-          comp.knee.value = 18;
-          comp.ratio.value = 6;
-          comp.attack.value = 0.003;
-          comp.release.value = 0.15;
-
           const gainNode = audioCtx.createGain();
-          gainNode.gain.value = (radioVolume / 100) * 1.4;
-
-          src.connect(comp);
-          comp.connect(gainNode);
-          gainNode.connect(audioCtx.destination);
+          if (isPreprocessedWav) {
+            // Backend WAV is already vocal-EQ'd, RMS-leveled, and limited to -1 dBFS:
+            // keep unity gain so DSP punch is not double-amplified or clipped.
+            gainNode.gain.value = 1.0;
+            src.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+          } else {
+            const comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.knee.value = 18;
+            comp.ratio.value = 6;
+            comp.attack.value = 0.003;
+            comp.release.value = 0.15;
+            gainNode.gain.value = Math.max(0.5, Math.min(2.0, radioVolume / 100));
+            src.connect(comp);
+            comp.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+          }
           activeGainNode = gainNode;
           audioElem.volume = 1.0;
           return;
         }
       } catch(e) {}
-      audioElem.volume = Math.max(0, Math.min(1, radioVolume / 100));
+      audioElem.volume = isPreprocessedWav ? 1.0 : Math.max(0, Math.min(1, radioVolume / 100));
     }
 
-    function playNeuralBase64(base64Data, fallbackText) {
+    function playNeuralBase64(base64Data, fallbackText, opts = {}) {
       if (isAudioMuted) {
         updatePttUIState('IDLE');
+        requestBackendDuck(false, 'muted');
         return;
       }
       initAudioContext();
-      playRadioLeadClick();
+      const isPreprocessedWav = String(base64Data || '').startsWith('data:audio/wav');
+      if (!opts.duckAlreadyActive) {
+        requestBackendDuck(true, opts.duckReason || 'ai_reply');
+      }
+      if (!opts.skipLeadClick) {
+        playRadioLeadClick();
+      }
 
       if (activeAudioElem) {
         try { activeAudioElem.pause(); } catch(e) {}
         activeAudioElem = null;
         activeGainNode = null;
+        activeAudioIsPreprocessedWav = false;
       }
 
       try {
         const audio = new Audio(base64Data);
-        attachRadioAudioBoost(audio);
+        attachRadioAudioBoost(audio, isPreprocessedWav);
         activeAudioElem = audio;
         audio.onplay = () => {
           updatePttUIState('ENGINEER_SPEAKING');
         };
         audio.onended = () => {
-          playRadioTailClick();
+          if (!isPreprocessedWav) {
+            playRadioTailClick();
+          }
           updatePttUIState('IDLE');
+          requestBackendDuck(false, 'playback_ended');
           activeAudioElem = null;
+          activeGainNode = null;
+          activeAudioIsPreprocessedWav = false;
         };
         audio.onerror = () => {
+          activeAudioElem = null;
+          activeGainNode = null;
+          activeAudioIsPreprocessedWav = false;
           updatePttUIState('IDLE');
           fallbackSpeech(fallbackText);
         };
@@ -3440,9 +3892,11 @@
     function playNeuralAudio(clipKey, fallbackText) {
       if (isAudioMuted) {
         updatePttUIState('IDLE');
+        requestBackendDuck(false, 'muted');
         return;
       }
       initAudioContext();
+      requestBackendDuck(true, 'neural_clip');
       playRadioLeadClick();
 
       if (activeAudioElem) {
@@ -3454,14 +3908,16 @@
       if (window.AUDIO_SAMPLES && window.AUDIO_SAMPLES[clipKey]) {
         try {
           const audio = new Audio(window.AUDIO_SAMPLES[clipKey]);
-          attachRadioAudioBoost(audio);
+          attachRadioAudioBoost(audio, false);
           audio.playbackRate = speakingSpeed || 1.05;
           activeAudioElem = audio;
           audio.onplay = () => updatePttUIState('ENGINEER_SPEAKING');
           audio.onended = () => {
             playRadioTailClick();
             updatePttUIState('IDLE');
+            requestBackendDuck(false, 'clip_ended');
             activeAudioElem = null;
+            activeGainNode = null;
           };
           audio.onerror = () => {
             updatePttUIState('IDLE');
@@ -3477,14 +3933,16 @@
       // 2. Try external MP3 file
       try {
         const audio = new Audio(`audio_samples/${clipKey}.mp3`);
-        attachRadioAudioBoost(audio);
+        attachRadioAudioBoost(audio, false);
         audio.playbackRate = speakingSpeed || 1.05;
         activeAudioElem = audio;
         audio.onplay = () => updatePttUIState('ENGINEER_SPEAKING');
         audio.onended = () => {
           playRadioTailClick();
           updatePttUIState('IDLE');
+          requestBackendDuck(false, 'clip_ended');
           activeAudioElem = null;
+          activeGainNode = null;
         };
         audio.onerror = () => {
           updatePttUIState('IDLE');
@@ -3501,8 +3959,14 @@
     }
 
     function fallbackSpeech(text) {
-      if (isAudioMuted) return;
-      if (!('speechSynthesis' in window)) return;
+      if (isAudioMuted || !text) {
+        requestBackendDuck(false, 'speech_skipped');
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        requestBackendDuck(false, 'speech_unavailable');
+        return;
+      }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-GB';
@@ -3525,8 +3989,12 @@
       utterance.onend = () => {
         playRadioTailClick();
         updatePttUIState('IDLE');
+        requestBackendDuck(false, 'speech_ended');
       };
-      utterance.onerror = () => updatePttUIState('IDLE');
+      utterance.onerror = () => {
+        updatePttUIState('IDLE');
+        requestBackendDuck(false, 'speech_error');
+      };
       window.speechSynthesis.speak(utterance);
     }
 
@@ -3555,6 +4023,7 @@
           activeAudioElem = null;
         }
         if (window.speechSynthesis) window.speechSynthesis.cancel();
+        requestBackendDuck(false, 'muted');
         if (icon) icon.innerText = '🔇';
         if (label) label.innerText = 'Audio: Muted';
         if (rIcon) rIcon.innerText = '🔇';
@@ -3717,6 +4186,7 @@
         submitRadioQuery(fullText);
       } else {
         updatePttUIState('IDLE');
+        requestBackendDuck(false, 'empty_ptt');
       }
     }
 
@@ -3762,6 +4232,10 @@
 
       rec.onerror = (evt) => {
         console.warn('Speech recognition error:', evt.error);
+        if (evt.error === 'network') {
+          showRadioOfflineNotice(OFFLINE_RADIO_MSG);
+          return;
+        }
         if (evt.error === 'not-allowed' || evt.error === 'service-not-allowed' || evt.error === 'audio-capture') {
           isPttHeld = false;
           isPttRecordingActive = false;
@@ -3801,6 +4275,7 @@
       const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
       if (!isPttHeld) {
         stream.getTracks().forEach(t => t.stop());
+        requestBackendDuck(false, 'ptt_released_early');
         return;
       }
 
@@ -3828,11 +4303,13 @@
         pttMediaRecorder = null;
         if (!chunks.length || isPttTranscribing) {
           updatePttUIState('IDLE');
+          requestBackendDuck(false, 'ptt_no_chunks');
           return;
         }
         const blob = new Blob(chunks, { type: recorderMime });
         if (blob.size < 1200) {
           updatePttUIState('IDLE');
+          requestBackendDuck(false, 'ptt_too_short');
           showSessionToast('Tahan tombol PTT sambil berbicara agak lebih lama.');
           return;
         }
@@ -3852,16 +4329,19 @@
           .then(res => {
             isPttTranscribing = false;
             if (res && res.text && res.text.trim()) {
+              clearRadioOfflineNotice();
               submitRadioQuery(res.text.trim());
+            } else if (res && (res.offline || navigator.onLine === false || (res.error && isOfflineNetworkErrorText(res.error)))) {
+              showRadioOfflineNotice(res.message || OFFLINE_RADIO_MSG);
             } else {
               updatePttUIState('IDLE');
+              requestBackendDuck(false, 'ptt_unclear');
               showSessionToast('Suara tidak terdengar jelas, coba ulangi.');
             }
           })
           .catch(() => {
             isPttTranscribing = false;
-            updatePttUIState('IDLE');
-            showSessionToast('Gagal mentranskrip suara.');
+            showRadioOfflineNotice(OFFLINE_RADIO_MSG);
           });
         };
         reader.readAsDataURL(blob);
@@ -3875,6 +4355,10 @@
         showSessionToast('Sistem belum aktif! Tekan tombol START di sidebar terlebih dahulu.');
         return;
       }
+      if (navigator.onLine === false) {
+        showRadioOfflineNotice(OFFLINE_RADIO_MSG);
+        return;
+      }
       initAudioContext();
       if (isPttHeld || isPttRecordingActive) return;
 
@@ -3884,13 +4368,22 @@
       pttInterimTranscript = '';
       pttHasSubmittedCurrentTurn = false;
       updatePttUIState('DRIVER_SPEAKING');
+      requestBackendDuck(true, 'web_ptt');
+      try {
+        if (radioSocket && radioSocket.readyState === WebSocket.OPEN) {
+          radioSocket.send(JSON.stringify({ type: 'ptt_start', reason: 'web_ptt' }));
+        }
+      } catch(e) {}
       playRadioLeadClick();
 
       // Prefer MediaRecorder + Groq Whisper backend (unlimited & reliable in Desktop App / WebView2)
       if (location.protocol !== 'file:' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
         startPttWithMediaRecorder().catch(err => {
           console.warn('MediaRecorder PTT error, falling back to SpeechRecognition:', err);
-          if (!isPttHeld) return;
+          if (!isPttHeld) {
+            requestBackendDuck(false, 'ptt_aborted');
+            return;
+          }
           const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (SpeechRecognition) {
             try {
@@ -3902,6 +4395,7 @@
           isPttHeld = false;
           isPttRecordingActive = false;
           updatePttUIState('IDLE');
+          requestBackendDuck(false, 'ptt_error');
         });
         return;
       }
@@ -3912,7 +4406,11 @@
         isPttRecordingActive = false;
         updatePttUIState('IDLE');
         const promptText = prompt("Ketik pesan suara untuk Race Engineer:", "Tyre condition?");
-        if (promptText) submitRadioQuery(promptText);
+        if (promptText) {
+          submitRadioQuery(promptText);
+        } else {
+          requestBackendDuck(false, 'ptt_cancelled');
+        }
         return;
       }
 
@@ -3926,6 +4424,7 @@
         isPttHeld = false;
         isPttRecordingActive = false;
         updatePttUIState('IDLE');
+        requestBackendDuck(false, 'ptt_error');
       }
     }
 
@@ -3934,7 +4433,12 @@
       isPttHeld = false;
       isPttRecordingActive = false;
       if (pttMediaRecorder && pttMediaRecorder.state !== 'inactive') {
-        try { pttMediaRecorder.stop(); } catch(e) { updatePttUIState('IDLE'); }
+        try {
+          pttMediaRecorder.stop();
+        } catch(e) {
+          updatePttUIState('IDLE');
+          requestBackendDuck(false, 'ptt_stop_error');
+        }
         return;
       }
       if (speechRecInstance) {
@@ -4058,8 +4562,13 @@
         replyText = `You have ${f} liters remaining, that is roughly ${l} laps of fuel, ${userCallsign}.`;
         clipKey = 'fuel';
       } else if (qLower.includes("lap") || qLower.includes("waktu") || qLower.includes("pace")) {
-        const last = document.getElementById('last-lap-hud')?.innerText || "1:48.11";
-        replyText = `Last lap was a ${last}, ${userCallsign}. Pace is consistent, keep hitting your marks.`;
+        const rawLast = document.getElementById('last-lap-hud')?.innerText || '';
+        const cleanLast = sanitizeLapTime(rawLast);
+        if (cleanLast !== '--:--.---') {
+          replyText = `Last lap was a ${cleanLast}, ${userCallsign}. Pace is consistent, keep hitting your marks.`;
+        } else {
+          replyText = `No completed lap time recorded yet, ${userCallsign}. Keep pushing on this stint.`;
+        }
         clipKey = 'lap';
       } else if (qLower.includes("posisi") || qLower.includes("position") || qLower.includes("peringkat")) {
         const pos = document.getElementById('metric-pos')?.innerText || "P2";
@@ -4168,6 +4677,10 @@
         })
         .then(data => {
           isRadioQueryInFlight = false;
+          if (data && data.stats && data.stats.offline) {
+            showRadioOfflineNotice(data.reply || OFFLINE_RADIO_MSG);
+            return;
+          }
           renderCommsEngineerMessage(data.reply, now);
           updatePttUIState('ENGINEER_SPEAKING');
           if (data.audio_base64) {
@@ -4310,6 +4823,7 @@
       try { localStorage.setItem('pitvoice_radio_btn_label', label); } catch(e) {}
 
       updatePttUIState('IDLE');
+      persistSettingsToBackend({ ptt_binding: pttBinding });
       syncEngineStateToBackend();
       if (isEngineRunning && pttBinding.type === 'gamepad') {
         startGamepadPttPolling();
@@ -4329,164 +4843,499 @@
     }
   
     // ============================================================================
-    // SESSION JSON MANAGEMENT & ANALYSIS LOADER
+    // SESSION JSON MANAGEMENT, HISTORY LOADER & DYNAMIC ANALYSIS RENDERER
     // ============================================================================
-    const DEFAULT_SESSION_DATA = {
-      session: {
-        id: "monza_race_20261113_1430",
-        type: "RACE 60 MIN",
-        track: "AUTODROMO NAZIONALE MONZA",
-        dateTime: "13 Nov 2026 • 14:30 WIB",
-        car: "Ferrari 296 GT3 (#27)",
-        game: "Assetto Corsa Competizione",
-        filename: "monza_race_20261113_1430.json"
-      },
-      kpis: {
-        bestLap: "1:47.892",
-        bestLapNumber: "Lap 24",
-        bestLapSub: "",
-        totalLaps: "28 Laps",
-        totalDistance: "162.2 km",
-        consistency: "98.4%",
-        consistencyGrade: "GRADE A+",
-        consistencySub: "±0.18s",
-        startFinish: "P4 → P2",
-        positionGain: "+2 Gain",
-        positionSub: "",
-        stopPenalty: "1 / 0",
-        penaltyBadge: "BERSIH",
-        penaltySub: "Pit Lap 16"
-      },
-      slowestLap: {
-        lapNumber: 26,
-        lapTime: "1:48.410",
-        delta: "+0.518s",
-        potentialGain: "-0.518 detik (Ke PB 1:47.892)"
-      }
-    };
-
     let currentSessionData = null;
+    let manualSessionLoaded = false;
+    let currentTrackLengthM = 0;
 
-    function renderAnalysisSession(data) {
-      if (!data) return;
-      if (data.session) {
-        const s = data.session;
-        if (s.type) {
-          const el = document.getElementById('session-badge');
-          if (el) el.innerText = s.type;
-        }
-        if (s.track) {
-          const el = document.getElementById('session-track');
-          if (el) el.innerText = s.track;
-        }
-        if (s.dateTime) {
-          const el = document.getElementById('session-date-time');
-          if (el) el.innerText = s.dateTime;
-        }
-        if (s.car) {
-          const el = document.getElementById('session-car');
-          if (el) el.innerText = s.car;
-        }
-        if (s.filename) {
-          const el = document.getElementById('session-filename');
-          if (el) el.innerText = s.filename;
+    function sanitizeLapTime(raw, allowZeroCurrent = false) {
+      if (!raw || typeof raw !== 'string') return '--:--.---';
+      const s = raw.split('\x00')[0].trim();
+      if (!s || s.includes('-')) return '--:--.---';
+      const m = s.match(/^(\d{1,2}):(\d{2})[.:](\d{1,3})$/);
+      if (!m) return '--:--.---';
+      const mins = parseInt(m[1], 10);
+      const secs = parseInt(m[2], 10);
+      const msStr = m[3].padEnd(3, '0');
+      const msInt = parseInt(msStr, 10);
+      if (Number.isNaN(mins) || Number.isNaN(secs) || Number.isNaN(msInt)) return '--:--.---';
+      if (mins >= 59 || secs >= 60) return '--:--.---';
+      if (!allowZeroCurrent && mins === 0 && secs === 0 && msInt === 0) return '--:--.---';
+      return `${mins}:${String(secs).padStart(2, '0')}.${msStr}`;
+    }
+
+    function formatLapSecondsToStr(seconds) {
+      const secNum = Number(seconds);
+      if (!Number.isFinite(secNum) || secNum < 5.0 || secNum >= 3599.0) return '--:--.---';
+      const totalMs = Math.round(secNum * 1000);
+      const mins = Math.floor(totalMs / 60000);
+      const rem = totalMs % 60000;
+      const secs = Math.floor(rem / 1000);
+      const ms = rem % 1000;
+      return `${mins}:${String(secs).padStart(2, '0')}.${String(ms).padStart(3, '0')}`;
+    }
+
+    function formatTimeAgoFromSession(sessionMeta) {
+      const ts = Number(sessionMeta && sessionMeta.timestamp);
+      if (!Number.isFinite(ts) || ts <= 0) {
+        return (sessionMeta && sessionMeta.dateTime) || 'Tersimpan';
+      }
+      const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+      if (diffSec < 90) return 'Baru saja';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins} menit lalu`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} jam lalu`;
+      return (sessionMeta && sessionMeta.dateTime) || `${Math.floor(hrs / 24)} hari lalu`;
+    }
+
+    function escapeHtmlText(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDashboardHistory(data) {
+      if (!data || !data.session) return;
+      const s = data.session || {};
+      const k = data.kpis || {};
+      const laps = Array.isArray(data.laps) ? data.laps : [];
+
+      const badgeEl = document.getElementById('history-badge');
+      const subEl = document.getElementById('history-subtitle');
+      const agoEl = document.getElementById('history-time-ago');
+      if (badgeEl) {
+        badgeEl.innerText = (s.type || 'SESSION').toUpperCase();
+        badgeEl.className = 'text-[11px] font-bold text-[#00E676] font-mono-telemetry px-2 py-0.5 rounded bg-[#00E676]/10 border border-[#00E676]/30';
+      }
+      if (subEl) {
+        const parts = [s.track, s.car, s.dateTime].filter(Boolean);
+        subEl.innerText = parts.join(' • ') || 'Riwayat sesi terakhir berhasil dimuat.';
+      }
+      if (agoEl) {
+        agoEl.innerText = formatTimeAgoFromSession(s);
+        agoEl.className = 'text-[11px] text-[#949BA8] font-mono-telemetry';
+      }
+
+      const cleanBest = sanitizeLapTime(k.bestLap || '');
+      let cleanAvg = sanitizeLapTime(k.avgLapPace || '');
+      if (cleanAvg === '--:--.---' && laps.length > 0) {
+        const validTimes = laps
+          .filter(l => !l.isPitLap && l.isValid !== false && Number(l.lapTimeSeconds) >= 5.0)
+          .map(l => Number(l.lapTimeSeconds));
+        const pool = validTimes.length ? validTimes : laps.map(l => Number(l.lapTimeSeconds)).filter(v => v >= 5.0);
+        if (pool.length) {
+          const avgSec = pool.reduce((a, b) => a + b, 0) / pool.length;
+          cleanAvg = formatLapSecondsToStr(avgSec);
         }
       }
-      if (data.kpis) {
-        const k = data.kpis;
-        if (k.bestLap) {
-          const el = document.getElementById('kpi-bestlap-val');
-          if (el) el.innerText = k.bestLap;
-        }
-        if (k.bestLapNumber || k.bestLapSub) {
-          const el = document.getElementById('kpi-bestlap-sub');
-          let text = k.bestLapNumber || '';
-          if (k.bestLapSub && !k.bestLapSub.toLowerCase().includes('purple') && !k.bestLapSub.toLowerCase().includes('pb')) {
-            text = text ? `${text} • ${k.bestLapSub}` : k.bestLapSub;
-          }
-          if (el) el.innerHTML = `<span class="text-[#F4F6F9]">${text || 'Lap 24'}</span>`;
-        }
 
-        if (k.totalLaps) {
-          const el = document.getElementById('kpi-laps-val');
-          if (el) el.innerText = k.totalLaps;
-        }
-        if (k.totalDistance) {
-          const el = document.getElementById('kpi-laps-sub');
-          let text = k.totalDistance.replace(/^Total:\s*/i, '');
-          if (el) el.innerText = text;
-        }
+      const bestEl = document.getElementById('hist-best-lap');
+      const avgEl = document.getElementById('hist-avg-pace');
+      const lapsEl = document.getElementById('hist-total-laps');
+      const fuelEl = document.getElementById('hist-total-fuel');
+      const pitEl = document.getElementById('hist-pit-stop');
+      const spdEl = document.getElementById('hist-top-speed');
 
-        if (k.consistency) {
-          const el = document.getElementById('kpi-cons-val');
-          if (el) el.innerText = k.consistency;
-        }
-        if (k.consistencySub) {
-          const el = document.getElementById('kpi-cons-sub');
-          let text = k.consistencySub.replace(/^Deviasi:\s*/i, '').replace(/\s*\/\s*Lap/i, '');
-          if (el) el.innerText = text;
-        }
-
-        if (k.startFinish) {
-          const el = document.getElementById('kpi-pos-val');
-          if (el) el.innerText = k.startFinish;
-        }
-        if (k.positionGain || k.positionSub) {
-          const el = document.getElementById('kpi-pos-sub');
-          let text = k.positionGain || '';
-          if (k.positionSub && !k.positionSub.toLowerCase().includes('podium')) {
-            text = text ? `${text} • ${k.positionSub}` : k.positionSub;
-          }
-          if (el) el.innerHTML = `<span class="text-[#F4F6F9]">${text || '+2 Gain'}</span>`;
-        }
-
-        if (k.stopPenalty) {
-          const el = document.getElementById('kpi-pen-val');
-          let text = k.stopPenalty;
-          const match = text.match(/(\d+)\s*(?:stop|stops)?\s*\/\s*(\d+)\s*(?:pen|penalty|penalties)?/i);
-          if (match) {
-            text = `${match[1]} / ${match[2]}`;
-          }
-          if (el) el.innerText = text;
-        }
-        if (k.penaltySub) {
-          const el = document.getElementById('kpi-pen-sub');
-          if (el) el.innerText = k.penaltySub;
-        }
+      if (bestEl) {
+        bestEl.innerText = cleanBest;
+        bestEl.className = `text-[18px] font-bold ${cleanBest !== '--:--.---' ? 'text-[#A855F7]' : 'text-[#5A6270]'} font-mono-telemetry mt-1`;
       }
-      if (data.slowestLap) {
-        const sl = data.slowestLap;
-        const badgeEl = document.getElementById('slowest-lap-badge');
+      if (avgEl) {
+        avgEl.innerText = cleanAvg;
+        avgEl.className = `text-[18px] font-bold ${cleanAvg !== '--:--.---' ? 'text-[#F4F6F9]' : 'text-[#5A6270]'} font-mono-telemetry mt-1`;
+      }
+      if (lapsEl) {
+        const totLapsVal = k.totalLaps || `${laps.length} Laps`;
+        lapsEl.innerText = totLapsVal;
+        lapsEl.className = `text-[18px] font-bold ${totLapsVal.startsWith('0 ') ? 'text-[#5A6270]' : 'text-[#FF8000]'} font-mono-telemetry mt-1`;
+      }
+      if (fuelEl) {
+        const fuelVal = k.totalFuel || (Number(k.totalFuelLiters) > 0 ? `${Number(k.totalFuelLiters).toFixed(1)} L` : '0.0 L');
+        fuelEl.innerText = fuelVal;
+        fuelEl.className = `text-[18px] font-bold ${fuelVal.startsWith('0.0') ? 'text-[#5A6270]' : 'text-[#FFB300]'} font-mono-telemetry mt-1`;
+      }
+      if (pitEl) {
+        let pitLabel = k.pitStopLabel || '';
+        if (!pitLabel && k.stopPenalty) {
+          const m = String(k.stopPenalty).match(/(\d+)/);
+          pitLabel = `${m ? m[1] : 0} Stop`;
+        }
+        pitEl.innerText = pitLabel || '0 Stop';
+        pitEl.className = 'text-[18px] font-bold text-[#F4F6F9] font-mono-telemetry mt-1';
+      }
+      if (spdEl) {
+        const spdVal = k.topSpeed || (Number(k.topSpeedKmh) > 0 ? `${Math.round(k.topSpeedKmh)} km/h` : '0 km/h');
+        spdEl.innerText = spdVal;
+        spdEl.className = `text-[18px] font-bold ${spdVal.startsWith('0 ') ? 'text-[#5A6270]' : 'text-[#00E676]'} font-mono-telemetry mt-1`;
+      }
+    }
+
+    function renderLaptimeChart(data) {
+      const lapEmpty = document.getElementById('analysis-laptime-empty');
+      const lapContent = document.getElementById('analysis-laptime-content');
+      const rawLaps = Array.isArray(data && data.laps) ? data.laps : [];
+      const validLaps = rawLaps.filter(l => Number(l.lapTimeSeconds) >= 5.0 && Number(l.lapTimeSeconds) < 3599.0);
+
+      if (!validLaps.length) {
+        if (lapEmpty) lapEmpty.classList.remove('hidden');
+        if (lapContent) lapContent.classList.add('hidden');
+        return;
+      }
+
+      if (lapEmpty) lapEmpty.classList.add('hidden');
+      if (lapContent) lapContent.classList.remove('hidden');
+
+      const times = validLaps.map(l => Number(l.lapTimeSeconds));
+      const minT = Math.min(...times);
+      const maxT = Math.max(...times);
+      const spanT = Math.max(1.2, (maxT - minT) * 1.25);
+      const yMin = Math.max(1.0, minT - spanT * 0.12);
+      const yMax = yMin + spanT;
+
+      const xStart = 50, xEnd = 760, yTop = 25, yBot = 115;
+      const toX = (idx) => validLaps.length === 1 ? (xStart + xEnd) / 2 : xStart + (idx / (validLaps.length - 1)) * (xEnd - xStart);
+      const toY = (sec) => {
+        const ratio = (sec - yMin) / Math.max(0.1, yMax - yMin);
+        return yTop + Math.max(0, Math.min(1, ratio)) * (yBot - yTop);
+      };
+
+      const pts = validLaps.map((l, i) => ({ x: toX(i), y: toY(Number(l.lapTimeSeconds)), lap: l }));
+      const lineD = pts.length === 1
+        ? `M ${pts[0].x - 30} ${pts[0].y.toFixed(1)} L ${pts[0].x + 30} ${pts[0].y.toFixed(1)}`
+        : pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const firstX = pts.length === 1 ? (pts[0].x - 30) : pts[0].x;
+      const lastX = pts.length === 1 ? (pts[0].x + 30) : pts[pts.length - 1].x;
+      const areaD = `${lineD} L ${lastX.toFixed(1)} ${yBot} L ${firstX.toFixed(1)} ${yBot} Z`;
+
+      const areaEl = document.getElementById('laptime-area-path');
+      const lineEl = document.getElementById('laptime-line-path');
+      if (areaEl) areaEl.setAttribute('d', areaD);
+      if (lineEl) lineEl.setAttribute('d', lineD);
+
+      const yLabelsEl = document.getElementById('laptime-y-labels');
+      if (yLabelsEl) {
+        const yTicks = [25, 55, 85, 115];
+        yLabelsEl.innerHTML = yTicks.map((yy, idx) => {
+          const secVal = yMin + (idx / 3) * (yMax - yMin);
+          const lbl = formatLapSecondsToStr(secVal).slice(0, -1);
+          return `<text x="38" y="${yy + 3}" fill="#5A6270" font-size="9" text-anchor="end" font-family="JetBrains Mono">${lbl}</text>`;
+        }).join('');
+      }
+
+      const markersEl = document.getElementById('laptime-markers-group');
+      if (markersEl) {
+        let mh = '';
+        const pitLaps = new Set(Array.isArray(data.pitLaps) ? data.pitLaps : []);
+        pts.forEach(p => {
+          if (p.lap.isPitLap || pitLaps.has(p.lap.lapNumber)) {
+            mh += `<line x1="${p.x.toFixed(1)}" y1="20" x2="${p.x.toFixed(1)}" y2="${yBot}" stroke="#5A6270" stroke-width="1" stroke-dasharray="3,3" opacity="0.45"></line>`;
+            mh += `<text x="${p.x.toFixed(1)}" y="14" fill="#949BA8" font-size="8" text-anchor="middle" font-family="JetBrains Mono">PIT (L${p.lap.lapNumber})</text>`;
+          }
+        });
+        const cleanPts = pts.filter(p => !p.lap.isPitLap && p.lap.isValid !== false);
+        const pbSource = cleanPts.length ? cleanPts : pts;
+        const pbPt = pbSource.reduce((best, cur) => Number(cur.lap.lapTimeSeconds) < Number(best.lap.lapTimeSeconds) ? cur : best, pbSource[0]);
+        if (pbPt) {
+          mh += `<circle cx="${pbPt.x.toFixed(1)}" cy="${pbPt.y.toFixed(1)}" r="4.5" fill="#A855F7" stroke="#F4F6F9" stroke-width="1.5"></circle>`;
+          mh += `<text x="${pbPt.x.toFixed(1)}" y="${Math.max(12, pbPt.y - 11).toFixed(1)}" fill="#A855F7" font-size="9" text-anchor="middle" font-family="JetBrains Mono" font-weight="bold">PB L${pbPt.lap.lapNumber}</text>`;
+        }
+        markersEl.innerHTML = mh;
+      }
+
+      const xLabelsEl = document.getElementById('laptime-x-labels');
+      if (xLabelsEl) {
+        const step = Math.max(1, Math.ceil(pts.length / 7));
+        const shown = new Set();
+        let xh = '';
+        pts.forEach((p, idx) => {
+          if (idx === 0 || idx === pts.length - 1 || idx % step === 0) {
+            if (!shown.has(idx)) {
+              shown.add(idx);
+              xh += `<text x="${p.x.toFixed(1)}" y="132" fill="#5A6270" font-size="8.5" text-anchor="middle" font-family="JetBrains Mono">L${p.lap.lapNumber}</text>`;
+            }
+          }
+        });
+        xLabelsEl.innerHTML = xh;
+      }
+
+      const k = data.kpis || {};
+      const avgSec = times.reduce((a, b) => a + b, 0) / times.length;
+      const avgPaceEl = document.getElementById('analysis-avg-pace');
+      const bestSummaryEl = document.getElementById('analysis-best-lap-summary');
+      const pitSummaryEl = document.getElementById('analysis-pit-summary');
+      if (avgPaceEl) avgPaceEl.innerText = sanitizeLapTime(k.avgLapPace || '') !== '--:--.---' ? k.avgLapPace : formatLapSecondsToStr(avgSec);
+      if (bestSummaryEl) bestSummaryEl.innerText = sanitizeLapTime(k.bestLap || '') !== '--:--.---' ? k.bestLap : formatLapSecondsToStr(minT);
+      if (pitSummaryEl) pitSummaryEl.innerText = k.penaltySub || k.pitStopLabel || '0 Stop';
+    }
+
+    function renderTelemetryChart(data) {
+      const telEmpty = document.getElementById('analysis-telemetry-empty');
+      const telContent = document.getElementById('telemetryChartContainer');
+      const rawTrace = Array.isArray(data && data.telemetryTrace) ? data.telemetryTrace : [];
+
+      if (rawTrace.length < 5) {
+        TEL_DATA = [];
+        if (telEmpty) telEmpty.classList.remove('hidden');
+        if (telContent) telContent.classList.add('hidden');
+        return;
+      }
+
+      if (telEmpty) telEmpty.classList.add('hidden');
+      if (telContent) telContent.classList.remove('hidden');
+
+      const sorted = [...rawTrace].sort((a, b) => Number(a[0]) - Number(b[0]));
+      const maxTraceDist = Number(sorted[sorted.length - 1][0]) || 0;
+      const trackLen = Number(data.trackLengthM) > 100 ? Number(data.trackLengthM) : Math.max(500, maxTraceDist);
+      currentTrackLengthM = trackLen;
+
+      const speeds = sorted.map(p => Number(p[1]) || 0);
+      const maxSpdRaw = Math.max(...speeds, 150);
+      const maxScaleSpd = Math.max(250, Math.ceil(maxSpdRaw / 50) * 50);
+
+      const x0 = 60, xW = 820;
+      TEL_DATA = sorted.map(pt => {
+        const distM = Number(pt[0]) || 0;
+        const spd = Math.max(0, Number(pt[1]) || 0);
+        const thr = Math.max(0, Math.min(100, Number(pt[2]) || 0));
+        const brk = Math.max(0, Math.min(100, Number(pt[3]) || 0));
+        const ratioX = Math.max(0, Math.min(1, distM / Math.max(1, trackLen)));
+        const svgX = Number((x0 + ratioX * xW).toFixed(1));
+        const speedY = Number(Math.max(22, Math.min(135, 140 - (spd / maxScaleSpd) * 110)).toFixed(1));
+        const thrY = Number((220 - (thr / 100) * 72).toFixed(1));
+        const brkY = Number((220 - (brk / 100) * 72).toFixed(1));
+        return [distM, spd, thr, brk, svgX, speedY, thrY, brkY];
+      });
+
+      const spdLine = TEL_DATA.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[4]} ${p[5]}`).join(' ');
+      const thrLine = TEL_DATA.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[4]} ${p[6]}`).join(' ');
+      const brkLine = TEL_DATA.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[4]} ${p[7]}`).join(' ');
+      const firstX = TEL_DATA[0][4];
+      const lastX = TEL_DATA[TEL_DATA.length - 1][4];
+
+      const setD = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('d', val); };
+      setD('pathSpeedLine', spdLine);
+      setD('pathSpeedFill', `${spdLine} L ${lastX} 135 L ${firstX} 135 Z`);
+      setD('pathThrottleLine', thrLine);
+      setD('pathThrottleFill', `${thrLine} L ${lastX} 220 L ${firstX} 220 Z`);
+      setD('pathBrakeLine', brkLine);
+      setD('pathBrakeFill', `${brkLine} L ${lastX} 220 L ${firstX} 220 Z`);
+
+      const yEl = document.getElementById('tel-y-labels');
+      if (yEl) {
+        const yRows = [33, 55, 77, 99, 121];
+        yEl.innerHTML = yRows.map((yy, i) => {
+          const val = Math.round(maxScaleSpd * ((5 - i) / 5));
+          return `<text x="56" y="${yy}" fill="#5A6270" font-size="7.5" text-anchor="end" font-family="JetBrains Mono">${val}</text>`;
+        }).join('');
+      }
+
+      const xEl = document.getElementById('tel-x-labels');
+      if (xEl) {
+        const ticks = 6;
+        let xh = '';
+        for (let i = 0; i <= ticks; i++) {
+          const ratio = i / ticks;
+          const xx = (x0 + ratio * xW).toFixed(0);
+          const distKm = ((trackLen * ratio) / 1000).toFixed(1);
+          const lbl = i === 0 ? '0 m' : `${distKm} km`;
+          xh += `<text x="${xx}" y="234" fill="#5A6270" font-size="7.5" text-anchor="middle" font-family="JetBrains Mono">${lbl}</text>`;
+        }
+        xEl.innerHTML = xh;
+      }
+
+      isTelemetryPinned = false;
+      updateTelemetryInspection(TEL_DATA[Math.floor(TEL_DATA.length * 0.25)][4], null, false);
+    }
+
+    function renderSlowestLapInsights(data) {
+      const slowEmpty = document.getElementById('analysis-slowest-empty');
+      const slowCards = document.getElementById('analysis-slowest-cards');
+      const sl = (data && data.slowestLap) || {};
+      const badgeEl = document.getElementById('slowest-lap-badge');
+      const titleEl = document.getElementById('slowest-lap-title');
+      const gainEl = document.getElementById('slowest-potential-gain');
+
+      const cleanSlowTime = sanitizeLapTime(sl.lapTime || '');
+      const hasSlowLap = Boolean(sl.lapNumber && cleanSlowTime !== '--:--.---');
+
+      if (hasSlowLap) {
         if (badgeEl) {
           badgeEl.innerText = 'LAP TERLAMBAT (NON-PIT)';
           badgeEl.className = 'text-[#FF424A] font-mono-telemetry text-[11px] font-bold uppercase';
         }
-        const titleEl = document.getElementById('slowest-lap-title');
-        if (titleEl && sl.lapNumber && sl.lapTime) {
-          titleEl.innerText = `ANALISIS LAP ${sl.lapNumber} (${sl.lapTime} • DELTA ${sl.delta || '+0.500s'})`;
+        if (titleEl) {
+          titleEl.innerText = `ANALISIS LAP ${sl.lapNumber} (${cleanSlowTime} • DELTA ${sl.delta || '--'})`;
           titleEl.className = 'text-sm sm:text-base font-bold text-[#F4F6F9] font-display uppercase tracking-wide';
         }
-        const gainEl = document.getElementById('slowest-potential-gain');
-        if (gainEl && sl.potentialGain) {
-          gainEl.innerText = sl.potentialGain;
+        if (gainEl) {
+          gainEl.innerText = sl.potentialGain || '--';
           gainEl.className = 'text-sm font-bold text-[#00E676] font-mono-telemetry';
         }
+      } else {
+        if (badgeEl) {
+          badgeEl.innerText = 'STANDBY';
+          badgeEl.className = 'text-[#5A6270] font-mono-telemetry text-[11px] font-bold uppercase';
+        }
+        if (titleEl) {
+          titleEl.innerText = 'BELUM ADA DATA LAP LENGKAP';
+          titleEl.className = 'text-sm sm:text-base font-bold text-[#5A6270] font-display uppercase tracking-wide';
+        }
+        if (gainEl) {
+          gainEl.innerText = '--';
+          gainEl.className = 'text-sm font-bold text-[#5A6270] font-mono-telemetry';
+        }
       }
-      // Show chart & analysis sections once a real session is loaded
-      const lapEmpty = document.getElementById('analysis-laptime-empty');
-      const lapContent = document.getElementById('analysis-laptime-content');
-      if (lapEmpty) lapEmpty.classList.add('hidden');
-      if (lapContent) lapContent.classList.remove('hidden');
 
-      const telEmpty = document.getElementById('analysis-telemetry-empty');
-      const telContent = document.getElementById('telemetryChartContainer');
-      if (telEmpty) telEmpty.classList.add('hidden');
-      if (telContent) telContent.classList.remove('hidden');
+      const insights = Array.isArray(sl.insights) ? sl.insights : [];
+      if (!insights.length) {
+        if (slowEmpty) slowEmpty.classList.remove('hidden');
+        if (slowCards) {
+          slowCards.classList.add('hidden');
+          slowCards.innerHTML = '';
+        }
+        return;
+      }
 
-      const slowEmpty = document.getElementById('analysis-slowest-empty');
-      const slowCards = document.getElementById('analysis-slowest-cards');
       if (slowEmpty) slowEmpty.classList.add('hidden');
-      if (slowCards) slowCards.classList.remove('hidden');
+      if (slowCards) {
+        slowCards.classList.remove('hidden');
+        slowCards.innerHTML = insights.map(item => `
+          <div class="p-3.5 bg-[#1C2029] border border-[#242933] rounded-[6px] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[#FF8000] font-mono-telemetry text-[11px] font-bold">${escapeHtmlText(item.title || 'SECTOR')}</span>
+                <span class="text-[10px] font-semibold text-[#949BA8] font-mono-telemetry">${escapeHtmlText(item.subtitle || '')}</span>
+              </div>
+              <span class="text-xs font-bold font-mono-telemetry text-[#FF424A]">${escapeHtmlText(item.delta || '--')}</span>
+            </div>
+            <p class="text-xs text-[#C8CDD6] leading-relaxed">${escapeHtmlText(item.summary || '')}</p>
+            <div class="p-2.5 bg-[#13161C] rounded-[4px] border border-[#242933] text-[11px] text-[#F4F6F9] space-y-1">
+              <div class="text-[9px] font-bold text-[#FF8000] uppercase font-mono-telemetry">Saran Race Engineer:</div>
+              <p class="leading-relaxed">${escapeHtmlText(item.advice || '')}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAnalysisSession(data) {
+      if (!data) return;
+      currentSessionData = data;
+      const s = data.session || {};
+      const k = data.kpis || {};
+
+      const setTxt = (id, val, cls = null) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (val !== undefined && val !== null) el.innerText = val;
+        if (cls) el.className = cls;
+      };
+
+      setTxt('session-badge', (s.type || 'SESSION').toUpperCase(), 'text-[#FF8000] font-mono-telemetry text-[12px] font-bold tracking-wider uppercase');
+      setTxt('session-track', s.track || 'UNKNOWN TRACK');
+      setTxt('session-date-time', s.dateTime || '--');
+      setTxt('session-car', s.car || '--');
+      if (s.filename) {
+        setTxt('session-filename', s.filename, 'text-xs font-bold text-[#F4F6F9] block mt-0.5');
+      }
+
+      const bestLapStr = sanitizeLapTime(k.bestLap || '');
+      setTxt('kpi-bestlap-val', bestLapStr, `text-lg sm:text-xl xl:text-2xl font-bold ${bestLapStr !== '--:--.---' ? 'text-[#A855F7]' : 'text-[#5A6270]'} font-mono-telemetry mt-1 whitespace-nowrap tracking-tight`);
+      const bestSubEl = document.getElementById('kpi-bestlap-sub');
+      if (bestSubEl) {
+        let text = k.bestLapNumber || '';
+        if (k.bestLapSub && !k.bestLapSub.toLowerCase().includes('purple') && !k.bestLapSub.toLowerCase().includes('pb')) {
+          text = text ? `${text} • ${k.bestLapSub}` : k.bestLapSub;
+        }
+        bestSubEl.innerHTML = `<span class="text-[#F4F6F9]">${escapeHtmlText(text || 'Lap --')}</span>`;
+      }
+
+      setTxt('kpi-laps-val', k.totalLaps || '0 Laps', 'text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight');
+      setTxt('kpi-laps-sub', k.totalDistance ? String(k.totalDistance).replace(/^Total:\s*/i, '') : '0.0 km');
+
+      setTxt('kpi-cons-val', k.consistency || '--.-%', 'text-lg sm:text-xl xl:text-2xl font-bold text-[#00E676] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight');
+      setTxt('kpi-cons-sub', k.consistencySub ? String(k.consistencySub).replace(/^Deviasi:\s*/i, '').replace(/\s*\/\s*Lap/i, '') : '±--s');
+
+      setTxt('kpi-pos-val', k.startFinish || 'P-- → P--', 'text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight');
+      const posSubEl = document.getElementById('kpi-pos-sub');
+      if (posSubEl) {
+        let text = k.positionGain || '';
+        if (k.positionSub && !k.positionSub.toLowerCase().includes('podium')) {
+          text = text ? `${text} • ${k.positionSub}` : k.positionSub;
+        }
+        posSubEl.innerHTML = `<span class="text-[#F4F6F9]">${escapeHtmlText(text || '--')}</span>`;
+      }
+
+      let penVal = k.stopPenalty || '0 / 0';
+      const penMatch = String(penVal).match(/(\d+)\s*(?:stop|stops)?\s*\/\s*(\d+)\s*(?:pen|penalty|penalties)?/i);
+      if (penMatch) penVal = `${penMatch[1]} / ${penMatch[2]}`;
+      setTxt('kpi-pen-val', penVal, 'text-lg sm:text-xl xl:text-2xl font-bold text-[#F4F6F9] font-mono-telemetry mt-1 whitespace-nowrap tracking-tight');
+      setTxt('kpi-pen-sub', k.penaltySub || 'No Pit Stop');
+
+      renderLaptimeChart(data);
+      renderTelemetryChart(data);
+      renderSlowestLapInsights(data);
+    }
+
+    async function refreshSessionSelectorList(activeFilename = null) {
+      if (location.protocol === 'file:') return;
+      const selectEl = document.getElementById('session-history-select');
+      if (!selectEl) return;
+      try {
+        const res = await fetch('/api/sessions');
+        if (!res.ok) return;
+        const payload = await res.json();
+        const sessions = Array.isArray(payload.sessions) ? payload.sessions : [];
+        if (!sessions.length) {
+          selectEl.classList.add('hidden');
+          selectEl.innerHTML = '';
+          return;
+        }
+        selectEl.classList.remove('hidden');
+        const targetActive = activeFilename || (currentSessionData && currentSessionData.session && currentSessionData.session.filename) || sessions[0].filename;
+        selectEl.innerHTML = sessions.map(item => {
+          const label = `${item.track} (${item.bestLap}) • ${item.totalLaps}`;
+          return `<option value="${escapeHtmlText(item.filename)}" ${item.filename === targetActive ? 'selected' : ''}>${escapeHtmlText(label)}</option>`;
+        }).join('');
+      } catch (e) {}
+    }
+
+    async function selectSavedSession(filename) {
+      if (!filename || location.protocol === 'file:') return;
+      try {
+        const res = await fetch(`/api/sessions/${encodeURIComponent(filename)}`);
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (payload && payload.available && payload.session_data) {
+          manualSessionLoaded = false;
+          if (payload.session_data.session) payload.session_data.session.filename = payload.filename || filename;
+          renderDashboardHistory(payload.session_data);
+          renderAnalysisSession(payload.session_data);
+          showSessionToast(`Sesi dimuat: ${filename}`);
+        }
+      } catch (e) {}
+    }
+
+    async function loadSessionHistory(forceRender = false) {
+      if (location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/sessions/latest');
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (payload && payload.available && payload.session_data) {
+          const sData = payload.session_data;
+          if (payload.filename && sData.session) sData.session.filename = payload.filename;
+          renderDashboardHistory(sData);
+          if (!manualSessionLoaded && (forceRender || !currentSessionData || currentSessionData.session?.filename !== sData.session?.filename)) {
+            renderAnalysisSession(sData);
+          }
+          await refreshSessionSelectorList(payload.filename);
+        }
+      } catch (e) {}
     }
 
     function handleSessionJSONUpload(event) {
@@ -4498,9 +5347,11 @@
         try {
           const parsed = JSON.parse(e.target.result);
           currentSessionData = parsed;
+          manualSessionLoaded = true;
           if (!currentSessionData.session) currentSessionData.session = {};
           currentSessionData.session.filename = file.name;
 
+          renderDashboardHistory(currentSessionData);
           renderAnalysisSession(currentSessionData);
           showSessionToast(`Berkas sesi "${file.name}" berhasil dimuat!`);
         } catch (err) {
@@ -4511,20 +5362,15 @@
       event.target.value = '';
     }
 
-    // Sesi balap disimpan otomatis oleh sistem setiap kali balapan selesai (Checkered Flag / Finis)
-    function autoSaveSessionOnFinish(sessionData = (currentSessionData || DEFAULT_SESSION_DATA)) {
-      if (!sessionData) return;
+    // Sesi balap disimpan otomatis oleh sistem setiap kali lap selesai atau sesi berakhir
+    function autoSaveSessionOnFinish(sessionData = currentSessionData) {
+      if (!sessionData) return null;
       const jsonStr = JSON.stringify(sessionData, null, 2);
       const filename = (sessionData.session && sessionData.session.filename) || `session_${Date.now()}.json`;
-      
-      // Simpan otomatis ke localStorage sebagai backup riwayat sesi lokal
       try {
         localStorage.setItem(`pitvoice_session_${sessionData.session?.id || 'last'}`, jsonStr);
-      } catch (e) {
-        console.warn("LocalStorage auto-save:", e);
-      }
-      
-      // Tampilkan notifikasi auto-save kepada driver
+      } catch (e) {}
+      renderDashboardHistory(sessionData);
       showSessionToast(`🏁 Sesi selesai! Berkas telemetri otomatis tersimpan: ${filename}`);
       return filename;
     }
@@ -4546,12 +5392,10 @@
       }, 3500);
     }
 
-    // Inisialisasi awal profil pembalap dan callsign
-    
     // =========================================================================
     // SECTION 4: TELEMETRI SIRKUIT INTERACTIVE CONTROLLER (CLICK, HOVER, TOGGLE)
     // =========================================================================
-    const TEL_DATA = [[0.0, 119.7, 90.2, 0.0, 60.0, 87.3, 155.1, 220], [32.4, 121.3, 90.9, 0.0, 64.6, 86.6, 154.6, 220], [64.7, 125.6, 93.0, 0.0, 69.2, 84.7, 153.0, 220], [97.1, 131.2, 94.5, 0.0, 73.7, 82.3, 152.0, 220], [129.5, 138.2, 95.1, 0.0, 78.3, 79.2, 151.5, 220], [161.8, 145.3, 95.5, 0.0, 82.9, 76.1, 151.2, 220], [194.2, 150.7, 96.3, 0.0, 87.5, 73.7, 150.7, 220], [226.5, 154.3, 99.1, 0.0, 92.1, 72.1, 148.6, 220], [258.9, 155.1, 99.0, 0.0, 96.6, 71.8, 148.7, 220], [291.3, 155.5, 100.0, 0.0, 101.2, 71.6, 148.0, 220], [323.6, 157.6, 100.0, 0.0, 105.8, 70.7, 148.0, 220], [356.0, 159.7, 99.3, 0.0, 110.4, 69.7, 148.5, 220], [388.4, 162.9, 100.0, 0.0, 115.0, 68.3, 148.0, 220], [420.7, 166.3, 98.7, 0.0, 119.6, 66.8, 148.9, 220], [453.1, 170.4, 100.0, 0.0, 124.1, 65.0, 148.0, 220], [485.4, 174.3, 100.0, 0.0, 128.7, 63.3, 148.0, 220], [517.8, 177.9, 99.7, 0.0, 133.3, 61.7, 148.2, 220], [550.2, 180.7, 99.4, 0.0, 137.9, 60.5, 148.4, 220], [582.5, 183.0, 100.0, 0.0, 142.5, 59.5, 148.0, 220], [614.9, 184.5, 100.0, 0.0, 147.0, 58.8, 148.0, 220], [647.3, 184.7, 100.0, 0.0, 151.6, 58.7, 148.0, 220], [679.6, 185.2, 98.9, 0.0, 156.2, 58.5, 148.8, 220], [712.0, 186.3, 98.3, 0.0, 160.8, 58.0, 149.2, 220], [744.4, 188.1, 98.2, 0.0, 165.4, 57.2, 149.3, 220], [776.7, 190.4, 99.2, 0.0, 169.9, 56.2, 148.6, 220], [809.1, 193.0, 98.4, 0.0, 174.5, 55.1, 149.2, 220], [841.4, 196.2, 98.0, 0.0, 179.1, 53.7, 149.4, 220], [873.8, 198.6, 98.7, 0.0, 183.7, 52.6, 148.9, 220], [906.2, 201.0, 97.4, 0.0, 188.3, 51.6, 149.9, 220], [938.5, 202.5, 97.2, 0.0, 192.8, 50.9, 150.0, 220], [970.9, 203.8, 98.9, 0.0, 197.4, 50.3, 148.8, 220], [1003.3, 204.1, 97.7, 0.0, 202.0, 50.2, 149.7, 220], [1035.6, 205.9, 98.0, 0.0, 206.6, 49.4, 149.4, 220], [1068.0, 208.1, 96.3, 0.0, 211.2, 48.4, 150.7, 220], [1089.0, 209.0, 97.0, 0.0, 214.1, 48.0, 150.2, 220], [1132.7, 187.7, 0.0, 82.3, 220.3, 57.4, 220, 160.7], [1165.1, 128.0, 0.0, 43.0, 224.9, 83.7, 220, 189.0], [1197.4, 72.8, 0.0, 0.0, 229.5, 108.0, 220, 220], [1229.8, 85.7, 40.7, 0.0, 234.1, 102.3, 190.7, 220], [1262.2, 102.9, 72.1, 0.0, 238.7, 94.7, 168.1, 220], [1294.5, 119.3, 91.2, 0.0, 243.2, 87.5, 154.3, 220], [1326.9, 139.9, 95.2, 0.0, 247.8, 78.4, 151.5, 220], [1359.3, 155.0, 99.0, 0.0, 252.4, 71.8, 148.7, 220], [1391.6, 156.3, 100.0, 0.0, 257.0, 71.2, 148.0, 220], [1424.0, 160.8, 99.0, 0.0, 261.6, 69.2, 148.7, 220], [1456.3, 166.8, 99.7, 0.0, 266.1, 66.6, 148.2, 220], [1488.7, 175.2, 98.6, 0.0, 270.7, 62.9, 149.0, 220], [1521.1, 185.0, 99.9, 0.0, 275.3, 58.6, 148.1, 220], [1553.4, 194.2, 99.5, 0.0, 279.9, 54.6, 148.4, 220], [1585.8, 203.8, 99.4, 0.0, 284.5, 50.3, 148.4, 220], [1618.2, 211.4, 99.7, 0.0, 289.1, 47.0, 148.2, 220], [1650.5, 216.4, 100.0, 0.0, 293.6, 44.8, 148.0, 220], [1682.9, 219.7, 100.0, 0.0, 298.2, 43.3, 148.0, 220], [1715.2, 220.0, 99.7, 0.0, 302.8, 43.2, 148.2, 220], [1747.6, 221.4, 100.0, 0.0, 307.4, 42.6, 148.0, 220], [1780.0, 224.6, 99.5, 0.0, 312.0, 41.2, 148.4, 220], [1812.3, 229.0, 100.0, 0.0, 316.5, 39.2, 148.0, 220], [1844.7, 233.9, 99.1, 0.0, 321.1, 37.1, 148.6, 220], [1877.1, 239.9, 98.9, 0.0, 325.7, 34.4, 148.8, 220], [1909.4, 245.7, 100.0, 0.0, 330.3, 31.9, 148.0, 220], [1941.8, 251.8, 100.0, 0.0, 334.9, 29.2, 148.0, 220], [1974.2, 257.4, 98.9, 0.0, 339.4, 26.7, 148.8, 220], [2006.5, 262.0, 99.7, 0.0, 344.0, 24.7, 148.2, 220], [2038.9, 265.0, 99.7, 0.0, 348.6, 23.4, 148.2, 220], [2071.2, 267.1, 99.2, 0.0, 353.2, 22.5, 148.6, 220], [2103.6, 268.2, 93.5, 8.0, 357.8, 22.0, 152.7, 214.2], [2136.0, 265.8, 27.8, 69.4, 362.4, 23.0, 200.0, 170.0], [2168.3, 247.7, 0.0, 95.1, 366.9, 31.0, 220, 151.5], [2200.7, 189.4, 0.0, 87.0, 371.5, 56.7, 220, 157.4], [2233.1, 156.6, 0.0, 60.3, 376.1, 71.1, 220, 176.6], [2265.4, 119.9, 0.0, 26.4, 380.7, 87.2, 220, 201.0], [2297.8, 115.7, 0.0, 11.2, 385.3, 89.1, 220, 211.9], [2330.1, 116.3, 14.8, 0.0, 389.8, 88.8, 209.3, 220], [2362.5, 136.7, 59.1, 0.0, 394.4, 79.9, 177.4, 220], [2394.9, 146.6, 79.7, 0.0, 399.0, 75.5, 162.6, 220], [2427.2, 170.8, 91.2, 0.0, 403.6, 64.8, 154.3, 220], [2459.6, 178.5, 100.0, 0.0, 408.2, 61.5, 148.0, 220], [2492.0, 188.1, 99.7, 0.0, 412.7, 57.2, 148.2, 220], [2524.3, 206.0, 99.0, 0.0, 417.3, 49.4, 148.7, 220], [2556.7, 223.9, 99.9, 0.0, 421.9, 41.5, 148.1, 220], [2589.1, 234.0, 99.0, 0.0, 426.5, 37.0, 148.7, 220], [2621.4, 233.8, 64.5, 27.2, 431.1, 37.1, 173.6, 200.4], [2653.8, 230.0, 10.9, 68.9, 435.6, 38.8, 212.2, 170.4], [2686.1, 205.9, 0.0, 55.3, 440.2, 49.4, 220, 180.2], [2718.5, 170.4, 0.0, 25.4, 444.8, 65.0, 220, 201.7], [2750.9, 164.9, 25.8, 12.1, 449.4, 67.4, 201.4, 211.3], [2783.2, 159.9, 52.1, 0.0, 454.0, 69.6, 182.5, 220], [2815.6, 170.6, 67.2, 0.0, 458.5, 64.9, 171.6, 220], [2848.0, 189.1, 83.9, 0.0, 463.1, 56.8, 159.6, 220], [2880.3, 198.1, 100.0, 0.0, 467.7, 52.8, 148.0, 220], [2912.7, 204.0, 100.0, 0.0, 472.3, 50.2, 148.0, 220], [2945.0, 216.8, 99.4, 0.0, 476.9, 44.6, 148.4, 220], [2977.4, 223.8, 100.0, 0.0, 481.5, 41.5, 148.0, 220], [3009.8, 222.0, 49.9, 35.6, 486.0, 42.3, 184.1, 194.4], [3042.1, 219.7, 0.0, 69.6, 490.6, 43.3, 220, 169.9], [3074.5, 181.7, 0.0, 43.1, 495.2, 60.1, 220, 189.0], [3106.9, 157.5, 7.4, 17.8, 499.8, 70.7, 214.7, 207.2], [3139.2, 152.4, 40.0, 7.7, 504.4, 72.9, 191.2, 214.5], [3171.6, 150.9, 64.0, 0.0, 508.9, 73.6, 173.9, 220], [3203.9, 159.0, 72.0, 0.0, 513.5, 70.0, 168.2, 220], [3236.3, 172.8, 81.3, 0.0, 518.1, 64.0, 161.5, 220], [3268.7, 185.2, 90.3, 0.0, 522.7, 58.5, 155.0, 220], [3301.0, 189.9, 100.0, 0.0, 527.3, 56.4, 148.0, 220], [3333.4, 191.0, 100.0, 0.0, 531.8, 56.0, 148.0, 220], [3365.8, 194.1, 99.5, 0.0, 536.4, 54.6, 148.4, 220], [3398.1, 198.2, 100.0, 0.0, 541.0, 52.8, 148.0, 220], [3430.5, 203.7, 100.0, 0.0, 545.6, 50.4, 148.0, 220], [3462.9, 210.9, 99.2, 0.0, 550.2, 47.2, 148.6, 220], [3495.2, 217.9, 99.8, 0.0, 554.7, 44.1, 148.1, 220], [3527.6, 225.0, 100.0, 0.0, 559.3, 41.0, 148.0, 220], [3559.9, 232.2, 99.8, 0.0, 563.9, 37.8, 148.1, 220], [3592.3, 238.0, 100.0, 0.0, 568.5, 35.3, 148.0, 220], [3624.7, 242.8, 100.0, 0.0, 573.1, 33.2, 148.0, 220], [3657.0, 246.4, 98.9, 0.0, 577.6, 31.6, 148.8, 220], [3689.4, 247.7, 100.0, 0.0, 582.2, 31.0, 148.0, 220], [3721.8, 248.4, 98.8, 0.0, 586.8, 30.7, 148.9, 220], [3754.1, 249.0, 99.1, 0.0, 591.4, 30.4, 148.6, 220], [3786.5, 250.4, 99.9, 0.0, 596.0, 29.8, 148.1, 220], [3818.8, 252.6, 99.8, 0.0, 600.6, 28.9, 148.1, 220], [3851.2, 254.9, 100.0, 0.0, 605.1, 27.8, 148.0, 220], [3883.6, 257.9, 100.0, 0.0, 609.7, 26.5, 148.0, 220], [3915.9, 261.2, 99.4, 0.0, 614.3, 25.1, 148.4, 220], [3948.3, 264.2, 99.2, 0.0, 618.9, 23.8, 148.6, 220], [3980.7, 267.0, 100.0, 0.0, 623.5, 22.5, 148.0, 220], [4013.0, 270.4, 99.6, 0.0, 628.0, 21.0, 148.3, 220], [4045.4, 272.2, 100.0, 0.0, 632.6, 20.2, 148.0, 220], [4077.8, 274.1, 99.0, 0.0, 637.2, 19.4, 148.7, 220], [4110.1, 275.7, 100.0, 0.0, 641.8, 18.7, 148.0, 220], [4142.5, 275.9, 100.0, 0.0, 646.4, 18.6, 148.0, 220], [4174.8, 274.7, 58.0, 40.6, 650.9, 19.1, 178.2, 190.8], [4207.2, 272.3, 0.0, 91.8, 655.5, 20.2, 220, 153.9], [4239.6, 241.4, 0.0, 83.3, 660.1, 33.8, 220, 160.0], [4271.9, 194.5, 0.0, 69.3, 664.7, 54.4, 220, 170.1], [4304.3, 181.9, 10.4, 39.7, 669.3, 60.0, 212.5, 191.4], [4336.7, 164.0, 23.0, 0.0, 673.9, 67.8, 203.4, 220], [4369.0, 162.0, 34.8, 0.0, 678.4, 68.7, 194.9, 220], [4401.4, 160.1, 45.9, 0.0, 683.0, 69.6, 187.0, 220], [4433.7, 166.9, 61.4, 0.0, 687.6, 66.6, 175.8, 220], [4466.1, 176.7, 77.7, 0.0, 692.2, 62.3, 164.1, 220], [4498.5, 181.0, 88.4, 0.0, 696.8, 60.4, 156.4, 220], [4530.8, 195.4, 92.0, 0.0, 701.3, 54.0, 153.8, 220], [4563.2, 209.4, 96.6, 0.0, 705.9, 47.9, 150.4, 220], [4595.6, 212.3, 100.0, 0.0, 710.5, 46.6, 148.0, 220], [4627.9, 213.8, 99.1, 0.0, 715.1, 45.9, 148.6, 220], [4660.3, 216.5, 99.8, 0.0, 719.7, 44.7, 148.1, 220], [4692.7, 220.4, 98.5, 0.0, 724.3, 43.0, 149.1, 220], [4725.0, 226.1, 100.0, 0.0, 728.8, 40.5, 148.0, 220], [4757.4, 231.9, 99.8, 0.0, 733.4, 38.0, 148.1, 220], [4789.7, 237.7, 99.8, 0.0, 738.0, 35.4, 148.1, 220], [4822.1, 244.1, 98.8, 0.0, 742.6, 32.6, 148.9, 220], [4854.5, 250.2, 100.0, 0.0, 747.2, 29.9, 148.0, 220], [4886.8, 255.5, 100.0, 0.0, 751.7, 27.6, 148.0, 220], [4919.2, 259.2, 99.0, 0.0, 756.3, 26.0, 148.7, 220], [4951.6, 262.5, 98.7, 0.0, 760.9, 24.5, 148.9, 220], [4983.9, 263.8, 100.0, 0.0, 765.5, 23.9, 148.0, 220], [5016.3, 263.9, 99.9, 0.0, 770.1, 23.9, 148.1, 220], [5048.6, 265.2, 100.0, 0.0, 774.6, 23.3, 148.0, 220], [5081.0, 266.9, 100.0, 0.0, 779.2, 22.6, 148.0, 220], [5113.4, 268.7, 100.0, 0.0, 783.8, 21.8, 148.0, 220], [5145.7, 271.5, 100.0, 0.0, 788.4, 20.5, 148.0, 220], [5178.1, 274.5, 100.0, 0.0, 793.0, 19.2, 148.0, 220], [5210.5, 276.9, 100.0, 0.0, 797.5, 18.2, 148.0, 220], [5242.8, 278.8, 99.1, 0.0, 802.1, 17.3, 148.6, 220], [5275.2, 280.0, 98.7, 0.0, 806.7, 16.8, 148.9, 220], [5307.6, 280.0, 88.0, 10.7, 811.3, 16.8, 156.6, 212.3], [5339.9, 277.2, 33.4, 59.4, 815.9, 18.0, 196.0, 177.2], [5372.3, 271.4, 0.0, 82.0, 820.4, 20.6, 220, 161.0], [5404.6, 231.0, 0.0, 62.5, 825.0, 38.4, 220, 175.0], [5437.0, 200.5, 0.0, 44.7, 829.6, 51.8, 220, 187.8], [5469.4, 190.4, 7.0, 26.9, 834.2, 56.2, 215.0, 200.6], [5501.7, 172.2, 16.2, 9.7, 838.8, 64.2, 208.3, 213.0], [5534.1, 169.2, 26.4, 0.0, 843.4, 65.6, 201.0, 220], [5566.5, 175.8, 42.7, 0.0, 847.9, 62.6, 189.3, 220], [5598.8, 179.8, 59.0, 0.0, 852.5, 60.9, 177.5, 220], [5631.2, 189.4, 71.6, 0.0, 857.1, 56.7, 168.4, 220], [5663.5, 205.2, 83.5, 0.0, 861.7, 49.7, 159.9, 220], [5695.9, 210.9, 92.3, 0.0, 866.3, 47.2, 153.5, 220], [5728.3, 226.6, 96.7, 0.0, 870.8, 40.3, 150.4, 220], [5760.6, 233.1, 100.0, 0.0, 875.4, 37.4, 148.0, 220], [5793.0, 242.0, 100.0, 0.0, 880.0, 33.5, 148.0, 220]];
+    let TEL_DATA = [];
     let isTelemetryPinned = false;
     let isTelemetryDragging = false;
     const telemetryVisibility = { speed: true, throttle: true, brake: true };
@@ -4570,7 +5414,7 @@
       const cornerTagEl = document.getElementById('telCornerTag');
       const pinBadge = document.getElementById('telPinStatusBadge');
 
-      if (!svg || !crosshair || !speedDot || !throttleDot || !brakeDot || !tooltip) return;
+      if (!svg || !crosshair || !speedDot || !throttleDot || !brakeDot || !tooltip || !TEL_DATA.length) return;
 
       const clampedX = Math.max(60, Math.min(880, svgX));
       const ratio = (clampedX - 60) / 820;
@@ -4590,22 +5434,7 @@
       if (speedEl) speedEl.textContent = Math.round(pt[1]) + ' km/h';
       if (throttleEl) throttleEl.textContent = Math.round(pt[2]) + ' %';
       if (brakeEl) brakeEl.textContent = Math.round(pt[3]) + ' %';
-
-      // Detect corner proximity
-      if (cornerTagEl) {
-        if (customCornerName) {
-          cornerTagEl.textContent = customCornerName;
-        } else {
-          const m = pt[0];
-          if (m >= 1050 && m <= 1280) cornerTagEl.textContent = 'TURN 1';
-          else if (m >= 1350 && m <= 2100) cornerTagEl.textContent = 'TURN 3';
-          else if (m >= 2150 && m <= 2450) cornerTagEl.textContent = 'TURN 4';
-          else if (m >= 2650 && m <= 3250) cornerTagEl.textContent = 'TURN 6';
-          else if (m >= 4200 && m <= 4550) cornerTagEl.textContent = 'TURN 8';
-          else if (m >= 5350 && m <= 5700) cornerTagEl.textContent = 'TURN 11';
-          else cornerTagEl.textContent = '';
-        }
-      }
+      if (cornerTagEl) cornerTagEl.textContent = customCornerName || '';
 
       if (forcePin) {
         isTelemetryPinned = true;
@@ -4624,7 +5453,9 @@
     }
 
     function snapTelemetryToCorner(distM, cornerName) {
-      const x = 60 + (distM / 5793.0) * 820;
+      if (!TEL_DATA.length) return;
+      const baseLen = currentTrackLengthM > 100 ? currentTrackLengthM : (TEL_DATA[TEL_DATA.length - 1][0] || 5000);
+      const x = 60 + (distM / baseLen) * 820;
       isTelemetryPinned = true;
       updateTelemetryInspection(x, cornerName, true);
       showSessionToast(`Telemetri disinkronkan ke ${cornerName} (${distM}m)`);
@@ -4752,6 +5583,18 @@
           telemetrySocket.onmessage = (event) => {
             try {
               const data = JSON.parse(event.data);
+              if (data && data.type === 'session_saved' && data.session_data) {
+                if (data.filename && data.session_data.session) {
+                  data.session_data.session.filename = data.filename;
+                }
+                manualSessionLoaded = false;
+                currentSessionData = data.session_data;
+                renderDashboardHistory(data.session_data);
+                renderAnalysisSession(data.session_data);
+                if (typeof refreshSessionSelectorList === 'function') refreshSessionSelectorList(data.filename);
+                showSessionToast(`🏁 Sesi tersimpan otomatis: ${data.filename || 'session.json'}`);
+                return;
+              }
               updateTelemetryDOM(data);
             } catch(e) {}
           };
@@ -4778,6 +5621,8 @@
               const msg = JSON.parse(event.data);
               if (msg.type === 'ptt_state') {
                 updatePttUIState(msg.state);
+              } else if (msg.type === 'radio_status' && msg.offline) {
+                showRadioOfflineNotice(msg.message || OFFLINE_RADIO_MSG);
               } else if (msg.type === 'global_ptt') {
                 if (msg.action === 'start') {
                   startPttRecording();
@@ -5025,8 +5870,28 @@
         }
       }
 
+      const cleanCur = sanitizeLapTime(data.current_lap_time || '', Boolean(data.is_live));
+      const cleanLast = sanitizeLapTime(data.last_lap_time || '');
+      const cleanBest = sanitizeLapTime(data.best_lap_time || '');
+      const curHudEl = document.getElementById('current-lap-hud');
+      const lastHudEl = document.getElementById('last-lap-hud');
+      const bestHudEl = document.getElementById('best-lap-hud');
+      if (curHudEl) {
+        curHudEl.innerText = cleanCur;
+        curHudEl.className = cleanCur !== '--:--.---' ? 'text-[#00D8FF] font-bold' : 'text-[#5A6270]';
+      }
+      if (lastHudEl) {
+        lastHudEl.innerText = cleanLast;
+        lastHudEl.className = cleanLast !== '--:--.---' ? 'text-[#F4F6F9] font-bold' : 'text-[#5A6270]';
+      }
+      if (bestHudEl) {
+        bestHudEl.innerText = cleanBest;
+        bestHudEl.className = cleanBest !== '--:--.---' ? 'text-[#A855F7] font-bold' : 'text-[#5A6270]';
+      }
+
       // 2. Metrics (Cockpit View)
       const speedEl = document.getElementById('metric-speed');
+      const topSpeedEl = document.getElementById('metric-top-speed');
       const gearEl = document.getElementById('metric-gear');
       const rpmEl = document.getElementById('metric-rpm');
       const rpmBarEl = document.getElementById('rpm-bar');
@@ -5036,6 +5901,10 @@
       if (speedEl) {
         speedEl.innerText = (data.is_live && data.speed_kmh > 0) ? Math.round(data.speed_kmh) : 0;
         speedEl.className = (data.is_live && data.speed_kmh > 0) ? 'text-2xl sm:text-3xl font-bold text-[#F4F6F9] font-mono-telemetry mt-0.5 leading-none' : 'text-2xl sm:text-3xl font-bold text-[#5A6270] font-mono-telemetry mt-0.5 leading-none';
+      }
+      if (topSpeedEl) {
+        const topSpd = Number(data.session_top_speed_kmh || 0);
+        topSpeedEl.innerText = (data.is_live && topSpd > 0) ? `Top: ${Math.round(topSpd)} km/h` : 'Top: -- km/h';
       }
       if (gearEl) {
         gearEl.innerText = data.is_live ? (data.gear_str || 'N') : 'N';
@@ -5283,7 +6152,7 @@
               <div class="col-span-3 text-[10px] text-[#F4F6F9] truncate">${carModel}</div>
               <div class="col-span-3 text-right">
                 <div class="text-[#FF8000] font-bold leading-tight">${gapStr}</div>
-                <div class="text-[10px] text-[#00E676] font-bold">${data.last_lap_time || '--:--.---'}</div>
+                <div class="text-[10px] text-[#00E676] font-bold">${sanitizeLapTime(data.last_lap_time || '')}</div>
               </div>
             </div>
           `;
@@ -5519,7 +6388,7 @@
 
       // Pass 1: Draw pitlane opponent cars underneath active on-track cars
       for (const car of cars) {
-        if (car.is_player || !car.is_in_pit) continue;
+        if (car.is_player || !car.is_in_pit || typeof car.x !== 'number' || typeof car.z !== 'number') continue;
         const [cx, cy] = toScreen(car.x, car.z);
 
         ctx.save();
@@ -5550,7 +6419,7 @@
 
       // Pass 2: Draw active on-track opponent cars (9px circle: #1C2029 fill + #949BA8 stroke, or #FF1E27 fill within 1.5s battle gap)
       for (const car of cars) {
-        if (car.is_player || car.is_in_pit) continue;
+        if (car.is_player || car.is_in_pit || typeof car.x !== 'number' || typeof car.z !== 'number') continue;
         const [cx, cy] = toScreen(car.x, car.z);
         const hasGap = typeof car.gap_s === 'number';
         const distMeters = playerCar ? Math.hypot(car.x - playerCar.x, car.z - playerCar.z) : Infinity;
@@ -5580,7 +6449,7 @@
       }
 
       // Draw player car last on top (11px circle: #00D8FF fill + #F4F6F9 white stroke)
-      if (playerCar) {
+      if (playerCar && typeof playerCar.x === 'number' && typeof playerCar.z === 'number') {
         const [px, py] = toScreen(playerCar.x, playerCar.z);
         ctx.beginPath();
         ctx.arc(px, py, 16, 0, Math.PI * 2);
@@ -5632,8 +6501,10 @@
       fetch('/api/settings')
         .then(r => r.json())
         .then(cfg => {
+          if (!cfg || typeof cfg !== 'object') return;
           if (cfg.language) {
             currentSelectedLanguage = cfg.language;
+            try { localStorage.setItem('pitvoice_app_language', cfg.language); } catch(e) {}
           }
           if (typeof cfg.intro_enabled === 'boolean') {
             appIntroEnabled = cfg.intro_enabled;
@@ -5644,17 +6515,125 @@
           if (typeof cfg.intro_sound_enabled === 'boolean') {
             appIntroSoundEnabled = cfg.intro_sound_enabled;
           }
+          if (cfg.engineer_name) {
+            onEngineerNameChange(cfg.engineer_name, true);
+          }
+          if (cfg.tts_voice_en && VOICE_METADATA[cfg.tts_voice_en]) {
+            applyVoiceMetadataUI(cfg.tts_voice_en);
+            try { localStorage.setItem('pitvoice_selected_voice', cfg.tts_voice_en); } catch(e) {}
+          }
+          if (typeof cfg.speaking_speed === 'number') {
+            const spSlider = document.getElementById('slider-speaking-speed');
+            if (spSlider) spSlider.value = cfg.speaking_speed;
+            updateSpeakingSpeed(cfg.speaking_speed, true);
+          }
+          if (typeof cfg.radio_volume === 'number') {
+            updateRadioVolume(cfg.radio_volume, true);
+          } else if (typeof cfg.audio_radio_volume === 'number') {
+            updateRadioVolume(cfg.audio_radio_volume, true);
+          }
+          if (typeof cfg.beep_volume === 'number') {
+            updateBeepVolume(cfg.beep_volume, true);
+          }
+          if (typeof cfg.ducking_enabled === 'boolean') {
+            toggleDuckingEnabled(cfg.ducking_enabled, true);
+          }
+          if (typeof cfg.ducking_level === 'number') {
+            updateDuckingLevel(cfg.ducking_level, true);
+          }
+          if (Array.isArray(cfg.ducking_processes)) {
+            onDuckingProcessesChange(cfg.ducking_processes, true);
+          }
+          if (cfg.driver_name) {
+            updateDriverCallsign(cfg.driver_name, true);
+          }
+          if (cfg.opponent_naming) {
+            onOpponentNamingChange(cfg.opponent_naming, true);
+          }
+          if (typeof cfg.startup_greeting === 'boolean') {
+            toggleStartupGreeting(cfg.startup_greeting, true);
+          }
+          if (typeof cfg.spotter_enabled === 'boolean') {
+            toggleSpotterEnabled(cfg.spotter_enabled, true);
+          }
+          if (cfg.spotter_calls) {
+            onSpotterCallsChange(cfg.spotter_calls, true);
+          }
+          if (cfg.spotter_style) {
+            onSpotterStyleChange(cfg.spotter_style, true);
+          }
+          if (cfg.spotter_voice) {
+            onSpotterVoiceChange(cfg.spotter_voice, true);
+          }
+          if (cfg.mic_device) {
+            onMicDeviceChange(cfg.mic_device, true);
+          }
+          if (cfg.output_device_name) {
+            onOutputDeviceChange(cfg.output_device_name, true);
+          }
+          loadAudioDevicesList(false);
+          if (cfg.stt_profile) {
+            onSpeechEngineChange(cfg.stt_profile, true);
+          }
+          if (typeof cfg.use_ai === 'boolean') {
+            toggleUseAI(cfg.use_ai, true);
+          }
+          if (cfg.ai_provider) {
+            onAIProviderChange(cfg.ai_provider, true);
+          }
+          if (cfg.groq_api_key && aiProvider === 'groq') {
+            try { localStorage.setItem('pitvoice_api_key_groq', cfg.groq_api_key); } catch(e) {}
+            const keyInput = document.getElementById('input-api-key');
+            if (keyInput) keyInput.value = cfg.groq_api_key;
+          }
+          if (cfg.ptt_binding && typeof cfg.ptt_binding === 'object' && cfg.ptt_binding.type) {
+            pttBinding = cfg.ptt_binding;
+            const lbl = cfg.ptt_binding.label || cfg.ptt_binding.code || 'Space (Default)';
+            try {
+              localStorage.setItem('pitvoice_ptt_binding', JSON.stringify(pttBinding));
+              localStorage.setItem('pitvoice_radio_btn_label', lbl);
+            } catch(e) {}
+            const badge = document.getElementById('current-button-badge');
+            if (badge) badge.innerText = `Tombol Aktif: ${lbl}`;
+            const dashRadio = document.getElementById('dash-radio-btn');
+            if (dashRadio) dashRadio.innerText = lbl;
+            updatePttUIState('IDLE');
+          }
           if (cfg.name) console.log('Loaded config for:', cfg.name);
         })
         .catch(() => {});
       fetch('/api/overlay/config')
         .then(r => r.json())
         .then(ov => {
-          if (ov && typeof ov.enabled === 'boolean') {
+          if (!ov || typeof ov !== 'object') return;
+          if (typeof ov.enabled === 'boolean') {
             inGameOverlayEnabled = ov.enabled;
             const chk = document.getElementById('toggle-ingame-overlay');
             if (chk) chk.checked = inGameOverlayEnabled;
           }
+          if (Array.isArray(ov.profiles) && ov.profiles.length > 0) {
+            saveStoredOverlayProfiles(ov.profiles);
+          }
+          if (ov.layouts && typeof ov.layouts === 'object') {
+            overlayLayoutsByProfile = { ...ov.layouts };
+            Object.entries(overlayLayoutsByProfile).forEach(([pName, list]) => {
+              if (Array.isArray(list)) {
+                try { localStorage.setItem(`pitvoice_overlay_layout_${pName}`, JSON.stringify(list)); } catch(e) {}
+              }
+            });
+          }
+          const prof = ov.active_profile || ov.profile;
+          if (prof) {
+            currentOverlayProfile = prof;
+            try { localStorage.setItem('pitvoice_active_overlay_profile', prof); } catch(e) {}
+          }
+          if (Array.isArray(ov.widgets) && ov.widgets.length > 0) {
+            overlayWidgets = ov.widgets.map((w, idx) => ({ ...w, uid: w.uid || `ov_srv_${idx}` }));
+            overlayLayoutsByProfile[currentOverlayProfile] = overlayWidgets;
+            try { localStorage.setItem(`pitvoice_overlay_layout_${currentOverlayProfile}`, JSON.stringify(overlayWidgets)); } catch(e) {}
+          }
+          overlayProfileLoaded = true;
+          syncOverlayProfilesDropdown();
         })
         .catch(() => {});
       fetch('/api/phone/status')
@@ -5797,6 +6776,7 @@
       try { return localStorage.getItem('pitvoice_active_overlay_profile') || 'Race'; } catch(e) { return 'Race'; }
     })();
     let overlayWidgets = [];
+    let overlayLayoutsByProfile = {};
     let overlayProfileLoaded = false;
     let selectedOverlayWidgetUid = null;
     let overlayDragState = null;
@@ -5878,24 +6858,33 @@
       currentOverlayProfile = profileName || 'Race';
       try { localStorage.setItem('pitvoice_active_overlay_profile', currentOverlayProfile); } catch(e) {}
       try {
-        const raw = localStorage.getItem(`pitvoice_overlay_layout_${currentOverlayProfile}`);
-        if (raw) {
-          overlayWidgets = JSON.parse(raw);
-        } else {
-          overlayWidgets = JSON.parse(JSON.stringify(OVERLAY_PRESETS.gt3_pro)).map((w, idx) => ({
+        if (Array.isArray(overlayLayoutsByProfile[currentOverlayProfile])) {
+          overlayWidgets = overlayLayoutsByProfile[currentOverlayProfile].map((w, idx) => ({
             ...w,
-            uid: `w_${Date.now()}_${idx}`
+            uid: w.uid || `w_${Date.now()}_${idx}`
           }));
+        } else {
+          const raw = localStorage.getItem(`pitvoice_overlay_layout_${currentOverlayProfile}`);
+          if (raw) {
+            overlayWidgets = JSON.parse(raw);
+          } else {
+            overlayWidgets = JSON.parse(JSON.stringify(OVERLAY_PRESETS.gt3_pro)).map((w, idx) => ({
+              ...w,
+              uid: `w_${Date.now()}_${idx}`
+            }));
+          }
         }
       } catch(e) {
         overlayWidgets = [];
       }
+      overlayLayoutsByProfile[currentOverlayProfile] = overlayWidgets;
       overlayProfileLoaded = true;
       selectOverlayWidget(null);
       renderOverlayWidgets();
     }
 
     function saveOverlayProfile() {
+      overlayLayoutsByProfile[currentOverlayProfile] = overlayWidgets;
       try {
         localStorage.setItem('pitvoice_active_overlay_profile', currentOverlayProfile);
         localStorage.setItem(`pitvoice_overlay_layout_${currentOverlayProfile}`, JSON.stringify(overlayWidgets));
@@ -5994,6 +6983,7 @@
       const toDelete = currentOverlayProfile;
       const nextList = list.filter(p => p !== toDelete);
       saveStoredOverlayProfiles(nextList);
+      delete overlayLayoutsByProfile[toDelete];
       try { localStorage.removeItem(`pitvoice_overlay_layout_${toDelete}`); } catch(e) {}
       currentOverlayProfile = nextList[0];
       syncOverlayProfilesDropdown();
@@ -6801,6 +7791,7 @@
     setLiveMapLabelMode(liveMapLabelMode);
     initWebSockets();
     loadRemoteSettings();
+    loadSessionHistory(true);
     bootSplashIntro();
   </script>
 </body>

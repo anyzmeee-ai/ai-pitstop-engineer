@@ -85,6 +85,7 @@ def build():
         "--add-data", f"{_ROOT / 'phone.html'};.",
         "--add-data", f"{_ROOT / 'assets'};assets",
         "--add-data", f"{_ROOT / 'audio_samples'};audio_samples",
+        "--add-data", f"{_ROOT / 'tracks'};tracks",
         "--add-data", f"{_ROOT / 'pitvoice-core'};pitvoice-core",
     ]
 
@@ -108,6 +109,13 @@ def build():
         "--hidden-import", "sounddevice",
         "--collect-submodules", "sounddevice",
         "--collect-data", "sounddevice",
+        "--hidden-import", "pycaw",
+        "--collect-submodules", "pycaw",
+        "--hidden-import", "comtypes",
+        "--collect-submodules", "comtypes",
+        "--hidden-import", "psutil",
+        "--hidden-import", "miniaudio",
+        "--hidden-import", "scipy.signal",
         "--hidden-import", "edge_tts",
         "--hidden-import", "colorama",
         "--hidden-import", "pynput.keyboard._win32",

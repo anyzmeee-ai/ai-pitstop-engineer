@@ -267,6 +267,15 @@ def _bring_window_to_front(win) -> None:
         pass
 
 
+def get_webview_storage_dir() -> Path:
+    """Returns persistent Edge WebView2 user-data directory inside the user data root."""
+    from src.config import get_user_data_dir
+
+    webview_dir = get_user_data_dir() / "webview2_data"
+    webview_dir.mkdir(parents=True, exist_ok=True)
+    return webview_dir
+
+
 def launch():
     args = parse_launcher_args()
 
@@ -276,6 +285,7 @@ def launch():
     elif args.mode == "desktop":
         import uvicorn
         import webview
+        from src.config import get_config_path, get_user_data_dir
         from src.overlay_hud import TkOverlayHUD, enable_windows_dpi_awareness
         from src.server import (
             app,
@@ -286,6 +296,11 @@ def launch():
 
         # Ensure Per-Monitor DPI awareness BEFORE Tkinter or pywebview initializes windows
         enable_windows_dpi_awareness()
+
+        cfg_path = get_config_path()
+        data_dir = get_user_data_dir()
+        webview_storage_dir = get_webview_storage_dir()
+        print(f"[STORAGE] Config: {cfg_path} | Data dir: {data_dir}")
 
         port = find_available_port(args.host, args.port)
         url = f"http://{args.host}:{port}"
@@ -348,12 +363,19 @@ def launch():
         main_win.events.closed += _on_main_closed
 
         try:
-            webview.start(_on_main_ready)
+            webview.start(
+                _on_main_ready,
+                storage_path=str(webview_storage_dir),
+                private_mode=False,
+            )
         finally:
             overlay_hud.stop()
             server.should_exit = True
     else:
         import uvicorn
+        from src.config import get_config_path, get_user_data_dir
+
+        print(f"[STORAGE] Config: {get_config_path()} | Data dir: {get_user_data_dir()}")
         url = f"http://{args.host}:{args.port}"
         print("=" * 72)
         print("RACEENG AI: ASSETTO CORSA COMPETIZIONE AI RACE ENGINEER")
@@ -385,10 +407,15 @@ if __name__ == "__main__":
         print(err_text)
         if getattr(sys, "frozen", False):
             try:
-                log_path = Path(sys.executable).resolve().parent / "raceeng_crash.log"
-                log_path.write_text(err_text, encoding="utf-8")
+                from src.config import atomic_write_text, get_crash_log_path
+
+                atomic_write_text(get_crash_log_path(), err_text, encoding="utf-8")
             except Exception:
-                pass
+                try:
+                    log_path = Path(sys.executable).resolve().parent / "pitvoice_crash.log"
+                    log_path.write_text(err_text, encoding="utf-8")
+                except Exception:
+                    pass
             try:
                 input("\nTekan Enter untuk menutup jendela ini...")
             except Exception:

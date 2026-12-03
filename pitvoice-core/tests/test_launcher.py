@@ -10,7 +10,7 @@ _ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from run import calculate_window_rect, parse_launcher_args
+from run import calculate_window_rect, get_webview_storage_dir, parse_launcher_args
 
 
 def test_launcher_default_args():
@@ -50,3 +50,10 @@ def test_calculate_window_rect_100_dpi_1080p_centered():
     assert h == 680
     assert x == (1920 - 1140) // 2
     assert y == (1032 - 680) // 2
+
+
+def test_webview_storage_dir_uses_user_data_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("PITVOICE_DATA_DIR", str(tmp_path))
+    wv_dir = get_webview_storage_dir()
+    assert wv_dir == tmp_path / "webview2_data"
+    assert wv_dir.exists()

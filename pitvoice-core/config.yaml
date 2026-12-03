@@ -42,25 +42,35 @@ input:
 audio:
   input_device_index: null   # null = default Windows recording device
   output_device_index: null  # null = default Windows playback device
+  input_device_name: "System default"
+  output_device_name: "System default"
   recording_sample_rate: 16000
   playback_sample_rate: 24000
   min_speech_duration_s: 0.4
+  radio_volume: 1.35          # 0.50 (50%) to 2.00 (200%)
+  beep_volume: 1.00           # 0.25 to 1.50
+  ducking_enabled: true
+  ducking_level: 0.25         # ACC volume multiplier while radio is active (0.10 to 0.80)
+  ducking_processes:
+    - AC2-Win64-Shipping.exe
+    - acc.exe
+    - AssettoCorsaCompetizione.exe
   
 ducking:
   enabled: true
-  target_process: "acc.exe"
-  duck_volume: 0.35          # 35% volume during radio chatter
-  ramp_down_ms: 80
-  ramp_up_ms: 150
-  release_hold_ms: 250
+  target_process: "AC2-Win64-Shipping.exe"
+  duck_volume: 0.25          # 25% volume during radio chatter
+  ramp_down_ms: 50
+  ramp_up_ms: 350
+  release_hold_ms: 150
 
 dsp:
   enabled: true
-  bandpass_low_hz: 180
-  bandpass_high_hz: 7000
-  saturation_gain: 1.05
+  bandpass_low_hz: 300
+  bandpass_high_hz: 4200
+  saturation_gain: 1.35
   mic_clicks_enabled: true
-  radio_static_gain: 0.005    # Subtle background RF hiss
+  radio_static_gain: 0.003    # Subtle background RF hiss
 
 ai:
   groq_stt_model: "whisper-large-v3-turbo"

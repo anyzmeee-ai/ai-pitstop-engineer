@@ -175,6 +175,7 @@ def test_acc_udp_broadcast_packet_parsing():
     struct.pack_into("<H", buf, 1, 12)   # carIndex = 12
     struct.pack_into("<B", buf, 19, 2)   # carLocation = 2 (Pitlane)
     struct.pack_into("<H", buf, 22, 2)   # position = 2
+    struct.pack_into("<f", buf, 28, 0.425)  # splinePosition = 0.425
     struct.pack_into("<H", buf, 32, 5)   # laps = 5
     client.parse_packet(bytes(buf))
 
@@ -183,6 +184,7 @@ def test_acc_udp_broadcast_packet_parsing():
     assert info["position"] == 2
     assert info["laps"] == 5
     assert info["car_location"] == 2
+    assert info["spline_pos"] == pytest.approx(0.425, abs=0.001)
 
     # Update carLocation to Track (1)
     struct.pack_into("<B", buf, 19, 1)
@@ -192,3 +194,73 @@ def test_acc_udp_broadcast_packet_parsing():
     # Ensure poll() without UDP server never blocks or raises
     client.poll()
     client.close()
+
+
+def test_acc_lap_time_validation_and_sentinel_rejection(monkeypatch):
+    from src.telemetry import (
+        SPageFilePhysics,
+        SPageFileGraphic,
+        SPageFileStatic,
+        format_lap_time_ms,
+        format_acc_lap_time,
+    )
+
+    assert format_lap_time_ms(108245) == "1:48.245"
+    assert format_lap_time_ms(0) is None
+    assert format_lap_time_ms(-1) is None
+    assert format_lap_time_ms(2147483647) is None
+    assert format_lap_time_ms(3_600_000) is None
+
+    # Sentinel string placeholders & invalid out-of-range strings must return --:--.---
+    assert format_acc_lap_time(2147483647, "35791:23.647", is_completed_lap=True, is_live=True) == "--:--.---"
+    assert format_acc_lap_time(0, "59:59:999", is_completed_lap=True, is_live=True) == "--:--.---"
+    assert format_acc_lap_time(0, "-:--.---", is_completed_lap=True, is_live=True) == "--:--.---"
+    assert format_acc_lap_time(0, "0:00:000", is_completed_lap=True, is_live=True) == "--:--.---"
+    assert format_acc_lap_time(108245, "1:48:245", is_completed_lap=True, is_live=True) == "1:48.245"
+    assert format_acc_lap_time(0, "1:48:245", is_completed_lap=True, is_live=True) == "1:48.245"
+    assert format_acc_lap_time(0, "", is_completed_lap=False, is_live=True) == "0:00.000"
+    assert format_acc_lap_time(12450, "", is_completed_lap=False, is_live=False) == "--:--.---"
+
+    # End-to-end LiveSharedMemoryProvider snapshot sanitization & struct alignment
+    provider = LiveSharedMemoryProvider.__new__(LiveSharedMemoryProvider)
+    provider._active_prefix = "Local\\"
+
+    phys = SPageFilePhysics()
+    phys.speedKmh = 205.0
+    phys.gear = 5
+    phys.rpm = 6800
+    phys.fuel = 42.0
+    phys.gas = 0.85
+
+    graph = SPageFileGraphic()
+    graph.status = 2
+    graph.session = 0
+    graph.iCurrentTime = 18345
+    graph.currentTime = "0:18:345"
+    graph.iLastTime = 2147483647
+    graph.lastTime = "59:59:999"
+    graph.iBestTime = -1
+    graph.bestTime = "-:--.---"
+    graph.gapAhead = 1420
+    graph.gapBehind = 2890
+    graph.isValidLap = 1
+
+    stat = SPageFileStatic()
+    stat.carModel = "Porsche 992 GT3 R"
+    stat.track = "Spa"
+    stat.trackSPlineLength = 7004.0
+
+    provider._mm_physics = bytearray(phys)
+    provider._mm_graphics = bytearray(graph)
+    provider._mm_static = bytearray(stat)
+    monkeypatch.setattr(provider, "_try_connect", lambda: True)
+    provider._udp_client = None
+
+    snap = provider.get_snapshot()
+    assert snap.current_lap_time == "0:18.345"
+    assert snap.last_lap_time == "--:--.---"
+    assert snap.best_lap_time == "--:--.---"
+    assert snap.gap_ahead == 1.42
+    assert snap.gap_behind == 2.89
+    assert snap.track_length_m == 7004.0
+    assert snap.is_valid_lap is True

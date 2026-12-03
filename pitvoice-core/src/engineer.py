@@ -8,6 +8,7 @@ import re
 import time
 from typing import Dict, List, Optional, Tuple
 from src.config import AppConfig
+from src.speech import OFFLINE_RADIO_MESSAGE, is_network_offline_error
 from src.telemetry import TelemetrySnapshot
 
 
@@ -211,7 +212,10 @@ class RaceEngineer:
         if config.ai.groq_api_key:
             try:
                 from groq import Groq
-                self._groq_client = Groq(api_key=config.ai.groq_api_key)
+                try:
+                    self._groq_client = Groq(api_key=config.ai.groq_api_key, timeout=6.0, max_retries=0)
+                except TypeError:
+                    self._groq_client = Groq(api_key=config.ai.groq_api_key)
             except Exception:
                 self._groq_client = None
 
@@ -314,7 +318,14 @@ RECENT RADIO DIALOGUE:
                 "latency_ms": round(latency_ms, 1),
             }
         except Exception as e:
-            # Fallback to qwen/qwen3.8-27b if primary failed
+            if is_network_offline_error(e):
+                return OFFLINE_RADIO_MESSAGE, False, {
+                    "route": "groq_offline",
+                    "offline": True,
+                    "error": str(e),
+                    "latency_ms": 0.0,
+                }
+            # Fallback to qwen/qwen3.8-27b if primary failed cleanly while online
             try:
                 completion = self._groq_client.chat.completions.create(
                     model="qwen/qwen3.8-27b",
@@ -334,5 +345,12 @@ RECENT RADIO DIALOGUE:
                     "latency_ms": round(latency_ms, 1),
                 }
             except Exception as e2:
+                if is_network_offline_error(e2):
+                    return OFFLINE_RADIO_MESSAGE, False, {
+                        "route": "groq_offline",
+                        "offline": True,
+                        "error": str(e2),
+                        "latency_ms": 0.0,
+                    }
                 err_msg = "Radio interference, repeat message." if language == "en" else "Ada gangguan radio, tolong ulangi."
                 return err_msg, False, {"route": "groq_error", "error": str(e2), "latency_ms": 0.0}

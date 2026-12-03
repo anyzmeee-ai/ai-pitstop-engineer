@@ -6,11 +6,49 @@ Pure in-memory streaming and decoding with miniaudio.
 import asyncio
 import io
 import os
+import socket
 from typing import Optional, Tuple
 import miniaudio
 import numpy as np
 
 from src.config import AIConfig
+
+OFFLINE_RADIO_MESSAGE = "Offline — koneksi internet dibutuhkan untuk AI Voice Engineer"
+
+_NETWORK_ERROR_MARKERS = (
+    "apiconnectionerror",
+    "apitimeouterror",
+    "connecterror",
+    "clientconnectorerror",
+    "nameresolutionerror",
+    "temporary failure in name resolution",
+    "getaddrinfo",
+    "nodename nor servname",
+    "no such host",
+    "network is unreachable",
+    "connection refused",
+    "connection aborted",
+    "connection reset",
+    "cannot connect to host",
+    "timed out",
+)
+
+
+def is_network_offline_error(exc: Optional[BaseException]) -> bool:
+    """Returns True when an exception indicates no internet / DNS / cloud endpoint reachability."""
+    if exc is None:
+        return False
+    seen = set()
+    cur: Optional[BaseException] = exc
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        if isinstance(cur, (OSError, TimeoutError, ConnectionError, socket.gaierror)):
+            return True
+        name_and_msg = f"{type(cur).__name__} {cur}".lower()
+        if any(marker in name_and_msg for marker in _NETWORK_ERROR_MARKERS):
+            return True
+        cur = cur.__cause__ or cur.__context__
+    return False
 
 
 # ==============================================================================
@@ -27,10 +65,15 @@ class GroqSTT:
     def __init__(self, config: AIConfig):
         self.config = config
         self._client = None
+        self.last_error: Optional[str] = None
+        self.last_error_offline: bool = False
         if config.groq_api_key:
             try:
                 from groq import Groq
-                self._client = Groq(api_key=config.groq_api_key)
+                try:
+                    self._client = Groq(api_key=config.groq_api_key, timeout=6.0, max_retries=0)
+                except TypeError:
+                    self._client = Groq(api_key=config.groq_api_key)
             except Exception:
                 self._client = None
 
@@ -39,6 +82,8 @@ class GroqSTT:
         Transcribes in-memory WAV bytes. Rejects short brush-bys (< 0.4s).
         Returns clean lower-case transcribed text or empty string.
         """
+        self.last_error = None
+        self.last_error_offline = False
         if duration_s < 0.4:
             return ""
 
@@ -60,7 +105,9 @@ class GroqSTT:
             )
             text = transcription.text if hasattr(transcription, "text") else str(transcription)
             return text.strip()
-        except Exception:
+        except Exception as exc:
+            self.last_error = str(exc)
+            self.last_error_offline = is_network_offline_error(exc)
             return ""
 
 
@@ -76,15 +123,19 @@ class EdgeTTSWrapper:
     def __init__(self, target_sample_rate: int = 24000):
         self.target_sample_rate = target_sample_rate
 
-    async def _stream_edge_tts_mp3(self, text: str, voice: str, rate: str = "+0%") -> bytes:
-        """Streams MP3 bytes from Edge-TTS async communicator into RAM."""
+    async def _stream_edge_tts_mp3(self, text: str, voice: str, rate: str = "+0%", timeout_s: float = 8.0) -> bytes:
+        """Streams MP3 bytes from Edge-TTS async communicator into RAM with a bounded timeout."""
         import edge_tts
         communicate = edge_tts.Communicate(text, voice, rate=rate)
-        mp3_chunks = []
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                mp3_chunks.append(chunk["data"])
-        return b"".join(mp3_chunks)
+
+        async def _collect() -> bytes:
+            mp3_chunks = []
+            async for chunk in communicate.stream():
+                if chunk["type"] == "audio":
+                    mp3_chunks.append(chunk["data"])
+            return b"".join(mp3_chunks)
+
+        return await asyncio.wait_for(_collect(), timeout=timeout_s)
 
     async def synthesize_to_pcm(self, text: str, voice: str = "en-GB-RyanNeural") -> Tuple[np.ndarray, int]:
         """

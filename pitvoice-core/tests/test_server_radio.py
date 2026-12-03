@@ -50,3 +50,42 @@ def test_radio_websocket_ptt_flow(client):
         msg2 = ws.receive_json()
         assert msg2["type"] == "ptt_state"
         assert msg2["state"] in ["PROCESSING", "IDLE"]
+
+
+def test_radio_offline_graceful_status(client):
+    import base64
+    from src.speech import OFFLINE_RADIO_MESSAGE
+
+    # Simulate Groq client throwing network unreachable during /api/radio/transcribe
+    mock_stt_client = MagicMock()
+    mock_stt_client.audio.transcriptions.create.side_effect = OSError("getaddrinfo failed")
+    orig_stt_client = radio_hub.stt._client
+    radio_hub.stt._client = mock_stt_client
+    try:
+        audio_b64 = base64.b64encode(b"\x00" * 1024).decode("ascii")
+        res = client.post("/api/radio/transcribe", json={"audio_base64": audio_b64, "mime_type": "audio/webm"})
+        assert res.status_code == 200
+        data = res.json()
+        assert data["text"] == ""
+        assert data["offline"] is True
+        assert data["message"] == OFFLINE_RADIO_MESSAGE
+    finally:
+        radio_hub.stt._client = orig_stt_client
+
+    # Simulate Groq LLM unreachable during /api/radio/query deep reasoning fallback
+    mock_llm_client = MagicMock()
+    mock_llm_client.chat.completions.create.side_effect = OSError("network is unreachable")
+    orig_llm_client = radio_hub.engineer._groq_client
+    radio_hub.engineer._groq_client = mock_llm_client
+    try:
+        res_q = client.post("/api/radio/query", json={
+            "query": "Should I adjust aero balance for high speed corners?",
+            "driver_name": "Zidane",
+            "generate_audio": False,
+        })
+        assert res_q.status_code == 200
+        q_data = res_q.json()
+        assert q_data["reply"] == OFFLINE_RADIO_MESSAGE
+        assert q_data["stats"]["offline"] is True
+    finally:
+        radio_hub.engineer._groq_client = orig_llm_client

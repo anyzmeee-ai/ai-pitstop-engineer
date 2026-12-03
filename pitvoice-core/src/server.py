@@ -4,6 +4,7 @@ FastAPI and WebSocket bridge connecting ACC Shared Memory to the Web Dashboard.
 """
 
 import asyncio
+import bisect
 from contextlib import asynccontextmanager
 import ctypes
 import ipaddress
@@ -11,6 +12,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import threading
@@ -33,7 +35,21 @@ if str(_CORE_DIR) not in sys.path:
 
 from pydantic import BaseModel
 
-from src.config import load_config, save_config, AppConfig, _as_bool
+from src.config import (
+    load_config,
+    save_config,
+    AppConfig,
+    DEFAULT_DUCKING_PROCESSES,
+    _as_bool,
+    _normalize_process_list,
+    atomic_write_text,
+    get_bundle_dir,
+    get_sessions_dir,
+    get_tracks_dir as resolve_tracks_dir,
+    get_overlay_layout_path,
+    is_persistent_user_data_mode,
+    save_env_key,
+)
 from src.telemetry import (
     BaseTelemetryProvider,
     TelemetrySnapshot,
@@ -41,8 +57,18 @@ from src.telemetry import (
     MockTelemetryProvider,
     LiveSharedMemoryProvider
 )
+from src.audio_io import (
+    AudioDucker,
+    AudioPlayer,
+    RadioDSPFilter,
+    RadioSquelchSynthesizer,
+    list_audio_devices,
+    process_tts_mp3_bytes,
+    resolve_output_device_index,
+)
+from src.session_recorder import SessionRecorder
 from src.engineer import RaceEngineer
-from src.speech import EdgeTTSWrapper, GroqSTT
+from src.speech import EdgeTTSWrapper, GroqSTT, OFFLINE_RADIO_MESSAGE, is_network_offline_error
 from src.proactive_watcher import RadioState, RadioCoordinator
 from src.qr_svg import generate_qr_svg
 
@@ -182,7 +208,14 @@ class GlobalPttListener:
             def _cb(indata, frames, time_info, status):
                 self._rec_chunks.append(indata.copy())
 
-            self._rec_stream = sd.InputStream(samplerate=16000, channels=1, dtype="float32", callback=_cb)
+            input_dev = getattr(getattr(telemetry_hub.config, "audio", None), "input_device_index", None)
+            self._rec_stream = sd.InputStream(
+                samplerate=16000,
+                channels=1,
+                dtype="float32",
+                device=input_dev,
+                callback=_cb,
+            )
             self._rec_stream.start()
         except Exception:
             self._rec_stream = None
@@ -216,40 +249,33 @@ class GlobalPttListener:
         except Exception:
             return None, duration_s
 
-    def _play_radio_beep(self, freq: float = 880.0, duration_ms: int = 40):
-        """Plays a brief radio tone chirp (880Hz on press, 660Hz on release) for physical audio feedback."""
+    def _play_radio_beep(self, mode: str = "open"):
+        """Plays a crisp radio notification beep on the configured output device."""
         try:
-            import numpy as np
-            import pygame
-            if not pygame.mixer.get_init():
-                pygame.mixer.init(frequency=44100, size=-16, channels=2)
-            sr = 44100
-            n_samples = max(64, int(sr * (duration_ms / 1000.0)))
-            t = np.linspace(0, duration_ms / 1000.0, n_samples, False)
-            tone = np.sin(2 * np.pi * freq * t) * 0.18
-            fade = min(n_samples // 4, int(sr * 0.005))
-            if fade > 0:
-                tone[:fade] *= np.linspace(0, 1, fade)
-                tone[-fade:] *= np.linspace(1, 0, fade)
-            stereo = np.column_stack((tone, tone))
-            snd = pygame.sndarray.make_sound((stereo * 32767).astype(np.int16))
-            snd.set_volume(0.5)
-            snd.play()
+            audio_cfg = getattr(self.hub.config, "audio", None)
+            sr = int(getattr(audio_cfg, "playback_sample_rate", 24000) or 24000)
+            beep_vol = float(getattr(audio_cfg, "beep_volume", 1.0) if audio_cfg is not None else 1.0)
+            radio_vol = float(getattr(audio_cfg, "radio_volume", 1.35) if audio_cfg is not None else 1.35)
+            if radio_vol <= 0.0:
+                return
+            if mode == "close":
+                pcm = RadioSquelchSynthesizer.generate_ptt_close_beep(
+                    sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
+                )
+            else:
+                pcm = RadioSquelchSynthesizer.generate_ptt_open_beep(
+                    sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
+                )
+            if len(pcm) > 0:
+                self.hub.player.play(pcm, sr, blocking=False)
         except Exception:
             pass
 
-    def _play_mp3_bytes_native(self, mp3_b64: str, volume: float = 1.0):
+    def _play_pcm_native_blocking(self, pcm_data, sample_rate: int):
+        """Plays DSP-processed speech buffer cleanly through AudioPlayer."""
         try:
-            import base64
-            import io
-            import pygame
-            raw_b64 = mp3_b64.split(",", 1)[-1] if "," in mp3_b64 else mp3_b64
-            mp3_bytes = base64.b64decode(raw_b64)
-            if not pygame.mixer.get_init():
-                pygame.mixer.init()
-            pygame.mixer.music.set_volume(max(0.0, min(1.0, float(volume))))
-            pygame.mixer.music.load(io.BytesIO(mp3_bytes))
-            pygame.mixer.music.play()
+            if pcm_data is not None and len(pcm_data) > 0:
+                self.hub.player.play(pcm_data, int(sample_rate), blocking=True)
         except Exception:
             pass
 
@@ -262,6 +288,12 @@ class GlobalPttListener:
 
             text = await asyncio.to_thread(self.hub.stt.transcribe_audio_buffer, wav_io, duration_s)
             if not text or not text.strip():
+                if getattr(self.hub.stt, "last_error_offline", False):
+                    await self.hub.broadcast({
+                        "type": "radio_status",
+                        "offline": True,
+                        "message": OFFLINE_RADIO_MESSAGE,
+                    })
                 await self.hub.broadcast({"type": "ptt_state", "state": "IDLE"})
                 return
 
@@ -274,15 +306,11 @@ class GlobalPttListener:
                 voice=prof.get("voice"),
                 speaking_speed=float(prof.get("speaking_speed") or 1.05),
                 generate_audio=True,
+                _return_pcm=True,
             )
             reply_text = res.get("reply") or ""
-            audio_b64 = res.get("audio_base64")
-            if audio_b64:
-                threading.Thread(
-                    target=self._play_mp3_bytes_native,
-                    args=(audio_b64, float(prof.get("volume") or 1.0)),
-                    daemon=True,
-                ).start()
+            pcm_audio = res.pop("pcm_audio", None)
+            pcm_sr = int(res.pop("pcm_sample_rate", 24000) or 24000)
 
             await self.hub.broadcast({
                 "type": "engineer_reply",
@@ -291,9 +319,17 @@ class GlobalPttListener:
                 "engineer_name": str(prof.get("engineer_name") or "Alex"),
                 "driver_name": str(prof.get("driver_name") or "Driver"),
             })
+
+            if pcm_audio is not None and len(pcm_audio) > 0:
+                await self.hub.broadcast({"type": "ptt_state", "state": "ENGINEER_SPEAKING"})
+                await asyncio.to_thread(self._play_pcm_native_blocking, pcm_audio, pcm_sr)
         except Exception:
             pass
         finally:
+            try:
+                await asyncio.to_thread(self.hub.ducker.restore)
+            except Exception:
+                pass
             await self.hub.broadcast({"type": "ptt_state", "state": "IDLE"})
 
     def _emit(self, action: str):
@@ -304,21 +340,25 @@ class GlobalPttListener:
                 if self._handling_bg_ptt:
                     return  # already recording
                 self._handling_bg_ptt = True
-            self._play_radio_beep(880.0, 45)  # High chirp on PTT engage
-            self._start_backend_recording()
             try:
+                self.hub.player.stop()  # Instant barge-in preemption if engineer was speaking
+                self.hub.ducker.duck("global_ptt")
+                self._play_radio_beep("open")
+                self._start_backend_recording()
                 asyncio.run_coroutine_threadsafe(
                     self.hub.broadcast({"type": "ptt_state", "state": "DRIVER_SPEAKING"}),
                     self._loop,
                 )
             except Exception:
-                pass
+                with self._lock:
+                    self._handling_bg_ptt = False
+                self.hub.ducker.restore()
         elif action == "stop":
             with self._lock:
                 if not self._handling_bg_ptt:
                     return
                 self._handling_bg_ptt = False
-            self._play_radio_beep(660.0, 35)  # Lower chirp on PTT release
+            self._play_radio_beep("close")
             wav_io, duration_s = self._stop_backend_recording()
             try:
                 asyncio.run_coroutine_threadsafe(
@@ -326,7 +366,7 @@ class GlobalPttListener:
                     self._loop,
                 )
             except Exception:
-                pass
+                self.hub.ducker.restore()
 
     def _matches_pynput_key(self, key, code: str) -> bool:
         from pynput import keyboard
@@ -624,19 +664,39 @@ class GlobalPttListener:
 
 class RadioHub:
     """
-    Manages push-to-talk states, driver queries, and AI race engineer voice synthesis.
+    Manages push-to-talk states, driver queries, WASAPI game audio ducking,
+    and DSP-processed AI race engineer voice synthesis.
     """
     def __init__(self, config: Optional[AppConfig] = None):
         self.config: AppConfig = config or load_config()
         self.engineer: RaceEngineer = RaceEngineer(self.config)
-        self.tts: EdgeTTSWrapper = EdgeTTSWrapper()
+        self.tts: EdgeTTSWrapper = EdgeTTSWrapper(getattr(self.config.audio, "playback_sample_rate", 24000))
         self.stt: GroqSTT = GroqSTT(self.config.ai)
+        self.ducker: AudioDucker = AudioDucker(self.config.ducking)
+        self.dsp: RadioDSPFilter = RadioDSPFilter(
+            bandpass_low=int(self.config.dsp.bandpass_low_hz),
+            bandpass_high=int(self.config.dsp.bandpass_high_hz),
+            saturation_gain=float(self.config.dsp.saturation_gain),
+            static_gain=float(self.config.dsp.radio_static_gain) if self.config.dsp.enabled else 0.0,
+        )
+        self.squelch: RadioSquelchSynthesizer = RadioSquelchSynthesizer()
+        self.player: AudioPlayer = AudioPlayer(output_device=self.config.audio.output_device_index)
         self.active_connections: Dict[WebSocket, asyncio.AbstractEventLoop] = {}
         self.current_state: str = "IDLE"
         self.latest_radio_text: str = "Radio standby..."
         self.latest_engineer_name: str = "Alex"
         self.speaking_until_ts: float = 0.0
         self.radio_history: List[dict] = []
+
+    def sync_audio_config(self) -> None:
+        """Synchronizes live AudioDucker, RadioDSPFilter, and AudioPlayer with config changes."""
+        self.ducker.config = self.config.ducking
+        self.dsp.bandpass_low = int(self.config.dsp.bandpass_low_hz)
+        self.dsp.bandpass_high = int(self.config.dsp.bandpass_high_hz)
+        self.dsp.saturation_gain = float(self.config.dsp.saturation_gain)
+        self.dsp.static_gain = float(self.config.dsp.radio_static_gain) if self.config.dsp.enabled else 0.0
+        self.player.output_device = self.config.audio.output_device_index
+        self.tts.target_sample_rate = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
 
     def _record_history(self, sender: str, speaker: str, text: str) -> None:
         if not text:
@@ -678,12 +738,57 @@ class RadioHub:
     async def handle_ptt(self, action: str):
         if action == "ptt_start":
             self.current_state = "DRIVER_SPEAKING"
+            await asyncio.to_thread(self.ducker.duck, "ws_ptt")
             await self.broadcast({"type": "ptt_state", "state": "DRIVER_SPEAKING"})
         elif action == "ptt_stop":
             self.current_state = "PROCESSING"
             await self.broadcast({"type": "ptt_state", "state": "PROCESSING"})
+        elif action == "ptt_done":
+            await asyncio.to_thread(self.ducker.restore)
             self.current_state = "IDLE"
             await self.broadcast({"type": "ptt_state", "state": "IDLE"})
+
+    async def synthesize_processed_radio(
+        self,
+        text: str,
+        voice: str,
+        speaking_speed: float = 1.05,
+        include_squelch: bool = True,
+    ) -> Tuple[Optional[object], int, Optional[str]]:
+        """
+        Streams Edge-TTS MP3 in memory, applies 300 Hz HPF + 2.4 kHz presence boost +
+        RMS normalization + soft-clip compressor + limiter + radio_volume gain, and
+        returns `(float32_pcm, sample_rate, wav_data_uri)`.
+        """
+        sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
+        speed_clamped = max(0.8, min(1.5, float(speaking_speed or 1.05)))
+        pct = int(round((speed_clamped - 1.0) * 100))
+        rate_str = f"+{pct}%" if pct >= 0 else f"{pct}%"
+
+        mp3_bytes = await self.tts._stream_edge_tts_mp3(text.strip(), voice, rate=rate_str)
+        if not mp3_bytes:
+            return None, sr, None
+
+        radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
+        beep_vol = float(getattr(self.config.audio, "beep_volume", 1.0))
+        tail_pcm = None
+        if include_squelch and getattr(self.config.dsp, "mic_clicks_enabled", True) and radio_vol > 0.0:
+            tail_pcm = self.squelch.generate_ptt_close_beep(
+                sample_rate=sr,
+                beep_volume=min(1.0, beep_vol * 0.75),
+                radio_volume=radio_vol,
+            )
+
+        pcm_out, out_sr, wav_b64 = await asyncio.to_thread(
+            process_tts_mp3_bytes,
+            mp3_bytes,
+            self.dsp,
+            sr,
+            radio_vol,
+            bool(getattr(self.config.dsp, "enabled", True)),
+            tail_pcm,
+        )
+        return pcm_out, out_sr, (wav_b64 or None)
 
     async def process_query(
         self,
@@ -693,7 +798,8 @@ class RadioHub:
         engineer_name: str = "Alex",
         voice: Optional[str] = None,
         speaking_speed: float = 1.05,
-        generate_audio: bool = True
+        generate_audio: bool = True,
+        _return_pcm: bool = False,
     ) -> dict:
         snap = telemetry_hub.latest_snapshot
         if language:
@@ -712,7 +818,9 @@ class RadioHub:
             self._record_history("engineer", self.latest_engineer_name, self.latest_radio_text)
         
         audio_base64 = None
-        if generate_audio and reply_text:
+        pcm_audio = None
+        pcm_sample_rate = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
+        if generate_audio and reply_text and not (isinstance(stats, dict) and stats.get("offline")):
             try:
                 if voice:
                     tts_voice = voice
@@ -721,38 +829,126 @@ class RadioHub:
                 else:
                     tts_voice = self.config.ai.tts_voice_en or "en-GB-RyanNeural"
 
-                # Convert float speed (e.g. 1.10 or 0.85) to Edge-TTS rate string ("+10%" or "-15%")
-                speed_clamped = max(0.8, min(1.5, float(speaking_speed or 1.05)))
-                pct = int(round((speed_clamped - 1.0) * 100))
-                rate_str = f"+{pct}%" if pct >= 0 else f"{pct}%"
-
-                mp3_bytes = await self.tts._stream_edge_tts_mp3(reply_text, tts_voice, rate=rate_str)
-                if mp3_bytes:
-                    import base64
-                    audio_base64 = "data:audio/mp3;base64," + base64.b64encode(mp3_bytes).decode("utf-8")
+                pcm_audio, pcm_sample_rate, audio_base64 = await self.synthesize_processed_radio(
+                    reply_text,
+                    tts_voice,
+                    speaking_speed=speaking_speed,
+                    include_squelch=True,
+                )
             except Exception:
                 audio_base64 = None
+                pcm_audio = None
 
-        return {
+        result = {
             "reply": reply_text,
             "is_fast": is_fast,
             "stats": stats,
-            "audio_base64": audio_base64
+            "audio_base64": audio_base64,
         }
+        if _return_pcm:
+            result["pcm_audio"] = pcm_audio
+            result["pcm_sample_rate"] = pcm_sample_rate
+        return result
 
 
 def get_tracks_dir() -> Path:
     """Returns persistent directory for learned 2D circuit JSON files."""
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent / "tracks"
-    return _PROJECT_ROOT / "tracks"
+    return resolve_tracks_dir()
+
+
+_ACC_TRACK_ALIASES: Dict[str, str] = {
+    "ricardo_tormo": "valencia",
+    "circuit_ricardo_tormo": "valencia",
+    "bathurst": "mount_panorama",
+    "circuit_of_the_americas": "cota",
+    "austin": "cota",
+    "nordschleife": "nurburgring_24h",
+    "nurb_24h": "nurburgring_24h",
+    "nurburgring24h": "nurburgring_24h",
+    "paulricard": "paul_ricard",
+    "mountpanorama": "mount_panorama",
+    "brandshatch": "brands_hatch",
+    "lagunaseca": "laguna_seca",
+    "oultonpark": "oulton_park",
+    "redbullring": "red_bull_ring",
+    "watkinsglen": "watkins_glen",
+}
+
+
+def _fit_rigid_2d_transform(
+    src_pts: List[Tuple[float, float]],
+    dst_pts: List[Tuple[float, float]],
+) -> Optional[Tuple[bool, float, float, float, float, float, float]]:
+    """
+    Fits an orthogonal 2D rigid alignment (rotation +/- reflection + translation)
+    mapping ACC world `(x, z)` into `normalized_spline` `[x, z]` coordinates.
+    Returns `(reflect_x, cos_t, sin_t, sx_bar, sz_bar, dx_bar, dz_bar)` or None.
+    """
+    n = min(len(src_pts), len(dst_pts))
+    if n < 10:
+        return None
+    s_xs = [p[0] for p in src_pts[:n]]
+    s_zs = [p[1] for p in src_pts[:n]]
+    spread = math.hypot(max(s_xs) - min(s_xs), max(s_zs) - min(s_zs))
+    if spread < 80.0:
+        return None
+
+    sx_bar = sum(s_xs) / n
+    sz_bar = sum(s_zs) / n
+    dx_bar = sum(p[0] for p in dst_pts[:n]) / n
+    dz_bar = sum(p[1] for p in dst_pts[:n]) / n
+
+    best_cfg = None
+    best_err = float("inf")
+    for reflect_x in (False, True):
+        a = 0.0
+        b = 0.0
+        for (sx, sz), (dx, dz) in zip(src_pts[:n], dst_pts[:n]):
+            px = -(sx - sx_bar) if reflect_x else (sx - sx_bar)
+            pz = sz - sz_bar
+            qx = dx - dx_bar
+            qz = dz - dz_bar
+            a += px * qx + pz * qz
+            b += px * qz - pz * qx
+        if abs(a) < 1e-9 and abs(b) < 1e-9:
+            continue
+        theta = math.atan2(b, a)
+        ct = math.cos(theta)
+        st = math.sin(theta)
+        sq_err = 0.0
+        for (sx, sz), (dx, dz) in zip(src_pts[:n], dst_pts[:n]):
+            px = -(sx - sx_bar) if reflect_x else (sx - sx_bar)
+            pz = sz - sz_bar
+            rx = ct * px - st * pz + dx_bar
+            rz = st * px + ct * pz + dz_bar
+            sq_err += (rx - dx) ** 2 + (rz - dz) ** 2
+        rmse = math.sqrt(sq_err / n)
+        if rmse < best_err:
+            best_err = rmse
+            best_cfg = (reflect_x, ct, st, sx_bar, sz_bar, dx_bar, dz_bar)
+
+    if best_cfg is None or best_err > 30.0:
+        return None
+    return best_cfg
+
+
+def _apply_rigid_2d(
+    x: float,
+    z: float,
+    xform: Tuple[bool, float, float, float, float, float, float],
+) -> Tuple[float, float]:
+    reflect_x, ct, st, sx_bar, sz_bar, dx_bar, dz_bar = xform
+    px = -(x - sx_bar) if reflect_x else (x - sx_bar)
+    pz = z - sz_bar
+    rx = ct * px - st * pz + dx_bar
+    rz = st * px + ct * pz + dz_bar
+    return round(rx, 2), round(rz, 2)
 
 
 class TrackSplineRecorder:
     """
-    Self-learning 2D track outline recorder using player (X, Z) world coordinates.
-    Loads pre-existing tracks/{track_id}.json immediately when present, or samples a
-    progressive live trail every 4.0m and saves a smoothed closed loop on valid lap completion.
+    Self-learning 2D track outline manager with pre-bundled `normalized_spline` lookup
+    and silent background upgrade to native `acc_world` `(X, Z)` coordinates on lap completion.
     """
 
     def __init__(
@@ -769,8 +965,12 @@ class TrackSplineRecorder:
         self.sample_distance_m: float = float(sample_distance_m)
         self.lap_close_tolerance_m: float = float(lap_close_tolerance_m)
         self._saved_outlines: Dict[str, List[List[float]]] = {}
+        self._saved_coord_spaces: Dict[str, str] = {}
+        self._saved_names: Dict[str, str] = {}
         self._current_track_id: str = ""
         self._recording_points: List[List[float]] = []
+        self._calib_samples: List[Tuple[float, float, float]] = []
+        self._calib_transform: Optional[Tuple[bool, float, float, float, float, float, float]] = None
         self._last_sample_pos: Optional[Tuple[float, float]] = None
         self._last_completed_laps: Optional[int] = None
         self._lock = threading.Lock()
@@ -803,50 +1003,123 @@ class TrackSplineRecorder:
     def sanitize_track_id(track_id: str) -> str:
         raw = (track_id or "").strip().lower()
         cleaned = "".join(c if (c.isalnum() or c in ("-", "_")) else "_" for c in raw).strip("_")
+        while "__" in cleaned:
+            cleaned = cleaned.replace("__", "_")
         return cleaned
+
+    @classmethod
+    def resolve_canonical_track_id(cls, track_id: str) -> str:
+        safe_id = cls.sanitize_track_id(track_id)
+        if not safe_id:
+            return ""
+        if safe_id in _ACC_TRACK_ALIASES:
+            return _ACC_TRACK_ALIASES[safe_id]
+        stripped = re.sub(r"_20\d{2}$", "", safe_id)
+        if stripped in _ACC_TRACK_ALIASES:
+            return _ACC_TRACK_ALIASES[stripped]
+        return stripped or safe_id
 
     def _track_file(self, safe_id: str) -> Path:
         return self.tracks_dir / f"{safe_id}.json"
+
+    def _find_existing_track_file(self, safe_id: str) -> Tuple[str, Optional[Path]]:
+        if not safe_id:
+            return safe_id, None
+        candidates = [safe_id]
+        canon = self.resolve_canonical_track_id(safe_id)
+        if canon and canon not in candidates:
+            candidates.append(canon)
+        for cand in candidates:
+            p = self._track_file(cand)
+            if p.exists():
+                return cand, p
+        return canon or safe_id, None
 
     def get_saved_outline(self, track_id: str) -> List[List[float]]:
         safe_id = self.sanitize_track_id(track_id)
         if not safe_id or safe_id in ("not_connected", "acc_menu", "acc"):
             return []
+        canon_id, path = self._find_existing_track_file(safe_id)
         with self._lock:
-            if safe_id in self._saved_outlines:
-                return self._saved_outlines[safe_id]
+            for key in (safe_id, canon_id):
+                if key in self._saved_outlines:
+                    return self._saved_outlines[key]
 
-        path = self._track_file(safe_id)
-        if path.exists():
+        if path is not None and path.exists():
             try:
                 raw = json.loads(path.read_text(encoding="utf-8"))
                 pts = raw.get("points", []) if isinstance(raw, dict) else raw
+                coord_space = (
+                    str(raw.get("coord_space") or "acc_world")
+                    if isinstance(raw, dict)
+                    else "acc_world"
+                )
+                track_name = str(raw.get("name") or "") if isinstance(raw, dict) else ""
                 if isinstance(pts, list) and pts:
-                    norm_pts = [[float(p[0]), float(p[1])] for p in pts if isinstance(p, (list, tuple)) and len(p) >= 2]
-                    with self._lock:
-                        self._saved_outlines[safe_id] = norm_pts
-                    return norm_pts
+                    norm_pts = [
+                        [float(p[0]), float(p[1])]
+                        for p in pts
+                        if isinstance(p, (list, tuple)) and len(p) >= 2
+                    ]
+                    if norm_pts:
+                        with self._lock:
+                            self._saved_outlines[canon_id] = norm_pts
+                            self._saved_coord_spaces[canon_id] = coord_space
+                            if track_name:
+                                self._saved_names[canon_id] = track_name
+                        return norm_pts
             except Exception:
                 pass
         return []
 
-    def _save_outline(self, safe_id: str, points: List[List[float]]) -> None:
+    def get_saved_coord_space(self, track_id: str) -> str:
+        safe_id = self.sanitize_track_id(track_id)
+        if not safe_id or safe_id in ("not_connected", "acc_menu", "acc"):
+            return ""
+        self.get_saved_outline(safe_id)
+        canon_id = self.resolve_canonical_track_id(safe_id)
+        with self._lock:
+            return self._saved_coord_spaces.get(safe_id) or self._saved_coord_spaces.get(canon_id, "")
+
+    def _save_outline(
+        self,
+        safe_id: str,
+        points: List[List[float]],
+        coord_space: str = "acc_world",
+        name: str = "",
+    ) -> None:
         self.tracks_dir.mkdir(parents=True, exist_ok=True)
+        existing_name = name or self._saved_names.get(safe_id) or safe_id
         payload = {
             "track_id": safe_id,
+            "name": existing_name,
+            "coord_space": coord_space,
             "point_count": len(points),
+            "start_finish": list(points[0]) if points else [0.0, 0.0],
             "points": points,
         }
-        self._track_file(safe_id).write_text(json.dumps(payload), encoding="utf-8")
+        atomic_write_text(self._track_file(safe_id), json.dumps(payload), encoding="utf-8")
         with self._lock:
             self._saved_outlines[safe_id] = points
+            self._saved_coord_spaces[safe_id] = coord_space
+            if existing_name:
+                self._saved_names[safe_id] = existing_name
 
     def reset_recording(self) -> None:
         with self._lock:
             self._current_track_id = ""
             self._recording_points = []
+            self._calib_samples = []
+            self._calib_transform = None
             self._last_sample_pos = None
             self._last_completed_laps = None
+
+    def get_calib_transform(self, track_id: str) -> Optional[Tuple[bool, float, float, float, float, float, float]]:
+        canon_id, _ = self._find_existing_track_file(self.sanitize_track_id(track_id))
+        with self._lock:
+            if canon_id == self._current_track_id or self.sanitize_track_id(track_id) == self._current_track_id:
+                return self._calib_transform
+        return None
 
     def update(self, snap: TelemetrySnapshot) -> None:
         raw_id = getattr(snap, "track_id", "") or snap.track
@@ -854,13 +1127,28 @@ class TrackSplineRecorder:
         if not snap.is_live or not safe_id or safe_id in ("not_connected", "acc_menu", "acc"):
             return
 
-        # Instant cache hit: if tracks/{track_id}.json exists, no recording is needed
-        if self.get_saved_outline(safe_id):
+        canon_id, _ = self._find_existing_track_file(safe_id)
+        save_key = canon_id or safe_id
+        saved_pts = self.get_saved_outline(save_key)
+        coord_space = self.get_saved_coord_space(save_key)
+
+        # Fully calibrated native ACC world coordinates: no background recording needed
+        if saved_pts and coord_space == "acc_world":
             with self._lock:
-                if safe_id != self._current_track_id:
-                    self._current_track_id = safe_id
+                if save_key != self._current_track_id:
+                    self._current_track_id = save_key
                     self._recording_points = []
+                    self._calib_samples = []
+                    self._calib_transform = None
                     self._last_sample_pos = None
+                self._last_completed_laps = snap.completed_laps
+            return
+
+        # Never let synthetic mock telemetry overwrite pre-bundled real circuit files
+        if getattr(snap, "is_mock", False) and saved_pts:
+            with self._lock:
+                if save_key != self._current_track_id:
+                    self._current_track_id = save_key
                 self._last_completed_laps = snap.completed_laps
             return
 
@@ -869,27 +1157,46 @@ class TrackSplineRecorder:
             return
         px = float(player_car.get("x", 0.0))
         pz = float(player_car.get("z", 0.0))
+        pnorm = float(player_car.get("normalized_pos") if player_car.get("normalized_pos") is not None else getattr(snap, "normalized_car_position", 0.0))
 
         points_to_save: Optional[List[List[float]]] = None
+        new_calib: Optional[Tuple[bool, float, float, float, float, float, float]] = None
         with self._lock:
-            if safe_id != self._current_track_id:
-                self._current_track_id = safe_id
+            if save_key != self._current_track_id:
+                self._current_track_id = save_key
                 self._recording_points = []
+                self._calib_samples = []
+                self._calib_transform = None
                 self._last_sample_pos = None
                 self._last_completed_laps = None
 
             if self._last_sample_pos is None:
                 self._recording_points.append([round(px, 2), round(pz, 2)])
                 self._last_sample_pos = (px, pz)
+                if saved_pts and 0.0 <= pnorm <= 1.0:
+                    self._calib_samples.append((px, pz, pnorm))
             else:
                 dist = math.hypot(px - self._last_sample_pos[0], pz - self._last_sample_pos[1])
                 if dist >= self.sample_distance_m and len(self._recording_points) < 6000:
                     self._recording_points.append([round(px, 2), round(pz, 2)])
                     self._last_sample_pos = (px, pz)
+                    if saved_pts and 0.0 <= pnorm <= 1.0 and len(self._calib_samples) < 250:
+                        self._calib_samples.append((px, pz, pnorm))
+                        if len(self._calib_samples) >= 10 and (
+                            self._calib_transform is None or len(self._calib_samples) % 5 == 0
+                        ):
+                            src = [(a, b) for a, b, _ in self._calib_samples]
+                            dst = [
+                                tuple(_interpolate_closed_polyline(saved_pts, np_v))
+                                for _, _, np_v in self._calib_samples
+                            ]
+                            new_calib = _fit_rigid_2d_transform(src, dst)
+                            if new_calib is not None:
+                                self._calib_transform = new_calib
 
             if self._last_completed_laps is not None and snap.completed_laps > self._last_completed_laps:
-                already_saved = safe_id in self._saved_outlines or self._track_file(safe_id).exists()
-                if not already_saved and len(self._recording_points) >= 3:
+                already_native = (coord_space == "acc_world")
+                if not already_native and len(self._recording_points) >= 3:
                     first_pt = self._recording_points[0]
                     last_pt = self._recording_points[-1]
                     close_dist = min(
@@ -905,6 +1212,8 @@ class TrackSplineRecorder:
                             raw_loop.append([round(px, 2), round(pz, 2)])
                         points_to_save = self._smooth_closed_loop(raw_loop)
                         self._recording_points = []
+                        self._calib_samples = []
+                        self._calib_transform = None
                         self._last_sample_pos = None
                     else:
                         # Outlap/pit-exit lap did not close within 25m; restart loop at S/F
@@ -918,22 +1227,53 @@ class TrackSplineRecorder:
 
         if points_to_save is not None:
             try:
-                self._save_outline(safe_id, points_to_save)
+                saved_name = self._saved_names.get(save_key) or snap.track or save_key
+                self._save_outline(save_key, points_to_save, coord_space="acc_world", name=saved_name)
             except Exception:
                 pass
 
     def get_outline_payload(self, track_id: str) -> dict:
         safe_id = self.sanitize_track_id(track_id)
-        saved = self.get_saved_outline(safe_id)
+        canon_id, _ = self._find_existing_track_file(safe_id)
+        key = canon_id or safe_id
+        saved = self.get_saved_outline(key)
+        coord_space = self.get_saved_coord_space(key) if saved else ""
         with self._lock:
-            live = list(self._recording_points) if safe_id and safe_id == self._current_track_id else []
+            live = list(self._recording_points) if key and key == self._current_track_id else []
+            t_name = self._saved_names.get(key, "")
         is_mapped = bool(saved)
         return {
             "track_outline": saved if is_mapped else live,
             "track_outline_live": live,
             "track_outline_saved": is_mapped,
             "is_track_mapped": is_mapped,
+            "coord_space": coord_space,
+            "track_name": t_name,
         }
+
+
+def _interpolate_closed_polyline(points: List[List[float]], frac: float) -> List[float]:
+    """Interpolates `[x, z]` along a closed 2D polyline at normalized arc fraction `[0.0, 1.0)`."""
+    if not points:
+        return [0.0, 0.0]
+    if len(points) == 1:
+        return [round(float(points[0][0]), 2), round(float(points[0][1]), 2)]
+    pts = [list(p) for p in points]
+    if math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) > 1.0:
+        pts.append(list(pts[0]))
+    cum = [0.0]
+    for i in range(1, len(pts)):
+        cum.append(cum[-1] + math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+    total = cum[-1]
+    if total <= 1e-6:
+        return [round(float(pts[0][0]), 2), round(float(pts[0][1]), 2)]
+    target = (float(frac) % 1.0) * total
+    idx = max(0, min(len(pts) - 2, bisect.bisect_right(cum, target) - 1))
+    seg_len = cum[idx + 1] - cum[idx]
+    t = (target - cum[idx]) / max(1e-9, seg_len)
+    x = pts[idx][0] + t * (pts[idx + 1][0] - pts[idx][0])
+    z = pts[idx][1] + t * (pts[idx + 1][1] - pts[idx][1])
+    return [round(x, 2), round(z, 2)]
 
 
 class SplineLeaderboardTracker:
@@ -1030,6 +1370,8 @@ class SplineLeaderboardTracker:
         use_spline_ranking: bool = True,
         flag: int = 0,
         snapshot_ts: Optional[float] = None,
+        coord_space: str = "acc_world",
+        calib_transform: Optional[Tuple[bool, float, float, float, float, float, float]] = None,
     ) -> List[dict]:
         """Projects cars onto track spline, updates lap wraps, ranks positions, and detects pitlane opponents."""
         if not cars:
@@ -1059,10 +1401,41 @@ class SplineLeaderboardTracker:
             scores: List[Tuple[float, int, dict]] = []
             for idx, c in enumerate(enriched):
                 cid = int(c.get("car_id", idx))
-                cx = float(c.get("x", 0.0))
-                cz = float(c.get("z", 0.0))
-                prog, lateral_dist = self.project_point_with_distance(cx, cz, outline_points)
                 is_player = bool(c.get("is_player"))
+                given_norm = c.get("normalized_pos")
+
+                if coord_space == "normalized_spline":
+                    if given_norm is not None:
+                        prog = round(float(given_norm) % 1.0, 4)
+                        mx, mz = _interpolate_closed_polyline(outline_points, prog)
+                        c["x"] = mx
+                        c["z"] = mz
+                        cx, cz = float(mx), float(mz)
+                        lateral_dist = 0.0
+                    elif calib_transform is not None and c.get("x") is not None and c.get("z") is not None:
+                        cx, cz = _apply_rigid_2d(float(c["x"]), float(c["z"]), calib_transform)
+                        c["x"] = cx
+                        c["z"] = cz
+                        prog, lateral_dist = self.project_point_with_distance(cx, cz, outline_points)
+                    else:
+                        # Uncalibrated opponent without UDP spline before 2D rigid alignment converges:
+                        # keep Standings entry cleanly while hiding raw ACC-world point from normalized map bbox.
+                        c["x"] = None
+                        c["z"] = None
+                        if "race_number" not in c:
+                            c["race_number"] = None
+                        c["is_in_pit"] = bool(c.get("is_in_pit", False))
+                        fallback_score = (
+                            1000.0 - float(c["position"])
+                            if c.get("position")
+                            else float(player_completed_laps) - 1.0
+                        )
+                        scores.append((fallback_score, idx, c))
+                        continue
+                else:
+                    cx = float(c.get("x", 0.0))
+                    cz = float(c.get("z", 0.0))
+                    prog, lateral_dist = self.project_point_with_distance(cx, cz, outline_points)
 
                 if cid not in self.completed_laps:
                     self.completed_laps[cid] = int(player_completed_laps)
@@ -1134,6 +1507,7 @@ class TelemetryHub:
         self.active_connections: Dict[WebSocket, asyncio.AbstractEventLoop] = {}
         self.track_recorder: TrackSplineRecorder = TrackSplineRecorder()
         self.leaderboard_tracker: SplineLeaderboardTracker = SplineLeaderboardTracker()
+        self.session_recorder: SessionRecorder = SessionRecorder()
         self.latest_snapshot: TelemetrySnapshot = self.provider.get_snapshot()
         self.track_recorder.update(self.latest_snapshot)
         self.is_running: bool = False
@@ -1146,6 +1520,11 @@ class TelemetryHub:
 
     def set_provider(self, provider: BaseTelemetryProvider):
         """Allows injecting a mock or live provider during runtime/testing."""
+        try:
+            self.session_recorder.flush_session()
+        except Exception:
+            pass
+        self.session_recorder = SessionRecorder(output_dir=self.session_recorder.output_dir)
         self.provider = provider
         self.track_recorder.reset_recording()
         self.leaderboard_tracker.reset()
@@ -1164,6 +1543,12 @@ class TelemetryHub:
     def serialize_snapshot(self, snap: TelemetrySnapshot) -> dict:
         track_id = getattr(snap, "track_id", "") or TrackSplineRecorder.sanitize_track_id(snap.track)
         outline_info = self.track_recorder.get_outline_payload(track_id)
+        coord_space = outline_info.get("coord_space", "")
+        calib_xform = (
+            self.track_recorder.get_calib_transform(track_id)
+            if coord_space == "normalized_spline"
+            else None
+        )
         enriched_cars = self.leaderboard_tracker.enrich_cars(
             track_id=track_id,
             outline_points=outline_info["track_outline"],
@@ -1173,6 +1558,8 @@ class TelemetryHub:
             use_spline_ranking=bool(outline_info["track_outline_saved"]),
             flag=int(snap.flag),
             snapshot_ts=float(snap.timestamp),
+            coord_space=coord_space,
+            calib_transform=calib_xform,
         )
         data = {
             "speed_kmh": round(snap.speed_kmh, 1),
@@ -1211,11 +1598,15 @@ class TelemetryHub:
             "tc_level": int(getattr(snap, "tc_level", 0) or 0),
             "abs_level": int(getattr(snap, "abs_level", 0) or 0),
             "pit_limiter": bool(getattr(snap, "pit_limiter", False)),
+            "last_sector_time_ms": int(getattr(snap, "last_sector_time_ms", 0) or 0),
+            "current_sector_index": int(getattr(snap, "current_sector_index", 0) or 0),
+            "session_top_speed_kmh": round(max(float(getattr(self.session_recorder, "_max_speed_kmh", 0.0) or 0.0), float(snap.speed_kmh or 0.0) if snap.is_live else 0.0), 1),
             "cars": enriched_cars,
             "track_outline": outline_info["track_outline"],
             "track_outline_live": outline_info["track_outline_live"],
             "track_outline_saved": outline_info["track_outline_saved"],
             "is_track_mapped": outline_info["is_track_mapped"],
+            "coord_space": coord_space,
             "timestamp": snap.timestamp,
             "circuit_trace": self.trace_history[-50:] if self.trace_history else []
         }
@@ -1228,10 +1619,15 @@ class TelemetryHub:
                 snap = self.provider.get_snapshot()
                 self.latest_snapshot = snap
                 self.track_recorder.update(snap)
+                saved_session_path = self.session_recorder.observe_snapshot(snap)
 
                 # Update circuit trace data point
-                # If provider is mock or live, approximate throttle & brake
-                throttle = 0.95 if snap.speed_kmh > 100 and snap.brake_input < 0.1 else 0.2
+                # If provider is mock or live, use real throttle & brake inputs
+                thr_raw = getattr(snap, "throttle_input", None)
+                if thr_raw is not None:
+                    throttle = float(thr_raw)
+                else:
+                    throttle = 0.95 if snap.speed_kmh > 100 and snap.brake_input < 0.1 else 0.2
                 self.trace_history.append({
                     "speed": round(snap.speed_kmh, 1),
                     "throttle": round(throttle * 100, 1),
@@ -1244,7 +1640,18 @@ class TelemetryHub:
                     payload = self.serialize_snapshot(snap)
                     await _send_to_connections(self.active_connections, payload)
 
-            except Exception as e:
+                    if saved_session_path is not None and saved_session_path.exists():
+                        try:
+                            session_json = json.loads(saved_session_path.read_text(encoding="utf-8"))
+                            await _send_to_connections(self.active_connections, {
+                                "type": "session_saved",
+                                "filename": saved_session_path.name,
+                                "session_data": session_json,
+                            })
+                        except Exception:
+                            pass
+
+            except Exception:
                 # Keep loop alive even on transient read errors
                 pass
 
@@ -1258,14 +1665,103 @@ class TelemetryHub:
 
     def stop(self):
         self.is_running = False
+        try:
+            self.session_recorder.flush_session()
+        except Exception:
+            pass
         if self._task and not self._task.done():
             self._task.cancel()
 
 
+def _config_to_ptt_binding(cfg: AppConfig) -> dict:
+    """Builds frontend/listener ptt_binding dictionary from InputConfig."""
+    inp = getattr(cfg, "input", None)
+    if inp is None:
+        return {"type": "keyboard", "code": "Space", "label": "Space (Default)"}
+    b_code = str(getattr(inp, "binding_code", "") or "").strip()
+    b_label = str(getattr(inp, "binding_label", "") or "").strip()
+    if b_code:
+        return {
+            "type": "keyboard",
+            "code": b_code,
+            "label": b_label or f"Keyboard ({b_code})",
+        }
+    kb_key = str(getattr(inp, "keyboard_ptt_key", "") or "").strip()
+    if getattr(inp, "ptt_button_index", 0) > 0 or (
+        b_label and ("Wheel" in b_label or "Gamepad" in b_label or "Button" in b_label)
+    ):
+        dev_i = int(getattr(inp, "device_index", 0) or 0)
+        btn_i = int(getattr(inp, "ptt_button_index", 0) or 0)
+        return {
+            "type": "gamepad",
+            "deviceIndex": dev_i,
+            "buttonIndex": btn_i,
+            "label": b_label or f"Wheel/Gamepad Button {btn_i}",
+        }
+    key_code = "Space" if kb_key.lower() in ("", "space") else kb_key
+    return {
+        "type": "keyboard",
+        "code": key_code,
+        "label": b_label or ("Space (Default)" if key_code == "Space" else f"Keyboard ({key_code})"),
+    }
+
+
+def _apply_ptt_binding_to_config(cfg: AppConfig, binding: dict, listener=None) -> None:
+    """Applies frontend ptt_binding dict onto cfg.input fields cleanly."""
+    if not isinstance(binding, dict) or not binding.get("type"):
+        return
+    inp = cfg.input
+    b_type = str(binding.get("type") or "keyboard").lower()
+    label = str(binding.get("label") or "").strip()
+    if b_type == "gamepad":
+        dev_idx = int(binding.get("deviceIndex", inp.device_index) or 0)
+        btn_idx = int(binding.get("buttonIndex", inp.ptt_button_index) or 0)
+        inp.device_index = dev_idx
+        inp.ptt_button_index = btn_idx
+        inp.binding_code = ""
+        inp.binding_label = label or f"Wheel/Gamepad Button {btn_idx}"
+    else:
+        code = str(binding.get("code") or "Space").strip() or "Space"
+        inp.binding_code = code
+        inp.binding_label = label or ("Space (Default)" if code == "Space" else code)
+        inp.keyboard_fallback_enabled = True
+        inp.keyboard_ptt_key = code[3:].lower() if (code.startswith("Key") and len(code) == 4) else code.lower()
+        if listener is not None and hasattr(listener, "_resolve_win32_vk"):
+            vk = listener._resolve_win32_vk(code)
+            if vk is not None:
+                inp.keyboard_fallback_vk = int(vk)
+
+
+def _resolve_mic_device_index(device_name: Optional[str]) -> Optional[int]:
+    """Resolves sounddevice input device index by name; returns None for System default."""
+    name = (device_name or "").strip()
+    if not name or name.lower() == "system default":
+        return None
+    try:
+        import sounddevice as sd
+        for idx, dev in enumerate(sd.query_devices()):
+            if dev.get("max_input_channels", 0) > 0:
+                dev_name = str(dev.get("name") or "")
+                if dev_name == name or name.lower() in dev_name.lower():
+                    return idx
+    except Exception:
+        pass
+    return None
+
+
 # Global telemetry, radio, and background PTT hubs
 telemetry_hub = TelemetryHub()
-radio_hub = RadioHub()
+radio_hub = RadioHub(config=telemetry_hub.config)
 global_ptt_listener = GlobalPttListener(radio_hub)
+global_ptt_listener.binding = _config_to_ptt_binding(telemetry_hub.config)
+global_ptt_listener.profile.update({
+    "driver_name": telemetry_hub.config.ui.driver_name,
+    "engineer_name": telemetry_hub.config.ui.engineer_name,
+    "voice": telemetry_hub.config.ai.tts_voice_en,
+    "speaking_speed": float(telemetry_hub.config.ui.speaking_speed),
+    "language": telemetry_hub.config.app.language,
+    "volume": max(0.0, min(1.0, float(telemetry_hub.config.ui.radio_volume) / 100.0)),
+})
 
 FIREWALL_RULE_NAME = "PitVoice Phone Companion"
 
@@ -1439,6 +1935,8 @@ async def lifespan(app: FastAPI):
     # Shutdown
     phone_manager.stop()
     global_ptt_listener.stop()
+    radio_hub.player.stop()
+    radio_hub.ducker.force_restore()
     telemetry_hub.stop()
 
 
@@ -1458,12 +1956,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount static asset folders if they exist
-assets_path = _PROJECT_ROOT / "assets"
+# Mount static asset folders if they exist (supports both dev repo & frozen _MEIPASS bundle on all ports)
+_BUNDLE_ROOT = get_bundle_dir()
+assets_path = _BUNDLE_ROOT / "assets"
 if assets_path.exists():
     app.mount("/assets", StaticFiles(directory=str(assets_path)), name="assets")
 
-audio_samples_path = _PROJECT_ROOT / "audio_samples"
+audio_samples_path = _BUNDLE_ROOT / "audio_samples"
 if audio_samples_path.exists():
     app.mount("/audio_samples", StaticFiles(directory=str(audio_samples_path)), name="audio_samples")
 
@@ -1475,11 +1974,11 @@ async def get_index(request: Request):
     host_hdr = request.headers.get("host", "")
     is_phone_port = (server_port == phone_manager.port) or host_hdr.endswith(f":{phone_manager.port}")
     if is_phone_port:
-        phone_file = _PROJECT_ROOT / "phone.html"
+        phone_file = _BUNDLE_ROOT / "phone.html"
         if phone_file.exists():
             return FileResponse(str(phone_file), media_type="text/html")
 
-    preview_file = _PROJECT_ROOT / "preview.html"
+    preview_file = _BUNDLE_ROOT / "preview.html"
     if preview_file.exists():
         return FileResponse(str(preview_file), media_type="text/html")
     return JSONResponse({"status": "ok", "message": "PitVoice Pro Server running. preview.html not found."})
@@ -1487,7 +1986,7 @@ async def get_index(request: Request):
 
 @app.get("/phone")
 async def get_phone_companion():
-    phone_file = _PROJECT_ROOT / "phone.html"
+    phone_file = _BUNDLE_ROOT / "phone.html"
     if phone_file.exists():
         return FileResponse(str(phone_file), media_type="text/html")
     return JSONResponse(status_code=404, content={"status": "error", "message": "phone.html not found."})
@@ -1537,6 +2036,10 @@ async def post_phone_toggle(req: PhoneToggleRequest):
         phone_manager.start()
     else:
         phone_manager.stop()
+    try:
+        save_config(telemetry_hub.config)
+    except Exception:
+        pass
     return build_phone_status_payload()
 
 
@@ -1571,9 +2074,8 @@ async def get_status():
     }
 
 
-@app.get("/api/settings")
-async def get_settings():
-    cfg = telemetry_hub.config
+def _build_settings_response(cfg: AppConfig) -> dict:
+    ui_cfg = getattr(cfg, "ui", None)
     return {
         "name": cfg.app.name,
         "language": cfg.app.language,
@@ -1586,31 +2088,213 @@ async def get_settings():
         "groq_api_key": cfg.ai.groq_api_key or "",
         "poll_rate_hz": cfg.telemetry.poll_rate_hz,
         "mock_telemetry_enabled": cfg.telemetry.mock_telemetry_enabled,
-        "keyboard_ptt_key": cfg.input.keyboard_ptt_key
+        "input_backend": cfg.input.backend,
+        "input_device_index": cfg.input.device_index,
+        "ptt_button_index": cfg.input.ptt_button_index,
+        "input_mode": cfg.input.mode,
+        "keyboard_ptt_key": cfg.input.keyboard_ptt_key,
+        "keyboard_fallback_vk": cfg.input.keyboard_fallback_vk,
+        "ptt_binding": _config_to_ptt_binding(cfg),
+        "input_audio_device_index": cfg.audio.input_device_index,
+        "output_audio_device_index": cfg.audio.output_device_index,
+        "mic_device": getattr(cfg.audio, "input_device_name", "System default") or "System default",
+        "output_device_name": getattr(cfg.audio, "output_device_name", "System default") or "System default",
+        "audio_radio_volume": round(float(getattr(cfg.audio, "radio_volume", 1.35)), 2),
+        "beep_volume": round(float(getattr(cfg.audio, "beep_volume", 1.0)), 2),
+        "ducking_enabled": bool(getattr(cfg.audio, "ducking_enabled", cfg.ducking.enabled)),
+        "ducking_level": round(float(getattr(cfg.audio, "ducking_level", cfg.ducking.duck_volume)), 2),
+        "ducking_processes": list(getattr(cfg.audio, "ducking_processes", DEFAULT_DUCKING_PROCESSES)),
+        "phone_companion_enabled": bool(cfg.phone_companion.enabled),
+        "phone_companion_port": int(cfg.phone_companion.port),
+        "driver_name": ui_cfg.driver_name if ui_cfg else "Zidane",
+        "engineer_name": ui_cfg.engineer_name if ui_cfg else "Alex",
+        "speaking_speed": float(ui_cfg.speaking_speed) if ui_cfg else 1.05,
+        "radio_volume": int(ui_cfg.radio_volume) if ui_cfg else 135,
+        "opponent_naming": ui_cfg.opponent_naming if ui_cfg else "car_position",
+        "startup_greeting": bool(ui_cfg.startup_greeting) if ui_cfg else False,
+        "ai_provider": ui_cfg.ai_provider if ui_cfg else "groq",
+        "use_ai": bool(ui_cfg.use_ai) if ui_cfg else True,
+        "stt_profile": ui_cfg.stt_profile if ui_cfg else "fast",
+        "spotter_enabled": bool(ui_cfg.spotter_enabled) if ui_cfg else True,
+        "spotter_calls": ui_cfg.spotter_calls if ui_cfg else "normal",
+        "spotter_style": ui_cfg.spotter_style if ui_cfg else "classic",
+        "spotter_voice": ui_cfg.spotter_voice if ui_cfg else "same",
     }
+
+
+@app.get("/api/settings")
+async def get_settings():
+    return _build_settings_response(telemetry_hub.config)
 
 
 @app.post("/api/settings")
 async def post_settings(payload: dict):
     cfg = telemetry_hub.config
-    if "language" in payload:
-        cfg.app.language = payload["language"]
+    if "language" in payload and payload["language"]:
+        cfg.app.language = str(payload["language"])
     if "intro_enabled" in payload:
         cfg.app.intro_enabled = _as_bool(payload["intro_enabled"], True)
     if "intro_sound_enabled" in payload:
         cfg.app.intro_sound_enabled = _as_bool(payload["intro_sound_enabled"], True)
-    if "tts_voice_en" in payload:
-        cfg.ai.tts_voice_en = payload["tts_voice_en"]
-    if "tts_voice_id" in payload:
-        cfg.ai.tts_voice_id = payload["tts_voice_id"]
+
+    if "tts_voice_en" in payload and payload["tts_voice_en"]:
+        cfg.ai.tts_voice_en = str(payload["tts_voice_en"])
+    if "tts_voice_id" in payload and payload["tts_voice_id"]:
+        cfg.ai.tts_voice_id = str(payload["tts_voice_id"])
+    if "groq_stt_model" in payload and payload["groq_stt_model"]:
+        cfg.ai.groq_stt_model = str(payload["groq_stt_model"])
+    if "groq_llm_model" in payload and payload["groq_llm_model"]:
+        cfg.ai.groq_llm_model = str(payload["groq_llm_model"])
     if "groq_api_key" in payload:
-        cfg.ai.groq_api_key = payload["groq_api_key"]
+        new_key = str(payload["groq_api_key"] or "").strip()
+        cfg.ai.groq_api_key = new_key
+        cfg_dir = Path(cfg._config_path).parent if getattr(cfg, "_config_path", None) else None
+        if is_persistent_user_data_mode() or (cfg_dir is not None and cfg_dir != _CORE_DIR):
+            try:
+                save_env_key("GROQ_API_KEY", new_key, target_dir=cfg_dir)
+            except Exception:
+                pass
+        if getattr(radio_hub, "stt", None) is not None:
+            try:
+                radio_hub.stt = GroqSTT(cfg.ai)
+            except Exception:
+                pass
+
     if "poll_rate_hz" in payload:
         cfg.telemetry.poll_rate_hz = int(payload["poll_rate_hz"])
     if "mock_telemetry_enabled" in payload:
         cfg.telemetry.mock_telemetry_enabled = _as_bool(payload["mock_telemetry_enabled"], False)
 
-    # Save back to config.yaml without resetting input, overlay, or phone_companion
+    # Controls & Input binding persistence
+    if "input_backend" in payload and payload["input_backend"]:
+        val = str(payload["input_backend"]).strip().lower()
+        if val in ("auto", "pygame", "xinput"):
+            cfg.input.backend = val
+    if "input_device_index" in payload and payload["input_device_index"] is not None:
+        cfg.input.device_index = int(payload["input_device_index"])
+    if "ptt_button_index" in payload and payload["ptt_button_index"] is not None:
+        cfg.input.ptt_button_index = int(payload["ptt_button_index"])
+    if "input_mode" in payload and payload["input_mode"]:
+        cfg.input.mode = str(payload["input_mode"])
+    if "keyboard_ptt_key" in payload and payload["keyboard_ptt_key"]:
+        cfg.input.keyboard_ptt_key = str(payload["keyboard_ptt_key"])
+    if "keyboard_fallback_vk" in payload and payload["keyboard_fallback_vk"] is not None:
+        cfg.input.keyboard_fallback_vk = int(payload["keyboard_fallback_vk"])
+    if "ptt_binding" in payload and isinstance(payload["ptt_binding"], dict):
+        _apply_ptt_binding_to_config(cfg, payload["ptt_binding"], listener=global_ptt_listener)
+        global_ptt_listener.update_state(global_ptt_listener.is_engine_running, _config_to_ptt_binding(cfg))
+
+    # Audio devices & radio mix / WASAPI ducking persistence
+    if "input_audio_device_index" in payload:
+        v = payload["input_audio_device_index"]
+        cfg.audio.input_device_index = int(v) if v is not None else None
+    if "output_audio_device_index" in payload:
+        v = payload["output_audio_device_index"]
+        cfg.audio.output_device_index = int(v) if v is not None else None
+    if "mic_device" in payload and payload["mic_device"] is not None:
+        mic_name = str(payload["mic_device"])
+        cfg.audio.input_device_name = mic_name
+        if "input_audio_device_index" not in payload:
+            cfg.audio.input_device_index = _resolve_mic_device_index(mic_name)
+    if "output_device_name" in payload and payload["output_device_name"] is not None:
+        out_name = str(payload["output_device_name"])
+        cfg.audio.output_device_name = out_name
+        if "output_audio_device_index" not in payload:
+            cfg.audio.output_device_index = resolve_output_device_index(out_name)
+
+    if "audio_radio_volume" in payload and payload["audio_radio_volume"] is not None:
+        mult = max(0.0, min(2.0, float(payload["audio_radio_volume"])))
+        cfg.audio.radio_volume = round(mult, 2)
+        cfg.ui.radio_volume = int(round(mult * 100))
+    if "radio_volume" in payload and payload["radio_volume"] is not None:
+        raw_rv = float(payload["radio_volume"])
+        if raw_rv > 2.5 or ("audio_radio_volume" not in payload and raw_rv in (0.0,) or raw_rv >= 5.0):
+            # Percentage format (0..250, e.g. UI slider 135%)
+            pct_val = max(0, min(250, int(round(raw_rv))))
+            cfg.ui.radio_volume = pct_val
+            cfg.audio.radio_volume = round(max(0.0, min(2.0, pct_val / 100.0)), 2)
+        else:
+            # Multiplier format (0.50..2.00)
+            mult = max(0.0, min(2.0, raw_rv))
+            cfg.audio.radio_volume = round(mult, 2)
+            cfg.ui.radio_volume = int(round(mult * 100))
+
+    if "beep_volume" in payload and payload["beep_volume"] is not None:
+        bv = float(payload["beep_volume"])
+        if bv > 2.5:
+            bv = bv / 100.0
+        cfg.audio.beep_volume = round(max(0.0, min(1.5, bv)), 2)
+
+    if "ducking_enabled" in payload:
+        enabled_val = _as_bool(payload["ducking_enabled"], True)
+        cfg.audio.ducking_enabled = enabled_val
+        cfg.ducking.enabled = enabled_val
+
+    if "ducking_level" in payload and payload["ducking_level"] is not None:
+        dl = float(payload["ducking_level"])
+        if dl > 2.5:
+            dl = dl / 100.0
+        dl = round(max(0.10, min(0.80, dl)), 2)
+        cfg.audio.ducking_level = dl
+        cfg.ducking.duck_volume = dl
+
+    if "ducking_processes" in payload and payload["ducking_processes"] is not None:
+        proc_list = _normalize_process_list(payload["ducking_processes"])
+        cfg.audio.ducking_processes = proc_list
+        cfg.ducking.target_processes = list(proc_list)
+        if proc_list:
+            cfg.ducking.target_process = proc_list[0]
+
+    # Phone companion settings persistence
+    if "phone_companion_enabled" in payload:
+        cfg.phone_companion.enabled = _as_bool(payload["phone_companion_enabled"], False)
+    if "phone_companion_port" in payload and payload["phone_companion_port"] is not None:
+        cfg.phone_companion.port = int(payload["phone_companion_port"])
+
+    # UI preferences persistence
+    ui_cfg = cfg.ui
+    if "driver_name" in payload and payload["driver_name"] is not None:
+        ui_cfg.driver_name = str(payload["driver_name"]).strip() or ui_cfg.driver_name
+    if "engineer_name" in payload and payload["engineer_name"]:
+        ui_cfg.engineer_name = str(payload["engineer_name"])
+    if "speaking_speed" in payload and payload["speaking_speed"] is not None:
+        ui_cfg.speaking_speed = max(0.8, min(1.5, float(payload["speaking_speed"])))
+    if "opponent_naming" in payload and payload["opponent_naming"]:
+        ui_cfg.opponent_naming = str(payload["opponent_naming"])
+    if "startup_greeting" in payload:
+        ui_cfg.startup_greeting = _as_bool(payload["startup_greeting"], False)
+    if "ai_provider" in payload and payload["ai_provider"]:
+        ui_cfg.ai_provider = str(payload["ai_provider"])
+    if "use_ai" in payload:
+        ui_cfg.use_ai = _as_bool(payload["use_ai"], True)
+    if "stt_profile" in payload and payload["stt_profile"]:
+        ui_cfg.stt_profile = str(payload["stt_profile"])
+    if "spotter_enabled" in payload:
+        ui_cfg.spotter_enabled = _as_bool(payload["spotter_enabled"], True)
+    if "spotter_calls" in payload and payload["spotter_calls"]:
+        ui_cfg.spotter_calls = str(payload["spotter_calls"])
+    if "spotter_style" in payload and payload["spotter_style"]:
+        ui_cfg.spotter_style = str(payload["spotter_style"])
+    if "spotter_voice" in payload and payload["spotter_voice"]:
+        ui_cfg.spotter_voice = str(payload["spotter_voice"])
+
+    # Sync shared radio/PTT hub references
+    radio_hub.config = cfg
+    radio_hub.sync_audio_config()
+    if getattr(radio_hub, "engineer", None) is not None:
+        radio_hub.engineer.config = cfg
+    global_ptt_listener.update_state(
+        global_ptt_listener.is_engine_running,
+        profile_updates={
+            "driver_name": ui_cfg.driver_name,
+            "engineer_name": ui_cfg.engineer_name,
+            "voice": cfg.ai.tts_voice_en,
+            "speaking_speed": float(ui_cfg.speaking_speed),
+            "language": cfg.app.language,
+            "volume": max(0.0, min(2.0, float(cfg.audio.radio_volume))),
+        },
+    )
+
     try:
         save_config(cfg)
     except Exception:
@@ -1618,14 +2302,7 @@ async def post_settings(payload: dict):
 
     return {
         "status": "ok",
-        "settings": {
-            "language": cfg.app.language,
-            "intro_enabled": bool(getattr(cfg.app, "intro_enabled", True)),
-            "intro_sound_enabled": bool(getattr(cfg.app, "intro_sound_enabled", True)),
-            "tts_voice_en": cfg.ai.tts_voice_en,
-            "tts_voice_id": cfg.ai.tts_voice_id,
-            "mock_telemetry_enabled": cfg.telemetry.mock_telemetry_enabled
-        }
+        "settings": _build_settings_response(cfg),
     }
 
 
@@ -1646,15 +2323,136 @@ async def get_tracks():
 @app.get("/api/tracks/{track_id}")
 async def get_track_outline(track_id: str):
     snap = telemetry_hub.latest_snapshot
+    snap_dict = telemetry_hub.serialize_snapshot(snap)
     info = telemetry_hub.track_recorder.get_outline_payload(track_id)
     return {
         "track_id": TrackSplineRecorder.sanitize_track_id(track_id),
         "saved": info["track_outline_saved"],
         "is_track_mapped": info["is_track_mapped"],
+        "coord_space": info.get("coord_space", ""),
+        "track_name": info.get("track_name", ""),
         "track_outline": info["track_outline"],
         "track_outline_live": info["track_outline_live"],
-        "cars": list(getattr(snap, "cars", []) or []),
+        "cars": snap_dict.get("cars", []),
     }
+
+
+def _list_saved_sessions(sessions_dir: Path) -> List[dict]:
+    """Lists saved session JSON summaries sorted newest-first."""
+    if not sessions_dir.exists():
+        return []
+    files = sorted(
+        (p for p in sessions_dir.glob("*.json") if p.is_file()),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    items: List[dict] = []
+    for p in files:
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
+                continue
+            sess = raw.get("session") or {}
+            kpis = raw.get("kpis") or {}
+            laps = raw.get("laps") or []
+            items.append({
+                "filename": p.name,
+                "id": sess.get("id") or p.stem,
+                "track": sess.get("track") or p.stem.upper(),
+                "trackId": sess.get("trackId") or "",
+                "type": sess.get("type") or "SESSION",
+                "dateTime": sess.get("dateTime") or "",
+                "savedAtIso": sess.get("savedAtIso") or "",
+                "timestamp": sess.get("timestamp") or int(p.stat().st_mtime),
+                "car": sess.get("car") or "GT3 Car",
+                "bestLap": kpis.get("bestLap") or "--:--.---",
+                "bestLapNumber": kpis.get("bestLapNumber") or "Lap --",
+                "avgLapPace": kpis.get("avgLapPace") or "--:--.---",
+                "totalLaps": kpis.get("totalLaps") or f"{len(laps)} Laps",
+                "totalFuel": kpis.get("totalFuel") or "0.0 L",
+                "pitStopLabel": kpis.get("pitStopLabel") or "0 Stop",
+                "topSpeed": kpis.get("topSpeed") or "0 km/h",
+                "lapCount": len(laps),
+                "mtime": p.stat().st_mtime,
+            })
+        except Exception:
+            continue
+    return items
+
+
+@app.get("/api/sessions")
+async def get_sessions():
+    sessions_dir = telemetry_hub.session_recorder.output_dir
+    return {
+        "sessions": _list_saved_sessions(sessions_dir),
+        "sessions_dir": str(sessions_dir),
+    }
+
+
+@app.get("/api/sessions/latest")
+async def get_latest_session():
+    sessions_dir = telemetry_hub.session_recorder.output_dir
+    items = _list_saved_sessions(sessions_dir)
+    if not items:
+        return {
+            "available": False,
+            "filename": None,
+            "session_data": None,
+            "sessions_count": 0,
+        }
+    newest_name = items[0]["filename"]
+    newest_path = sessions_dir / newest_name
+    try:
+        data = json.loads(newest_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("session"), dict) and not data["session"].get("filename"):
+            data["session"]["filename"] = newest_name
+        return {
+            "available": True,
+            "filename": newest_name,
+            "session_data": data,
+            "sessions_count": len(items),
+        }
+    except Exception:
+        return {
+            "available": False,
+            "filename": None,
+            "session_data": None,
+            "sessions_count": 0,
+        }
+
+
+@app.post("/api/sessions/save")
+async def save_active_session():
+    saved_path = telemetry_hub.session_recorder.flush_session()
+    if saved_path is None or not saved_path.exists():
+        return {"status": "no_data", "filename": None, "session_data": None}
+    data = json.loads(saved_path.read_text(encoding="utf-8"))
+    return {
+        "status": "ok",
+        "filename": saved_path.name,
+        "session_data": data,
+    }
+
+
+@app.get("/api/sessions/{filename}")
+async def get_session_by_filename(filename: str):
+    safe_name = Path(filename).name
+    if safe_name != filename or not safe_name.endswith(".json") or ".." in filename:
+        return JSONResponse({"available": False, "error": "Invalid session filename"}, status_code=400)
+    target = telemetry_hub.session_recorder.output_dir / safe_name
+    if not target.exists() or not target.is_file():
+        return JSONResponse({"available": False, "error": "Session not found"}, status_code=404)
+    try:
+        data = json.loads(target.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("session"), dict) and not data["session"].get("filename"):
+            data["session"]["filename"] = safe_name
+        return {
+            "available": True,
+            "filename": safe_name,
+            "session_data": data,
+        }
+    except Exception as exc:
+        return JSONResponse({"available": False, "error": str(exc)}, status_code=500)
 
 
 @app.websocket("/ws/telemetry")
@@ -1713,7 +2511,8 @@ async def post_radio_transcribe(req: RadioTranscribeRequest):
         ext = "wav"
 
     try:
-        transcription = radio_hub.stt._client.audio.transcriptions.create(
+        transcription = await asyncio.to_thread(
+            radio_hub.stt._client.audio.transcriptions.create,
             file=(f"ptt.{ext}", audio_bytes, mime),
             model=radio_hub.config.ai.groq_stt_model,
             prompt=radio_hub.stt.RACING_PROMPT,
@@ -1723,7 +2522,87 @@ async def post_radio_transcribe(req: RadioTranscribeRequest):
         text = transcription.text if hasattr(transcription, "text") else str(transcription)
         return {"text": text.strip()}
     except Exception as exc:
-        return {"text": "", "error": str(exc)}
+        offline = is_network_offline_error(exc)
+        return {
+            "text": "",
+            "error": str(exc),
+            "offline": offline,
+            "message": OFFLINE_RADIO_MESSAGE if offline else "",
+        }
+
+
+@app.get("/api/audio/devices")
+async def get_audio_devices():
+    return list_audio_devices()
+
+
+@app.post("/api/radio/duck")
+async def post_radio_duck(payload: dict):
+    active = _as_bool(payload.get("active") if isinstance(payload, dict) else False, False)
+    reason = str((payload.get("reason") if isinstance(payload, dict) else None) or "ui")
+    if active:
+        await asyncio.to_thread(radio_hub.ducker.duck, reason)
+    else:
+        await asyncio.to_thread(radio_hub.ducker.restore)
+    return {
+        "status": "ok",
+        "is_ducked": radio_hub.ducker.is_ducked,
+        "ducking_enabled": bool(getattr(radio_hub.config.audio, "ducking_enabled", True)),
+        "ducking_level": float(getattr(radio_hub.config.audio, "ducking_level", 0.25)),
+    }
+
+
+@app.post("/api/audio/test")
+async def post_audio_test():
+    """Tests WASAPI ACC ducking, crisp PTT chirp, and vocal DSP voice sample on output device."""
+    audio_cfg = getattr(radio_hub.config, "audio", None)
+    sr = int(getattr(audio_cfg, "playback_sample_rate", 24000) or 24000)
+    beep_vol = float(getattr(audio_cfg, "beep_volume", 1.0) if audio_cfg is not None else 1.0)
+    radio_vol = float(getattr(audio_cfg, "radio_volume", 1.35) if audio_cfg is not None else 1.35)
+    voice = getattr(radio_hub.config.ai, "tts_voice_en", "en-GB-RyanNeural") or "en-GB-RyanNeural"
+    speed = float(getattr(radio_hub.config.ui, "speaking_speed", 1.05) or 1.05)
+
+    def _play_test_sync():
+        radio_hub.ducker.duck("audio_test")
+        try:
+            open_pcm = RadioSquelchSynthesizer.generate_ptt_open_beep(
+                sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
+            )
+            if len(open_pcm) > 0:
+                radio_hub.player.play(open_pcm, sr, blocking=True)
+        finally:
+            pass
+
+    audio_b64 = None
+    try:
+        await asyncio.to_thread(_play_test_sync)
+        pcm_audio, out_sr, audio_b64 = await radio_hub.synthesize_processed_radio(
+            "Radio check. Audio ducking and vocal boost active, loud and clear.",
+            voice,
+            speaking_speed=speed,
+            include_squelch=True,
+        )
+        if pcm_audio is not None and len(pcm_audio) > 0 and not audio_b64:
+            await asyncio.to_thread(radio_hub.player.play, pcm_audio, out_sr, True)
+        if not audio_b64:
+            close_pcm = RadioSquelchSynthesizer.generate_ptt_close_beep(
+                sample_rate=sr, beep_volume=beep_vol, radio_volume=radio_vol
+            )
+            await asyncio.to_thread(radio_hub.player.play, close_pcm, sr, True)
+    finally:
+        if not audio_b64:
+            await asyncio.to_thread(radio_hub.ducker.restore)
+
+    return {
+        "status": "ok",
+        "audio_base64": audio_b64,
+        "is_ducked": radio_hub.ducker.is_ducked,
+        "ducking_enabled": bool(getattr(audio_cfg, "ducking_enabled", True)),
+        "ducking_level": float(getattr(audio_cfg, "ducking_level", 0.25)),
+        "radio_volume": radio_vol,
+        "beep_volume": beep_vol,
+        "ducking_processes": list(getattr(audio_cfg, "ducking_processes", DEFAULT_DUCKING_PROCESSES)),
+    }
 
 
 @app.post("/api/radio/tts")
@@ -1731,17 +2610,14 @@ async def post_radio_tts(req: RadioTTSRequest):
     if not req.text or not req.text.strip():
         return {"audio_base64": None}
     try:
-        speed_clamped = max(0.8, min(1.5, float(req.speaking_speed or 1.05)))
-        pct = int(round((speed_clamped - 1.0) * 100))
-        rate_str = f"+{pct}%" if pct >= 0 else f"{pct}%"
-        mp3_bytes = await radio_hub.tts._stream_edge_tts_mp3(
+        _pcm, _sr, audio_b64 = await radio_hub.synthesize_processed_radio(
             req.text.strip(),
             req.voice or "en-GB-RyanNeural",
-            rate=rate_str
+            speaking_speed=float(req.speaking_speed or 1.05),
+            include_squelch=True,
         )
-        if mp3_bytes:
-            import base64
-            return {"audio_base64": "data:audio/mp3;base64," + base64.b64encode(mp3_bytes).decode("utf-8")}
+        if audio_b64:
+            return {"audio_base64": audio_b64}
     except Exception:
         pass
     return {"audio_base64": None}
@@ -1823,18 +2699,70 @@ async def create_desktop_shortcut():
 # ============================================================================
 # IN-GAME TRANSPARENT OVERLAY STATE & HUD PAGE
 # ============================================================================
+_DEFAULT_OVERLAY_WIDGETS: List[dict] = [
+    {"type": "position", "x": 2, "y": 3, "w": 16, "h": 13, "opacity": 90},
+    {"type": "delta", "x": 42, "y": 3, "w": 16, "h": 11, "opacity": 90},
+    {"type": "radio", "x": 72, "y": 3, "w": 26, "h": 18, "opacity": 92},
+    {"type": "tyres", "x": 2, "y": 74, "w": 18, "h": 22, "opacity": 90},
+    {"type": "relative", "x": 74, "y": 74, "w": 24, "h": 22, "opacity": 90},
+]
+_DEFAULT_OVERLAY_PROFILES: List[str] = ["Race", "Qualifying", "Practice"]
+
 _overlay_state: dict = {
-    "enabled": bool(getattr(getattr(telemetry_hub.config, "overlay", None), "enabled", False)),
+    "enabled": False,
     "is_running": False,
     "profile": str(getattr(getattr(telemetry_hub.config, "overlay", None), "profile", "Race") or "Race"),
-    "widgets": [
-        {"type": "position", "x": 2, "y": 3, "w": 16, "h": 13, "opacity": 90},
-        {"type": "delta", "x": 42, "y": 3, "w": 16, "h": 11, "opacity": 90},
-        {"type": "radio", "x": 72, "y": 3, "w": 26, "h": 18, "opacity": 92},
-        {"type": "tyres", "x": 2, "y": 74, "w": 18, "h": 22, "opacity": 90},
-        {"type": "relative", "x": 74, "y": 74, "w": 24, "h": 22, "opacity": 90},
-    ],
+    "widgets": [dict(w) for w in _DEFAULT_OVERLAY_WIDGETS],
 }
+_overlay_layouts_store: dict = {
+    "active_profile": _overlay_state["profile"],
+    "profiles": list(_DEFAULT_OVERLAY_PROFILES),
+    "layouts": {_overlay_state["profile"]: [dict(w) for w in _DEFAULT_OVERLAY_WIDGETS]},
+}
+
+
+def _load_overlay_layout_store() -> None:
+    """Loads persisted Edit Layout presets & blocks from overlay_layout.json if present."""
+    path = get_overlay_layout_path()
+    if not path.exists():
+        return
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return
+        profiles = raw.get("profiles")
+        if isinstance(profiles, list) and profiles:
+            _overlay_layouts_store["profiles"] = [str(p) for p in profiles if str(p).strip()]
+        layouts = raw.get("layouts")
+        if isinstance(layouts, dict):
+            cleaned_layouts = {}
+            for k, v in layouts.items():
+                if isinstance(v, list):
+                    cleaned_layouts[str(k)] = [dict(item) for item in v if isinstance(item, dict)]
+            if cleaned_layouts:
+                _overlay_layouts_store["layouts"] = cleaned_layouts
+        active = str(raw.get("active_profile") or _overlay_state.get("profile") or "Race")
+        _overlay_layouts_store["active_profile"] = active
+        _overlay_state["profile"] = active
+        if active in _overlay_layouts_store["layouts"]:
+            _overlay_state["widgets"] = [dict(w) for w in _overlay_layouts_store["layouts"][active]]
+        # Keep overlay.enabled default OFF on fresh launch as designed
+        _overlay_state["enabled"] = False
+    except Exception:
+        pass
+
+
+def _save_overlay_layout_store() -> None:
+    """Atomically persists overlay presets & widget blocks to overlay_layout.json."""
+    try:
+        path = get_overlay_layout_path()
+        atomic_write_text(path, json.dumps(_overlay_layouts_store, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+_load_overlay_layout_store()
+
 _overlay_controller_cb = None
 _overlay_reload_cb = None
 _overlay_debug_cb = None
@@ -1898,6 +2826,8 @@ class OverlayConfigRequest(BaseModel):
     is_running: Optional[bool] = None
     profile: str = "Race"
     widgets: Optional[List[dict]] = None
+    profiles: Optional[List[str]] = None
+    layouts: Optional[Dict[str, List[dict]]] = None
 
 
 class OverlayToggleRequest(BaseModel):
@@ -1925,7 +2855,12 @@ def _notify_overlay_reload() -> None:
 
 @app.get("/api/overlay/config")
 async def get_overlay_config():
-    return _overlay_state
+    return {
+        **_overlay_state,
+        "active_profile": _overlay_layouts_store.get("active_profile", _overlay_state["profile"]),
+        "profiles": _overlay_layouts_store.get("profiles", list(_DEFAULT_OVERLAY_PROFILES)),
+        "layouts": _overlay_layouts_store.get("layouts", {}),
+    }
 
 
 @app.get("/api/overlay/status")
@@ -1958,16 +2893,60 @@ async def post_overlay_config(req: OverlayConfigRequest):
     if req.is_running is not None:
         _overlay_state["is_running"] = bool(req.is_running)
     prev_profile = _overlay_state.get("profile")
-    _overlay_state["profile"] = req.profile or "Race"
-    layout_changed = (_overlay_state["profile"] != prev_profile)
+    target_profile = req.profile or "Race"
+    _overlay_state["profile"] = target_profile
+    _overlay_layouts_store["active_profile"] = target_profile
+    layout_changed = (target_profile != prev_profile)
+
+    if req.profiles is not None:
+        cleaned_profiles = [str(p).strip() for p in req.profiles if str(p).strip()]
+        if cleaned_profiles:
+            _overlay_layouts_store["profiles"] = cleaned_profiles
+            # Drop layouts for deleted profiles cleanly
+            _overlay_layouts_store["layouts"] = {
+                k: v for k, v in (_overlay_layouts_store.get("layouts") or {}).items()
+                if k in cleaned_profiles or k == target_profile
+            }
+
+    if req.layouts is not None:
+        for k, v in req.layouts.items():
+            if isinstance(v, list):
+                _overlay_layouts_store.setdefault("layouts", {})[str(k)] = [
+                    dict(w) for w in v if isinstance(w, dict)
+                ]
+
     if req.widgets is not None:
-        _overlay_state["widgets"] = list(req.widgets)
+        widget_list = [dict(w) for w in req.widgets if isinstance(w, dict)]
+        _overlay_state["widgets"] = widget_list
+        _overlay_layouts_store.setdefault("layouts", {})[target_profile] = widget_list
         layout_changed = True
+    elif target_profile in (_overlay_layouts_store.get("layouts") or {}):
+        _overlay_state["widgets"] = [dict(w) for w in _overlay_layouts_store["layouts"][target_profile]]
+
+    if target_profile not in (_overlay_layouts_store.get("profiles") or []):
+        _overlay_layouts_store.setdefault("profiles", list(_DEFAULT_OVERLAY_PROFILES)).append(target_profile)
+
+    if layout_changed or req.profiles is not None or req.layouts is not None:
+        _save_overlay_layout_store()
+        try:
+            telemetry_hub.config.overlay.profile = target_profile
+            save_config(telemetry_hub.config)
+        except Exception:
+            pass
 
     should_show = _apply_overlay_visibility(bool(req.enabled))
     if layout_changed:
         _notify_overlay_reload()
-    return {"status": "ok", "showing": should_show, "overlay": _overlay_state}
+    return {
+        "status": "ok",
+        "showing": should_show,
+        "overlay": {
+            **_overlay_state,
+            "active_profile": _overlay_layouts_store.get("active_profile", target_profile),
+            "profiles": _overlay_layouts_store.get("profiles", list(_DEFAULT_OVERLAY_PROFILES)),
+            "layouts": _overlay_layouts_store.get("layouts", {}),
+        },
+    }
 
 
 @app.get("/overlay")
@@ -2144,7 +3123,8 @@ async def get_overlay_hud():
           ctx.scale(dpr, dpr);
           const pts = Array.isArray(d.track_outline) ? d.track_outline : [];
           const cars = Array.isArray(d.cars) ? d.cars : [];
-          const allCoords = pts.concat(cars.map(c => [c.x, c.z]));
+          const validCars = cars.filter(c => typeof c.x === 'number' && typeof c.z === 'number');
+          const allCoords = pts.concat(validCars.map(c => [c.x, c.z]));
           if (allCoords.length > 0) {
             let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
             for (const p of allCoords) {
@@ -2190,8 +3170,8 @@ async def get_overlay_hud():
               }
             }
 
-            const player = cars.find(c => c.is_player);
-            for (const c of cars) {
+            const player = validCars.find(c => c.is_player);
+            for (const c of validCars) {
               if (c.is_player) continue;
               const [cx, cy] = toXY(c.x, c.z);
               const isBattle = (typeof c.gap_s === 'number' && Math.abs(c.gap_s) <= 1.5) || (player && Math.hypot(c.x - player.x, c.z - player.z) < 55);
@@ -2272,7 +3252,7 @@ async def websocket_radio(websocket: WebSocket):
             try:
                 msg = json.loads(raw)
                 action = msg.get("type")
-                if action in ["ptt_start", "ptt_stop"]:
+                if action in ["ptt_start", "ptt_stop", "ptt_done"]:
                     await radio_hub.handle_ptt(action)
                 elif action == "query":
                     query_text = msg.get("query", "")

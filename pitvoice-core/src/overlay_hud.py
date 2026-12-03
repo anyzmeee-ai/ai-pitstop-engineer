@@ -863,15 +863,17 @@ class TkOverlayHUD:
         for car in cars:
             if car.get("is_player"):
                 continue
-            sx, sy = to_xy(float(car.get("x", 0.0)), float(car.get("z", 0.0)))
+            if not (isinstance(car.get("x"), (int, float)) and isinstance(car.get("z"), (int, float))):
+                continue
+            sx, sy = to_xy(float(car["x"]), float(car["z"]))
             if car.get("is_in_pit"):
                 canvas.create_oval(sx - 3, sy - 3, sx + 3, sy + 3, fill=CARD_BG, outline=STATUS_AMBER, width=1.5)
             else:
                 canvas.create_oval(sx - 3.5, sy - 3.5, sx + 3.5, sy + 3.5, fill="#949BA8", outline="")
 
         player = next((c for c in cars if c.get("is_player")), None)
-        if player is not None:
-            px, py = to_xy(float(player.get("x", 0.0)), float(player.get("z", 0.0)))
+        if player is not None and isinstance(player.get("x"), (int, float)) and isinstance(player.get("z"), (int, float)):
+            px, py = to_xy(float(player["x"]), float(player["z"]))
             canvas.create_oval(px - 5, py - 5, px + 5, py + 5, fill=ACCENT_CYAN, outline=TEXT_PRIMARY, width=1.5)
 
     def _draw_radar_widget(self, canvas: tk.Canvas, lbl_hdr: tk.Label, state: Dict) -> None:
