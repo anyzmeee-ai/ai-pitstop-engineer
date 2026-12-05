@@ -371,3 +371,27 @@ def test_frozen_mode_auto_migrates_legacy_pitvoice_appdata(tmp_path, monkeypatch
     save_config(cfg)
     assert get_user_data_dir() == target_dir
     assert load_config().input.ptt_button_index == 15
+
+
+def test_ui_language_config_roundtrip_and_normalization(tmp_path):
+    from src.config import normalize_ui_language
+
+    cfg_path = tmp_path / "config.yaml"
+    cfg_path.write_text("app:\n  language: en\n", encoding="utf-8")
+
+    cfg = load_config(str(cfg_path))
+    assert cfg.app.ui_language == "id"
+    assert cfg.app.language == "en"
+
+    assert normalize_ui_language("EN-us") == "en"
+    assert normalize_ui_language("english") == "en"
+    assert normalize_ui_language("id") == "id"
+    assert normalize_ui_language("fr") == "id"
+
+    cfg.app.ui_language = "en"
+    save_config(cfg, str(cfg_path))
+
+    reloaded = load_config(str(cfg_path))
+    assert reloaded.app.ui_language == "en"
+    assert reloaded.app.language == "en"
+    assert reloaded.ai.tts_engine == "cloud"

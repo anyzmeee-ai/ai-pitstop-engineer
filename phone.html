@@ -438,9 +438,9 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <div id="status-pill">
           <span id="status-dot"></span>
-          <span id="status-text">Menunggu koneksi RaceEngAI...</span>
+          <span id="status-text" data-i18n="waiting_conn">Menunggu koneksi RaceEngAI...</span>
         </div>
-        <button type="button" id="btn-fullscreen" onclick="toggleFullscreen()" title="Fullscreen">
+        <button type="button" id="btn-fullscreen" onclick="toggleFullscreen()" data-i18n-title="btn_fullscreen" title="Fullscreen">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
             <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
           </svg>
@@ -455,7 +455,7 @@
       <section id="tab-overview" class="tab-pane active">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span class="lbl">POSITION &amp; LAP TIMING</span>
+            <span class="lbl" data-i18n="pos_lap_timing">POSITION &amp; LAP TIMING</span>
             <span id="ov-track-pill" class="font-mono-telemetry" style="font-size:10px;color:#FF8000;font-weight:700">STANDBY</span>
           </div>
           <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
@@ -464,47 +464,47 @@
               <div id="ov-lap" class="font-mono-telemetry" style="font-size:12px;color:#949BA8;margin-top:4px">Lap 0 / 0</div>
             </div>
             <div style="text-align:right">
-              <div style="font-size:11px;color:#949BA8">Best <span id="ov-best" class="font-mono-telemetry" style="color:#00E676;font-weight:700;margin-left:6px">--:--.---</span></div>
-              <div style="font-size:11px;color:#949BA8;margin-top:4px">Last <span id="ov-last" class="font-mono-telemetry" style="color:#F4F6F9;font-weight:700;margin-left:6px">--:--.---</span></div>
+              <div style="font-size:11px;color:#949BA8"><span data-i18n="best_word">Best</span> <span id="ov-best" class="font-mono-telemetry" style="color:#00E676;font-weight:700;margin-left:6px">--:--.---</span></div>
+              <div style="font-size:11px;color:#949BA8;margin-top:4px"><span data-i18n="last_word">Last</span> <span id="ov-last" class="font-mono-telemetry" style="color:#F4F6F9;font-weight:700;margin-left:6px">--:--.---</span></div>
             </div>
           </div>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="lbl">LIVE TRACK MAP</span>
+            <span class="lbl" data-i18n="live_track_map">LIVE TRACK MAP</span>
             <span id="ov-map-cars" class="font-mono-telemetry" style="font-size:10px;color:#949BA8">0 CARS</span>
           </div>
           <div class="map-canvas-box" style="height:175px">
             <canvas id="ov-canvas" style="width:100%;height:100%;display:block"></canvas>
-            <div id="ov-map-empty" class="map-placeholder">Peta muncul otomatis saat mobil mulai melaju</div>
+            <div id="ov-map-empty" class="map-placeholder" data-i18n="map_empty_hint">Peta muncul otomatis saat mobil mulai melaju</div>
           </div>
         </div>
 
         <div class="grid-3">
           <div class="mini-card">
-            <div class="lbl">FUEL</div>
+            <div class="lbl" data-i18n="fuel_lbl">FUEL</div>
             <div id="ov-fuel-val" class="font-mono-telemetry" style="font-size:16px;font-weight:800;margin-top:4px">0.0 L</div>
             <div style="height:4px;background:#1C2029;border-radius:2px;margin-top:6px;overflow:hidden">
               <div id="ov-fuel-bar" style="width:0%;height:100%;background:#00E676;transition:width 0.15s"></div>
             </div>
           </div>
           <div class="mini-card">
-            <div class="lbl">PIT STOP</div>
+            <div class="lbl" data-i18n="pit_stop_lbl">PIT STOP</div>
             <div id="ov-pit-val" class="font-mono-telemetry" style="font-size:14px;font-weight:800;margin-top:6px;color:#949BA8">STANDBY</div>
           </div>
           <div class="mini-card">
-            <div class="lbl">TIME LEFT</div>
+            <div class="lbl" data-i18n="time_left_lbl">TIME LEFT</div>
             <div id="ov-time-val" class="font-mono-telemetry" style="font-size:15px;font-weight:800;margin-top:6px;color:#F4F6F9">--:--</div>
           </div>
         </div>
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-            <span class="lbl">LATEST RADIO</span>
+            <span class="lbl" data-i18n="latest_radio">LATEST RADIO</span>
             <span id="ov-radio-eng" class="font-mono-telemetry" style="font-size:10px;color:#FF8000;font-weight:700">ALEX</span>
           </div>
-          <p id="ov-radio-msg" style="font-size:12px;color:#949BA8;line-height:1.45">Belum ada transmisi radio.</p>
+          <p id="ov-radio-msg" style="font-size:12px;color:#949BA8;line-height:1.45" data-i18n="no_radio_tx">Belum ada transmisi radio.</p>
         </div>
       </section>
 
@@ -555,17 +555,17 @@
         <!-- 2x2 Sub-Cards -->
         <div class="grid-2">
           <div class="card">
-            <div class="lbl">DELTA / CURRENT</div>
+            <div class="lbl" data-i18n="delta_cur_lbl">DELTA / CURRENT</div>
             <div id="dash-cur-lap" class="font-mono-telemetry" style="font-size:18px;font-weight:800;color:#00D8FF;margin-top:4px">--:--.---</div>
-            <div style="font-size:11px;color:#949BA8;margin-top:2px">Best <span id="dash-best-lap" class="font-mono-telemetry" style="color:#00E676;font-weight:700">--:--.---</span></div>
+            <div style="font-size:11px;color:#949BA8;margin-top:2px"><span data-i18n="best_word">Best</span> <span id="dash-best-lap" class="font-mono-telemetry" style="color:#00E676;font-weight:700">--:--.---</span></div>
           </div>
           <div class="card">
-            <div class="lbl">LAP</div>
+            <div class="lbl" data-i18n="lap_lbl">LAP</div>
             <div id="dash-lap-num" class="font-mono-telemetry" style="font-size:18px;font-weight:800;color:#F4F6F9;margin-top:4px">0 / 0</div>
-            <div style="font-size:11px;color:#949BA8;margin-top:2px">Last <span id="dash-last-lap" class="font-mono-telemetry" style="color:#F4F6F9">--:--.---</span></div>
+            <div style="font-size:11px;color:#949BA8;margin-top:2px"><span data-i18n="last_word">Last</span> <span id="dash-last-lap" class="font-mono-telemetry" style="color:#F4F6F9">--:--.---</span></div>
           </div>
           <div class="card">
-            <div class="lbl" style="margin-bottom:6px">TYRES (PSI / °C)</div>
+            <div class="lbl" style="margin-bottom:6px" data-i18n="tyres_lbl">TYRES (PSI / °C)</div>
             <div class="grid-2" style="gap:5px">
               <div class="tyre-chip font-mono-telemetry"><span>FL</span><b id="tyre-0">0.0</b></div>
               <div class="tyre-chip font-mono-telemetry"><span>FR</span><b id="tyre-1">0.0</b></div>
@@ -574,7 +574,7 @@
             </div>
           </div>
           <div class="card">
-            <div class="lbl">FUEL</div>
+            <div class="lbl" data-i18n="fuel_lbl">FUEL</div>
             <div id="dash-fuel" class="font-mono-telemetry" style="font-size:18px;font-weight:800;color:#F4F6F9;margin-top:4px">0.0 L</div>
             <div id="dash-fuel-sub" class="font-mono-telemetry" style="font-size:11px;color:#FF8000;margin-top:3px">0.00 L/lap • 0.0 Laps</div>
           </div>
@@ -585,33 +585,33 @@
       <section id="tab-race" class="tab-pane">
         <div class="card" style="padding:16px">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="lbl">RACE TELEMETRY</span>
+            <span class="lbl" data-i18n="race_telemetry">RACE TELEMETRY</span>
             <span id="race-flag-pill" class="font-mono-telemetry" style="font-size:10px;font-weight:700;color:#00E676">GREEN</span>
           </div>
           <div style="display:flex;align-items:baseline;justify-content:space-between;margin:12px 0">
             <div id="race-pos" class="font-mono-telemetry" style="font-size:52px;font-weight:800;line-height:1;color:#FF8000">P--</div>
             <div style="text-align:right">
-              <div class="lbl">LAP</div>
+              <div class="lbl" data-i18n="lap_lbl">LAP</div>
               <div id="race-lap" class="font-mono-telemetry" style="font-size:22px;font-weight:800;color:#F4F6F9">0 / 0</div>
             </div>
           </div>
           <div class="grid-2" style="margin-bottom:10px">
             <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
-              <div class="lbl">BEST LAP</div>
+              <div class="lbl" data-i18n="best_lap_lbl">BEST LAP</div>
               <div id="race-best" class="font-mono-telemetry" style="font-size:15px;font-weight:700;color:#00E676;margin-top:2px">--:--.---</div>
             </div>
             <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
-              <div class="lbl">LAST LAP</div>
+              <div class="lbl" data-i18n="last_lap_lbl">LAST LAP</div>
               <div id="race-last" class="font-mono-telemetry" style="font-size:15px;font-weight:700;color:#F4F6F9;margin-top:2px">--:--.---</div>
             </div>
           </div>
           <div class="grid-2">
             <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
-              <div class="lbl">GAP AHEAD</div>
+              <div class="lbl" data-i18n="gap_ahead_lbl">GAP AHEAD</div>
               <div id="race-gap-a" class="font-mono-telemetry" style="font-size:16px;font-weight:800;color:#00E676;margin-top:2px">-0.00s</div>
             </div>
             <div style="background:#1C2029;border:1px solid #242933;border-radius:8px;padding:8px 10px">
-              <div class="lbl">GAP BEHIND</div>
+              <div class="lbl" data-i18n="gap_behind_lbl">GAP BEHIND</div>
               <div id="race-gap-b" class="font-mono-telemetry" style="font-size:16px;font-weight:800;color:#949BA8;margin-top:2px">+0.00s</div>
             </div>
           </div>
@@ -619,16 +619,16 @@
 
         <div class="grid-3">
           <div class="mini-card">
-            <div class="lbl">FUEL</div>
+            <div class="lbl" data-i18n="fuel_lbl">FUEL</div>
             <div id="race-fuel" class="font-mono-telemetry" style="font-size:16px;font-weight:800;margin-top:4px">0.0 L</div>
             <div id="race-fuel-laps" class="font-mono-telemetry" style="font-size:10px;color:#00E676;margin-top:2px">0.0 Laps</div>
           </div>
           <div class="mini-card">
-            <div class="lbl">PIT STOP</div>
+            <div class="lbl" data-i18n="pit_stop_lbl">PIT STOP</div>
             <div id="race-pit" class="font-mono-telemetry" style="font-size:14px;font-weight:800;margin-top:6px;color:#949BA8">STANDBY</div>
           </div>
           <div class="mini-card">
-            <div class="lbl">TIME LEFT</div>
+            <div class="lbl" data-i18n="time_left_lbl">TIME LEFT</div>
             <div id="race-time" class="font-mono-telemetry" style="font-size:15px;font-weight:800;margin-top:6px;color:#F4F6F9">--:--</div>
           </div>
         </div>
@@ -638,19 +638,19 @@
       <section id="tab-map" class="tab-pane">
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span id="map-track-name" class="lbl" style="color:#F4F6F9">SIRKUIT</span>
+            <span id="map-track-name" class="lbl" style="color:#F4F6F9" data-i18n="circuit_default">SIRKUIT</span>
             <span id="map-cars-count" class="font-mono-telemetry" style="font-size:10px;color:#949BA8">0 CARS</span>
           </div>
           <div class="map-canvas-box" style="height:280px">
             <canvas id="full-map-canvas" style="width:100%;height:100%;display:block"></canvas>
-            <div id="full-map-empty" class="map-placeholder">Peta muncul otomatis saat mobil mulai melaju</div>
+            <div id="full-map-empty" class="map-placeholder" data-i18n="map_empty_hint">Peta muncul otomatis saat mobil mulai melaju</div>
             <span id="full-map-badge" class="badge-corner font-mono-telemetry" style="display:none;color:#00D8FF">MAPPING LIVE...</span>
           </div>
         </div>
 
         <div class="card">
-          <div class="lbl" style="margin-bottom:8px">STANDINGS PREVIEW</div>
-          <div id="map-standings-mini" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5A6270">
+          <div class="lbl" style="margin-bottom:8px" data-i18n="standings_preview">STANDINGS PREVIEW</div>
+          <div id="map-standings-mini" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5A6270" data-i18n="no_cars_on_track">
             Belum ada mobil di lintasan.
           </div>
         </div>
@@ -660,10 +660,10 @@
       <section id="tab-standings" class="tab-pane">
         <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #242933;padding-bottom:8px">
-            <span class="lbl">LIVE STANDINGS</span>
+            <span class="lbl" data-i18n="live_standings">LIVE STANDINGS</span>
             <span id="standings-count" class="font-mono-telemetry" style="font-size:10px;color:#FF8000;font-weight:700">0 CARS</span>
           </div>
-          <div id="standings-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5A6270">
+          <div id="standings-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5A6270" data-i18n="no_cars_on_track">
             Belum ada mobil di lintasan.
           </div>
         </div>
@@ -676,8 +676,8 @@
           <span id="radio-bar-state" class="font-mono-telemetry">IDLE</span>
         </div>
         <div class="card" style="flex:1;display:flex;flex-direction:column;gap:8px">
-          <div class="lbl" style="border-bottom:1px solid #242933;padding-bottom:8px">RADIO TRANSCRIPT LOG</div>
-          <div id="radio-log-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#5A6270">
+          <div class="lbl" style="border-bottom:1px solid #242933;padding-bottom:8px" data-i18n="radio_log_title">RADIO TRANSCRIPT LOG</div>
+          <div id="radio-log-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#5A6270" data-i18n="no_radio_tx">
             Belum ada transmisi radio.
           </div>
         </div>
@@ -689,27 +689,27 @@
     <nav id="bottom-nav" aria-label="Companion Navigation">
       <button type="button" class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-        <span>Overview</span>
+        <span data-i18n="nav_overview">Overview</span>
       </button>
       <button type="button" class="nav-btn" data-tab="dash" onclick="switchTab('dash')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4.93 17a9 9 0 1 1 14.14 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.5"/></svg>
-        <span>Dash</span>
+        <span data-i18n="nav_dash">Dash</span>
       </button>
       <button type="button" class="nav-btn" data-tab="race" onclick="switchTab('race')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-        <span>Race</span>
+        <span data-i18n="nav_race">Race</span>
       </button>
       <button type="button" class="nav-btn" data-tab="map" onclick="switchTab('map')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-        <span>Map</span>
+        <span data-i18n="nav_map">Map</span>
       </button>
       <button type="button" class="nav-btn" data-tab="standings" onclick="switchTab('standings')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        <span>Standings</span>
+        <span data-i18n="nav_standings">Standings</span>
       </button>
       <button type="button" class="nav-btn" data-tab="radio" onclick="switchTab('radio')">
         <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="11" width="4" height="5" rx="1.5"/><rect x="17" y="11" width="4" height="5" rx="1.5"/><path d="M19 16v1a3 3 0 0 1-3 3h-3"/></svg>
-        <span>Radio</span>
+        <span data-i18n="nav_radio">Radio</span>
       </button>
     </nav>
   </div>
@@ -946,11 +946,148 @@
       ctx.restore();
     }
 
+    const PHONE_I18N = {
+      en: {
+        waiting_conn: 'Waiting for RaceEngAI connection...',
+        waiting_game_reconnecting: 'Waiting for game... (reconnecting)',
+        engineer_standby: 'Engineer standby',
+        engineer_standby_trk: 'Engineer standby • {track}',
+        acc_live: 'ACC Live',
+        acc_live_trk: 'ACC Live • {track}',
+        btn_fullscreen: 'Fullscreen',
+        pos_lap_timing: 'POSITION & LAP TIMING',
+        best_word: 'Best',
+        last_word: 'Last',
+        live_track_map: 'LIVE TRACK MAP',
+        cars_count: '{n} CARS',
+        map_empty_hint: 'Map renders automatically once cars start moving',
+        fuel_lbl: 'FUEL',
+        pit_stop_lbl: 'PIT STOP',
+        time_left_lbl: 'TIME LEFT',
+        latest_radio: 'LATEST RADIO',
+        no_radio_tx: 'No radio transmissions yet.',
+        delta_cur_lbl: 'DELTA / CURRENT',
+        lap_lbl: 'LAP',
+        tyres_lbl: 'TYRES (PSI / °C)',
+        race_telemetry: 'RACE TELEMETRY',
+        best_lap_lbl: 'BEST LAP',
+        last_lap_lbl: 'LAST LAP',
+        gap_ahead_lbl: 'GAP AHEAD',
+        gap_behind_lbl: 'GAP BEHIND',
+        circuit_default: 'CIRCUIT',
+        standings_preview: 'STANDINGS PREVIEW',
+        live_standings: 'LIVE STANDINGS',
+        no_cars_on_track: 'No cars on track yet.',
+        you_short: 'YOU',
+        driver_tx_ptt: 'DRIVER TRANSMITTING (PTT)',
+        eng_speaking: 'AI RACE ENGINEER SPEAKING',
+        eng_analyzing: 'ENGINEER ANALYZING...',
+        radio_chan_standby: 'RADIO CHANNEL • STANDBY',
+        radio_log_title: 'RADIO TRANSCRIPT LOG',
+        nav_overview: 'Overview',
+        nav_dash: 'Dash',
+        nav_race: 'Race',
+        nav_map: 'Map',
+        nav_standings: 'Standings',
+        nav_radio: 'Radio'
+      },
+      id: {
+        waiting_conn: 'Menunggu koneksi RaceEngAI...',
+        waiting_game_reconnecting: 'Menunggu game... (menyambung ulang)',
+        engineer_standby: 'Engineer standby',
+        engineer_standby_trk: 'Engineer standby • {track}',
+        acc_live: 'ACC Live',
+        acc_live_trk: 'ACC Live • {track}',
+        btn_fullscreen: 'Layar Penuh',
+        pos_lap_timing: 'POSISI & WAKTU LAP',
+        best_word: 'Terbaik',
+        last_word: 'Terakhir',
+        live_track_map: 'PETA SIRKUIT LIVE',
+        cars_count: '{n} MOBIL',
+        map_empty_hint: 'Peta muncul otomatis saat mobil mulai melaju',
+        fuel_lbl: 'BENSIN',
+        pit_stop_lbl: 'PIT STOP',
+        time_left_lbl: 'SISA WAKTU',
+        latest_radio: 'RADIO TERBARU',
+        no_radio_tx: 'Belum ada transmisi radio.',
+        delta_cur_lbl: 'DELTA / SAAT INI',
+        lap_lbl: 'LAP',
+        tyres_lbl: 'BAN (PSI / °C)',
+        race_telemetry: 'TELEMETRI BALAP',
+        best_lap_lbl: 'BEST LAP',
+        last_lap_lbl: 'LAP TERAKHIR',
+        gap_ahead_lbl: 'JARAK DEPAN',
+        gap_behind_lbl: 'JARAK BELAKANG',
+        circuit_default: 'SIRKUIT',
+        standings_preview: 'PRATINJAU KLASEMEN',
+        live_standings: 'KLASEMEN LIVE',
+        no_cars_on_track: 'Belum ada mobil di lintasan.',
+        you_short: 'KAMU',
+        driver_tx_ptt: 'PEMBALAP BICARA (PTT)',
+        eng_speaking: 'AI RACE ENGINEER BERBICARA',
+        eng_analyzing: 'ENGINEER MENGANALISIS...',
+        radio_chan_standby: 'SALURAN RADIO • STANDBY',
+        radio_log_title: 'TRANSKRIP RADIO',
+        nav_overview: 'Ringkasan',
+        nav_dash: 'Dasbor',
+        nav_race: 'Balapan',
+        nav_map: 'Peta',
+        nav_standings: 'Klasemen',
+        nav_radio: 'Radio'
+      }
+    };
+
+    let currentPhoneLang = 'id';
+    try {
+      const savedPhoneLang = localStorage.getItem('raceeng_ui_language');
+      if (savedPhoneLang && String(savedPhoneLang).toLowerCase().startsWith('en')) currentPhoneLang = 'en';
+    } catch (e) {}
+
+    function tp(key, vars = {}) {
+      const dict = PHONE_I18N[currentPhoneLang] || PHONE_I18N.id;
+      let str = Object.prototype.hasOwnProperty.call(dict, key)
+        ? dict[key]
+        : (PHONE_I18N.id[key] !== undefined ? PHONE_I18N.id[key] : (PHONE_I18N.en[key] !== undefined ? PHONE_I18N.en[key] : key));
+      if (vars && typeof vars === 'object') {
+        Object.keys(vars).forEach(k => {
+          str = String(str).replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k] ?? ''));
+        });
+      }
+      return str;
+    }
+
+    function applyPhoneLanguage(lang) {
+      const s = String(lang || '').trim().toLowerCase();
+      currentPhoneLang = s.startsWith('en') ? 'en' : 'id';
+      try { document.documentElement.lang = currentPhoneLang; } catch (e) {}
+      try { localStorage.setItem('raceeng_ui_language', currentPhoneLang); } catch (e) {}
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key) el.textContent = tp(key);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (key) el.setAttribute('title', tp(key));
+      });
+      if (latestTelemetry) {
+        applyTelemetry(latestTelemetry);
+      } else {
+        const carsZero = tp('cars_count', { n: 0 });
+        ['ov-map-cars', 'map-cars-count', 'standings-count'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = carsZero;
+        });
+      }
+      renderRadioUI();
+    }
+
     function renderStandingsRows(cars) {
       if (!Array.isArray(cars) || cars.length === 0) {
-        return '<div style="color:#5A6270">Belum ada mobil di lintasan.</div>';
+        return `<div style="color:#5A6270">${escapeHtml(tp('no_cars_on_track'))}</div>`;
       }
       const sorted = [...cars].sort((a, b) => (a.position || 999) - (b.position || 999));
+      const youLbl = tp('you_short');
       return sorted.map(car => {
         const pos = car.position > 0 ? `P${car.position}` : 'P--';
         const num = car.race_number > 0 ? `#${car.race_number}` : `Car ${car.car_id}`;
@@ -958,14 +1095,14 @@
         const pitBadge = car.is_in_pit
           ? '<span style="padding:1px 5px;border-radius:4px;background:rgba(255,179,0,0.16);color:#FFB300;font-size:9px;font-weight:700">PIT</span>'
           : '';
-        const gapStr = typeof car.gap_s === 'number' ? `${car.gap_s.toFixed(1)}s` : (car.is_player ? 'YOU' : '--');
+        const gapStr = typeof car.gap_s === 'number' ? `${car.gap_s.toFixed(1)}s` : (car.is_player ? youLbl : '--');
         const bg = car.is_player ? 'rgba(255, 128, 0, 0.12)' : '#1C2029';
         const brd = car.is_player ? 'rgba(255, 128, 0, 0.55)' : '#242933';
         const posCol = car.is_player ? '#FF8000' : '#F4F6F9';
         return `
           <div style="display:grid;grid-template-columns:42px 1fr auto auto;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;background:${bg};border:1px solid ${brd}">
             <span class="font-mono-telemetry" style="font-weight:800;color:${posCol}">${pos}</span>
-            <span style="font-weight:600;color:#F4F6F9">${escapeHtml(num)} ${car.is_player ? '<small style="color:#00D8FF">(YOU)</small>' : ''}</span>
+            <span style="font-weight:600;color:#F4F6F9">${escapeHtml(num)} ${car.is_player ? `<small style="color:#00D8FF">(${escapeHtml(youLbl)})</small>` : ''}</span>
             <span>${pitBadge}</span>
             <span class="font-mono-telemetry" style="font-size:11px;color:#949BA8">${escapeHtml(gapStr)} • ${lap}</span>
           </div>
@@ -996,13 +1133,13 @@
       const trkRaw = d.track && d.track !== 'Not Connected' ? d.track : '';
       if (d.is_live) {
         dot.className = 'live';
-        stTxt.textContent = trkRaw ? `ACC Live • ${trkRaw.toUpperCase()}` : 'ACC Live';
+        stTxt.textContent = trkRaw ? tp('acc_live_trk', { track: trkRaw.toUpperCase() }) : tp('acc_live');
       } else if (trkRaw) {
         dot.className = 'menu';
-        stTxt.textContent = `Engineer standby • ${trkRaw}`;
+        stTxt.textContent = tp('engineer_standby_trk', { track: trkRaw });
       } else {
         dot.className = '';
-        stTxt.textContent = 'Engineer standby';
+        stTxt.textContent = tp('engineer_standby');
       }
 
       const posStr = d.position > 0 ? `P${d.position}` : 'P--';
@@ -1032,7 +1169,7 @@
       const cars = Array.isArray(d.cars) ? d.cars : [];
       const outline = Array.isArray(d.track_outline) ? d.track_outline : [];
       const hasMap = cars.length > 0 || outline.length >= 2;
-      document.getElementById('ov-map-cars').textContent = `${cars.length} CARS`;
+      document.getElementById('ov-map-cars').textContent = tp('cars_count', { n: cars.length });
       document.getElementById('ov-map-empty').style.display = hasMap ? 'none' : 'flex';
       if (activeTab === 'overview') renderTrackMap('ov-canvas', d);
 
@@ -1109,8 +1246,8 @@
       document.getElementById('race-time').textContent = timeLeft;
 
       // Map
-      document.getElementById('map-track-name').textContent = (trkRaw || 'SIRKUIT').toUpperCase();
-      document.getElementById('map-cars-count').textContent = `${cars.length} CARS`;
+      document.getElementById('map-track-name').textContent = (trkRaw || tp('circuit_default')).toUpperCase();
+      document.getElementById('map-cars-count').textContent = tp('cars_count', { n: cars.length });
       document.getElementById('full-map-empty').style.display = hasMap ? 'none' : 'flex';
       const badge = document.getElementById('full-map-badge');
       if (hasMap) {
@@ -1124,7 +1261,7 @@
       if (activeTab === 'map') renderTrackMap('full-map-canvas', d);
 
       // Standings (Map preview + Standings tab)
-      document.getElementById('standings-count').textContent = `${cars.length} CARS`;
+      document.getElementById('standings-count').textContent = tp('cars_count', { n: cars.length });
       const rowsHtml = renderStandingsRows(cars);
       document.getElementById('standings-list').innerHTML = rowsHtml;
       document.getElementById('map-standings-mini').innerHTML = renderStandingsRows(cars.slice(0, 4));
@@ -1138,14 +1275,14 @@
       bar.classList.remove('ptt-active', 'ai-speaking');
       if (radioState === 'DRIVER_SPEAKING') {
         bar.classList.add('ptt-active');
-        lbl.textContent = 'DRIVER TRANSMITTING (PTT)';
+        lbl.textContent = tp('driver_tx_ptt');
         stEl.textContent = 'PTT LIVE';
       } else if (isAiSpeaking || radioState === 'PROCESSING') {
         bar.classList.add('ai-speaking');
-        lbl.textContent = isAiSpeaking ? 'AI RACE ENGINEER SPEAKING' : 'ENGINEER ANALYZING...';
+        lbl.textContent = isAiSpeaking ? tp('eng_speaking') : tp('eng_analyzing');
         stEl.textContent = isAiSpeaking ? 'SPEAKING' : 'THINKING';
       } else {
-        lbl.textContent = 'RADIO CHANNEL • STANDBY';
+        lbl.textContent = tp('radio_chan_standby');
         stEl.textContent = 'IDLE';
       }
 
@@ -1154,28 +1291,35 @@
       const ovEng = document.getElementById('ov-radio-eng');
 
       if (!radioLogs.length) {
-        listEl.innerHTML = '<div style="color:#5A6270">Belum ada transmisi radio.</div>';
-        ovMsg.textContent = 'Belum ada transmisi radio.';
+        listEl.innerHTML = `<div style="color:#5A6270">${escapeHtml(tp('no_radio_tx'))}</div>`;
+        ovMsg.textContent = tp('no_radio_tx');
         return;
       }
 
-      const lastEngineer = [...radioLogs].reverse().find(m => m.sender === 'engineer') || radioLogs[radioLogs.length - 1];
+      const lastEngineer = [...radioLogs].reverse().find(m => (m.role || m.sender) === 'engineer') || radioLogs[radioLogs.length - 1];
       if (lastEngineer) {
-        ovEng.textContent = (lastEngineer.speaker || 'ALEX').toUpperCase();
+        const lastEngName = lastEngineer.sender || lastEngineer.speaker || 'Alex';
+        ovEng.textContent = String(lastEngName).toUpperCase();
         ovMsg.textContent = `"${lastEngineer.text}"`;
       }
 
       listEl.innerHTML = radioLogs.map(m => {
-        const isDrv = m.sender === 'driver';
-        const brd = isDrv ? 'rgba(255, 30, 39, 0.45)' : 'rgba(255, 128, 0, 0.38)';
-        const col = isDrv ? '#FF1E27' : '#FF8000';
+        const role = String(m.role || (m.sender === 'driver' ? 'driver' : 'engineer')).toLowerCase();
+        const isDrv = (role === 'driver');
+        const isSpotter = (role === 'spotter');
+        const brd = isDrv ? 'rgba(255, 179, 0, 0.45)' : (isSpotter ? 'rgba(255, 179, 0, 0.35)' : 'rgba(255, 128, 0, 0.38)');
+        const col = isDrv ? '#FFB300' : (isSpotter ? '#FFB300' : '#00E676');
+        const senderLabel = (m.sender && m.sender !== 'driver' && m.sender !== 'engineer') ? m.sender : (m.speaker || (isDrv ? 'Driver' : 'Alex'));
+        const tagBadge = (m.tag === 'UPDATE' || m.source === 'proactive_update')
+          ? '<span style="margin-left:6px;padding:1px 5px;border-radius:4px;background:rgba(255,128,0,0.2);border:1px solid rgba(255,128,0,0.45);color:#FF8000;font-size:9px;font-weight:700;">UPDATE</span>'
+          : '';
         return `
           <div style="background:#1C2029;border:1px solid ${brd};border-radius:8px;padding:8px 10px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-              <span style="font-size:10px;font-weight:700;color:${col};text-transform:uppercase">${escapeHtml(m.speaker)}</span>
-              <span class="font-mono-telemetry" style="font-size:10px;color:#5A6270">${escapeHtml(m.timestamp || '')}</span>
+              <span style="font-size:10px;font-weight:700;color:${col};display:flex;align-items:center">${escapeHtml(senderLabel)}${tagBadge}</span>
+              <span class="font-mono-telemetry" style="font-size:10px;color:#5A6270">${escapeHtml(String(m.timestamp || '').slice(0, 5))}</span>
             </div>
-            <div style="font-size:12px;color:#F4F6F9;line-height:1.4">"${escapeHtml(m.text)}"</div>
+            <div style="font-size:12px;color:#F4F6F9;line-height:1.45">${escapeHtml(m.text)}</div>
           </div>
         `;
       }).join('');
@@ -1193,9 +1337,22 @@
         const dot = document.getElementById('status-dot');
         const stTxt = document.getElementById('status-text');
         dot.className = 'offline';
-        stTxt.textContent = 'Menunggu game... (reconnecting)';
+        stTxt.textContent = tp('waiting_game_reconnecting');
         setTimeout(connectTelemetry, 2500);
       };
+    }
+
+    const seenPhoneMsgIds = new Set();
+
+    function pushPhoneRadioEntry(entry) {
+      if (!entry || !entry.text) return;
+      if (entry.id) {
+        const idStr = String(entry.id);
+        if (seenPhoneMsgIds.has(idStr)) return;
+        seenPhoneMsgIds.add(idStr);
+      }
+      radioLogs.push(entry);
+      if (radioLogs.length > 50) radioLogs = radioLogs.slice(-50);
     }
 
     function connectRadio() {
@@ -1207,18 +1364,49 @@
           if (msg.type === 'ptt_state') {
             radioState = (msg.state || 'IDLE').toUpperCase();
             renderRadioUI();
+          } else if (msg.type === 'ui_language_changed' && msg.ui_language) {
+            applyPhoneLanguage(msg.ui_language);
+          } else if (msg.type === 'radio_message' || msg.type === 'spotter_callout') {
+            pushPhoneRadioEntry({
+              id: msg.id,
+              role: msg.role || (msg.type === 'spotter_callout' ? 'spotter' : 'engineer'),
+              sender: msg.sender || (msg.type === 'spotter_callout' ? 'Spotter' : 'Alex'),
+              engine: msg.engine || '',
+              voice_id: msg.voice_id || '',
+              text: msg.text,
+              timestamp: msg.timestamp || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
+              source: msg.source || 'ptt_engineer',
+              tag: msg.tag
+            });
+            renderRadioUI();
           } else if (msg.type === 'engineer_reply') {
-            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            const nowStr = msg.timestamp || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
             if (msg.user_text) {
-              radioLogs.push({ sender: 'driver', speaker: msg.driver_name || 'Driver', text: msg.user_text, timestamp: nowStr });
+              pushPhoneRadioEntry({
+                id: msg.driver_id,
+                role: 'driver',
+                sender: msg.driver_name || 'Driver',
+                text: msg.user_text,
+                timestamp: nowStr,
+                source: 'ptt_user'
+              });
             }
             const rep = msg.text || msg.reply;
             if (rep) {
-              radioLogs.push({ sender: 'engineer', speaker: msg.engineer_name || 'Alex', text: rep, timestamp: nowStr });
+              pushPhoneRadioEntry({
+                id: msg.id,
+                role: msg.role || 'engineer',
+                sender: msg.sender || msg.engineer_name || 'Alex',
+                engine: msg.engine || '',
+                voice_id: msg.voice_id || '',
+                text: rep,
+                timestamp: nowStr,
+                source: msg.source || 'ptt_engineer',
+                tag: msg.tag
+              });
               isAiSpeaking = true;
               setTimeout(() => { isAiSpeaking = false; renderRadioUI(); }, 3500);
             }
-            if (radioLogs.length > 50) radioLogs = radioLogs.slice(-50);
             renderRadioUI();
           }
         } catch (err) {}
@@ -1237,13 +1425,26 @@
       }
     });
 
+    applyPhoneLanguage(currentPhoneLang);
+
     fetch('/api/radio/history')
       .then(r => r.json())
       .then(data => {
-        if (Array.isArray(data.history)) radioLogs = data.history;
+        if (Array.isArray(data.history)) {
+          radioLogs = [];
+          data.history.forEach(entry => pushPhoneRadioEntry(entry));
+        }
         if (data.state) radioState = data.state.toUpperCase();
         isAiSpeaking = Boolean(data.is_ai_speaking);
-        renderRadioUI();
+        if (data.ui_language) applyPhoneLanguage(data.ui_language);
+        else renderRadioUI();
+      })
+      .catch(() => {});
+
+    fetch('/api/settings')
+      .then(r => r.json())
+      .then(cfg => {
+        if (cfg && cfg.ui_language) applyPhoneLanguage(cfg.ui_language);
       })
       .catch(() => {});
 

@@ -10,6 +10,13 @@ import shutil
 import subprocess
 import sys
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 _ROOT = Path(__file__).resolve().parent
 
 
@@ -124,7 +131,13 @@ def build():
         "--hidden-import", "soundfile",
     ]
     if importlib.util.find_spec("kokoro_onnx") is not None:
-        hidden_imports.extend(["--hidden-import", "kokoro_onnx"])
+        hidden_imports.extend(["--collect-all", "kokoro_onnx"])
+        if importlib.util.find_spec("espeakng_loader") is not None:
+            hidden_imports.extend(["--collect-all", "espeakng_loader"])
+        if importlib.util.find_spec("phonemizer") is not None:
+            hidden_imports.extend(["--collect-all", "phonemizer"])
+        if importlib.util.find_spec("dlinfo") is not None:
+            hidden_imports.extend(["--hidden-import", "dlinfo"])
     hidden_imports += [
         "--hidden-import", "colorama",
         "--hidden-import", "pynput.keyboard._win32",

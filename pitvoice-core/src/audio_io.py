@@ -12,6 +12,9 @@ from dataclasses import dataclass, field
 import io
 import logging
 import math
+import os
+from pathlib import Path
+import re
 import threading
 import time
 import wave
@@ -152,6 +155,43 @@ def encode_pcm_to_wav_base64(pcm_data: np.ndarray, sample_rate: int) -> str:
     return "data:audio/wav;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def is_valid_wav_bytes(wav_bytes: Optional[bytes]) -> bool:
+    """Returns True when `wav_bytes` contains a non-empty RIFF/WAVE header + payload."""
+    if not wav_bytes or len(wav_bytes) <= 44:
+        return False
+    return wav_bytes[:4] == b"RIFF" and wav_bytes[8:12] == b"WAVE"
+
+
+def read_cached_wav_base64(cache_path: Path) -> Optional[str]:
+    """Reads a cached WAV file and returns a `data:audio/wav;base64,...` URI if valid."""
+    try:
+        if not cache_path.exists():
+            return None
+        wav_bytes = cache_path.read_bytes()
+        if not is_valid_wav_bytes(wav_bytes):
+            return None
+        return "data:audio/wav;base64," + base64.b64encode(wav_bytes).decode("ascii")
+    except Exception:
+        return None
+
+
+def write_cached_wav_from_base64(cache_path: Path, wav_data_uri: str) -> bool:
+    """Atomically saves a `data:audio/wav;base64,...` URI as a valid WAV file on disk."""
+    if not wav_data_uri or "," not in wav_data_uri:
+        return False
+    try:
+        wav_bytes = base64.b64decode(wav_data_uri.split(",", 1)[1])
+        if not is_valid_wav_bytes(wav_bytes):
+            return False
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = cache_path.with_suffix(".wav.tmp")
+        tmp_path.write_bytes(wav_bytes)
+        os.replace(tmp_path, cache_path)
+        return True
+    except Exception:
+        return False
+
+
 def process_tts_pcm_samples(
     pcm_data: np.ndarray,
     dsp: Optional["RadioDSPFilter"] = None,
@@ -223,8 +263,75 @@ def process_tts_mp3_bytes(
     )
 
 
+_HOST_SUFFIX_RE = re.compile(
+    r"\s*(?:\[(?:Windows\s+WASAPI|Windows\s+DirectSound|Windows\s+WDM-KS|MME|Core\s*Audio|ALSA|PulseAudio|JACK)\]"
+    r"|\((?:Windows\s+WASAPI|Windows\s+DirectSound|Windows\s+WDM-KS|MME)\))\s*$",
+    re.IGNORECASE,
+)
+_EMPTY_PARENS_RE = re.compile(r"\(\s*\)")
+_PIN_ROLE_RE = re.compile(r"\b(?:capture|output)\)$", re.IGNORECASE)
+_VIRTUAL_MAPPER_NAMES = (
+    "microsoft sound mapper",
+    "primary sound capture driver",
+    "primary sound driver",
+)
+
+
+def _clean_audio_device_name(raw_name: str) -> str:
+    """Normalizes device labels by collapsing whitespace and stripping host API suffixes."""
+    cleaned = str(raw_name or "").replace("\r", " ").replace("\n", " ").strip()
+    cleaned = _HOST_SUFFIX_RE.sub("", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _host_api_rank(api_name: str) -> Optional[int]:
+    """
+    Returns preference rank for PortAudio host APIs:
+      0 = Windows WASAPI (preferred exclusive when present)
+      1 = Windows DirectSound (fallback)
+      2 = MME (legacy fallback)
+      3 = Other non-Windows host APIs
+      None = Windows WDM-KS (always excluded)
+    """
+    low = (api_name or "").strip().lower()
+    if "wdm-ks" in low or "wdm_ks" in low:
+        return None
+    if "wasapi" in low:
+        return 0
+    if "directsound" in low:
+        return 1
+    if low == "mme" or "mme" in low:
+        return 2
+    return 3
+
+
+def _is_valid_physical_audio_device(raw_name: str, clean_name: str, api_name: str) -> bool:
+    """Filters out WDM-KS kernel pins, virtual OS mappers, and malformed blank device labels."""
+    if _host_api_rank(api_name) is None:
+        return False
+    if not clean_name:
+        return False
+    raw_low = str(raw_name or "").lower()
+    clean_low = clean_name.lower()
+    if "@system32\\" in raw_low or "bthhfenum.sys" in raw_low:
+        return False
+    if _EMPTY_PARENS_RE.search(clean_name):
+        return False
+    if any(mapper in clean_low for mapper in _VIRTUAL_MAPPER_NAMES):
+        return False
+    if _PIN_ROLE_RE.search(clean_name):
+        return False
+    if re.match(r"^(?:input|output)\s*\d*$", clean_low):
+        return False
+    return True
+
+
 def list_audio_devices() -> Dict[str, List[dict]]:
-    """Enumerates unique system input and output audio devices via sounddevice."""
+    """
+    Enumerates clean, deduplicated physical input/output audio devices via sounddevice.
+    Strictly prefers Windows WASAPI when available, falls back to DirectSound/MME only
+    when no WASAPI devices exist, and always excludes WDM-KS pins & OS virtual mappers.
+    """
     inputs: List[dict] = []
     outputs: List[dict] = []
     try:
@@ -236,68 +343,170 @@ def list_audio_devices() -> Dict[str, List[dict]]:
         except Exception:
             pass
 
-        seen_in = set()
-        seen_out = set()
-        # Sort WASAPI / DirectSound / MME preference cleanly so friendly names come first
-        def _host_rank(api_idx: int) -> int:
-            try:
-                name = str(hostapis[api_idx].get("name", "")).lower()
-                if "wasapi" in name:
-                    return 0
-                if "directsound" in name:
-                    return 1
-                if "mme" in name:
-                    return 2
-            except Exception:
-                pass
-            return 3
+        api_names: Dict[int, str] = {}
+        api_ranks: Dict[int, Optional[int]] = {}
+        wasapi_def_in: Optional[int] = None
+        wasapi_def_out: Optional[int] = None
+        for api_idx, api_info in enumerate(hostapis):
+            aname = str((api_info or {}).get("name", "") or "")
+            api_names[api_idx] = aname
+            rank = _host_api_rank(aname)
+            api_ranks[api_idx] = rank
+            if rank == 0:
+                if wasapi_def_in is None:
+                    wasapi_def_in = (api_info or {}).get("default_input_device")
+                if wasapi_def_out is None:
+                    wasapi_def_out = (api_info or {}).get("default_output_device")
 
-        ranked = sorted(enumerate(devices), key=lambda pair: (_host_rank(int(pair[1].get("hostapi", 0))), pair[0]))
-        for idx, dev in ranked:
-            name = str(dev.get("name") or "").strip()
-            if not name:
+        in_candidates: List[Tuple[int, int, str, str, bool]] = []
+        out_candidates: List[Tuple[int, int, str, str, bool]] = []
+
+        for idx, dev in enumerate(devices):
+            if not isinstance(dev, dict):
                 continue
-            api_name = ""
-            try:
-                api_name = str(hostapis[int(dev.get("hostapi", 0))].get("name", ""))
-            except Exception:
-                pass
+            api_idx = int(dev.get("hostapi", 0) or 0)
+            api_name = api_names.get(api_idx, "")
+            rank = api_ranks.get(api_idx, _host_api_rank(api_name))
+            if rank is None:
+                continue
+
+            raw_name = str(dev.get("name") or "")
+            clean_name = _clean_audio_device_name(raw_name)
+            if not _is_valid_physical_audio_device(raw_name, clean_name, api_name):
+                continue
+
+            is_def_in = idx == default_in or (wasapi_def_in is not None and idx == wasapi_def_in)
+            is_def_out = idx == default_out or (wasapi_def_out is not None and idx == wasapi_def_out)
 
             if int(dev.get("max_input_channels", 0) or 0) > 0:
-                norm_key = name.lower()
-                if norm_key not in seen_in:
-                    seen_in.add(norm_key)
-                    inputs.append({
-                        "index": idx,
-                        "name": name,
-                        "hostapi": api_name,
-                        "is_default": (idx == default_in),
-                    })
+                in_candidates.append((rank, idx, clean_name, api_name, is_def_in))
             if int(dev.get("max_output_channels", 0) or 0) > 0:
-                norm_key = name.lower()
-                if norm_key not in seen_out:
-                    seen_out.add(norm_key)
-                    outputs.append({
-                        "index": idx,
-                        "name": name,
-                        "hostapi": api_name,
-                        "is_default": (idx == default_out),
-                    })
+                out_candidates.append((rank, idx, clean_name, api_name, is_def_out))
+
+        def _finalize_direction(cands: List[Tuple[int, int, str, str, bool]]) -> List[dict]:
+            if not cands:
+                return []
+            best_rank = min(c[0] for c in cands)
+            filtered = [c for c in cands if c[0] == best_rank]
+            seen = set()
+            result: List[dict] = []
+            for _, idx, clean_name, api_name, is_def in sorted(filtered, key=lambda c: c[1]):
+                norm_key = clean_name.lower()
+                if norm_key in seen:
+                    continue
+                seen.add(norm_key)
+                result.append({
+                    "index": int(idx),
+                    "name": clean_name,
+                    "hostapi": api_name,
+                    "is_default": bool(is_def),
+                })
+            return result
+
+        inputs = _finalize_direction(in_candidates)
+        outputs = _finalize_direction(out_candidates)
     except Exception:
         pass
     return {"inputs": inputs, "outputs": outputs}
 
 
-def resolve_output_device_index(device_name: Optional[str]) -> Optional[int]:
-    """Resolves sounddevice output device index by name; returns None for System default."""
-    name = (device_name or "").strip()
+def _resolve_audio_device_index(device_name: Optional[str], direction: str) -> Optional[int]:
+    """Resolves clean WASAPI-preferred sounddevice index by name; None for System default."""
+    name = _clean_audio_device_name(device_name or "")
     if not name or name.lower() == "system default":
         return None
-    for dev in list_audio_devices().get("outputs", []):
-        dname = dev["name"]
-        if dname == name or name.lower() in dname.lower():
+    target_low = name.lower()
+    devs = list_audio_devices().get(direction, [])
+    for dev in devs:
+        if dev["name"].lower() == target_low:
+            return int(dev["index"])
+    for dev in devs:
+        if target_low in dev["name"].lower():
             return int(dev["index"])
     return None
+
+
+def resolve_input_device_index(device_name: Optional[str]) -> Optional[int]:
+    """Resolves sounddevice input device index by name; returns None for System default."""
+    return _resolve_audio_device_index(device_name, "inputs")
+
+
+def resolve_output_device_index(device_name: Optional[str]) -> Optional[int]:
+    """Resolves sounddevice output device index by name; returns None for System default."""
+    return _resolve_audio_device_index(device_name, "outputs")
+
+
+def sanitize_audio_device_config(audio_cfg: Optional[AudioConfig]) -> Optional[AudioConfig]:
+    """
+    Verifies saved input/output device indices on startup.
+    Re-maps renamed/renumbered indices by device name if present, or gracefully falls
+    back to System default (index=None, name='System default') if unplugged or invalid.
+    """
+    if audio_cfg is None:
+        return None
+    try:
+        hostapis = list(sd.query_hostapis())
+        devices = list(sd.query_devices())
+    except Exception:
+        audio_cfg.input_device_index = None
+        audio_cfg.output_device_index = None
+        return audio_cfg
+
+    listed = list_audio_devices()
+
+    def _validate_dir(saved_idx: Optional[int], saved_name: str, direction: str, ch_key: str) -> Tuple[Optional[int], str]:
+        clean_saved_name = _clean_audio_device_name(saved_name or "")
+        is_default_name = (not clean_saved_name) or clean_saved_name.lower() == "system default"
+
+        if saved_idx is None and is_default_name:
+            return None, "System default"
+
+        # First attempt to match by saved name among active WASAPI/clean physical devices
+        if not is_default_name:
+            resolved = _resolve_audio_device_index(clean_saved_name, direction)
+            if resolved is not None:
+                matched_dev = next((d for d in listed.get(direction, []) if d["index"] == resolved), None)
+                return resolved, (matched_dev["name"] if matched_dev else clean_saved_name)
+
+        # Next check whether the explicit saved integer index still exists & matches channel direction
+        if saved_idx is not None:
+            try:
+                idx_int = int(saved_idx)
+            except (TypeError, ValueError):
+                idx_int = -1
+            if 0 <= idx_int < len(devices):
+                dev = devices[idx_int] or {}
+                api_idx = int(dev.get("hostapi", 0) or 0)
+                api_name = str((hostapis[api_idx] or {}).get("name", "")) if 0 <= api_idx < len(hostapis) else ""
+                raw_dev_name = str(dev.get("name") or "")
+                clean_dev_name = _clean_audio_device_name(raw_dev_name)
+                if (
+                    int(dev.get(ch_key, 0) or 0) > 0
+                    and _is_valid_physical_audio_device(raw_dev_name, clean_dev_name, api_name)
+                ):
+                    return idx_int, clean_dev_name
+
+        logger.warning(
+            "Saved %s device (index=%r, name=%r) is disconnected or invalid; falling back to System default.",
+            direction,
+            saved_idx,
+            saved_name,
+        )
+        return None, "System default"
+
+    audio_cfg.input_device_index, audio_cfg.input_device_name = _validate_dir(
+        getattr(audio_cfg, "input_device_index", None),
+        getattr(audio_cfg, "input_device_name", "System default"),
+        "inputs",
+        "max_input_channels",
+    )
+    audio_cfg.output_device_index, audio_cfg.output_device_name = _validate_dir(
+        getattr(audio_cfg, "output_device_index", None),
+        getattr(audio_cfg, "output_device_name", "System default"),
+        "outputs",
+        "max_output_channels",
+    )
+    return audio_cfg
 
 
 # ==============================================================================
@@ -849,20 +1058,33 @@ class AudioRecorder:
             self.feed_samples(samples)
 
     def start_stream(self):
-        """Starts real microphone audio capture stream."""
+        """Starts real microphone audio capture stream, falling back to default if saved index is invalid."""
         with self._lock:
             if self._stream is None:
+                target_dev = self.config.input_device_index
                 try:
                     self._stream = sd.InputStream(
                         samplerate=self.sample_rate,
                         channels=1,
                         dtype="float32",
-                        device=self.config.input_device_index,
+                        device=target_dev,
                         callback=self._audio_callback,
                     )
                     self._stream.start()
                 except Exception:
                     self._stream = None
+                    if target_dev is not None:
+                        try:
+                            self._stream = sd.InputStream(
+                                samplerate=self.sample_rate,
+                                channels=1,
+                                dtype="float32",
+                                device=None,
+                                callback=self._audio_callback,
+                            )
+                            self._stream.start()
+                        except Exception:
+                            self._stream = None
 
     def stop_stream(self):
         """Stops and closes real microphone audio capture stream."""
@@ -1196,6 +1418,39 @@ class RadioAudioQueue:
                 pass
 
         return item
+
+    def cancel_channel(self, channel: str, *, stop_current: bool = True) -> int:
+        """Drops queued items for `channel` and optionally interrupts active playback of that channel."""
+        chan = str(channel or "").strip().lower()
+        dropped: List[RadioQueueItem] = []
+        stop_active = False
+        with self._lock:
+            kept: List[RadioQueueItem] = []
+            for it in self._queue:
+                if it.channel == chan:
+                    dropped.append(it)
+                else:
+                    kept.append(it)
+            self._queue = kept
+            if stop_current and self._is_playing and self._current_item is not None and self._current_item.channel == chan:
+                stop_active = True
+            if dropped:
+                self._cond.notify_all()
+
+        if stop_active:
+            try:
+                self.player.stop()
+            except Exception:
+                pass
+
+        for item in dropped:
+            self._safe_invoke_complete(item, False)
+            if self.ducker is not None:
+                try:
+                    self.ducker.release_duck(f"rq:{item._seq}")
+                except Exception:
+                    pass
+        return len(dropped)
 
     def wait_until_idle(self, timeout_s: float = 5.0) -> bool:
         """Blocks until queued & currently playing items finish."""

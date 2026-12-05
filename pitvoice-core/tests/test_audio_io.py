@@ -539,3 +539,114 @@ def test_radio_audio_queue_spotter_uses_250ms_duck_release():
         assert release_calls[1][1] is None
     finally:
         q.stop()
+
+
+def test_list_audio_devices_prefers_wasapi_exclusively_and_deduplicates(monkeypatch):
+    from types import SimpleNamespace
+    from src import audio_io as aio
+
+    hostapis = [
+        {"name": "MME", "default_input_device": 1, "default_output_device": 3},
+        {"name": "Windows DirectSound", "default_input_device": 5, "default_output_device": 6},
+        {"name": "Windows WASAPI", "default_input_device": 12, "default_output_device": 11},
+        {"name": "Windows WDM-KS", "default_input_device": 20, "default_output_device": 21},
+    ]
+    devices = [
+        {"name": "Microsoft Sound Mapper - Input", "hostapi": 0, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Microphone Array (Senary Audio)", "hostapi": 0, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Microsoft Sound Mapper - Output", "hostapi": 0, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "FxSound Speakers (FxSound Audio", "hostapi": 0, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Primary Sound Capture Driver", "hostapi": 1, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Microphone Array (Senary Audio)", "hostapi": 1, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Primary Sound Driver", "hostapi": 1, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Speakers (Senary Audio)", "hostapi": 1, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Input ()", "hostapi": 3, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Microphone Array 1 (Senary Audio capture)", "hostapi": 3, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "FxSound Speakers (FxSound Audio Enhancer)", "hostapi": 2, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Speakers (Senary Audio)", "hostapi": 2, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Microphone Array (Senary Audio) [Windows WASAPI]", "hostapi": 2, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Microphone Array (Senary Audio)", "hostapi": 2, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Headphones (@System32\\drivers\\bthhfenum.sys,#2)", "hostapi": 2, "max_input_channels": 0, "max_output_channels": 2},
+    ]
+
+    monkeypatch.setattr(aio.sd, "query_hostapis", lambda: hostapis)
+    monkeypatch.setattr(aio.sd, "query_devices", lambda: devices)
+    monkeypatch.setattr(aio.sd, "default", SimpleNamespace(device=(12, 11)), raising=False)
+
+    res = aio.list_audio_devices()
+    assert res["inputs"] == [
+        {
+            "index": 12,
+            "name": "Microphone Array (Senary Audio)",
+            "hostapi": "Windows WASAPI",
+            "is_default": True,
+        }
+    ]
+    assert [d["name"] for d in res["outputs"]] == [
+        "FxSound Speakers (FxSound Audio Enhancer)",
+        "Speakers (Senary Audio)",
+    ]
+    assert [d["index"] for d in res["outputs"]] == [10, 11]
+    assert all(d["hostapi"] == "Windows WASAPI" for d in res["outputs"])
+
+
+def test_list_audio_devices_falls_back_when_wasapi_absent(monkeypatch):
+    from types import SimpleNamespace
+    from src import audio_io as aio
+
+    hostapis = [
+        {"name": "MME", "default_input_device": 1, "default_output_device": 2},
+        {"name": "Windows WASAPI", "default_input_device": None, "default_output_device": 3},
+        {"name": "Windows WDM-KS", "default_input_device": 4, "default_output_device": 4},
+    ]
+    devices = [
+        {"name": "Microsoft Sound Mapper - Input", "hostapi": 0, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "USB Sim Mic", "hostapi": 0, "max_input_channels": 1, "max_output_channels": 0},
+        {"name": "Desktop Speakers", "hostapi": 0, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Studio Headphones", "hostapi": 1, "max_input_channels": 0, "max_output_channels": 2},
+        {"name": "Microphone Array 2 (Senary Audio capture)", "hostapi": 2, "max_input_channels": 2, "max_output_channels": 0},
+    ]
+
+    monkeypatch.setattr(aio.sd, "query_hostapis", lambda: hostapis)
+    monkeypatch.setattr(aio.sd, "query_devices", lambda: devices)
+    monkeypatch.setattr(aio.sd, "default", SimpleNamespace(device=(1, 3)), raising=False)
+
+    res = aio.list_audio_devices()
+    assert len(res["inputs"]) == 1
+    assert res["inputs"][0]["name"] == "USB Sim Mic"
+    assert res["inputs"][0]["hostapi"] == "MME"
+    assert res["outputs"] == [
+        {
+            "index": 3,
+            "name": "Studio Headphones",
+            "hostapi": "Windows WASAPI",
+            "is_default": True,
+        }
+    ]
+
+
+def test_sanitize_audio_device_config_resets_unplugged_device(monkeypatch):
+    from types import SimpleNamespace
+    from src import audio_io as aio
+
+    hostapis = [{"name": "Windows WASAPI", "default_input_device": 4, "default_output_device": 5}]
+    devices = [
+        {"name": "Microphone Array (Senary Audio)", "hostapi": 0, "max_input_channels": 2, "max_output_channels": 0},
+        {"name": "Speakers (Senary Audio)", "hostapi": 0, "max_input_channels": 0, "max_output_channels": 2},
+    ]
+    # Keep device list indices 0 & 1 matching
+    monkeypatch.setattr(aio.sd, "query_hostapis", lambda: hostapis)
+    monkeypatch.setattr(aio.sd, "query_devices", lambda: devices)
+    monkeypatch.setattr(aio.sd, "default", SimpleNamespace(device=(0, 1)), raising=False)
+
+    cfg = AudioConfig(
+        input_device_index=99,
+        output_device_index=None,
+        input_device_name="Unplugged USB Headset",
+        output_device_name="Speakers (Senary Audio)",
+    )
+    sanitized = aio.sanitize_audio_device_config(cfg)
+    assert sanitized.input_device_index is None
+    assert sanitized.input_device_name == "System default"
+    assert sanitized.output_device_index == 1
+    assert sanitized.output_device_name == "Speakers (Senary Audio)"

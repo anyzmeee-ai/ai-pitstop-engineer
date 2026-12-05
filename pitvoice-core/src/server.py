@@ -4,12 +4,14 @@ FastAPI and WebSocket bridge connecting ACC Shared Memory to the Web Dashboard.
 """
 
 import asyncio
+import base64
 import bisect
 from contextlib import asynccontextmanager
 import ctypes
 import ipaddress
 import json
 import logging
+import logging.handlers
 import math
 import os
 from pathlib import Path
@@ -42,18 +44,23 @@ from src.config import (
     AppConfig,
     ALWAYS_ON_DUCK_VOLUME,
     DEFAULT_DUCKING_PROCESSES,
+    VALID_LOCAL_KOKORO_VOICES,
+    VoiceProfile,
     _as_bool,
     _normalize_process_list,
     atomic_write_text,
+    get_active_voice_profile,
     get_bundle_dir,
     get_sessions_dir,
     get_spotter_cache_dir,
     get_tracks_dir as resolve_tracks_dir,
     get_overlay_layout_path,
+    get_user_data_dir,
     is_persistent_user_data_mode,
     normalize_engineer_style,
     normalize_local_kokoro_voice,
     normalize_tts_engine,
+    normalize_ui_language,
     save_env_key,
 )
 from src.telemetry import (
@@ -73,11 +80,25 @@ from src.audio_io import (
     list_audio_devices,
     process_tts_mp3_bytes,
     process_tts_pcm_samples,
+    read_cached_wav_base64,
+    resolve_input_device_index,
     resolve_output_device_index,
+    sanitize_audio_device_config,
+    write_cached_wav_from_base64,
 )
 from src.session_recorder import SessionRecorder
 from src.engineer import RaceEngineer, normalize_for_speech
-from src.speech import DualTTSEngine, EdgeTTSWrapper, GroqSTT, OFFLINE_RADIO_MESSAGE, is_network_offline_error
+from src.speech import (
+    CLOUD_PREVIEW_SAMPLE_FILES,
+    DEFAULT_LOCAL_PREVIEW_TEXT,
+    DualTTSEngine,
+    EdgeTTSWrapper,
+    GroqSTT,
+    OFFLINE_RADIO_MESSAGE,
+    get_voice_preview_cache_path,
+    is_network_offline_error,
+    prewarm_local_async,
+)
 from src.proactive_watcher import (
     ProactiveAlert,
     ProactiveWatcher,
@@ -101,8 +122,24 @@ _raceeng_logger.setLevel(logging.INFO)
 if not os.environ.get("PYTEST_CURRENT_TEST") and not _raceeng_logger.handlers:
     _stream_handler = logging.StreamHandler()
     _stream_handler.setLevel(logging.INFO)
-    _stream_handler.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
+    _stream_handler.setFormatter(logging.Formatter("%(asctime)s.%(msecs)03d %(message)s", "%H:%M:%S"))
     _raceeng_logger.addHandler(_stream_handler)
+    try:
+        _log_file_path = get_user_data_dir() / "raceengai.log"
+        _log_file_path.parent.mkdir(parents=True, exist_ok=True)
+        _file_handler = logging.handlers.RotatingFileHandler(
+            str(_log_file_path),
+            maxBytes=2 * 1024 * 1024,
+            backupCount=2,
+            encoding="utf-8",
+        )
+        _file_handler.setLevel(logging.INFO)
+        _file_handler.setFormatter(
+            logging.Formatter("%(asctime)s.%(msecs)03d [%(levelname)s] %(name)s: %(message)s", "%Y-%m-%d %H:%M:%S")
+        )
+        _raceeng_logger.addHandler(_file_handler)
+    except Exception:
+        pass
 
 
 async def _send_to_connections(conns: Dict[WebSocket, asyncio.AbstractEventLoop], payload: dict) -> None:
@@ -145,12 +182,31 @@ class RadioQueryRequest(BaseModel):
     voice: Optional[str] = None
     speaking_speed: float = 1.05
     generate_audio: bool = True
+    client_turn_id: Optional[str] = None
+
+
+class RadioGreetingRequest(BaseModel):
+    driver_name: Optional[str] = None
+    speaking_speed: Optional[float] = None
+    generate_audio: bool = True
+    play_backend: bool = False
 
 
 class RadioTTSRequest(BaseModel):
     text: str
     voice: str = "en-GB-RyanNeural"
+    tts_engine: Optional[str] = None
     speaking_speed: float = 1.05
+
+
+class VoicePreviewRequest(BaseModel):
+    tts_engine: Optional[str] = None
+    voice_id: Optional[str] = None
+    voice: Optional[str] = None
+    speaking_speed: float = 1.05
+    driver_name: Optional[str] = None
+    engineer_name: Optional[str] = None
+    text: Optional[str] = None
 
 
 class RadioTranscribeRequest(BaseModel):
@@ -241,13 +297,24 @@ class GlobalPttListener:
                 self._rec_chunks.append(indata.copy())
 
             input_dev = getattr(getattr(telemetry_hub.config, "audio", None), "input_device_index", None)
-            self._rec_stream = sd.InputStream(
-                samplerate=16000,
-                channels=1,
-                dtype="float32",
-                device=input_dev,
-                callback=_cb,
-            )
+            try:
+                self._rec_stream = sd.InputStream(
+                    samplerate=16000,
+                    channels=1,
+                    dtype="float32",
+                    device=input_dev,
+                    callback=_cb,
+                )
+            except Exception:
+                if input_dev is None:
+                    raise
+                self._rec_stream = sd.InputStream(
+                    samplerate=16000,
+                    channels=1,
+                    dtype="float32",
+                    device=None,
+                    callback=_cb,
+                )
             self._rec_stream.start()
         except Exception:
             self._rec_stream = None
@@ -321,12 +388,13 @@ class GlobalPttListener:
                 return
 
             prof = dict(self.profile)
+            active_profile = self.hub.get_active_voice_profile()
             res = await self.hub.process_and_stream_ptt_query(
                 query=text.strip(),
-                language=str(prof.get("language") or "en"),
-                driver_name=str(prof.get("driver_name") or "Driver"),
-                engineer_name=str(prof.get("engineer_name") or "Alex"),
-                voice=prof.get("voice"),
+                language=active_profile.language,
+                driver_name=str(prof.get("driver_name") or getattr(self.hub.config.ui, "driver_name", "Driver") or "Driver"),
+                engineer_name=active_profile.display_name,
+                voice=active_profile.voice_id,
                 speaking_speed=float(prof.get("speaking_speed") or 1.05),
             )
             reply_text = res.get("reply") or ""
@@ -348,6 +416,7 @@ class GlobalPttListener:
         if not self._loop or self._loop.is_closed():
             return
         if action == "start":
+            self.hub.cancel_pending_greeting("global_ptt_start")
             with self._lock:
                 if self._handling_bg_ptt:
                     return  # already recording
@@ -686,8 +755,9 @@ class RadioHub:
     """
     def __init__(self, config: Optional[AppConfig] = None):
         self.config: AppConfig = config or load_config()
-        self.engineer: RaceEngineer = RaceEngineer(self.config)
+        sanitize_audio_device_config(getattr(self.config, "audio", None))
         self.tts: DualTTSEngine = DualTTSEngine(getattr(self.config.audio, "playback_sample_rate", 24000))
+        self.engineer: RaceEngineer = RaceEngineer(self.config, local_tts=self.tts.local)
         self.stt: GroqSTT = GroqSTT(self.config.ai)
         self.ducker: AudioDucker = AudioDucker(self.config.ducking)
         self.dsp: RadioDSPFilter = RadioDSPFilter(
@@ -717,12 +787,41 @@ class RadioHub:
         )
         self._periodic_update_in_flight: bool = False
         self._last_spotter_active_ts: float = 0.0
+        self._spotter_warm_task: Optional[asyncio.Task] = None
+        self._greeting_generation: int = 0
+        self._radio_msg_seq: int = 0
         self.active_connections: Dict[WebSocket, asyncio.AbstractEventLoop] = {}
         self.current_state: str = "IDLE"
         self.latest_radio_text: str = "Radio standby..."
-        self.latest_engineer_name: str = "Alex"
+        self.latest_engineer_name: str = get_active_voice_profile(self.config, local_tts=self.tts.local).display_name
         self.speaking_until_ts: float = 0.0
         self.radio_history: List[dict] = []
+
+    def get_active_voice_profile(self) -> VoiceProfile:
+        """Centralized active VoiceProfile resolved dynamically from live config + local runtime state."""
+        return get_active_voice_profile(self.config, local_tts=self.tts.local)
+
+    def cancel_pending_greeting(self, reason: str = "") -> int:
+        """Invalidates any in-flight startup greeting and drops queued greeting audio."""
+        self._greeting_generation += 1
+        dropped = 0
+        if getattr(self, "audio_queue", None) is not None:
+            try:
+                dropped = self.audio_queue.cancel_channel("greeting", stop_current=True)
+            except Exception:
+                dropped = 0
+        if reason:
+            logger.info(
+                "[RADIO-DISPATCH] Cancelled pending greeting (%s) gen=%s dropped=%s",
+                reason,
+                self._greeting_generation,
+                dropped,
+            )
+        return self._greeting_generation
+
+    def _next_radio_msg_id(self) -> str:
+        self._radio_msg_seq += 1
+        return f"rad_{int(time.time() * 1000)}_{self._radio_msg_seq}"
 
     def sync_audio_config(self) -> None:
         """Synchronizes live AudioDucker, RadioDSPFilter, DualTTSEngine, SpotterAudioCache, and AudioPlayer with config."""
@@ -735,7 +834,9 @@ class RadioHub:
         self.player.output_device = self.config.audio.output_device_index
         self.tts.sync_sample_rate(sr)
         if normalize_tts_engine(getattr(self.config.ai, "tts_engine", "cloud")) != "local":
-            self.tts.local.unload()
+            self.tts.local.unload(delay_s=getattr(self.tts.local, "idle_unload_delay_s", 180.0))
+        else:
+            self.tts.local.cancel_idle_unload()
         self.spotter_cache.sample_rate = sr
         if getattr(self, "proactive_watcher", None) is not None:
             self.proactive_watcher.config = self.config.proactive_watcher
@@ -744,15 +845,19 @@ class RadioHub:
             self.proactive_watcher.safety_guard.config = self.config.safety_guard
         if getattr(self, "engineer", None) is not None:
             self.engineer.config = self.config
+            self.engineer._local_tts = self.tts.local
             self.engineer.sync_config()
+        self.latest_engineer_name = self.get_active_voice_profile().display_name
 
-    async def warm_spotter_cache_async(self) -> int:
-        """Pre-synthesizes short spotter phrases in the background for <50ms live playback."""
+    async def warm_spotter_cache_async(self, *, delay_s: float = 0.25) -> int:
+        """Pre-synthesizes short spotter phrases cleanly in the background without blocking previews."""
         try:
+            if delay_s > 0:
+                await asyncio.sleep(delay_s)
             ui_cfg = getattr(self.config, "ui", None)
             if ui_cfg is not None and not bool(getattr(ui_cfg, "spotter_enabled", True)):
                 return 0
-            voice = resolve_spotter_voice(self.config)
+            voice = resolve_spotter_voice(self.config, local_tts=self.tts.local)
             style = getattr(ui_cfg, "spotter_style", "classic") if ui_cfg else "classic"
             return await self.spotter_cache.warm_voice_style(
                 self.tts,
@@ -760,9 +865,21 @@ class RadioHub:
                 style,
                 rate=SPOTTER_TTS_RATE,
             )
+        except asyncio.CancelledError:
+            return 0
         except Exception:
             logger.exception("[SPOTTER] Cache warmup failed")
             return 0
+
+    def trigger_spotter_warmup_background(self, *, delay_s: float = 0.25) -> None:
+        """Schedules low-priority background spotter warm-up, superseding prior warmup tasks."""
+        prev = getattr(self, "_spotter_warm_task", None)
+        if prev is not None and not prev.done():
+            prev.cancel()
+        try:
+            self._spotter_warm_task = asyncio.create_task(self.warm_spotter_cache_async(delay_s=delay_s))
+        except Exception:
+            pass
 
     async def enqueue_spotter_callout(self, callout: SpotterCallout) -> None:
         """Resolves warm-filtered spotter PCM (no radio beeps) and schedules at priority=0."""
@@ -821,11 +938,19 @@ class RadioHub:
                 priority=0,
                 max_age_s=2.0,
             )
+            spotter_engine_name = "local" if callout.voice in VALID_LOCAL_KOKORO_VOICES else "cloud"
             await self.broadcast({
                 "type": "spotter_callout",
+                "id": self._next_radio_msg_id(),
+                "role": "spotter",
+                "sender": "Spotter",
+                "engine": spotter_engine_name,
+                "voice_id": callout.voice,
+                "text": callout.text,
+                "timestamp": time.strftime("%H:%M:%S"),
+                "source": "spotter",
                 "state": callout.state,
                 "phrase_key": callout.phrase_key,
-                "text": callout.text,
             })
         except Exception:
             logger.exception("[SPOTTER] enqueue_spotter_callout failed")
@@ -837,24 +962,31 @@ class RadioHub:
         self._periodic_update_in_flight = True
         try:
             ui_cfg = getattr(self.config, "ui", None)
-            eng_name = str(getattr(ui_cfg, "engineer_name", "Alex") or "Alex")
+            profile = self.get_active_voice_profile()
+            eng_name = profile.display_name
             drv_name = str(getattr(ui_cfg, "driver_name", "Driver") or "Driver")
-            lang = str(getattr(self.config.app, "language", "en") or "en").lower()
             speaking_speed = float(getattr(ui_cfg, "speaking_speed", 1.05) or 1.05)
             radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
+            voice = profile.voice_id
 
-            if lang == "id":
-                voice = (
-                    self.config.ai.tts_voice_id
-                    if (self.config.ai.tts_voice_id and "id-ID" in self.config.ai.tts_voice_id)
-                    else "id-ID-ArdiNeural"
-                )
-            else:
-                voice = self.config.ai.tts_voice_en or "en-GB-RyanNeural"
+            logger.info(
+                "[RADIO-DISPATCH] source=proactive engine=%s voice_id=%s speaker=%s",
+                profile.engine,
+                profile.voice_id,
+                eng_name,
+            )
 
+            now_ts_str = time.strftime("%H:%M:%S")
             payload = {
                 "type": "engineer_reply",
+                "id": self._next_radio_msg_id(),
+                "role": "engineer",
+                "sender": eng_name,
+                "engine": profile.engine,
+                "voice_id": profile.voice_id,
                 "text": alert.message_text,
+                "timestamp": now_ts_str,
+                "source": "proactive_update",
                 "engineer_name": eng_name,
                 "driver_name": drv_name,
                 "tag": "UPDATE",
@@ -918,20 +1050,63 @@ class RadioHub:
         finally:
             self._periodic_update_in_flight = False
 
-    def _record_history(self, sender: str, speaker: str, text: str, tag: Optional[str] = None) -> None:
-        if not text:
-            return
+    def _build_radio_entry(
+        self,
+        *,
+        role: str,
+        sender: str,
+        text: str,
+        source: str,
+        engine: str = "",
+        voice_id: str = "",
+        tag: Optional[str] = None,
+        timestamp: Optional[str] = None,
+        msg_id: Optional[str] = None,
+    ) -> dict:
         entry = {
-            "sender": sender,
-            "speaker": speaker,
-            "text": str(text),
-            "timestamp": time.strftime("%H:%M:%S"),
+            "id": str(msg_id or self._next_radio_msg_id()),
+            "role": str(role or "engineer"),
+            "sender": str(sender or self.get_active_voice_profile().display_name),
+            "engine": str(engine or ""),
+            "voice_id": str(voice_id or ""),
+            "text": str(text or ""),
+            "timestamp": str(timestamp or time.strftime("%H:%M:%S")),
+            "source": str(source or "ptt_engineer"),
         }
         if tag:
             entry["tag"] = str(tag)
+        return entry
+
+    def _record_history(
+        self,
+        *,
+        role: str,
+        sender: str,
+        text: str,
+        source: str,
+        engine: str = "",
+        voice_id: str = "",
+        tag: Optional[str] = None,
+        timestamp: Optional[str] = None,
+        msg_id: Optional[str] = None,
+    ) -> Optional[dict]:
+        if not text:
+            return None
+        entry = self._build_radio_entry(
+            role=role,
+            sender=sender,
+            text=text,
+            source=source,
+            engine=engine,
+            voice_id=voice_id,
+            tag=tag,
+            timestamp=timestamp,
+            msg_id=msg_id,
+        )
         self.radio_history.append(entry)
         if len(self.radio_history) > 50:
             self.radio_history = self.radio_history[-50:]
+        return entry
 
     async def connect(self, ws: WebSocket):
         await ws.accept()
@@ -944,27 +1119,79 @@ class RadioHub:
         msg_type = message.get("type")
         if msg_type == "ptt_state":
             self.current_state = str(message.get("state") or "IDLE")
-        elif msg_type == "engineer_reply":
-            eng_name = str(message.get("engineer_name") or self.latest_engineer_name or "Alex")
+        elif msg_type in ("engineer_reply", "radio_message"):
+            profile = self.get_active_voice_profile()
+            role = str(message.get("role") or "engineer")
+            eng_name = str(message.get("sender") or message.get("engineer_name") or profile.display_name)
             drv_name = str(message.get("driver_name") or "Driver")
-            if message.get("user_text"):
-                self._record_history("driver", drv_name, str(message["user_text"]))
+            msg_engine = str(message.get("engine") or profile.engine)
+            msg_voice_id = str(message.get("voice_id") or profile.voice_id)
+            msg_ts = str(message.get("timestamp") or time.strftime("%H:%M:%S"))
+            msg_source = str(message.get("source") or ("proactive_update" if message.get("is_proactive_update") else "ptt_engineer"))
+            message.setdefault("role", role)
+            message.setdefault("sender", eng_name)
+            message.setdefault("engine", msg_engine)
+            message.setdefault("voice_id", msg_voice_id)
+            message.setdefault("timestamp", msg_ts)
+            message.setdefault("source", msg_source)
+            message.setdefault("engineer_name", eng_name)
+            message.setdefault("driver_name", drv_name)
+            if not message.get("id"):
+                message["id"] = self._next_radio_msg_id()
+
+            if message.get("user_text") and not message.get("_skip_user_record"):
+                self._record_history(
+                    role="driver",
+                    sender=drv_name,
+                    text=str(message["user_text"]),
+                    source="ptt_user",
+                    engine="",
+                    voice_id="",
+                    timestamp=msg_ts,
+                )
             reply_txt = message.get("text") or message.get("reply")
-            if reply_txt:
+            if reply_txt and not message.get("_skip_history_record"):
                 self.latest_radio_text = str(reply_txt)
-                self.latest_engineer_name = eng_name
+                if role == "engineer":
+                    self.latest_engineer_name = eng_name
                 self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(self.latest_radio_text) * 0.065))
                 self._record_history(
-                    "engineer",
-                    eng_name,
-                    self.latest_radio_text,
+                    role=role,
+                    sender=eng_name,
+                    text=self.latest_radio_text,
+                    source=msg_source,
+                    engine=msg_engine,
+                    voice_id=msg_voice_id,
                     tag=message.get("tag"),
+                    timestamp=msg_ts,
+                    msg_id=message["id"],
+                )
+        elif msg_type == "spotter_callout" and message.get("text"):
+            msg_ts = str(message.get("timestamp") or time.strftime("%H:%M:%S"))
+            message.setdefault("role", "spotter")
+            message.setdefault("sender", "Spotter")
+            message.setdefault("timestamp", msg_ts)
+            message.setdefault("source", "spotter")
+            if not message.get("id"):
+                message["id"] = self._next_radio_msg_id()
+            if not message.get("_skip_history_record"):
+                self._record_history(
+                    role="spotter",
+                    sender=str(message["sender"]),
+                    text=str(message["text"]),
+                    source="spotter",
+                    engine=str(message.get("engine") or ""),
+                    voice_id=str(message.get("voice_id") or ""),
+                    timestamp=msg_ts,
+                    msg_id=message["id"],
                 )
 
-        await _send_to_connections(self.active_connections, message)
+        clean_payload = {k: v for k, v in message.items() if not str(k).startswith("_")}
+        await _send_to_connections(self.active_connections, clean_payload)
 
     async def handle_ptt(self, action: str):
         if action == "ptt_start":
+            self.cancel_pending_greeting("ws_ptt_start")
             self.current_state = "DRIVER_SPEAKING"
             await asyncio.to_thread(self.ducker.acquire_duck, "ws_ptt")
             await self.broadcast({"type": "ptt_state", "state": "DRIVER_SPEAKING"})
@@ -984,9 +1211,9 @@ class RadioHub:
         engine_pref: Optional[str] = None,
         local_voice: Optional[str] = None,
     ) -> Tuple[str, str, str, str]:
-        from src.config import VALID_LOCAL_KOKORO_VOICES
-        lang = str(language or getattr(self.config.app, "language", "en") or "en").lower()
-        pref = normalize_tts_engine(engine_pref or getattr(self.config.ai, "tts_engine", "cloud"))
+        profile = self.get_active_voice_profile()
+        lang = str(language or profile.language or "en").lower()
+        pref = normalize_tts_engine(engine_pref or profile.engine)
         raw_voice = str(voice or "").strip()
         explicit_local = raw_voice if raw_voice in VALID_LOCAL_KOKORO_VOICES else None
 
@@ -1002,9 +1229,135 @@ class RadioHub:
             cloud_voice = self.config.ai.tts_voice_en or "en-GB-RyanNeural"
 
         loc_voice = normalize_local_kokoro_voice(
-            local_voice or explicit_local or getattr(self.config.ai, "tts_voice_local", "bm_george")
+            local_voice or explicit_local or (profile.voice_id if profile.engine == "local" else getattr(self.config.ai, "tts_voice_local", "bm_george"))
         )
         return lang, pref, cloud_voice, loc_voice
+
+    async def dispatch_startup_greeting(
+        self,
+        *,
+        driver_name: Optional[str] = None,
+        speaking_speed: Optional[float] = None,
+        generate_audio: bool = True,
+        play_backend: bool = False,
+    ) -> dict:
+        """
+        Generates and logs the opening session greeting through the centralized VoiceProfile.
+        Waits on `_kokoro_lock` when Local Kokoro files exist on disk, and aborts cleanly if
+        engine/voice switches or PTT triggers before playback.
+        """
+        gen = self._greeting_generation
+        ui_cfg = getattr(self.config, "ui", None)
+        profile = self.get_active_voice_profile()
+        drv_name = str(driver_name or getattr(ui_cfg, "driver_name", "Driver") or "Driver").strip() or "Driver"
+        speed = float(speaking_speed or getattr(ui_cfg, "speaking_speed", 1.05) or 1.05)
+        greeting_text = (
+            f"Cek radio, {drv_name}. {profile.display_name} di pit wall, telemetri tersinkron, siap memandu."
+            if profile.language == "id"
+            else f"Radio check, {drv_name}. {profile.display_name} here on the pit wall, telemetry synced, standing by."
+        )
+
+        def _is_cancelled() -> bool:
+            if gen != self._greeting_generation:
+                return True
+            if self.current_state in ("DRIVER_SPEAKING", "PROCESSING", "ENGINEER_SPEAKING"):
+                return True
+            if getattr(globals().get("global_ptt_listener"), "_handling_bg_ptt", False):
+                return True
+            return False
+
+        if _is_cancelled():
+            return {
+                "ok": True,
+                "cancelled": True,
+                "role": "engineer",
+                "sender": profile.display_name,
+                "engine": profile.engine,
+                "voice_id": profile.voice_id,
+                "text": "",
+                "timestamp": time.strftime("%H:%M:%S"),
+                "source": "greeting",
+                "audio_base64": None,
+            }
+
+        logger.info(
+            "[RADIO-DISPATCH] source=greeting engine=%s voice_id=%s speaker=%s",
+            profile.engine,
+            profile.voice_id,
+            profile.display_name,
+        )
+
+        audio_b64 = None
+        pcm_audio = None
+        pcm_sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
+        if generate_audio and float(getattr(self.config.audio, "radio_volume", 1.35)) > 0.0:
+            try:
+                pcm_audio, pcm_sr, audio_b64 = await self.synthesize_processed_radio(
+                    greeting_text,
+                    profile.voice_id,
+                    speaking_speed=speed,
+                    include_squelch=True,
+                    include_base64=(not play_backend),
+                )
+            except Exception:
+                logger.exception("[RADIO-DISPATCH] Startup greeting TTS synthesis failed")
+                pcm_audio = None
+                audio_b64 = None
+
+        if _is_cancelled():
+            logger.info("[RADIO-DISPATCH] Dropped cancelled startup greeting post-synthesis")
+            return {
+                "ok": True,
+                "cancelled": True,
+                "role": "engineer",
+                "sender": profile.display_name,
+                "engine": profile.engine,
+                "voice_id": profile.voice_id,
+                "text": "",
+                "timestamp": time.strftime("%H:%M:%S"),
+                "source": "greeting",
+                "audio_base64": None,
+            }
+
+        msg_id = self._next_radio_msg_id()
+        ts_str = time.strftime("%H:%M:%S")
+        entry = self._record_history(
+            role="engineer",
+            sender=profile.display_name,
+            text=greeting_text,
+            source="greeting",
+            engine=profile.engine,
+            voice_id=profile.voice_id,
+            timestamp=ts_str,
+            msg_id=msg_id,
+        )
+        self.latest_radio_text = greeting_text
+        self.latest_engineer_name = profile.display_name
+        self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(greeting_text) * 0.065))
+
+        await self.broadcast({
+            "type": "engineer_reply",
+            **(entry or {}),
+            "engineer_name": profile.display_name,
+            "driver_name": drv_name,
+            "_skip_history_record": True,
+        })
+
+        if play_backend and pcm_audio is not None and len(pcm_audio) > 0:
+            self.audio_queue.enqueue(
+                pcm_audio,
+                pcm_sr,
+                channel="greeting",
+                text=greeting_text,
+                priority=1,
+            )
+
+        return {
+            "ok": True,
+            "cancelled": False,
+            **(entry or {}),
+            "audio_base64": audio_b64,
+        }
 
     async def synthesize_processed_radio(
         self,
@@ -1084,10 +1437,30 @@ class RadioHub:
         for speech and streaming each sentence chunk directly into `RadioAudioQueue` as it finishes.
         """
         snap = telemetry_hub.latest_snapshot
+        self.cancel_pending_greeting("ptt_stream_query")
         if language:
             self.config.app.language = language
 
-        lang, pref, cloud_voice, loc_voice = self._resolve_voices_and_engine(language=language, voice=voice)
+        profile = self.get_active_voice_profile()
+        lang = profile.language
+        pref = profile.engine
+        cloud_voice = (
+            profile.voice_id
+            if profile.engine == "cloud"
+            else (self.config.ai.tts_voice_en or "en-GB-RyanNeural")
+        )
+        loc_voice = (
+            profile.voice_id
+            if profile.engine == "local"
+            else normalize_local_kokoro_voice(getattr(self.config.ai, "tts_voice_local", "bm_george"))
+        )
+        eng_name = profile.display_name
+        logger.info(
+            "[RADIO-DISPATCH] source=ptt engine=%s voice_id=%s speaker=%s",
+            profile.engine,
+            profile.voice_id,
+            eng_name,
+        )
         sr = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
         radio_vol = float(getattr(self.config.audio, "radio_volume", 1.35))
         beep_vol = float(getattr(self.config.audio, "beep_volume", 1.0))
@@ -1103,7 +1476,7 @@ class RadioHub:
         async for sent_text, is_final, meta in self.engineer.stream_query_sentences(
             query,
             snap,
-            engineer_name=engineer_name,
+            engineer_name=eng_name,
             driver_name=driver_name,
             spotter_last_active_ts=self._last_spotter_active_ts,
         ):
@@ -1183,9 +1556,17 @@ class RadioHub:
         if reply_text:
             await self.broadcast({
                 "type": "engineer_reply",
+                "id": self._next_radio_msg_id(),
+                "driver_id": self._next_radio_msg_id(),
+                "role": "engineer",
+                "sender": eng_name,
+                "engine": profile.engine,
+                "voice_id": profile.voice_id,
+                "timestamp": time.strftime("%H:%M:%S"),
+                "source": "ptt_engineer",
                 "user_text": query.strip(),
                 "text": reply_text,
-                "engineer_name": str(engineer_name or "Alex"),
+                "engineer_name": eng_name,
                 "driver_name": str(driver_name or "Driver"),
             })
 
@@ -1203,24 +1584,56 @@ class RadioHub:
         voice: Optional[str] = None,
         speaking_speed: float = 1.05,
         generate_audio: bool = True,
+        client_turn_id: Optional[str] = None,
         _return_pcm: bool = False,
     ) -> dict:
         snap = telemetry_hub.latest_snapshot
+        self.cancel_pending_greeting("ptt_query")
         if language:
             self.config.app.language = language
+        profile = self.get_active_voice_profile()
+        eng_name = profile.display_name
+        drv_name = str(driver_name or getattr(getattr(self.config, "ui", None), "driver_name", "Driver") or "Driver")
+        logger.info(
+            "[RADIO-DISPATCH] source=ptt engine=%s voice_id=%s speaker=%s",
+            profile.engine,
+            profile.voice_id,
+            eng_name,
+        )
         reply_text, is_fast, stats = self.engineer.process_query(
             query,
             snap,
-            engineer_name=engineer_name,
-            driver_name=driver_name,
+            engineer_name=eng_name,
+            driver_name=drv_name,
             spotter_last_active_ts=self._last_spotter_active_ts,
         )
+        ts_str = time.strftime("%H:%M:%S")
+        drv_entry = None
+        eng_entry = None
+        drv_msg_id = f"{client_turn_id}_drv" if client_turn_id else self._next_radio_msg_id()
+        eng_msg_id = f"{client_turn_id}_eng" if client_turn_id else self._next_radio_msg_id()
         if reply_text:
             self.latest_radio_text = str(reply_text)
-            self.latest_engineer_name = str(engineer_name or "Alex")
+            self.latest_engineer_name = eng_name
             self.speaking_until_ts = time.time() + max(2.0, min(8.0, len(self.latest_radio_text) * 0.065))
-            self._record_history("driver", str(driver_name or "Driver"), str(query))
-            self._record_history("engineer", self.latest_engineer_name, self.latest_radio_text)
+            drv_entry = self._record_history(
+                role="driver",
+                sender=drv_name,
+                text=str(query),
+                source="ptt_user",
+                timestamp=ts_str,
+                msg_id=drv_msg_id,
+            )
+            eng_entry = self._record_history(
+                role="engineer",
+                sender=eng_name,
+                text=self.latest_radio_text,
+                source="ptt_engineer",
+                engine=profile.engine,
+                voice_id=profile.voice_id,
+                timestamp=ts_str,
+                msg_id=eng_msg_id,
+            )
             if getattr(self, "proactive_watcher", None) is not None:
                 self.proactive_watcher.notify_ptt_completed(
                     completed_laps=getattr(snap, "completed_laps", None)
@@ -1231,10 +1644,9 @@ class RadioHub:
         pcm_sample_rate = int(getattr(self.config.audio, "playback_sample_rate", 24000) or 24000)
         if generate_audio and reply_text and not (isinstance(stats, dict) and stats.get("offline")):
             try:
-                _lang, _pref, cloud_voice, _loc = self._resolve_voices_and_engine(language=language, voice=voice)
                 pcm_audio, pcm_sample_rate, audio_base64 = await self.synthesize_processed_radio(
                     reply_text,
-                    cloud_voice,
+                    profile.voice_id,
                     speaking_speed=speaking_speed,
                     include_squelch=True,
                 )
@@ -1245,11 +1657,31 @@ class RadioHub:
         if not _return_pcm and audio_base64:
             await asyncio.to_thread(self.audio_queue.wait_for_spotter_idle, 4.0)
 
+        if eng_entry is not None and not _return_pcm:
+            if drv_entry is not None:
+                await self.broadcast({
+                    "type": "radio_message",
+                    **drv_entry,
+                    "driver_name": drv_name,
+                    "engineer_name": eng_name,
+                    "_skip_history_record": True,
+                })
+            await self.broadcast({
+                "type": "engineer_reply",
+                **eng_entry,
+                "engineer_name": eng_name,
+                "driver_name": drv_name,
+                "_skip_history_record": True,
+                "_skip_user_record": True,
+            })
+
         result = {
+            **(eng_entry or {}),
             "reply": reply_text,
             "is_fast": is_fast,
             "stats": stats,
             "audio_base64": audio_base64,
+            "driver_message": drv_entry,
         }
         if _return_pcm:
             result["pcm_audio"] = pcm_audio
@@ -2184,32 +2616,28 @@ def _apply_ptt_binding_to_config(cfg: AppConfig, binding: dict, listener=None) -
 
 def _resolve_mic_device_index(device_name: Optional[str]) -> Optional[int]:
     """Resolves sounddevice input device index by name; returns None for System default."""
-    name = (device_name or "").strip()
-    if not name or name.lower() == "system default":
-        return None
-    try:
-        import sounddevice as sd
-        for idx, dev in enumerate(sd.query_devices()):
-            if dev.get("max_input_channels", 0) > 0:
-                dev_name = str(dev.get("name") or "")
-                if dev_name == name or name.lower() in dev_name.lower():
-                    return idx
-    except Exception:
-        pass
-    return None
+    return resolve_input_device_index(device_name)
+
+
+def _resolve_active_profile_voice(cfg: AppConfig) -> str:
+    """Returns the active TTS voice ID for `GlobalPttListener` via single source of truth."""
+    hub = globals().get("radio_hub")
+    local_tts = getattr(getattr(hub, "tts", None), "local", None) if hub is not None else None
+    return get_active_voice_profile(cfg, local_tts=local_tts).voice_id
 
 
 # Global telemetry, radio, and background PTT hubs
 telemetry_hub = TelemetryHub()
 radio_hub = RadioHub(config=telemetry_hub.config)
+_startup_profile = radio_hub.get_active_voice_profile()
 global_ptt_listener = GlobalPttListener(radio_hub)
 global_ptt_listener.binding = _config_to_ptt_binding(telemetry_hub.config)
 global_ptt_listener.profile.update({
     "driver_name": telemetry_hub.config.ui.driver_name,
-    "engineer_name": telemetry_hub.config.ui.engineer_name,
-    "voice": telemetry_hub.config.ai.tts_voice_en,
+    "engineer_name": _startup_profile.display_name,
+    "voice": _startup_profile.voice_id,
     "speaking_speed": float(telemetry_hub.config.ui.speaking_speed),
-    "language": telemetry_hub.config.app.language,
+    "language": _startup_profile.language,
     "volume": max(0.0, min(1.0, float(telemetry_hub.config.ui.radio_volume) / 100.0)),
 })
 
@@ -2388,7 +2816,10 @@ async def lifespan(app: FastAPI):
         phone_manager.start()
     warm_task = None
     if getattr(getattr(telemetry_hub.config, "ui", None), "spotter_enabled", True) and not os.environ.get("PYTEST_CURRENT_TEST"):
-        warm_task = asyncio.create_task(radio_hub.warm_spotter_cache_async())
+        radio_hub.trigger_spotter_warmup_background(delay_s=0.35)
+        warm_task = radio_hub._spotter_warm_task
+    if normalize_tts_engine(getattr(telemetry_hub.config.ai, "tts_engine", "cloud")) == "local" and not os.environ.get("PYTEST_CURRENT_TEST"):
+        prewarm_local_async(radio_hub.tts)
     yield
     # Shutdown
     if warm_task is not None and not warm_task.done():
@@ -2480,6 +2911,7 @@ def build_phone_status_payload() -> dict:
         "fallback_urls": fallback_urls,
         "qr_svg": generate_qr_svg(primary_url),
         "firewall_allowed": is_phone_firewall_allowed(port),
+        "ui_language": normalize_ui_language(getattr(getattr(telemetry_hub.config, "app", None), "ui_language", "id")),
     }
 
 
@@ -2512,11 +2944,19 @@ async def post_phone_allow_firewall():
 
 @app.get("/api/radio/history")
 async def get_radio_history():
+    active_profile = radio_hub.get_active_voice_profile()
     return {
         "history": list(getattr(radio_hub, "radio_history", [])[-30:]),
         "state": str(getattr(radio_hub, "current_state", "IDLE") or "IDLE"),
-        "engineer_name": str(getattr(radio_hub, "latest_engineer_name", "Alex") or "Alex"),
+        "engineer_name": active_profile.display_name,
+        "active_voice_profile": {
+            "engine": active_profile.engine,
+            "voice_id": active_profile.voice_id,
+            "display_name": active_profile.display_name,
+            "language": active_profile.language,
+        },
         "is_ai_speaking": time.time() < getattr(radio_hub, "speaking_until_ts", 0.0),
+        "ui_language": normalize_ui_language(getattr(getattr(telemetry_hub.config, "app", None), "ui_language", "id")),
     }
 
 
@@ -2537,15 +2977,25 @@ async def get_status():
 
 def _build_settings_response(cfg: AppConfig) -> dict:
     ui_cfg = getattr(cfg, "ui", None)
+    hub = globals().get("radio_hub")
+    local_tts = getattr(getattr(hub, "tts", None), "local", None) if hub is not None else None
+    active_profile = get_active_voice_profile(cfg, local_tts=local_tts)
     return {
         "name": cfg.app.name,
         "language": cfg.app.language,
+        "ui_language": normalize_ui_language(getattr(cfg.app, "ui_language", "id")),
         "intro_enabled": bool(getattr(cfg.app, "intro_enabled", True)),
         "intro_sound_enabled": bool(getattr(cfg.app, "intro_sound_enabled", True)),
         "tts_engine": normalize_tts_engine(getattr(cfg.ai, "tts_engine", "cloud")),
         "tts_voice_en": cfg.ai.tts_voice_en,
         "tts_voice_local": normalize_local_kokoro_voice(getattr(cfg.ai, "tts_voice_local", "bm_george")),
         "tts_voice_id": cfg.ai.tts_voice_id,
+        "active_voice_profile": {
+            "engine": active_profile.engine,
+            "voice_id": active_profile.voice_id,
+            "display_name": active_profile.display_name,
+            "language": active_profile.language,
+        },
         "engineer_style": normalize_engineer_style(getattr(cfg.ai, "engineer_style", "adaptive")),
         "groq_stt_model": cfg.ai.groq_stt_model,
         "groq_llm_model": cfg.ai.groq_llm_model,
@@ -2571,7 +3021,7 @@ def _build_settings_response(cfg: AppConfig) -> dict:
         "phone_companion_enabled": bool(cfg.phone_companion.enabled),
         "phone_companion_port": int(cfg.phone_companion.port),
         "driver_name": ui_cfg.driver_name if ui_cfg else "Zidane",
-        "engineer_name": ui_cfg.engineer_name if ui_cfg else "Alex",
+        "engineer_name": active_profile.display_name,
         "speaking_speed": float(ui_cfg.speaking_speed) if ui_cfg else 1.05,
         "radio_volume": int(ui_cfg.radio_volume) if ui_cfg else 135,
         "opponent_naming": ui_cfg.opponent_naming if ui_cfg else "car_position",
@@ -2595,9 +3045,14 @@ async def get_settings():
 
 @app.post("/api/settings")
 async def post_settings(payload: dict):
+    t0 = time.perf_counter()
     cfg = telemetry_hub.config
     if "language" in payload and payload["language"]:
         cfg.app.language = str(payload["language"])
+    ui_lang_changed = False
+    if "ui_language" in payload and payload["ui_language"]:
+        cfg.app.ui_language = normalize_ui_language(payload["ui_language"])
+        ui_lang_changed = True
     if "intro_enabled" in payload:
         cfg.app.intro_enabled = _as_bool(payload["intro_enabled"], True)
     if "intro_sound_enabled" in payload:
@@ -2751,9 +3206,17 @@ async def post_settings(payload: dict):
         if freq_val in ("calm", "normal", "frequent"):
             cfg.race_updates.frequency = freq_val
 
-    # Sync shared radio/PTT hub references
+    # Always synchronize canonical engineer_name strictly from the centralized active VoiceProfile
+    if any(k in payload for k in ("tts_engine", "tts_voice_local", "tts_voice_en", "tts_voice_id", "language")):
+        radio_hub.cancel_pending_greeting("settings_voice_change")
+    active_profile = get_active_voice_profile(cfg, local_tts=radio_hub.tts.local)
+    ui_cfg.engineer_name = active_profile.display_name
+
+    # Sync shared radio/PTT hub references (strictly non-blocking)
     radio_hub.config = cfg
     radio_hub.sync_audio_config()
+    if normalize_tts_engine(getattr(cfg.ai, "tts_engine", "cloud")) == "local":
+        prewarm_local_async(radio_hub.tts)
     if getattr(radio_hub, "engineer", None) is not None:
         radio_hub.engineer.config = cfg
     if "race_updates_enabled" in payload or "race_updates_frequency" in payload:
@@ -2765,22 +3228,19 @@ async def post_settings(payload: dict):
             bool(cfg.race_updates.enabled),
             cfg.race_updates.frequency,
         )
-    if any(k in payload for k in ("spotter_enabled", "spotter_style", "spotter_voice", "tts_voice_en")):
+    if any(k in payload for k in ("spotter_enabled", "spotter_style", "spotter_voice", "tts_voice_en", "tts_voice_local", "tts_engine", "language")):
         if not ui_cfg.spotter_enabled or "spotter_enabled" in payload:
             radio_hub.spotter_engine.reset()
         if ui_cfg.spotter_enabled and not os.environ.get("PYTEST_CURRENT_TEST"):
-            try:
-                asyncio.create_task(radio_hub.warm_spotter_cache_async())
-            except Exception:
-                pass
+            radio_hub.trigger_spotter_warmup_background(delay_s=0.35)
     global_ptt_listener.update_state(
         global_ptt_listener.is_engine_running,
         profile_updates={
             "driver_name": ui_cfg.driver_name,
-            "engineer_name": ui_cfg.engineer_name,
-            "voice": cfg.ai.tts_voice_en,
+            "engineer_name": active_profile.display_name,
+            "voice": active_profile.voice_id,
             "speaking_speed": float(ui_cfg.speaking_speed),
-            "language": cfg.app.language,
+            "language": active_profile.language,
             "volume": max(0.0, min(2.0, float(cfg.audio.radio_volume))),
         },
     )
@@ -2790,6 +3250,21 @@ async def post_settings(payload: dict):
     except Exception:
         pass
 
+    if ui_lang_changed:
+        try:
+            await radio_hub.broadcast({
+                "type": "ui_language_changed",
+                "ui_language": normalize_ui_language(getattr(cfg.app, "ui_language", "id")),
+            })
+        except Exception:
+            pass
+
+    logger.info(
+        "[SETTINGS] Updated keys=%s | engine=%s | elapsed=%.1fms",
+        list(payload.keys()) if isinstance(payload, dict) else [],
+        normalize_tts_engine(getattr(cfg.ai, "tts_engine", "cloud")),
+        (time.perf_counter() - t0) * 1000.0,
+    )
     return {
         "status": "ok",
         "settings": _build_settings_response(cfg),
@@ -2960,15 +3435,18 @@ async def websocket_telemetry(websocket: WebSocket):
 
 @app.post("/api/engine/state")
 async def post_engine_state(req: EngineStateRequest):
+    if not req.is_running:
+        radio_hub.cancel_pending_greeting("engine_stopped")
+    active_profile = radio_hub.get_active_voice_profile()
     global_ptt_listener.update_state(
         req.is_running,
         req.ptt_binding,
         profile_updates={
             "driver_name": req.driver_name,
-            "engineer_name": req.engineer_name,
-            "voice": req.voice,
+            "engineer_name": active_profile.display_name,
+            "voice": active_profile.voice_id,
             "speaking_speed": req.speaking_speed,
-            "language": req.language,
+            "language": active_profile.language,
             "volume": req.volume,
         },
     )
@@ -2976,6 +3454,12 @@ async def post_engine_state(req: EngineStateRequest):
         "status": "ok",
         "is_running": global_ptt_listener.is_engine_running,
         "ptt_binding": global_ptt_listener.binding,
+        "active_voice_profile": {
+            "engine": active_profile.engine,
+            "voice_id": active_profile.voice_id,
+            "display_name": active_profile.display_name,
+            "language": active_profile.language,
+        },
     }
 
 
@@ -3066,7 +3550,8 @@ async def post_audio_test():
     sr = int(getattr(audio_cfg, "playback_sample_rate", 24000) or 24000)
     beep_vol = float(getattr(audio_cfg, "beep_volume", 1.0) if audio_cfg is not None else 1.0)
     radio_vol = float(getattr(audio_cfg, "radio_volume", 1.35) if audio_cfg is not None else 1.35)
-    voice = getattr(radio_hub.config.ai, "tts_voice_en", "en-GB-RyanNeural") or "en-GB-RyanNeural"
+    active_profile = radio_hub.get_active_voice_profile()
+    voice = active_profile.voice_id
     speed = float(getattr(radio_hub.config.ui, "speaking_speed", 1.05) or 1.05)
 
     def _play_test_sync():
@@ -3113,18 +3598,337 @@ async def post_audio_test():
 async def post_radio_tts(req: RadioTTSRequest):
     if not req.text or not req.text.strip():
         return {"audio_base64": None}
+    raw_voice = str(req.voice or "").strip()
+    active_profile = radio_hub.get_active_voice_profile()
+    cfg_engine = active_profile.engine
+    req_engine = normalize_tts_engine(req.tts_engine) if req.tts_engine is not None else cfg_engine
+    explicit_local = raw_voice in VALID_LOCAL_KOKORO_VOICES
+    if (req.tts_engine is not None and req_engine == "local") or explicit_local:
+        if not radio_hub.tts.local.files_present():
+            return JSONResponse(
+                status_code=409,
+                content={
+                    "ok": False,
+                    "reason": "model_not_installed",
+                    "audio_base64": None,
+                },
+            )
     try:
-        _pcm, _sr, audio_b64 = await radio_hub.synthesize_processed_radio(
-            req.text.strip(),
-            req.voice or "en-GB-RyanNeural",
-            speaking_speed=float(req.speaking_speed or 1.05),
-            include_squelch=True,
-        )
+        lang_cur = str(active_profile.language or "en").lower()
+        if req.tts_engine is None:
+            chosen_voice = active_profile.voice_id
+            req_engine = active_profile.engine
+        elif req_engine == "local" and not lang_cur.startswith("id"):
+            chosen_voice = (
+                raw_voice
+                if explicit_local
+                else normalize_local_kokoro_voice(getattr(radio_hub.config.ai, "tts_voice_local", "bm_george"))
+            )
+        else:
+            chosen_voice = raw_voice or "en-GB-RyanNeural"
+
+        if req.tts_engine is not None and req_engine != cfg_engine:
+            local_arg = chosen_voice if req_engine == "local" else None
+            _pcm, _sr, audio_b64 = await radio_hub.synthesize_processed_radio(
+                req.text.strip(),
+                chosen_voice,
+                speaking_speed=float(req.speaking_speed or 1.05),
+                include_squelch=True,
+                engine_pref=req_engine,
+                local_voice=local_arg,
+            )
+        else:
+            _pcm, _sr, audio_b64 = await radio_hub.synthesize_processed_radio(
+                req.text.strip(),
+                chosen_voice,
+                speaking_speed=float(req.speaking_speed or 1.05),
+                include_squelch=True,
+            )
         if audio_b64:
             return {"audio_base64": audio_b64}
     except Exception:
         pass
     return {"audio_base64": None}
+
+
+def _build_preview_tail_and_dsp_params():
+    audio_cfg = getattr(radio_hub.config, "audio", None)
+    sr = int(getattr(audio_cfg, "playback_sample_rate", 24000) or 24000)
+    radio_vol = float(getattr(audio_cfg, "radio_volume", 1.35) if audio_cfg is not None else 1.35)
+    beep_vol = float(getattr(audio_cfg, "beep_volume", 1.0) if audio_cfg is not None else 1.0)
+    tail_pcm = None
+    if getattr(radio_hub.config.dsp, "mic_clicks_enabled", True) and radio_vol > 0.0:
+        tail_pcm = radio_hub.squelch.generate_ptt_close_beep(
+            sample_rate=sr,
+            beep_volume=min(1.0, beep_vol * 0.75),
+            radio_volume=radio_vol,
+        )
+    dsp_enabled = bool(getattr(radio_hub.config.dsp, "enabled", True))
+    return sr, radio_vol, dsp_enabled, tail_pcm
+
+
+def _resolve_bundled_cloud_sample_path(cloud_voice: str) -> Optional[Path]:
+    sample_name = CLOUD_PREVIEW_SAMPLE_FILES.get(str(cloud_voice or "").strip())
+    if not sample_name:
+        return None
+    for base in (get_bundle_dir() / "audio_samples", _PROJECT_ROOT / "audio_samples"):
+        cand = base / sample_name
+        if cand.is_file():
+            return cand
+    return None
+
+
+@app.post("/api/voice/preview")
+async def post_voice_preview(req: VoicePreviewRequest):
+    """
+    Synthesizes or serves a cached preview clip for the requested engine + voice_id.
+    Checks unified `{user_data_dir}/preview_cache/{engine}_{voice_id}_v1.wav` FIRST so
+    repeated previews play in <50 ms, and never falls back silently to Cloud Edge-TTS
+    when `tts_engine == "local"`.
+    """
+    engine = normalize_tts_engine(req.tts_engine or getattr(radio_hub.config.ai, "tts_engine", "cloud"))
+    raw_voice = str(req.voice_id or req.voice or "").strip()
+    speed = max(0.8, min(1.5, float(req.speaking_speed or getattr(getattr(radio_hub.config, "ui", None), "speaking_speed", 1.05) or 1.05)))
+    custom_text = str(req.text or "").strip()
+    preview_text = custom_text or DEFAULT_LOCAL_PREVIEW_TEXT
+    use_cache = (preview_text == DEFAULT_LOCAL_PREVIEW_TEXT)
+    t_prev = time.perf_counter()
+
+    if engine == "local":
+        local_tts = radio_hub.tts.local
+        voice_id = raw_voice or normalize_local_kokoro_voice(getattr(radio_hub.config.ai, "tts_voice_local", "bm_george"))
+        if not local_tts.files_present():
+            return JSONResponse(
+                status_code=409,
+                content={
+                    "ok": False,
+                    "reason": "model_not_installed",
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "message": "Download the Kokoro voice model (~88 MB) first to preview local voices.",
+                },
+            )
+        if not local_tts.is_ready():
+            reason = "deps_missing" if not local_tts.deps_available() else "model_not_installed"
+            return JSONResponse(
+                status_code=409,
+                content={
+                    "ok": False,
+                    "reason": reason,
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "message": "Local Kokoro runtime or model files are not ready.",
+                },
+            )
+
+        is_valid, err_reason, valid_pool = local_tts.validate_voice_id(voice_id)
+        if not is_valid:
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "ok": False,
+                    "reason": err_reason or "invalid_voice",
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "valid_voices": valid_pool,
+                    "message": f"Voice '{voice_id}' is not available in the installed Kokoro voice bundle.",
+                },
+            )
+
+        cache_path = get_voice_preview_cache_path("local", voice_id)
+        if use_cache:
+            cached_uri = await asyncio.to_thread(read_cached_wav_base64, cache_path)
+            if cached_uri:
+                logger.info(
+                    "[PREVIEW] Instant disk cache hit engine=local voice='%s' elapsed=%.1fms",
+                    voice_id,
+                    (time.perf_counter() - t_prev) * 1000.0,
+                )
+                return {
+                    "ok": True,
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "cached": True,
+                    "source": "preview_cache",
+                    "cache_path": str(cache_path),
+                    "audio_base64": cached_uri,
+                }
+
+        try:
+            pcm, src_sr = await local_tts.synthesize_to_pcm(
+                preview_text,
+                voice=voice_id,
+                speaking_speed=speed,
+            )
+        except Exception as exc:
+            logger.exception("[TTS-LOCAL] Preview synthesis failed for voice='%s'", voice_id)
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "ok": False,
+                    "reason": "synthesis_failed",
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "message": str(exc),
+                },
+            )
+
+        if pcm is None or len(pcm) == 0:
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "ok": False,
+                    "reason": "synthesis_failed",
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "message": "Local Kokoro returned empty audio.",
+                },
+            )
+
+        sr, radio_vol, dsp_enabled, tail_pcm = _build_preview_tail_and_dsp_params()
+        _proc_pcm, _out_sr, wav_b64 = await asyncio.to_thread(
+            process_tts_pcm_samples,
+            pcm,
+            radio_hub.dsp,
+            src_sr,
+            sr,
+            radio_vol,
+            dsp_enabled,
+            tail_pcm,
+            True,
+        )
+        if not wav_b64:
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "ok": False,
+                    "reason": "synthesis_failed",
+                    "tts_engine": "local",
+                    "voice_id": voice_id,
+                    "message": "Failed to encode local WAV preview.",
+                },
+            )
+
+        if use_cache:
+            await asyncio.to_thread(write_cached_wav_from_base64, cache_path, wav_b64)
+
+        logger.info(
+            "[PREVIEW] Synthesized engine=local voice='%s' elapsed=%.1fms",
+            voice_id,
+            (time.perf_counter() - t_prev) * 1000.0,
+        )
+        return {
+            "ok": True,
+            "tts_engine": "local",
+            "voice_id": voice_id,
+            "cached": False,
+            "source": "kokoro_onnx",
+            "cache_path": str(cache_path),
+            "audio_base64": wav_b64,
+        }
+
+    # Cloud Edge-TTS preview path (check preview_cache FIRST -> bundled MP3 -> live Edge-TTS)
+    lang_cur = str(getattr(radio_hub.config.app, "language", "en") or "en").lower()
+    fallback_cloud = (
+        radio_hub.config.ai.tts_voice_id
+        if (lang_cur.startswith("id") and radio_hub.config.ai.tts_voice_id)
+        else (radio_hub.config.ai.tts_voice_en or "en-GB-RyanNeural")
+    )
+    cloud_voice = raw_voice if (raw_voice and raw_voice not in VALID_LOCAL_KOKORO_VOICES) else fallback_cloud
+    cache_path = get_voice_preview_cache_path("cloud", cloud_voice)
+
+    if use_cache:
+        cached_uri = await asyncio.to_thread(read_cached_wav_base64, cache_path)
+        if cached_uri:
+            logger.info(
+                "[PREVIEW] Instant disk cache hit engine=cloud voice='%s' elapsed=%.1fms",
+                cloud_voice,
+                (time.perf_counter() - t_prev) * 1000.0,
+            )
+            return {
+                "ok": True,
+                "tts_engine": "cloud",
+                "voice_id": cloud_voice,
+                "cached": True,
+                "source": "preview_cache",
+                "cache_path": str(cache_path),
+                "audio_base64": cached_uri,
+            }
+
+        bundled_mp3_path = _resolve_bundled_cloud_sample_path(cloud_voice)
+        if bundled_mp3_path is not None:
+            try:
+                mp3_bytes = await asyncio.to_thread(bundled_mp3_path.read_bytes)
+                if mp3_bytes:
+                    sr, radio_vol, dsp_enabled, tail_pcm = _build_preview_tail_and_dsp_params()
+                    _proc_pcm, _out_sr, wav_b64 = await asyncio.to_thread(
+                        process_tts_mp3_bytes,
+                        mp3_bytes,
+                        radio_hub.dsp,
+                        sr,
+                        radio_vol,
+                        dsp_enabled,
+                        tail_pcm,
+                        True,
+                    )
+                    if wav_b64:
+                        await asyncio.to_thread(write_cached_wav_from_base64, cache_path, wav_b64)
+                        logger.info("[PREVIEW] Decoded bundled sample voice='%s' (%s)", cloud_voice, bundled_mp3_path.name)
+                        return {
+                            "ok": True,
+                            "tts_engine": "cloud",
+                            "voice_id": cloud_voice,
+                            "cached": False,
+                            "source": "bundled_sample",
+                            "cache_path": str(cache_path),
+                            "audio_base64": wav_b64,
+                        }
+            except Exception:
+                logger.debug("[PREVIEW] Bundled Cloud sample decode failed for %s; falling back to Edge-TTS", cloud_voice)
+
+    try:
+        _pcm, _sr, audio_b64 = await radio_hub.synthesize_processed_radio(
+            preview_text,
+            cloud_voice,
+            speaking_speed=speed,
+            include_squelch=True,
+            engine_pref="cloud",
+        )
+        if audio_b64:
+            if use_cache:
+                await asyncio.to_thread(write_cached_wav_from_base64, cache_path, audio_b64)
+            return {
+                "ok": True,
+                "tts_engine": "cloud",
+                "voice_id": cloud_voice,
+                "cached": False,
+                "source": "edge_tts",
+                "cache_path": str(cache_path),
+                "audio_base64": audio_b64,
+            }
+    except Exception:
+        pass
+    return JSONResponse(
+        status_code=503,
+        content={
+            "ok": False,
+            "reason": "cloud_synthesis_failed",
+            "tts_engine": "cloud",
+            "voice_id": cloud_voice,
+            "audio_base64": None,
+        },
+    )
+
+
+@app.post("/api/radio/greeting")
+async def post_radio_greeting(req: Optional[RadioGreetingRequest] = None):
+    body = req or RadioGreetingRequest()
+    return await radio_hub.dispatch_startup_greeting(
+        driver_name=body.driver_name,
+        speaking_speed=body.speaking_speed,
+        generate_audio=body.generate_audio,
+        play_backend=body.play_backend,
+    )
 
 
 @app.post("/api/radio/query")
@@ -3136,7 +3940,8 @@ async def post_radio_query(req: RadioQueryRequest):
         engineer_name=req.engineer_name,
         voice=req.voice,
         speaking_speed=req.speaking_speed,
-        generate_audio=req.generate_audio
+        generate_audio=req.generate_audio,
+        client_turn_id=req.client_turn_id,
     )
     return res
 
@@ -3336,7 +4141,7 @@ def get_overlay_live_state() -> dict:
         "laps_remaining": float(snap.laps_remaining or 0.0),
         "gap_ahead": float(snap.gap_ahead or 0.0),
         "gap_behind": float(snap.gap_behind or 0.0),
-        "engineer_name": str(getattr(radio_hub, "latest_engineer_name", "Alex") or "Alex"),
+        "engineer_name": radio_hub.get_active_voice_profile().display_name,
         "radio_text": str(getattr(radio_hub, "latest_radio_text", "Radio standby...") or "Radio standby..."),
         "radio_state": str(getattr(radio_hub, "current_state", "IDLE") or "IDLE"),
         "is_ai_speaking": is_ai_speaking,
@@ -3749,7 +4554,7 @@ async def get_overlay_hud():
         try {
           const msg = JSON.parse(e.data);
           if (msg.type === 'engineer_reply' && msg.text) {
-            latestRadio = { engineer: (msg.engineer_name || 'ALEX').toUpperCase(), text: msg.text };
+            latestRadio = { engineer: (msg.sender || msg.engineer_name || 'ALEX').toUpperCase(), text: msg.text };
             renderHud();
           }
         } catch(err) {}
@@ -3783,10 +4588,18 @@ async def websocket_radio(websocket: WebSocket):
                     res = await radio_hub.process_query(query_text, language=lang, driver_name=driver)
                     await websocket.send_json({
                         "type": "engineer_reply",
+                        "id": res.get("id"),
+                        "role": res.get("role", "engineer"),
+                        "sender": res.get("sender"),
+                        "engine": res.get("engine"),
+                        "voice_id": res.get("voice_id"),
+                        "text": res["reply"],
+                        "timestamp": res.get("timestamp"),
+                        "source": res.get("source", "ptt_engineer"),
                         "query": query_text,
                         "reply": res["reply"],
                         "audio_base64": res.get("audio_base64"),
-                        "is_fast": res.get("is_fast", True)
+                        "is_fast": res.get("is_fast", True),
                     })
             except Exception:
                 pass

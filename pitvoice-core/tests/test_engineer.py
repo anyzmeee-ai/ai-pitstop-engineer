@@ -259,3 +259,40 @@ async def test_streaming_groq_llm_yields_sentences_incrementally():
     assert emitted[1][1] is True
     assert "one point three" in emitted[1][2]["spoken_text"]
     assert len(engineer.memory.turns) == 1
+
+
+def test_race_engineer_dynamic_persona_from_voice_profile(monkeypatch):
+    monkeypatch.setattr("src.config.is_local_kokoro_available", lambda model_dir=None: True)
+    cfg = AppConfig()
+    cfg.app.language = "en"
+    cfg.ai.tts_engine = "local"
+    cfg.ai.tts_voice_local = "am_michael"
+    cfg.ai.tts_voice_en = "en-GB-SoniaNeural"
+    cfg.ui.engineer_name = "Elena"
+
+    eng = RaceEngineer(cfg)
+    captured_prompts = []
+
+    fake_client = MagicMock()
+
+    def _create(**kwargs):
+        captured_prompts.append(kwargs["messages"][0]["content"])
+        msg = MagicMock()
+        msg.content = "Copy Zidane, stay on track."
+        choice = MagicMock()
+        choice.message = msg
+        resp = MagicMock()
+        resp.choices = [choice]
+        return resp
+
+    fake_client.chat.completions.create = _create
+    eng._groq_client = fake_client
+    snap = MockTelemetryProvider().get_snapshot()
+
+    eng.process_query("Should we pit for wets right now?", snap, driver_name="Zidane")
+    assert captured_prompts[-1].startswith("You are Michael, Zidane's")
+
+    # Switching active voice dynamically updates the LLM persona on the next request
+    cfg.ai.tts_voice_local = "af_heart"
+    eng.process_query("What about strategy next stint?", snap, driver_name="Zidane")
+    assert captured_prompts[-1].startswith("You are Heart, Zidane's")

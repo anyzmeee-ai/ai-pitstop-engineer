@@ -12,7 +12,7 @@ from typing import AsyncIterator, Dict, List, Optional, Tuple
 
 import httpx
 
-from src.config import AppConfig, normalize_engineer_style
+from src.config import AppConfig, get_active_voice_profile, normalize_engineer_style
 from src.speech import OFFLINE_RADIO_MESSAGE, is_network_offline_error, split_speech_sentences
 from src.telemetry import TelemetrySnapshot
 
@@ -726,8 +726,9 @@ class RaceEngineer:
     - Spoken-number radio normalization ready for streaming Cloud or Local Kokoro TTS
     """
 
-    def __init__(self, config: AppConfig):
+    def __init__(self, config: AppConfig, local_tts=None):
         self.config = config
+        self._local_tts = local_tts
         self.router = HybridQueryRouter()
         turns_cap = max(1, min(6, int(getattr(config.ai, "history_max_turns", 3) or 3)))
         self.memory = RollingDialogueMemory(
@@ -792,14 +793,21 @@ class RaceEngineer:
         self.config.ai.groq_api_key = new_key
         self._init_clients()
 
+    def resolve_engineer_name(self, override: Optional[str] = None) -> str:
+        """Resolves dynamic engineer persona from the centralized VoiceProfile when not explicitly overridden."""
+        if override and str(override).strip():
+            return str(override).strip()
+        return get_active_voice_profile(self.config, local_tts=self._local_tts).display_name
+
     def _build_system_prompt(
         self,
         snap: TelemetrySnapshot,
         language: str,
-        engineer_name: str = "Alex",
+        engineer_name: Optional[str] = None,
         driver_name: str = "Driver",
         effective_style: str = "natural",
     ) -> str:
+        eng_name = self.resolve_engineer_name(engineer_name)
         fl_p, fr_p, rl_p, rr_p = snap.tyres_psi
         fl_t, fr_t, rl_t, rr_t = snap.tyres_temp
         fl_b, fr_b, rl_b, rr_b = snap.brake_temps
@@ -817,7 +825,7 @@ class RaceEngineer:
         else:
             style_instruction = "STYLE: NATURAL PIT WALL. Start naturally (e.g. 'Copy', 'Yeah', 'Understood') and deliver 1 to 2 short spoken sentences."
 
-        return f"""You are {engineer_name}, {driver_name}'s calm GT3/F1 race engineer speaking live on team radio.
+        return f"""You are {eng_name}, {driver_name}'s calm GT3/F1 race engineer speaking live on team radio.
 Sound human, grounded, and calm like Peter Bonnington or Gianpiero Lambiase — never lecture, never recite raw 4-wheel tables unless a specific corner is out of window.
 NEVER use markdown, asterisks, bullet points, hashtags, parentheses, or emojis (audio output only).
 {style_instruction}
@@ -910,7 +918,7 @@ LIVE CAR TELEMETRY:
         self,
         query: str,
         snap: TelemetrySnapshot,
-        engineer_name: str = "Alex",
+        engineer_name: Optional[str] = None,
         driver_name: str = "Driver",
         *,
         spotter_last_active_ts: float = 0.0,
@@ -920,8 +928,9 @@ LIVE CAR TELEMETRY:
         `llama-3.1-8b-instant` (`stream=True`) over persistent HTTP keep-alive connection.
         """
         start_time = time.time()
-        language = self.config.app.language
-        eng_name = (engineer_name or "Alex").strip()
+        profile = get_active_voice_profile(self.config, local_tts=self._local_tts)
+        language = profile.language
+        eng_name = (engineer_name or profile.display_name).strip()
         drv_name = (driver_name or "Driver").strip()
         style_pref = getattr(self.config.ai, "engineer_style", "adaptive")
 
@@ -1029,7 +1038,7 @@ LIVE CAR TELEMETRY:
         self,
         query: str,
         snap: TelemetrySnapshot,
-        engineer_name: str = "Alex",
+        engineer_name: Optional[str] = None,
         driver_name: str = "Driver",
         *,
         spotter_last_active_ts: float = 0.0,
@@ -1039,8 +1048,9 @@ LIVE CAR TELEMETRY:
         sentence 1 hits TTS synthesis & speaker output while Groq LLM streams sentence 2+.
         """
         start_time = time.time()
-        language = self.config.app.language
-        eng_name = (engineer_name or "Alex").strip()
+        profile = get_active_voice_profile(self.config, local_tts=self._local_tts)
+        language = profile.language
+        eng_name = (engineer_name or profile.display_name).strip()
         drv_name = (driver_name or "Driver").strip()
         style_pref = getattr(self.config.ai, "engineer_style", "adaptive")
 

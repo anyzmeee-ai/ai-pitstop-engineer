@@ -3,6 +3,7 @@ RaceEngAI: Configuration Loader, Persistent Path Resolver & Atomic Storage Helpe
 """
 
 from dataclasses import dataclass, field, fields
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -212,6 +213,13 @@ def get_spotter_cache_dir() -> Path:
     return spotter_dir
 
 
+def get_preview_cache_dir() -> Path:
+    """Returns persistent preview_cache/ directory for instant Cloud & Local voice previews."""
+    preview_dir = get_user_data_dir() / "preview_cache"
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    return preview_dir
+
+
 def get_kokoro_model_dir() -> Path:
     """Returns persistent models/kokoro/ directory for on-demand INT8 weights (~88 MB, never bundled in exe)."""
     kokoro_dir = get_user_data_dir() / "models" / "kokoro"
@@ -285,13 +293,29 @@ def save_env_key(env_key: str, value: str, target_dir: Optional[Path] = None) ->
     return env_path
 
 
+VALID_UI_LANGUAGES = ("en", "id")
+
+
+def normalize_ui_language(val: Optional[str]) -> str:
+    low = str(val or "id").strip().lower()
+    if low in ("en", "english", "inggris") or low.startswith("en-") or low.startswith("en_"):
+        return "en"
+    if low in ("id", "indonesia", "indonesian", "bahasa indonesia") or low.startswith("id-") or low.startswith("id_"):
+        return "id"
+    return "id"
+
+
 @dataclass
 class AppSettings:
     name: str = "RaceEngAI"
-    language: str = "en"  # "en" or "id"
+    language: str = "en"  # "en" or "id" (AI Engineer spoken language)
+    ui_language: str = "id"  # "en" or "id" (App interface display language)
     log_level: str = "INFO"
     intro_enabled: bool = True
     intro_sound_enabled: bool = True
+
+    def __post_init__(self) -> None:
+        self.ui_language = normalize_ui_language(self.ui_language)
 
 
 @dataclass
@@ -456,6 +480,126 @@ VALID_LOCAL_KOKORO_VOICES: Tuple[str, ...] = (
     "am_michael",
     "af_heart",
 )
+
+LOCAL_VOICE_DISPLAY_NAMES: Dict[str, str] = {
+    "bm_george": "George",
+    "bm_daniel": "Daniel",
+    "bm_lewis": "Lewis",
+    "am_michael": "Michael",
+    "af_heart": "Heart",
+}
+
+CLOUD_VOICE_DISPLAY_NAMES: Dict[str, str] = {
+    "en-GB-RyanNeural": "Alex",
+    "en-GB-ThomasNeural": "Marcus",
+    "en-US-ChristopherNeural": "Lucas",
+    "en-US-BrianNeural": "Julian",
+    "en-GB-SoniaNeural": "Elena",
+    "en-US-JennyNeural": "Claire",
+    "en-US-GuyNeural": "Guy",
+    "en-AU-WilliamMultilingualNeural": "William",
+    "id-ID-ArdiNeural": "Ardi",
+    "id-ID-GadisNeural": "Gadis",
+}
+
+
+@dataclass(frozen=True)
+class VoiceProfile:
+    """Single source of truth describing the active TTS engine, voice ID, and persona name."""
+    engine: str        # "local" | "cloud"
+    voice_id: str      # e.g. "am_michael" or "en-GB-RyanNeural"
+    display_name: str  # e.g. "Michael" or "Alex"
+    language: str      # "en" | "id"
+
+
+def is_local_kokoro_available(model_dir: Optional[Path] = None) -> bool:
+    """Checks without loading ORT sessions whether Kokoro ONNX runtime and weights exist on disk."""
+    if (
+        importlib.util.find_spec("onnxruntime") is None
+        or importlib.util.find_spec("kokoro_onnx") is None
+    ):
+        return False
+    base = Path(model_dir) if model_dir is not None else (get_user_data_dir() / "models" / "kokoro")
+    model_path = base / "kokoro-v1.0.int8.onnx"
+    voices_path = base / "voices-v1.0.bin"
+    try:
+        return (
+            model_path.exists()
+            and model_path.stat().st_size > 0
+            and voices_path.exists()
+            and voices_path.stat().st_size > 0
+        )
+    except OSError:
+        return False
+
+
+def get_voice_display_name(
+    voice_id: Optional[str],
+    engine: Optional[str] = None,
+    language: str = "en",
+) -> str:
+    """Maps a Cloud or Local voice ID strictly to its canonical Race Engineer display name."""
+    raw = str(voice_id or "").strip()
+    if engine == "local" or raw in VALID_LOCAL_KOKORO_VOICES:
+        norm = normalize_local_kokoro_voice(raw)
+        return LOCAL_VOICE_DISPLAY_NAMES.get(norm, "George")
+    if raw in CLOUD_VOICE_DISPLAY_NAMES:
+        return CLOUD_VOICE_DISPLAY_NAMES[raw]
+    if str(language or "en").strip().lower().startswith("id"):
+        return "Gadis" if "gadis" in raw.lower() else "Ardi"
+    return "Alex"
+
+
+def get_active_voice_profile(
+    config: Optional["AppConfig"],
+    *,
+    local_tts=None,
+    local_ready: Optional[bool] = None,
+) -> VoiceProfile:
+    """
+    Centralized single source of truth resolving `{ engine, voice_id, display_name, language }`
+    from `config` (never consulting stale cached `ui.engineer_name` or UI localStorage).
+    """
+    app_cfg = getattr(config, "app", None)
+    ai_cfg = getattr(config, "ai", None)
+    lang_raw = str(getattr(app_cfg, "language", "en") or "en").strip().lower()
+    lang = "id" if lang_raw.startswith("id") else "en"
+
+    pref_engine = normalize_tts_engine(getattr(ai_cfg, "tts_engine", "cloud"))
+    if pref_engine == "local" and lang == "en":
+        if local_ready is not None:
+            ready = bool(local_ready)
+        elif local_tts is not None:
+            ready = bool(local_tts.is_ready())
+        else:
+            ready = is_local_kokoro_available()
+        if ready:
+            vid = normalize_local_kokoro_voice(getattr(ai_cfg, "tts_voice_local", "bm_george"))
+            return VoiceProfile(
+                engine="local",
+                voice_id=vid,
+                display_name=get_voice_display_name(vid, engine="local", language=lang),
+                language=lang,
+            )
+
+    if lang == "id":
+        raw_id = str(getattr(ai_cfg, "tts_voice_id", None) or "id-ID-ArdiNeural").strip()
+        vid = raw_id if (raw_id and "id-ID" in raw_id) else "id-ID-ArdiNeural"
+        return VoiceProfile(
+            engine="cloud",
+            voice_id=vid,
+            display_name=get_voice_display_name(vid, engine="cloud", language=lang),
+            language=lang,
+        )
+
+    raw_en = str(getattr(ai_cfg, "tts_voice_en", None) or "en-GB-RyanNeural").strip()
+    vid = raw_en or "en-GB-RyanNeural"
+    return VoiceProfile(
+        engine="cloud",
+        voice_id=vid,
+        display_name=get_voice_display_name(vid, engine="cloud", language=lang),
+        language=lang,
+    )
 
 
 def normalize_tts_engine(val: Optional[str]) -> str:
@@ -638,6 +782,7 @@ def load_config(config_path: Optional[str] = None) -> AppConfig:
     app_settings = AppSettings(
         name=str(app_data.get("name", "RaceEngAI") or "RaceEngAI"),
         language=str(app_data.get("language", "en") or "en"),
+        ui_language=normalize_ui_language(app_data.get("ui_language", "id")),
         log_level=str(app_data.get("log_level", "INFO") or "INFO"),
         intro_enabled=_as_bool(app_data.get("intro_enabled"), True),
         intro_sound_enabled=_as_bool(app_data.get("intro_sound_enabled"), True),
@@ -766,6 +911,7 @@ def save_config(config: AppConfig, config_path: Optional[str] = None):
         "app": _merge("app", {
             "name": config.app.name,
             "language": config.app.language,
+            "ui_language": normalize_ui_language(getattr(config.app, "ui_language", "id")),
             "log_level": config.app.log_level,
             "intro_enabled": bool(config.app.intro_enabled),
             "intro_sound_enabled": bool(config.app.intro_sound_enabled),

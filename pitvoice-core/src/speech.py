@@ -14,8 +14,10 @@ import logging
 import os
 from pathlib import Path
 import re
+import shutil
 import socket
 import threading
+import time
 from typing import AsyncIterator, Dict, List, Optional, Tuple
 
 import httpx
@@ -24,7 +26,15 @@ import numpy as np
 
 from src.config import (
     AIConfig,
+    CLOUD_VOICE_DISPLAY_NAMES,
+    LOCAL_VOICE_DISPLAY_NAMES,
+    VALID_LOCAL_KOKORO_VOICES,
+    VoiceProfile,
+    get_active_voice_profile,
     get_kokoro_model_dir,
+    get_preview_cache_dir,
+    get_voice_display_name,
+    is_local_kokoro_available,
     normalize_local_kokoro_voice,
     normalize_tts_engine,
 )
@@ -35,6 +45,27 @@ OFFLINE_RADIO_MESSAGE = "Offline — koneksi internet dibutuhkan untuk AI Voice 
 
 KOKORO_MODEL_FILENAME = "kokoro-v1.0.int8.onnx"
 KOKORO_VOICES_FILENAME = "voices-v1.0.bin"
+DEFAULT_LOCAL_PREVIEW_TEXT = "Radio check, loud and clear. Tyres are right in the window."
+DEFAULT_KOKORO_IDLE_UNLOAD_S: float = 180.0
+CLOUD_PREVIEW_SAMPLE_FILES: Dict[str, str] = {
+    "en-GB-RyanNeural": "ryan_sample.mp3",
+    "en-GB-ThomasNeural": "thomas_sample.mp3",
+    "en-US-ChristopherNeural": "christopher_sample.mp3",
+    "en-US-BrianNeural": "brian_sample.mp3",
+}
+
+
+def get_voice_preview_cache_path(
+    engine: str,
+    voice_id: str,
+    cache_dir: Optional[Path] = None,
+) -> Path:
+    """Returns shared preview WAV path `{user_data_dir}/preview_cache/{engine}_{voice_id}_v1.wav`."""
+    norm_engine = normalize_tts_engine(engine)
+    safe_voice = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(voice_id or "").strip()) or "default"
+    base_dir = Path(cache_dir) if cache_dir is not None else get_preview_cache_dir()
+    base_dir.mkdir(parents=True, exist_ok=True)
+    return base_dir / f"{norm_engine}_{safe_voice}_v1.wav"
 KOKORO_MODEL_URL = (
     "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.int8.onnx"
 )
@@ -78,7 +109,7 @@ LOCAL_KOKORO_VOICES: Dict[str, dict] = {
     "af_heart": {
         "id": "af_heart",
         "name": "Heart — US Female",
-        "engineerName": "Claire",
+        "engineerName": "Heart",
         "lang": "en-us",
         "isFemale": True,
         "desc": "Articulate American female race engineer voice.",
@@ -348,12 +379,25 @@ class LocalKokoroTTS:
     - Cleanly unloadable from RAM when switching back to Cloud Edge-TTS.
     """
 
-    def __init__(self, model_dir: Optional[Path] = None, target_sample_rate: int = 24000):
+    def __init__(
+        self,
+        model_dir: Optional[Path] = None,
+        target_sample_rate: int = 24000,
+        idle_unload_delay_s: float = DEFAULT_KOKORO_IDLE_UNLOAD_S,
+    ):
         self.model_dir = Path(model_dir) if model_dir is not None else get_kokoro_model_dir()
         self.model_dir.mkdir(parents=True, exist_ok=True)
         self.target_sample_rate = int(target_sample_rate or 24000)
-        self._lock = threading.Lock()
+        self.idle_unload_delay_s = max(0.0, float(idle_unload_delay_s))
+        self._kokoro_lock = threading.Lock()
+        self._lock = self._kokoro_lock
+        self._timer_lock = threading.Lock()
+        self._unload_timer: Optional[threading.Timer] = None
+        self._idle_epoch: int = 0
+        self._prewarm_thread: Optional[threading.Thread] = None
         self._kokoro = None
+        self._cached_bundle_meta: Optional[Tuple[int, int, Tuple[str, ...]]] = None
+        self._warned_missing_bundle_key: Optional[Tuple[int, int]] = None
 
         # Download state tracking
         self._downloading: bool = False
@@ -368,6 +412,13 @@ class LocalKokoroTTS:
     @property
     def voices_path(self) -> Path:
         return self.model_dir / KOKORO_VOICES_FILENAME
+
+    @property
+    def preview_cache_dir(self) -> Path:
+        return get_preview_cache_dir()
+
+    def get_preview_cache_path(self, voice: str, engine: str = "local") -> Path:
+        return get_voice_preview_cache_path(engine, voice, cache_dir=self.preview_cache_dir)
 
     @staticmethod
     def deps_available() -> bool:
@@ -400,9 +451,128 @@ class LocalKokoroTTS:
                 pass
         return round(total / (1024.0 * 1024.0), 1)
 
+    def inspect_bundle_voices(self) -> Tuple[Optional[List[str]], List[str], List[str]]:
+        """
+        Inspects `voices-v1.0.bin` (NPZ archive) for valid voice embeddings.
+        Returns `(bundle_keys_or_None, valid_ui_voice_ids, missing_ui_voice_ids)`.
+        """
+        bundle_keys: Optional[List[str]] = None
+        sig: Optional[Tuple[int, int]] = None
+
+        kokoro_inst = self._kokoro
+        if kokoro_inst is not None:
+            try:
+                if hasattr(kokoro_inst, "get_voices"):
+                    raw_keys = list(kokoro_inst.get_voices())
+                    bundle_keys = sorted(str(k) for k in raw_keys)
+                elif hasattr(kokoro_inst, "voices") and hasattr(kokoro_inst.voices, "keys"):
+                    bundle_keys = sorted(str(k) for k in kokoro_inst.voices.keys())
+            except Exception:
+                bundle_keys = None
+
+        if bundle_keys is None and self.voices_path.exists():
+            try:
+                st = self.voices_path.stat()
+                sig = (int(getattr(st, "st_mtime_ns", int(st.st_mtime * 1e9))), int(st.st_size))
+                if self._cached_bundle_meta is not None and self._cached_bundle_meta[:2] == sig:
+                    bundle_keys = list(self._cached_bundle_meta[2])
+                elif st.st_size > 0:
+                    loaded = np.load(str(self.voices_path), allow_pickle=False)
+                    try:
+                        if hasattr(loaded, "files"):
+                            raw_files = list(loaded.files)
+                            bundle_keys = sorted(
+                                str(k[:-4] if k.endswith(".npy") else k) for k in raw_files
+                            )
+                        elif isinstance(loaded, dict) or hasattr(loaded, "keys"):
+                            bundle_keys = sorted(str(k) for k in loaded.keys())
+                    finally:
+                        if hasattr(loaded, "close"):
+                            loaded.close()
+                    if bundle_keys is not None:
+                        self._cached_bundle_meta = (sig[0], sig[1], tuple(bundle_keys))
+            except Exception as exc:
+                logger.debug("[TTS-LOCAL] Could not inspect voice bundle %s: %s", self.voices_path, exc)
+                bundle_keys = None
+
+        if bundle_keys is None:
+            return None, list(LOCAL_KOKORO_VOICES.keys()), []
+
+        key_set = set(bundle_keys)
+        valid_ui = [vid for vid in LOCAL_KOKORO_VOICES if vid in key_set]
+        missing_ui = [vid for vid in LOCAL_KOKORO_VOICES if vid not in key_set]
+        if missing_ui and sig != self._warned_missing_bundle_key:
+            self._warned_missing_bundle_key = sig or (-1, len(bundle_keys))
+            logger.warning(
+                "[TTS-LOCAL] UI Kokoro voice ID(s) %s missing in %s; available bundle keys (%d): %s",
+                missing_ui,
+                self.voices_path,
+                len(bundle_keys),
+                bundle_keys,
+            )
+        return bundle_keys, valid_ui, missing_ui
+
+    def validate_voice_id(self, voice_id: Optional[str]) -> Tuple[bool, Optional[str], List[str]]:
+        """Validates a requested Kokoro voice ID against configured & downloaded bundle keys."""
+        raw = str(voice_id or "").strip()
+        bundle_keys, valid_ui, _missing_ui = self.inspect_bundle_voices()
+        valid_pool = valid_ui if bundle_keys is not None else list(LOCAL_KOKORO_VOICES.keys())
+
+        if not raw or raw not in LOCAL_KOKORO_VOICES:
+            return False, "invalid_voice", valid_pool
+        if bundle_keys is not None and raw not in set(bundle_keys):
+            return False, "voice_not_in_bundle", valid_pool
+        return True, None, valid_pool
+
+    def _resolve_synthesizable_voice(self, voice: Optional[str]) -> str:
+        """Resolves a strictly valid Kokoro voice ID without ever passing Cloud Edge-TTS names."""
+        raw_voice = str(voice or "").strip()
+        bundle_keys, valid_ui, _missing_ui = self.inspect_bundle_voices()
+
+        if not raw_voice:
+            chosen = "bm_george"
+        elif raw_voice in VALID_LOCAL_KOKORO_VOICES:
+            chosen = raw_voice
+        elif bundle_keys is not None and raw_voice in bundle_keys:
+            chosen = raw_voice
+        else:
+            fallback = valid_ui[0] if valid_ui else "bm_george"
+            logger.warning(
+                "[TTS-LOCAL] Non-Kokoro or unsupported voice '%s' passed to LocalKokoroTTS; falling back to '%s'",
+                raw_voice,
+                fallback,
+            )
+            chosen = fallback
+
+        if bundle_keys is not None and chosen not in bundle_keys:
+            if valid_ui:
+                logger.warning(
+                    "[TTS-LOCAL] Requested voice '%s' missing from %s (available keys: %s); falling back to '%s'",
+                    chosen,
+                    self.voices_path,
+                    bundle_keys,
+                    valid_ui[0],
+                )
+                chosen = valid_ui[0]
+            else:
+                logger.warning(
+                    "[TTS-LOCAL] Requested voice '%s' missing from %s; available keys: %s",
+                    chosen,
+                    self.voices_path,
+                    bundle_keys,
+                )
+        return chosen
+
     def get_status(self) -> dict:
         fp = self.files_present()
         da = self.deps_available()
+        bundle_keys, valid_ui, missing_ui = self.inspect_bundle_voices()
+        if bundle_keys is not None:
+            voices_catalog = [LOCAL_KOKORO_VOICES[vid] for vid in valid_ui]
+            valid_voice_ids = list(valid_ui)
+        else:
+            voices_catalog = list(LOCAL_KOKORO_VOICES.values())
+            valid_voice_ids = list(LOCAL_KOKORO_VOICES.keys())
         return {
             "available": bool(fp and da),
             "files_present": bool(fp),
@@ -412,19 +582,131 @@ class LocalKokoroTTS:
             "size_mb": self.installed_size_mb(),
             "error": self._last_error,
             "model_dir": str(self.model_dir),
-            "voices": list(LOCAL_KOKORO_VOICES.values()),
+            "voices": voices_catalog,
+            "valid_voices": valid_voice_ids,
+            "missing_voices": missing_ui,
         }
 
-    def unload(self) -> None:
-        """Releases ONNX InferenceSession and voice tensors from RAM immediately."""
+    def cancel_idle_unload(self) -> bool:
+        """Cancels any pending delayed unload timer immediately without waiting on ORT."""
+        cancelled = False
+        with self._timer_lock:
+            self._idle_epoch += 1
+            if self._unload_timer is not None:
+                self._unload_timer.cancel()
+                self._unload_timer = None
+                cancelled = True
+        if cancelled:
+            logger.info("[TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)")
+        return cancelled
+
+    def _unload_now(self, *, run_gc: bool = True) -> bool:
+        """Drops the ONNX session from RAM immediately."""
         dropped = False
-        with self._lock:
+        with self._kokoro_lock:
             if self._kokoro is not None:
                 self._kokoro = None
                 dropped = True
         if dropped:
-            gc.collect()
+            if run_gc:
+                gc.collect()
             logger.info("[TTS] Unloaded Local Kokoro ONNX session from RAM")
+        return dropped
+
+    def schedule_idle_unload(self, delay_s: Optional[float] = None) -> None:
+        """
+        Schedules releasing the Kokoro ONNX session only if `cloud` remains active
+        continuously for `delay_s` (default 180s), avoiding reload stalls when comparing voices.
+        """
+        wait_s = self.idle_unload_delay_s if delay_s is None else max(0.0, float(delay_s))
+        if wait_s <= 0.0:
+            self.cancel_idle_unload()
+            self._unload_now(run_gc=True)
+            return
+
+        with self._timer_lock:
+            if self._unload_timer is not None:
+                self._unload_timer.cancel()
+                self._unload_timer = None
+            self._idle_epoch += 1
+            target_epoch = self._idle_epoch
+            should_arm = (
+                self._kokoro is not None
+                or (self._prewarm_thread is not None and self._prewarm_thread.is_alive())
+            )
+            if not should_arm:
+                return
+
+            def _on_idle_timeout(expected_epoch: int) -> None:
+                with self._timer_lock:
+                    if expected_epoch != self._idle_epoch:
+                        return
+                    self._unload_timer = None
+                self._unload_now(run_gc=True)
+
+            timer = threading.Timer(wait_s, _on_idle_timeout, args=(target_epoch,))
+            timer.daemon = True
+            timer.name = "KokoroIdleUnload"
+            self._unload_timer = timer
+            timer.start()
+        logger.info("[TTS-LOCAL] Scheduled Kokoro idle unload in %.0fs", wait_s)
+
+    def unload(self, delay_s: Optional[float] = None) -> None:
+        """Releases ONNX session immediately (`delay_s <= 0`/None) or after grace period."""
+        if delay_s is not None and float(delay_s) > 0.0:
+            self.schedule_idle_unload(delay_s=float(delay_s))
+            return
+        self.cancel_idle_unload()
+        self._unload_now(run_gc=True)
+
+    def prewarm_local_async(self) -> Optional[threading.Thread]:
+        """
+        Quietly pre-warms Kokoro ONNX + `voices-v1.0.bin` in a low-priority daemon thread
+        so `POST /api/settings` returns immediately without blocking the UI or HTTP handler.
+        """
+        self.cancel_idle_unload()
+        if self._kokoro is not None or not self.is_ready():
+            return None
+
+        with self._timer_lock:
+            if self._kokoro is not None or not self.is_ready():
+                return None
+            if self._prewarm_thread is not None and self._prewarm_thread.is_alive():
+                return self._prewarm_thread
+
+            def _worker() -> None:
+                t0 = time.perf_counter()
+                prev_prio = None
+                h_thread = None
+                kernel32 = None
+                if os.name == "nt":
+                    try:
+                        kernel32 = ctypes.windll.kernel32
+                        h_thread = kernel32.GetCurrentThread()
+                        prev_prio = kernel32.GetThreadPriority(h_thread)
+                        kernel32.SetThreadPriority(h_thread, -1)
+                    except Exception:
+                        h_thread = None
+                try:
+                    with self._kokoro_lock:
+                        self._load_kokoro_unlocked()
+                    logger.info(
+                        "[TTS-LOCAL] Background pre-warm completed in %.2fs",
+                        time.perf_counter() - t0,
+                    )
+                except Exception:
+                    logger.debug("[TTS-LOCAL] Background pre-warm skipped/failed", exc_info=True)
+                finally:
+                    if kernel32 is not None and h_thread is not None and prev_prio is not None:
+                        try:
+                            kernel32.SetThreadPriority(h_thread, prev_prio)
+                        except Exception:
+                            pass
+
+            thread = threading.Thread(target=_worker, name="KokoroPrewarm", daemon=True)
+            self._prewarm_thread = thread
+            thread.start()
+            return thread
 
     def _load_kokoro_unlocked(self):
         if self._kokoro is not None:
@@ -435,8 +717,9 @@ class LocalKokoroTTS:
         import onnxruntime as ort
         from kokoro_onnx import Kokoro
 
+        intra_threads = min(4, max(2, (os.cpu_count() or 4) // 2))
         sess_options = ort.SessionOptions()
-        sess_options.intra_op_num_threads = 2
+        sess_options.intra_op_num_threads = intra_threads
         sess_options.inter_op_num_threads = 1
         sess = ort.InferenceSession(
             str(self.model_path),
@@ -450,7 +733,8 @@ class LocalKokoroTTS:
             if hasattr(instance, "sess"):
                 instance.sess = sess
             self._kokoro = instance
-        logger.info("[TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=2, inter=1)")
+        self.inspect_bundle_voices()
+        logger.info("[TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=%s, inter=1)", intra_threads)
         return self._kokoro
 
     def _synthesize_sync(
@@ -463,9 +747,13 @@ class LocalKokoroTTS:
         if not clean:
             return np.zeros(0, dtype=np.float32), self.target_sample_rate
 
-        norm_voice = normalize_local_kokoro_voice(voice)
-        v_meta = LOCAL_KOKORO_VOICES.get(norm_voice, LOCAL_KOKORO_VOICES["bm_george"])
-        lang_code = v_meta["lang"]
+        self.cancel_idle_unload()
+        norm_voice = self._resolve_synthesizable_voice(voice)
+        v_meta = LOCAL_KOKORO_VOICES.get(norm_voice)
+        if v_meta is not None:
+            lang_code = v_meta["lang"]
+        else:
+            lang_code = "en-us" if norm_voice.startswith(("af_", "am_")) else "en-gb"
         speed_val = max(0.8, min(1.5, float(speaking_speed or 1.0)))
 
         # Protect ACC FPS on Windows by lowering worker thread priority temporarily
@@ -482,10 +770,17 @@ class LocalKokoroTTS:
                 h_thread = None
 
         try:
-            with self._lock:
+            if self._kokoro is None and self._prewarm_thread is not None and self._prewarm_thread.is_alive():
+                logger.info("[TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish")
+            with self._kokoro_lock:
                 kokoro = self._load_kokoro_unlocked()
                 if kokoro is None:
                     return np.zeros(0, dtype=np.float32), self.target_sample_rate
+                norm_voice = self._resolve_synthesizable_voice(norm_voice)
+                v_meta = LOCAL_KOKORO_VOICES.get(norm_voice)
+                if v_meta is not None:
+                    lang_code = v_meta["lang"]
+                logger.info("[TTS-LOCAL] Synthesizing voice='%s' speed=%s", norm_voice, speed_val)
                 samples, sample_rate = kokoro.create(
                     clean,
                     voice=norm_voice,
@@ -567,6 +862,18 @@ class LocalKokoroTTS:
                             except OSError:
                                 pass
 
+            self._cached_bundle_meta = None
+            self._warned_missing_bundle_key = None
+            cache_dir = get_preview_cache_dir()
+            for old_wav in cache_dir.glob("local_*_v1.wav"):
+                try:
+                    old_wav.unlink()
+                except OSError:
+                    pass
+            legacy_cache = self.model_dir / "preview_cache"
+            if legacy_cache.exists():
+                shutil.rmtree(legacy_cache, ignore_errors=True)
+            self.inspect_bundle_voices()
             self._progress_pct = 100
             self._last_error = None
             logger.info("[TTS] Local Kokoro INT8 model download finished (%s)", self.model_dir)
@@ -618,6 +925,10 @@ class DualTTSEngine:
         self.cloud.target_sample_rate = val
         self.local.target_sample_rate = val
 
+    def prewarm_local_async(self) -> Optional[threading.Thread]:
+        """Pre-warms the Local Kokoro ONNX session in a background thread."""
+        return self.local.prewarm_local_async()
+
     async def _stream_edge_tts_mp3(
         self,
         text: str,
@@ -627,6 +938,10 @@ class DualTTSEngine:
     ) -> bytes:
         """Proxy for SpotterAudioCache / Edge-TTS callers expecting `_stream_edge_tts_mp3`."""
         return await self.cloud._stream_edge_tts_mp3(text, voice, rate=rate, timeout_s=timeout_s)
+
+    def resolve_voice_profile(self, config) -> VoiceProfile:
+        """Resolves the active VoiceProfile via the centralized single source of truth."""
+        return get_active_voice_profile(config, local_tts=self.local)
 
     def should_use_local(self, engine_pref: Optional[str], language: str = "en") -> bool:
         if str(language or "en").strip().lower().startswith("id"):
@@ -659,8 +974,9 @@ class DualTTSEngine:
                 )
                 if len(pcm) > 0:
                     return pcm, sr, "local"
-            except Exception:
-                logger.warning("[TTS] Local Kokoro synthesis failed, falling back seamlessly to Cloud Edge-TTS")
+                logger.warning("[TTS] Local Kokoro returned empty PCM for voice='%s', falling back to Cloud Edge-TTS", local_voice)
+            except Exception as exc:
+                logger.warning("[TTS] Local Kokoro synthesis failed (%s), falling back to Cloud Edge-TTS", exc)
 
         rate_str = _speed_float_to_rate_str(speaking_speed)
         pcm, sr = await self.cloud.synthesize_to_pcm(clean, voice=cloud_voice, rate=rate_str)
@@ -710,3 +1026,15 @@ class DualTTSEngine:
         rate_str = _speed_float_to_rate_str(speaking_speed)
         async for pcm, sr in self.cloud.stream_pcm_sentences(text, voice=cloud_voice, rate=rate_str):
             yield pcm, sr, "cloud"
+
+
+def prewarm_local_async(target=None) -> Optional[threading.Thread]:
+    """
+    Triggers background pre-warming of a LocalKokoroTTS / DualTTSEngine instance
+    (or a fresh LocalKokoroTTS instance when called standalone).
+    """
+    if isinstance(target, DualTTSEngine):
+        return target.prewarm_local_async()
+    if isinstance(target, LocalKokoroTTS):
+        return target.prewarm_local_async()
+    return LocalKokoroTTS().prewarm_local_async()

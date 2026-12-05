@@ -1,0 +1,1483 @@
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 09:56:33 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 09:56:34 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 09:56:34 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 09:56:34 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 09:56:34 [INFO] raceeng.audio: [AUDIO] Playing on device=1 (name=Speakers (WASAPI)) target_sr=48000 (src_sr=24000 samples=4800 blocking=True)
+2026-12-04 09:56:34 [WARNING] raceeng.audio: [AUDIO] Output device index=99 is invalid or has 0 output channels; falling back to system default
+2026-12-04 09:56:34 [INFO] raceeng.audio: [AUDIO] Playing on device=None (name=Speakers (WASAPI)) target_sr=48000 (src_sr=24000 samples=4800 blocking=True)
+2026-12-04 09:56:34 [INFO] raceeng.audio: [AUDIO] Playing on device=2 (name=Headphones (WASAPI)) target_sr=48000 (src_sr=24000 samples=4800 blocking=True)
+2026-12-04 09:56:34 [WARNING] raceeng.audio: [AUDIO] Playback error on device=2 (Headphones (WASAPI), sr=48000); retrying on system default
+Traceback (most recent call last):
+  File "D:\Browser\Projects\PERSONAL PROJECTS\Ai Pitstop Engineer\pitvoice-core\src\audio_io.py", line 1230, in play
+    sd.play(play_pcm, samplerate=play_sr, device=target_dev)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Browser\Projects\PERSONAL PROJECTS\Ai Pitstop Engineer\pitvoice-core\tests\test_audio_io.py", line 680, in _mock_play
+    raise RuntimeError("Simulated PortAudioError -9997 on device 2")
+RuntimeError: Simulated PortAudioError -9997 on device 2
+2026-12-04 09:56:34 [INFO] raceeng.audio: [AUDIO] Playing fallback on device=None (name=Speakers (WASAPI)) target_sr=48000 (samples=4800)
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=cloud Voice=en-GB-RyanNeural TextLen=5
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=2400 sr=24000 peak=1.0000
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=local Voice=bm_george TextLen=12
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.10
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=480 sr=24000 peak=0.2000
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=local Voice=bm_daniel TextLen=12
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.10
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=480 sr=24000 peak=0.2000
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=local Voice=bm_lewis TextLen=12
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.10
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=480 sr=24000 peak=0.2000
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=local Voice=am_michael TextLen=12
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.10
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=480 sr=24000 peak=0.2000
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=local Voice=af_heart TextLen=12
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.10
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=480 sr=24000 peak=0.2000
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Engine=local Voice=am_michael TextLen=13
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 09:56:34 [INFO] raceeng.speech: [TTS] Synthesized samples=480 sr=24000 peak=0.2000
+2026-12-04 09:56:34 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.5s | laps=0/2 (comp=12)
+2026-12-04 09:56:34 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:34 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/196.0s | laps=0/2 (comp=12)
+2026-12-04 09:56:34 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.0s | laps=0/2 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.5s | laps=0/2 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/overlay/config "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.7s | laps=0/2 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/phone "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.2s | laps=0/2 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/audio/devices "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/radio/duck "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/radio/duck "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/radio/playback "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/radio/playback "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/audio/test "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/radio/duck "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/radio/tts "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.0s | laps=0/2 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/284.7s | laps=0/4 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/281.6s | laps=0/4 (comp=12)
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/280.7s | laps=0/4 (comp=12)
+2026-12-04 09:56:35 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/108.9s | laps=0/1 (comp=2)
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 375 degrees."
+2026-12-04 09:56:35 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/196.1s | laps=0/2 (comp=12)
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/api/tts/local/status "HTTP/1.1 200 OK"
+2026-12-04 09:56:35 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.4s | laps=0/2 (comp=12)
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.3s | laps=0/2 (comp=12)
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/settings "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/api/radio/history "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/phone "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/api/audio/devices "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.5s | laps=0/2 (comp=12)
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 400 Bad Request"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/api/tts/local/status "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: POST http://testserver/api/voice/preview "HTTP/1.1 200 OK"
+2026-12-04 09:56:36 [INFO] httpx: HTTP Request: GET http://testserver/ "HTTP/1.1 200 OK"
+2026-12-04 11:50:27.658 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.08
+2026-12-04 11:50:27.659 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.08
+2026-12-04 11:50:27.660 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.08
+2026-12-04 11:50:27.661 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.08
+2026-12-04 11:50:27.662 [WARNING] raceeng.speech: [TTS-LOCAL] Non-Kokoro or unsupported voice 'en-GB-RyanNeural' passed to LocalKokoroTTS; falling back to 'bm_george'
+2026-12-04 11:50:27.662 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.0
+2026-12-04 11:50:27.669 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-81\test_local_kokoro_validates_vo0\kokoro_partial\voices-v1.0.bin; available bundle keys (3): ['af_heart', 'bm_daniel', 'bm_george']
+2026-12-04 11:50:27.674 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-81\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 11:50:27.754 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 11:50:27.755 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-81\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 11:50:27.756 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 11:50:27.757 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 11:50:27.788 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 11:50:27.969 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 11:50:28.078 [INFO] raceeng.speech: [TTS] Unloaded Local Kokoro ONNX session from RAM
+2026-12-04 11:50:28.102 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/196.0s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.211 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/166.7s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.246 [INFO] raceeng.server: [SETTINGS] Updated keys=['language', 'tts_voice_en', 'tts_voice_id', 'groq_api_key'] | engine=cloud | elapsed=30.9ms
+2026-12-04 11:50:28.302 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.2s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.317 [INFO] raceeng.server: [SETTINGS] Updated keys=['intro_enabled', 'intro_sound_enabled'] | engine=cloud | elapsed=11.9ms
+2026-12-04 11:50:28.375 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/168.4s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.390 [INFO] raceeng.server: [SETTINGS] Updated keys=['ptt_binding', 'tts_voice_en', 'mic_device', 'driver_name', 'speaking_speed', 'radio_volume', 'intro_enabled', 'spotter_enabled', 'phone_companion_enabled'] | engine=cloud | elapsed=12.9ms
+2026-12-04 11:50:28.500 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.7s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.554 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.5s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.578 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=18.9ms
+2026-12-04 11:50:28.738 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.6s | laps=0/2 (comp=12)
+2026-12-04 11:50:28.743 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 11:50:28.752 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=9.3ms
+2026-12-04 11:50:28.764 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 11:50:28.773 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=8.8ms
+2026-12-04 11:50:28.774 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/315.1s | laps=0/4 (comp=12)
+2026-12-04 11:50:28.842 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/283.0s | laps=0/4 (comp=12)
+2026-12-04 11:50:28.914 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/280.4s | laps=0/4 (comp=12)
+2026-12-04 11:50:28.917 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 11:50:28.930 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=13.7ms
+2026-12-04 11:50:28.933 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/109.9s | laps=0/1 (comp=2)
+2026-12-04 11:50:28.943 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 11:50:28.943 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car feels healthy overall with brake temps around 375 degrees."
+2026-12-04 11:50:29.090 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.4s | laps=0/2 (comp=12)
+2026-12-04 11:50:29.106 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'engineer_style'] | engine=local | elapsed=13.5ms
+2026-12-04 11:50:29.183 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'engineer_style'] | engine=cloud | elapsed=13.1ms
+2026-12-04 11:50:29.260 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/161.5s | laps=0/2 (comp=12)
+2026-12-04 11:50:29.279 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:50:30.813 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=1535.3ms
+2026-12-04 11:50:30.817 [INFO] raceeng.speech: [TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=2, inter=1)
+2026-12-04 11:50:30.817 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 1.72s
+2026-12-04 11:50:30.829 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:50:30.843 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=14.1ms
+2026-12-04 11:50:30.910 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.3s | laps=0/2 (comp=12)
+2026-12-04 11:50:30.914 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:50:30.926 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=12.9ms
+2026-12-04 11:50:30.941 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:50:30.953 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=13.0ms
+2026-12-04 11:50:31.021 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/162.0s | laps=0/2 (comp=12)
+2026-12-04 11:50:31.024 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 11:50:31.035 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'language'] | engine=local | elapsed=11.6ms
+2026-12-04 11:50:31.107 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.8s | laps=0/2 (comp=12)
+2026-12-04 11:50:31.115 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 11:50:31.119 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_george' elapsed=7.3ms
+2026-12-04 11:50:31.122 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 11:50:31.126 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_daniel' elapsed=5.0ms
+2026-12-04 11:50:31.129 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 11:50:31.133 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='am_michael' elapsed=5.7ms
+2026-12-04 11:50:31.137 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 11:50:31.140 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='af_heart' elapsed=5.0ms
+2026-12-04 11:50:31.144 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_daniel' elapsed=1.7ms
+2026-12-04 11:50:31.146 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:50:31.160 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=14.3ms
+2026-12-04 11:50:31.175 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.1
+2026-12-04 11:50:31.181 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 11:50:31.187 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:50:31.200 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=13.6ms
+2026-12-04 11:50:31.217 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.1
+2026-12-04 11:50:31.228 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 11:50:31.237 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:50:31.249 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=14.0ms
+2026-12-04 11:50:31.264 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.1
+2026-12-04 11:50:31.275 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 11:50:31.280 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:50:31.294 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=14.9ms
+2026-12-04 11:50:31.298 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.1
+2026-12-04 11:50:31.304 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 11:50:31.373 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.7s | laps=0/2 (comp=12)
+2026-12-04 11:50:31.393 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=15.7ms
+2026-12-04 11:50:31.629 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.25s
+2026-12-04 11:50:31.634 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:50:31.650 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=cloud | elapsed=17.2ms
+2026-12-04 11:50:31.653 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 11:50:31.662 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=local | elapsed=9.5ms
+2026-12-04 11:50:31.667 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.05
+2026-12-04 11:50:31.670 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_lewis' elapsed=5.4ms
+2026-12-04 11:50:31.673 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_lewis' elapsed=1.2ms
+2026-12-04 11:50:31.680 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-SoniaNeural' elapsed=0.6ms
+2026-12-04 11:50:31.713 [INFO] raceeng.server: [PREVIEW] Decoded bundled sample voice='en-GB-RyanNeural' (ryan_sample.mp3)
+2026-12-04 11:50:31.719 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-RyanNeural' elapsed=1.8ms
+2026-12-04 11:50:31.762 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 11:50:31.762 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 11:50:31.762 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 11:50:31.762 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 11:50:31.763 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 11:50:31.763 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 11:50:31.766 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 11:50:31.767 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 11:50:32.232 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 11:50:32.470 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 11:50:32.476 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 11:52:59.280 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 11:52:59.280 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 11:52:59.281 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 11:52:59.281 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 11:52:59.282 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 11:52:59.282 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 11:52:59.284 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 11:52:59.285 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 11:52:59.750 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 11:52:59.996 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 11:53:00.001 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 11:53:04.571 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.6s | laps=0/2 (comp=2)
+2026-12-04 11:53:04.571 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=50.0s/192.6s | laps=1/2 (comp=3)
+2026-12-04 11:53:04.571 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=100.0s/192.6s | laps=2/2 (comp=4)
+2026-12-04 11:53:04.572 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=100.0s, laps=2)
+2026-12-04 11:53:04.572 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Fuel status steady with 38.0 liters left in the cell."
+2026-12-04 11:53:04.572 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 11:53:04.577 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=65.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 11:53:04.577 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 11:53:04.577 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=115.0s, laps=0)
+2026-12-04 11:53:04.578 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 14 laps remaining to the checkered flag."
+2026-12-04 11:53:04.580 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.0s | laps=0/2 (comp=2)
+2026-12-04 11:53:04.580 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=110.0s/164.0s | laps=1/2 (comp=3)
+2026-12-04 11:53:04.581 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=75.0s/190.7s | laps=1/2 (comp=4)
+2026-12-04 11:53:04.581 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=105.0s/190.7s | laps=2/2 (comp=5)
+2026-12-04 11:53:04.581 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=105.0s, laps=2)
+2026-12-04 11:53:04.581 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/78.5s | laps=0/1 (comp=1)
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=50.0s, laps=1)
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.22, brake=0.00, spotter=False, ptt=False)
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.35, spotter=False, ptt=False)
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=True, ptt=False)
+2026-12-04 11:53:04.583 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=80.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=False, ptt=True)
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/78.3s | laps=1/1 (comp=3)
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=115.0s, laps=1)
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.30, brake=0.00, spotter=False, ptt=False)
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=161.5s/78.3s | laps=1/1 (comp=3)
+2026-12-04 11:53:04.584 [INFO] raceeng.proactive: [PROACTIVE] Deferred update expired after 45.0s without straightaway; resetting window
+2026-12-04 11:53:04.586 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.7s | laps=0/2 (comp=2)
+2026-12-04 11:53:04.586 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.7s | laps=2/2 (comp=4)
+2026-12-04 11:53:04.586 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.586 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 11:53:04.586 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/167.0s | laps=2/2 (comp=6)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=pace]: "Last lap was 1:48.520, 0.42 seconds off your personal best."
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.9s | laps=2/2 (comp=8)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Running in P4, gap ahead is 1.4 seconds and 2.2 behind."
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.0s | laps=2/2 (comp=10)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Entering lap 11 with 5 laps left on the board."
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/196.2s | laps=2/2 (comp=12)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "We have 38.0 liters in the tank, roughly 13.5 laps remaining."
+2026-12-04 11:53:04.587 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.3s | laps=2/2 (comp=14)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 392 degrees."
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/168.1s | laps=2/2 (comp=16)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/197.8s | laps=2/2 (comp=18)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "0 laps to go in this session, manage your rhythm."
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.588 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/106.6s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/103.7s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "15 laps to go in this session, manage your rhythm."
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.6s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/73.1s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/70.1s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.589 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/75.8s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.8s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Completed 0 of 15 laps, keep pushing cleanly."
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.9s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Rear left sits at 26.9 PSI, overall tyre temps are 85 degrees."
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/76.2s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 15 laps remaining to the checkered flag."
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.8s | laps=0/1 (comp=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 11:53:04.590 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 11:53:04.593 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 11:53:04.593 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 11:53:04.594 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 11:53:04.594 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=51.0s, laps=1)
+2026-12-04 11:53:04.594 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.25, brake=0.00, spotter=False, ptt=False)
+2026-12-04 11:53:04.594 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 11:53:04.642 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.4s | laps=0/2 (comp=12)
+2026-12-04 11:53:04.705 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.4s | laps=0/2 (comp=12)
+2026-12-04 11:53:04.761 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:04.840 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/196.8s | laps=0/2 (comp=12)
+2026-12-04 11:53:04.902 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.6s | laps=0/2 (comp=12)
+2026-12-04 11:53:04.978 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.4s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.118 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.8s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.590 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.9s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.731 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.9s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.805 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.847 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.5s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.923 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.5s | laps=0/2 (comp=12)
+2026-12-04 11:53:05.989 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.047 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.0s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.088 [INFO] raceeng.server: [SETTINGS] Updated keys=['language', 'tts_voice_en', 'tts_voice_id', 'groq_api_key'] | engine=cloud | elapsed=37.2ms
+2026-12-04 11:53:06.150 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.9s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.163 [INFO] raceeng.server: [SETTINGS] Updated keys=['intro_enabled', 'intro_sound_enabled'] | engine=cloud | elapsed=10.1ms
+2026-12-04 11:53:06.238 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.5s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.250 [INFO] raceeng.server: [SETTINGS] Updated keys=['ptt_binding', 'tts_voice_en', 'mic_device', 'driver_name', 'speaking_speed', 'radio_volume', 'intro_enabled', 'spotter_enabled', 'phone_companion_enabled'] | engine=cloud | elapsed=9.8ms
+2026-12-04 11:53:06.326 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.5s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.396 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/162.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.441 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=41.0ms
+2026-12-04 11:53:06.568 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.3s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.573 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 11:53:06.592 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=19.0ms
+2026-12-04 11:53:06.605 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 11:53:06.614 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=8.9ms
+2026-12-04 11:53:06.684 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/280.9s | laps=0/4 (comp=12)
+2026-12-04 11:53:06.759 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/283.9s | laps=0/4 (comp=12)
+2026-12-04 11:53:06.762 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 11:53:06.773 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=10.9ms
+2026-12-04 11:53:06.774 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/108.0s | laps=0/1 (comp=2)
+2026-12-04 11:53:06.785 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 11:53:06.785 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Fuel status steady with 27.5 liters left in the cell."
+2026-12-04 11:53:06.921 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:06.989 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'engineer_style'] | engine=local | elapsed=64.7ms
+2026-12-04 11:53:07.021 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'engineer_style'] | engine=cloud | elapsed=14.0ms
+2026-12-04 11:53:07.102 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.1s | laps=0/2 (comp=12)
+2026-12-04 11:53:08.730 [INFO] raceeng.speech: [TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=2, inter=1)
+2026-12-04 11:53:08.730 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 1.80s
+2026-12-04 11:53:08.740 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:53:08.755 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=16.2ms
+2026-12-04 11:53:08.771 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:53:08.781 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=10.5ms
+2026-12-04 11:53:08.851 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.1s | laps=0/2 (comp=12)
+2026-12-04 11:53:08.856 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:53:08.872 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=16.7ms
+2026-12-04 11:53:08.899 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:53:08.909 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=11.4ms
+2026-12-04 11:53:08.988 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:08.990 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 11:53:09.000 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'language'] | engine=local | elapsed=9.7ms
+2026-12-04 11:53:09.063 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/198.7s | laps=0/2 (comp=12)
+2026-12-04 11:53:09.070 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 11:53:09.073 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_george' elapsed=5.6ms
+2026-12-04 11:53:09.078 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 11:53:09.081 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_daniel' elapsed=6.3ms
+2026-12-04 11:53:09.085 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 11:53:09.089 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='am_michael' elapsed=4.9ms
+2026-12-04 11:53:09.092 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 11:53:09.096 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='af_heart' elapsed=5.4ms
+2026-12-04 11:53:09.100 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_daniel' elapsed=1.0ms
+2026-12-04 11:53:09.103 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:53:09.112 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=10.2ms
+2026-12-04 11:53:09.125 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.1
+2026-12-04 11:53:09.132 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 11:53:09.138 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:53:09.147 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=11.2ms
+2026-12-04 11:53:09.151 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.1
+2026-12-04 11:53:09.157 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 11:53:09.162 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:53:09.171 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=10.4ms
+2026-12-04 11:53:09.174 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.1
+2026-12-04 11:53:09.180 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 11:53:09.186 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 11:53:09.199 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=14.1ms
+2026-12-04 11:53:09.212 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.1
+2026-12-04 11:53:09.218 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 11:53:09.288 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.0s | laps=0/2 (comp=12)
+2026-12-04 11:53:09.303 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=10.8ms
+2026-12-04 11:53:09.543 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.25s
+2026-12-04 11:53:09.547 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 11:53:09.557 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=cloud | elapsed=10.3ms
+2026-12-04 11:53:09.559 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 11:53:09.570 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=local | elapsed=11.0ms
+2026-12-04 11:53:09.574 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.05
+2026-12-04 11:53:09.577 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_lewis' elapsed=5.3ms
+2026-12-04 11:53:09.581 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_lewis' elapsed=1.3ms
+2026-12-04 11:53:09.590 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-SoniaNeural' elapsed=0.9ms
+2026-12-04 11:53:09.622 [INFO] raceeng.server: [PREVIEW] Decoded bundled sample voice='en-GB-RyanNeural' (ryan_sample.mp3)
+2026-12-04 11:53:09.628 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-RyanNeural' elapsed=1.8ms
+2026-12-04 11:53:09.713 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.08
+2026-12-04 11:53:09.715 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.08
+2026-12-04 11:53:09.716 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.08
+2026-12-04 11:53:09.717 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.08
+2026-12-04 11:53:09.717 [WARNING] raceeng.speech: [TTS-LOCAL] Non-Kokoro or unsupported voice 'en-GB-RyanNeural' passed to LocalKokoroTTS; falling back to 'bm_george'
+2026-12-04 11:53:09.717 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.0
+2026-12-04 11:53:09.725 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-83\test_local_kokoro_validates_vo0\kokoro_partial\voices-v1.0.bin; available bundle keys (3): ['af_heart', 'bm_daniel', 'bm_george']
+2026-12-04 11:53:09.732 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-83\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 11:53:09.813 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 11:53:09.814 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-83\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 11:53:09.814 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 11:53:09.815 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 11:53:09.846 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 11:53:10.027 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 11:53:10.142 [INFO] raceeng.speech: [TTS] Unloaded Local Kokoro ONNX session from RAM
+2026-12-04 11:53:10.481 [INFO] raceeng.spotter: [SPOTTER] Pre-cached 6 phrases for voice=en-GB-RyanNeural style=classic
+2026-12-04 11:53:10.493 [INFO] raceeng.server: [SPOTTER] Callout 'Car right.' -> RIGHT (normal)
+2026-12-04 11:53:10.495 [WARNING] raceeng.server: [SPOTTER] Audio unavailable for 'car_left' (voice=en-GB-RyanNeural); skipping harsh beep fallback
+2026-12-04 22:41:11.744 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 22:41:11.744 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 22:41:11.745 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:41:11.745 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 22:41:11.745 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 22:41:11.746 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 22:41:11.748 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 22:41:11.749 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:41:12.215 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 22:41:12.455 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 22:41:12.461 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 22:41:17.152 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.6s | laps=0/2 (comp=2)
+2026-12-04 22:41:17.152 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=50.0s/192.6s | laps=1/2 (comp=3)
+2026-12-04 22:41:17.152 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=100.0s/192.6s | laps=2/2 (comp=4)
+2026-12-04 22:41:17.153 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=100.0s, laps=2)
+2026-12-04 22:41:17.153 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Fuel status steady with 38.0 liters left in the cell."
+2026-12-04 22:41:17.153 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:41:17.158 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=65.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:41:17.158 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:41:17.158 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=115.0s, laps=0)
+2026-12-04 22:41:17.159 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 14 laps remaining to the checkered flag."
+2026-12-04 22:41:17.160 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.0s | laps=0/2 (comp=2)
+2026-12-04 22:41:17.161 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=110.0s/164.0s | laps=1/2 (comp=3)
+2026-12-04 22:41:17.161 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=75.0s/190.7s | laps=1/2 (comp=4)
+2026-12-04 22:41:17.161 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=105.0s/190.7s | laps=2/2 (comp=5)
+2026-12-04 22:41:17.161 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=105.0s, laps=2)
+2026-12-04 22:41:17.161 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:41:17.162 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/78.5s | laps=0/1 (comp=1)
+2026-12-04 22:41:17.162 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:41:17.162 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=50.0s, laps=1)
+2026-12-04 22:41:17.162 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.22, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:41:17.162 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.35, spotter=False, ptt=False)
+2026-12-04 22:41:17.162 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=True, ptt=False)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=80.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=False, ptt=True)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=115.0s, laps=1)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.30, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=161.5s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:41:17.163 [INFO] raceeng.proactive: [PROACTIVE] Deferred update expired after 45.0s without straightaway; resetting window
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.7s | laps=0/2 (comp=2)
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.7s | laps=2/2 (comp=4)
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/167.0s | laps=2/2 (comp=6)
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=pace]: "Last lap was 1:48.520, 0.42 seconds off your personal best."
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.9s | laps=2/2 (comp=8)
+2026-12-04 22:41:17.164 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Running in P4, gap ahead is 1.4 seconds and 2.2 behind."
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.0s | laps=2/2 (comp=10)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Entering lap 11 with 5 laps left on the board."
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/196.2s | laps=2/2 (comp=12)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "We have 38.0 liters in the tank, roughly 13.5 laps remaining."
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.3s | laps=2/2 (comp=14)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 392 degrees."
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/168.1s | laps=2/2 (comp=16)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/197.8s | laps=2/2 (comp=18)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "0 laps to go in this session, manage your rhythm."
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.165 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/106.6s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/103.7s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "15 laps to go in this session, manage your rhythm."
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.6s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/73.1s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/70.1s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/75.8s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.166 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.8s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Completed 0 of 15 laps, keep pushing cleanly."
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.9s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Rear left sits at 26.9 PSI, overall tyre temps are 85 degrees."
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/76.2s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 15 laps remaining to the checkered flag."
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.8s | laps=0/1 (comp=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:41:17.167 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:41:17.169 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:41:17.169 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:41:17.169 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:41:17.169 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=51.0s, laps=1)
+2026-12-04 22:41:17.169 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.25, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:41:17.169 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:41:17.211 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.8s | laps=0/2 (comp=12)
+2026-12-04 22:41:17.282 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/161.5s | laps=0/2 (comp=12)
+2026-12-04 22:41:17.343 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.1s | laps=0/2 (comp=12)
+2026-12-04 22:41:17.428 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.3s | laps=0/2 (comp=12)
+2026-12-04 22:41:17.501 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/198.0s | laps=0/2 (comp=12)
+2026-12-04 22:41:17.576 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.2s | laps=0/2 (comp=12)
+2026-12-04 22:41:17.738 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.0s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.244 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/168.4s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.389 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/162.7s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.457 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.4s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.459 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=1 dropped=0
+2026-12-04 22:41:18.459 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:41:18.517 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.3s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.520 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=2 dropped=0
+2026-12-04 22:41:18.582 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.0s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.589 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=3 dropped=0
+2026-12-04 22:41:18.590 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:41:18.635 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.5s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.644 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:18.722 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:41:18.858 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/168.9s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.936 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.7s | laps=0/2 (comp=12)
+2026-12-04 22:41:18.947 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=4 dropped=0
+2026-12-04 22:41:18.948 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:18.958 [INFO] raceeng.server: [SETTINGS] Updated keys=['language', 'tts_voice_en', 'tts_voice_id', 'groq_api_key'] | engine=cloud | elapsed=19.4ms
+2026-12-04 22:41:19.041 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.5s | laps=0/2 (comp=12)
+2026-12-04 22:41:19.044 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:19.052 [INFO] raceeng.server: [SETTINGS] Updated keys=['intro_enabled', 'intro_sound_enabled'] | engine=cloud | elapsed=8.9ms
+2026-12-04 22:41:19.136 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.0s | laps=0/2 (comp=12)
+2026-12-04 22:41:19.138 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=5 dropped=0
+2026-12-04 22:41:19.140 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:19.148 [INFO] raceeng.server: [SETTINGS] Updated keys=['ptt_binding', 'tts_voice_en', 'mic_device', 'driver_name', 'speaking_speed', 'radio_volume', 'intro_enabled', 'spotter_enabled', 'phone_companion_enabled'] | engine=cloud | elapsed=10.2ms
+2026-12-04 22:41:19.236 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.5s | laps=0/2 (comp=12)
+2026-12-04 22:41:19.314 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/166.6s | laps=0/2 (comp=12)
+2026-12-04 22:41:19.318 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:19.326 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=9.6ms
+2026-12-04 22:41:19.641 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.9s | laps=0/2 (comp=12)
+2026-12-04 22:41:19.646 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:19.646 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 22:41:19.654 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=9.3ms
+2026-12-04 22:41:19.666 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:19.666 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 22:41:19.674 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=9.6ms
+2026-12-04 22:41:19.676 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/319.3s | laps=0/4 (comp=12)
+2026-12-04 22:41:19.744 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/310.1s | laps=0/4 (comp=12)
+2026-12-04 22:41:19.756 [INFO] raceeng.server: [RADIO-DISPATCH] source=proactive engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:41:19.756 [ERROR] raceeng.server: [PROACTIVE] TTS synthesis failed for periodic update
+Traceback (most recent call last):
+  File "D:\Browser\Projects\PERSONAL PROJECTS\Ai Pitstop Engineer\pitvoice-core\src\server.py", line 1001, in enqueue_periodic_update
+    pcm_audio, pcm_sr, _b64 = await self.synthesize_processed_radio(
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        alert.message_text,
+        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        local_voice=profile.voice_id if profile.engine == "local" else None,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: test_radio_hub_enqueue_periodic_update_broadcast_and_history.<locals>._fake_synth() got an unexpected keyword argument 'language'
+2026-12-04 22:41:19.757 [INFO] raceeng.server: [PROACTIVE] Broadcasting text-only periodic update (no TTS PCM)
+2026-12-04 22:41:19.808 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/284.6s | laps=0/4 (comp=12)
+2026-12-04 22:41:19.811 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:19.812 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 22:41:19.820 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=9.2ms
+2026-12-04 22:41:19.832 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/102.5s | laps=0/1 (comp=2)
+2026-12-04 22:41:19.843 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 22:41:19.844 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 30 degrees with ambient 22, grip looks optimum."
+2026-12-04 22:41:19.992 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.9s | laps=0/2 (comp=12)
+2026-12-04 22:41:19.996 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=6 dropped=0
+2026-12-04 22:41:19.998 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:41:20.007 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'engineer_style'] | engine=local | elapsed=11.5ms
+2026-12-04 22:41:20.022 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=7 dropped=0
+2026-12-04 22:41:20.031 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'engineer_style'] | engine=cloud | elapsed=9.2ms
+2026-12-04 22:41:20.100 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.2s | laps=0/2 (comp=12)
+2026-12-04 22:41:20.112 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:20.121 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=10.3ms
+2026-12-04 22:41:20.134 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:20.142 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=8.6ms
+2026-12-04 22:41:20.212 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.5s | laps=0/2 (comp=12)
+2026-12-04 22:41:20.216 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:20.224 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=8.7ms
+2026-12-04 22:41:20.238 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:20.246 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=8.6ms
+2026-12-04 22:41:20.343 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.1s | laps=0/2 (comp=12)
+2026-12-04 22:41:20.345 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=8 dropped=0
+2026-12-04 22:41:20.346 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:41:20.354 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'language'] | engine=local | elapsed=8.9ms
+2026-12-04 22:41:20.434 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.1s | laps=0/2 (comp=12)
+2026-12-04 22:41:20.443 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:41:20.446 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_george' elapsed=7.6ms
+2026-12-04 22:41:20.449 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:41:20.452 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_daniel' elapsed=4.2ms
+2026-12-04 22:41:20.455 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:41:20.458 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='am_michael' elapsed=4.4ms
+2026-12-04 22:41:20.461 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:41:20.465 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='af_heart' elapsed=5.6ms
+2026-12-04 22:41:20.468 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_daniel' elapsed=1.0ms
+2026-12-04 22:41:20.470 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=9 dropped=0
+2026-12-04 22:41:20.471 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:41:20.480 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=9.9ms
+2026-12-04 22:41:20.483 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.1
+2026-12-04 22:41:20.489 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=10 dropped=0
+2026-12-04 22:41:20.489 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_george speaker=George
+2026-12-04 22:41:20.490 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:41:20.493 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=11 dropped=0
+2026-12-04 22:41:20.494 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:41:20.502 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=8.7ms
+2026-12-04 22:41:20.506 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.1
+2026-12-04 22:41:20.511 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=12 dropped=0
+2026-12-04 22:41:20.512 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_daniel speaker=Daniel
+2026-12-04 22:41:20.512 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:41:20.516 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=13 dropped=0
+2026-12-04 22:41:20.517 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:41:20.525 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=8.9ms
+2026-12-04 22:41:20.528 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.1
+2026-12-04 22:41:20.532 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=14 dropped=0
+2026-12-04 22:41:20.532 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:41:20.533 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:41:20.537 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=15 dropped=0
+2026-12-04 22:41:20.539 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:41:20.546 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=8.9ms
+2026-12-04 22:41:20.550 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.1
+2026-12-04 22:41:20.554 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=16 dropped=0
+2026-12-04 22:41:20.554 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=af_heart speaker=Heart
+2026-12-04 22:41:20.555 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:41:20.614 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.7s | laps=0/2 (comp=12)
+2026-12-04 22:41:20.618 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=17 dropped=0
+2026-12-04 22:41:20.627 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=9.1ms
+2026-12-04 22:41:20.870 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.25s
+2026-12-04 22:41:20.873 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=18 dropped=0
+2026-12-04 22:41:20.873 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:41:20.885 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=cloud | elapsed=12.6ms
+2026-12-04 22:41:20.887 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=19 dropped=0
+2026-12-04 22:41:20.888 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:41:20.896 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=local | elapsed=8.7ms
+2026-12-04 22:41:20.900 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.05
+2026-12-04 22:41:20.903 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_lewis' elapsed=4.7ms
+2026-12-04 22:41:20.907 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_lewis' elapsed=1.4ms
+2026-12-04 22:41:20.915 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-SoniaNeural' elapsed=0.6ms
+2026-12-04 22:41:20.946 [INFO] raceeng.server: [PREVIEW] Decoded bundled sample voice='en-GB-RyanNeural' (ryan_sample.mp3)
+2026-12-04 22:41:20.953 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-RyanNeural' elapsed=1.6ms
+2026-12-04 22:41:21.052 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.08
+2026-12-04 22:41:21.053 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.08
+2026-12-04 22:41:21.054 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.08
+2026-12-04 22:41:21.055 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.08
+2026-12-04 22:41:21.056 [WARNING] raceeng.speech: [TTS-LOCAL] Non-Kokoro or unsupported voice 'en-GB-RyanNeural' passed to LocalKokoroTTS; falling back to 'bm_george'
+2026-12-04 22:41:21.056 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.0
+2026-12-04 22:41:21.062 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-84\test_local_kokoro_validates_vo0\kokoro_partial\voices-v1.0.bin; available bundle keys (3): ['af_heart', 'bm_daniel', 'bm_george']
+2026-12-04 22:41:21.067 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-84\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:41:21.067 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:41:21.147 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:41:21.147 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-84\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:41:21.149 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:41:21.150 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:41:21.181 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:41:21.364 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:41:21.467 [INFO] raceeng.speech: [TTS] Unloaded Local Kokoro ONNX session from RAM
+2026-12-04 22:41:21.475 [WARNING] raceeng.speech: [TTS] Local Kokoro synthesis failed (name 'time' is not defined), falling back to Cloud Edge-TTS
+2026-12-04 22:41:21.861 [INFO] raceeng.spotter: [SPOTTER] Pre-cached 6 phrases for voice=en-GB-RyanNeural style=classic
+2026-12-04 22:41:21.878 [INFO] raceeng.server: [SPOTTER] Callout 'Car right.' -> RIGHT (normal)
+2026-12-04 22:41:21.879 [WARNING] raceeng.server: [SPOTTER] Audio unavailable for 'car_left' (voice=en-GB-RyanNeural); skipping harsh beep fallback
+2026-12-04 22:41:38.336 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.4s | laps=0/2 (comp=12)
+2026-12-04 22:41:38.354 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:41:38.357 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:41:38.432 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:41:38.432 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:41:38.438 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=1 dropped=0
+2026-12-04 22:41:38.438 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:41:38.439 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:41:38.499 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.1s | laps=0/2 (comp=12)
+2026-12-04 22:41:38.517 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=12.8ms
+2026-12-04 22:42:35.824 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 22:42:35.824 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 22:42:35.825 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:42:35.825 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 22:42:35.826 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 22:42:35.826 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 22:42:35.828 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 22:42:35.828 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:42:36.294 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 22:42:36.557 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 22:42:36.562 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 22:42:41.113 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.6s | laps=0/2 (comp=2)
+2026-12-04 22:42:41.114 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=50.0s/192.6s | laps=1/2 (comp=3)
+2026-12-04 22:42:41.114 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=100.0s/192.6s | laps=2/2 (comp=4)
+2026-12-04 22:42:41.114 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=100.0s, laps=2)
+2026-12-04 22:42:41.114 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Fuel status steady with 38.0 liters left in the cell."
+2026-12-04 22:42:41.115 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:42:41.120 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=65.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:42:41.120 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:42:41.120 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=115.0s, laps=0)
+2026-12-04 22:42:41.120 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 14 laps remaining to the checkered flag."
+2026-12-04 22:42:41.123 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.0s | laps=0/2 (comp=2)
+2026-12-04 22:42:41.123 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=110.0s/164.0s | laps=1/2 (comp=3)
+2026-12-04 22:42:41.123 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=75.0s/190.7s | laps=1/2 (comp=4)
+2026-12-04 22:42:41.123 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=105.0s/190.7s | laps=2/2 (comp=5)
+2026-12-04 22:42:41.123 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=105.0s, laps=2)
+2026-12-04 22:42:41.124 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/78.5s | laps=0/1 (comp=1)
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=50.0s, laps=1)
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.22, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.35, spotter=False, ptt=False)
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=True, ptt=False)
+2026-12-04 22:42:41.126 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=80.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=False, ptt=True)
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=115.0s, laps=1)
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.30, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=161.5s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:42:41.127 [INFO] raceeng.proactive: [PROACTIVE] Deferred update expired after 45.0s without straightaway; resetting window
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.7s | laps=0/2 (comp=2)
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.7s | laps=2/2 (comp=4)
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/167.0s | laps=2/2 (comp=6)
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=pace]: "Last lap was 1:48.520, 0.42 seconds off your personal best."
+2026-12-04 22:42:41.129 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.9s | laps=2/2 (comp=8)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Running in P4, gap ahead is 1.4 seconds and 2.2 behind."
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.0s | laps=2/2 (comp=10)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Entering lap 11 with 5 laps left on the board."
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/196.2s | laps=2/2 (comp=12)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "We have 38.0 liters in the tank, roughly 13.5 laps remaining."
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.3s | laps=2/2 (comp=14)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 392 degrees."
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/168.1s | laps=2/2 (comp=16)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/197.8s | laps=2/2 (comp=18)
+2026-12-04 22:42:41.130 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "0 laps to go in this session, manage your rhythm."
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/106.6s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/103.7s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "15 laps to go in this session, manage your rhythm."
+2026-12-04 22:42:41.131 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.6s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/73.1s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/70.1s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/75.8s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.8s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Completed 0 of 15 laps, keep pushing cleanly."
+2026-12-04 22:42:41.132 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.9s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Rear left sits at 26.9 PSI, overall tyre temps are 85 degrees."
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/76.2s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 15 laps remaining to the checkered flag."
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.8s | laps=0/1 (comp=0)
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:42:41.133 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:42:41.135 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:42:41.135 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:42:41.135 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:42:41.135 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=51.0s, laps=1)
+2026-12-04 22:42:41.135 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.25, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:42:41.135 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:42:41.173 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/166.4s | laps=0/2 (comp=12)
+2026-12-04 22:42:41.253 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.3s | laps=0/2 (comp=12)
+2026-12-04 22:42:41.323 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.7s | laps=0/2 (comp=12)
+2026-12-04 22:42:41.409 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.9s | laps=0/2 (comp=12)
+2026-12-04 22:42:41.471 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/162.9s | laps=0/2 (comp=12)
+2026-12-04 22:42:41.559 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.7s | laps=0/2 (comp=12)
+2026-12-04 22:42:41.686 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.1s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.153 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.6s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.304 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.0s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.373 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.2s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.376 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=1 dropped=0
+2026-12-04 22:42:42.376 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:42:42.424 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.1s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.427 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=2 dropped=0
+2026-12-04 22:42:42.491 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.0s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.496 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=3 dropped=0
+2026-12-04 22:42:42.496 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:42:42.542 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.8s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.549 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:42:42.550 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:42:42.628 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:42:42.629 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:42:42.632 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=4 dropped=0
+2026-12-04 22:42:42.633 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:42:42.634 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:42:42.650 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:42:42.651 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=5 dropped=0
+2026-12-04 22:42:42.662 [INFO] raceeng.server: [RADIO-DISPATCH] Dropped cancelled startup greeting post-synthesis
+2026-12-04 22:42:42.719 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/196.6s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.790 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.0s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.805 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=6 dropped=0
+2026-12-04 22:42:42.816 [INFO] raceeng.server: [SETTINGS] Updated keys=['language', 'tts_voice_en', 'tts_voice_id', 'groq_api_key'] | engine=cloud | elapsed=23.4ms
+2026-12-04 22:42:42.871 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.2s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.883 [INFO] raceeng.server: [SETTINGS] Updated keys=['intro_enabled', 'intro_sound_enabled'] | engine=cloud | elapsed=9.8ms
+2026-12-04 22:42:42.953 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.4s | laps=0/2 (comp=12)
+2026-12-04 22:42:42.955 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=7 dropped=0
+2026-12-04 22:42:42.967 [INFO] raceeng.server: [SETTINGS] Updated keys=['ptt_binding', 'tts_voice_en', 'mic_device', 'driver_name', 'speaking_speed', 'radio_volume', 'intro_enabled', 'spotter_enabled', 'phone_companion_enabled'] | engine=cloud | elapsed=11.9ms
+2026-12-04 22:42:43.055 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/168.0s | laps=0/2 (comp=12)
+2026-12-04 22:42:43.126 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.0s | laps=0/2 (comp=12)
+2026-12-04 22:42:43.141 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=11.4ms
+2026-12-04 22:42:43.408 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/166.6s | laps=0/2 (comp=12)
+2026-12-04 22:42:43.411 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 22:42:43.424 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=12.9ms
+2026-12-04 22:42:43.434 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 22:42:43.441 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=7.7ms
+2026-12-04 22:42:43.443 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/287.4s | laps=0/4 (comp=12)
+2026-12-04 22:42:43.518 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/281.5s | laps=0/4 (comp=12)
+2026-12-04 22:42:43.529 [INFO] raceeng.server: [RADIO-DISPATCH] source=proactive engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:42:43.598 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/280.1s | laps=0/4 (comp=12)
+2026-12-04 22:42:43.600 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 22:42:43.612 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=12.2ms
+2026-12-04 22:42:43.625 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/73.6s | laps=0/1 (comp=2)
+2026-12-04 22:42:43.633 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 22:42:43.633 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Gap report in P3: 0.0 to the car ahead, 0.0 behind."
+2026-12-04 22:42:43.784 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.0s | laps=0/2 (comp=12)
+2026-12-04 22:42:43.788 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=8 dropped=0
+2026-12-04 22:42:43.807 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'engineer_style'] | engine=local | elapsed=18.5ms
+2026-12-04 22:42:43.823 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=9 dropped=0
+2026-12-04 22:42:43.836 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'engineer_style'] | engine=cloud | elapsed=13.3ms
+2026-12-04 22:42:44.037 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/162.5s | laps=0/2 (comp=12)
+2026-12-04 22:42:44.051 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:42:44.060 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=10.4ms
+2026-12-04 22:42:44.075 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:42:44.084 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=10.4ms
+2026-12-04 22:42:44.171 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.7s | laps=0/2 (comp=12)
+2026-12-04 22:42:44.178 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:42:44.188 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=11.1ms
+2026-12-04 22:42:44.205 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:42:44.215 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=10.2ms
+2026-12-04 22:42:45.612 [INFO] raceeng.speech: [TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=2, inter=1)
+2026-12-04 22:42:45.612 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 1.82s
+2026-12-04 22:42:45.678 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.9s | laps=0/2 (comp=12)
+2026-12-04 22:42:45.680 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=10 dropped=0
+2026-12-04 22:42:45.680 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:42:45.689 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'language'] | engine=local | elapsed=9.0ms
+2026-12-04 22:42:45.769 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.6s | laps=0/2 (comp=12)
+2026-12-04 22:42:45.776 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:42:45.779 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_george' elapsed=5.9ms
+2026-12-04 22:42:45.783 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:42:45.786 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_daniel' elapsed=4.5ms
+2026-12-04 22:42:45.789 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:42:45.792 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='am_michael' elapsed=4.2ms
+2026-12-04 22:42:45.794 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:42:45.797 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='af_heart' elapsed=3.6ms
+2026-12-04 22:42:45.799 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_daniel' elapsed=1.1ms
+2026-12-04 22:42:45.801 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=11 dropped=0
+2026-12-04 22:42:45.802 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:42:45.811 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=10.2ms
+2026-12-04 22:42:45.825 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.1
+2026-12-04 22:42:45.830 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=12 dropped=0
+2026-12-04 22:42:45.830 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_george speaker=George
+2026-12-04 22:42:45.831 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:42:45.835 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=13 dropped=0
+2026-12-04 22:42:45.837 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:42:45.845 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=9.7ms
+2026-12-04 22:42:45.861 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.1
+2026-12-04 22:42:45.865 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=14 dropped=0
+2026-12-04 22:42:45.865 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_daniel speaker=Daniel
+2026-12-04 22:42:45.866 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:42:45.871 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=15 dropped=0
+2026-12-04 22:42:45.872 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:42:45.880 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=9.1ms
+2026-12-04 22:42:45.883 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.1
+2026-12-04 22:42:45.888 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=16 dropped=0
+2026-12-04 22:42:45.889 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:42:45.889 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:42:45.893 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=17 dropped=0
+2026-12-04 22:42:45.894 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:42:45.903 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=10.1ms
+2026-12-04 22:42:45.919 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.1
+2026-12-04 22:42:45.924 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=18 dropped=0
+2026-12-04 22:42:45.924 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=af_heart speaker=Heart
+2026-12-04 22:42:45.925 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:42:45.994 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.2s | laps=0/2 (comp=12)
+2026-12-04 22:42:45.997 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=19 dropped=0
+2026-12-04 22:42:46.007 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=9.7ms
+2026-12-04 22:42:46.249 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.25s
+2026-12-04 22:42:46.251 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=20 dropped=0
+2026-12-04 22:42:46.252 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:42:46.259 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=cloud | elapsed=8.6ms
+2026-12-04 22:42:46.261 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=21 dropped=0
+2026-12-04 22:42:46.262 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:42:46.270 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=local | elapsed=8.4ms
+2026-12-04 22:42:46.274 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.05
+2026-12-04 22:42:46.277 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_lewis' elapsed=4.7ms
+2026-12-04 22:42:46.280 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_lewis' elapsed=1.2ms
+2026-12-04 22:42:46.288 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-SoniaNeural' elapsed=0.8ms
+2026-12-04 22:42:46.318 [INFO] raceeng.server: [PREVIEW] Decoded bundled sample voice='en-GB-RyanNeural' (ryan_sample.mp3)
+2026-12-04 22:42:46.324 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-RyanNeural' elapsed=1.7ms
+2026-12-04 22:42:46.427 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.08
+2026-12-04 22:42:46.428 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.08
+2026-12-04 22:42:46.429 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.08
+2026-12-04 22:42:46.430 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.08
+2026-12-04 22:42:46.431 [WARNING] raceeng.speech: [TTS-LOCAL] Non-Kokoro or unsupported voice 'en-GB-RyanNeural' passed to LocalKokoroTTS; falling back to 'bm_george'
+2026-12-04 22:42:46.431 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.0
+2026-12-04 22:42:46.438 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-86\test_local_kokoro_validates_vo0\kokoro_partial\voices-v1.0.bin; available bundle keys (3): ['af_heart', 'bm_daniel', 'bm_george']
+2026-12-04 22:42:46.443 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-86\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:42:46.443 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:42:46.523 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:42:46.524 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-86\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:42:46.524 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:42:46.526 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:42:46.557 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:42:46.740 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:42:46.847 [INFO] raceeng.speech: [TTS] Unloaded Local Kokoro ONNX session from RAM
+2026-12-04 22:42:46.856 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:42:46.955 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.10s
+2026-12-04 22:42:46.956 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:42:47.306 [INFO] raceeng.spotter: [SPOTTER] Pre-cached 6 phrases for voice=en-GB-RyanNeural style=classic
+2026-12-04 22:42:47.325 [INFO] raceeng.server: [SPOTTER] Callout 'Car right.' -> RIGHT (normal)
+2026-12-04 22:42:47.327 [WARNING] raceeng.server: [SPOTTER] Audio unavailable for 'car_left' (voice=en-GB-RyanNeural); skipping harsh beep fallback
+2026-12-04 22:44:15.762 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 22:44:15.762 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 22:44:15.763 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:44:15.763 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 22:44:15.764 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 22:44:15.764 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 22:44:15.766 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 22:44:15.767 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:44:16.233 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 22:44:16.475 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 22:44:16.480 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 22:44:20.977 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.6s | laps=0/2 (comp=2)
+2026-12-04 22:44:20.977 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=50.0s/192.6s | laps=1/2 (comp=3)
+2026-12-04 22:44:20.977 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=100.0s/192.6s | laps=2/2 (comp=4)
+2026-12-04 22:44:20.978 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=100.0s, laps=2)
+2026-12-04 22:44:20.978 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Fuel status steady with 38.0 liters left in the cell."
+2026-12-04 22:44:20.978 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:44:20.978 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=65.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:44:20.979 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:44:20.979 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=115.0s, laps=0)
+2026-12-04 22:44:20.979 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 14 laps remaining to the checkered flag."
+2026-12-04 22:44:20.980 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.0s | laps=0/2 (comp=2)
+2026-12-04 22:44:20.980 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=110.0s/164.0s | laps=1/2 (comp=3)
+2026-12-04 22:44:20.980 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=75.0s/190.7s | laps=1/2 (comp=4)
+2026-12-04 22:44:20.980 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=105.0s/190.7s | laps=2/2 (comp=5)
+2026-12-04 22:44:20.980 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=105.0s, laps=2)
+2026-12-04 22:44:20.980 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:44:20.981 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/78.5s | laps=0/1 (comp=1)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=50.0s, laps=1)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.22, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.35, spotter=False, ptt=False)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=True, ptt=False)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=80.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=False, ptt=True)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=115.0s, laps=1)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.30, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=161.5s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:44:20.982 [INFO] raceeng.proactive: [PROACTIVE] Deferred update expired after 45.0s without straightaway; resetting window
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.7s | laps=0/2 (comp=2)
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.7s | laps=2/2 (comp=4)
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/167.0s | laps=2/2 (comp=6)
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.983 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=pace]: "Last lap was 1:48.520, 0.42 seconds off your personal best."
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.9s | laps=2/2 (comp=8)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Running in P4, gap ahead is 1.4 seconds and 2.2 behind."
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.0s | laps=2/2 (comp=10)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Entering lap 11 with 5 laps left on the board."
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/196.2s | laps=2/2 (comp=12)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "We have 38.0 liters in the tank, roughly 13.5 laps remaining."
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.3s | laps=2/2 (comp=14)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 392 degrees."
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/168.1s | laps=2/2 (comp=16)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.984 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/197.8s | laps=2/2 (comp=18)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "0 laps to go in this session, manage your rhythm."
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/106.6s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/103.7s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "15 laps to go in this session, manage your rhythm."
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.6s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/73.1s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.985 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/70.1s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/75.8s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.8s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Completed 0 of 15 laps, keep pushing cleanly."
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.9s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Rear left sits at 26.9 PSI, overall tyre temps are 85 degrees."
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/76.2s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 15 laps remaining to the checkered flag."
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.8s | laps=0/1 (comp=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:44:20.986 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:44:20.988 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:44:20.988 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:44:20.988 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:44:20.988 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=51.0s, laps=1)
+2026-12-04 22:44:20.988 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.25, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:44:20.988 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:44:21.040 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/197.0s | laps=0/2 (comp=12)
+2026-12-04 22:44:21.099 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.9s | laps=0/2 (comp=12)
+2026-12-04 22:44:21.160 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.5s | laps=0/2 (comp=12)
+2026-12-04 22:44:21.340 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/198.7s | laps=0/2 (comp=12)
+2026-12-04 22:44:21.420 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/168.9s | laps=0/2 (comp=12)
+2026-12-04 22:44:21.726 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.2s | laps=0/2 (comp=12)
+2026-12-04 22:44:21.864 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/168.9s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.568 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.6s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.708 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.5s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.783 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.1s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.786 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=1 dropped=0
+2026-12-04 22:44:22.786 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:44:22.845 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.0s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.849 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=2 dropped=0
+2026-12-04 22:44:22.931 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.8s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.937 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=3 dropped=0
+2026-12-04 22:44:22.937 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:44:22.985 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/198.2s | laps=0/2 (comp=12)
+2026-12-04 22:44:22.992 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:44:22.994 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:44:23.071 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:44:23.072 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:44:23.081 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=4 dropped=0
+2026-12-04 22:44:23.082 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:44:23.084 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:44:23.114 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:44:23.114 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=5 dropped=0
+2026-12-04 22:44:23.125 [INFO] raceeng.server: [RADIO-DISPATCH] Dropped cancelled startup greeting post-synthesis
+2026-12-04 22:44:23.169 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.3s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.246 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.2s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.258 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=6 dropped=0
+2026-12-04 22:44:23.267 [INFO] raceeng.server: [SETTINGS] Updated keys=['language', 'tts_voice_en', 'tts_voice_id', 'groq_api_key'] | engine=cloud | elapsed=17.0ms
+2026-12-04 22:44:23.337 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.9s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.390 [INFO] raceeng.server: [SETTINGS] Updated keys=['intro_enabled', 'intro_sound_enabled'] | engine=cloud | elapsed=50.2ms
+2026-12-04 22:44:23.489 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.7s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.492 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=7 dropped=0
+2026-12-04 22:44:23.538 [INFO] raceeng.server: [SETTINGS] Updated keys=['ptt_binding', 'tts_voice_en', 'mic_device', 'driver_name', 'speaking_speed', 'radio_volume', 'intro_enabled', 'spotter_enabled', 'phone_companion_enabled'] | engine=cloud | elapsed=46.7ms
+2026-12-04 22:44:23.640 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.5s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.711 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.0s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.722 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=7.9ms
+2026-12-04 22:44:23.854 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/161.8s | laps=0/2 (comp=12)
+2026-12-04 22:44:23.858 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 22:44:23.906 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=48.3ms
+2026-12-04 22:44:23.922 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 22:44:23.934 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=12.1ms
+2026-12-04 22:44:23.942 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/285.7s | laps=0/4 (comp=12)
+2026-12-04 22:44:23.994 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/312.0s | laps=0/4 (comp=12)
+2026-12-04 22:44:24.006 [INFO] raceeng.server: [RADIO-DISPATCH] source=proactive engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:44:24.072 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/285.8s | laps=0/4 (comp=12)
+2026-12-04 22:44:24.074 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 22:44:24.160 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=85.6ms
+2026-12-04 22:44:24.163 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/74.2s | laps=0/1 (comp=12)
+2026-12-04 22:44:24.176 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 22:44:24.177 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 375 degrees."
+2026-12-04 22:44:24.323 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.2s | laps=0/2 (comp=12)
+2026-12-04 22:44:24.327 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=8 dropped=0
+2026-12-04 22:44:24.389 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'engineer_style'] | engine=local | elapsed=61.9ms
+2026-12-04 22:44:24.407 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=9 dropped=0
+2026-12-04 22:44:24.417 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'engineer_style'] | engine=cloud | elapsed=9.3ms
+2026-12-04 22:44:24.494 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/165.7s | laps=0/2 (comp=12)
+2026-12-04 22:44:24.515 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:44:25.819 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=1305.9ms
+2026-12-04 22:44:25.823 [INFO] raceeng.speech: [TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=2, inter=1)
+2026-12-04 22:44:25.824 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 1.49s
+2026-12-04 22:44:25.835 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:44:25.848 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=14.2ms
+2026-12-04 22:44:25.919 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/195.2s | laps=0/2 (comp=12)
+2026-12-04 22:44:25.923 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:44:25.934 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=11.6ms
+2026-12-04 22:44:25.946 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:44:25.958 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=13.0ms
+2026-12-04 22:44:26.048 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.1s | laps=0/2 (comp=12)
+2026-12-04 22:44:26.050 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=10 dropped=0
+2026-12-04 22:44:26.050 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:44:26.063 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'language'] | engine=local | elapsed=12.9ms
+2026-12-04 22:44:26.140 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/166.2s | laps=0/2 (comp=12)
+2026-12-04 22:44:26.145 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:44:26.148 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_george' elapsed=4.9ms
+2026-12-04 22:44:26.151 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:44:26.153 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_daniel' elapsed=3.9ms
+2026-12-04 22:44:26.156 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:44:26.159 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='am_michael' elapsed=4.1ms
+2026-12-04 22:44:26.161 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:44:26.165 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='af_heart' elapsed=4.7ms
+2026-12-04 22:44:26.168 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_daniel' elapsed=1.1ms
+2026-12-04 22:44:26.169 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=11 dropped=0
+2026-12-04 22:44:26.170 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:44:26.181 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=11.9ms
+2026-12-04 22:44:26.184 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.1
+2026-12-04 22:44:26.188 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=12 dropped=0
+2026-12-04 22:44:26.188 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_george speaker=George
+2026-12-04 22:44:26.189 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:44:26.192 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=13 dropped=0
+2026-12-04 22:44:26.194 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:44:26.205 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=13.0ms
+2026-12-04 22:44:26.218 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.1
+2026-12-04 22:44:26.222 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=14 dropped=0
+2026-12-04 22:44:26.223 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_daniel speaker=Daniel
+2026-12-04 22:44:26.223 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:44:26.227 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=15 dropped=0
+2026-12-04 22:44:26.229 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:44:26.240 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=12.8ms
+2026-12-04 22:44:26.255 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.1
+2026-12-04 22:44:26.260 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=16 dropped=0
+2026-12-04 22:44:26.260 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:44:26.261 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:44:26.267 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=17 dropped=0
+2026-12-04 22:44:26.268 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:44:26.279 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=12.3ms
+2026-12-04 22:44:26.282 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.1
+2026-12-04 22:44:26.287 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=18 dropped=0
+2026-12-04 22:44:26.287 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=af_heart speaker=Heart
+2026-12-04 22:44:26.288 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:44:26.354 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.6s | laps=0/2 (comp=12)
+2026-12-04 22:44:26.358 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=19 dropped=0
+2026-12-04 22:44:26.370 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=12.7ms
+2026-12-04 22:44:26.610 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.25s
+2026-12-04 22:44:26.613 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=20 dropped=0
+2026-12-04 22:44:26.615 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:44:26.626 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=cloud | elapsed=12.2ms
+2026-12-04 22:44:26.627 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=21 dropped=0
+2026-12-04 22:44:26.628 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:44:26.636 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=local | elapsed=8.7ms
+2026-12-04 22:44:26.640 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.05
+2026-12-04 22:44:26.643 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_lewis' elapsed=4.5ms
+2026-12-04 22:44:26.646 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_lewis' elapsed=1.0ms
+2026-12-04 22:44:26.654 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-SoniaNeural' elapsed=0.7ms
+2026-12-04 22:44:26.680 [INFO] raceeng.server: [PREVIEW] Decoded bundled sample voice='en-GB-RyanNeural' (ryan_sample.mp3)
+2026-12-04 22:44:26.686 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-RyanNeural' elapsed=1.6ms
+2026-12-04 22:44:26.792 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.08
+2026-12-04 22:44:26.793 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.08
+2026-12-04 22:44:26.794 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.08
+2026-12-04 22:44:26.795 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.08
+2026-12-04 22:44:26.795 [WARNING] raceeng.speech: [TTS-LOCAL] Non-Kokoro or unsupported voice 'en-GB-RyanNeural' passed to LocalKokoroTTS; falling back to 'bm_george'
+2026-12-04 22:44:26.796 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.0
+2026-12-04 22:44:26.802 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-87\test_local_kokoro_validates_vo0\kokoro_partial\voices-v1.0.bin; available bundle keys (3): ['af_heart', 'bm_daniel', 'bm_george']
+2026-12-04 22:44:26.806 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-87\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:44:26.807 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:44:26.887 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:44:26.888 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-87\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:44:26.888 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:44:26.890 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:44:26.921 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:44:27.104 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:44:27.214 [INFO] raceeng.speech: [TTS] Unloaded Local Kokoro ONNX session from RAM
+2026-12-04 22:44:27.223 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:44:27.322 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.10s
+2026-12-04 22:44:27.322 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:44:27.668 [INFO] raceeng.spotter: [SPOTTER] Pre-cached 6 phrases for voice=en-GB-RyanNeural style=classic
+2026-12-04 22:44:27.683 [INFO] raceeng.server: [SPOTTER] Callout 'Car right.' -> RIGHT (normal)
+2026-12-04 22:44:27.684 [WARNING] raceeng.server: [SPOTTER] Audio unavailable for 'car_left' (voice=en-GB-RyanNeural); skipping harsh beep fallback
+2026-12-04 22:57:30.073 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (unit_test)
+2026-12-04 22:57:30.074 [INFO] raceeng.audio: [AUDIO] Ducking acc.exe: 80% -> 40% (unit_test)
+2026-12-04 22:57:30.075 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:57:30.075 [INFO] raceeng.audio: [AUDIO] Restored acc.exe -> 80%
+2026-12-04 22:57:30.076 [INFO] raceeng.audio: [AUDIO] Ducking MyCustomSim.exe: 90% -> 45% (custom)
+2026-12-04 22:57:30.077 [INFO] raceeng.audio: [AUDIO] Restored MyCustomSim.exe -> 90%
+2026-12-04 22:57:30.080 [INFO] raceeng.audio: [AUDIO] Ducking AC2-Win64-Shipping.exe: 100% -> 50% (ptt_hold)
+2026-12-04 22:57:30.082 [INFO] raceeng.audio: [AUDIO] Restored AC2-Win64-Shipping.exe -> 100%
+2026-12-04 22:57:30.548 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale spotter call 'Stale car left' (age=2.50s > 2.00s)
+2026-12-04 22:57:30.792 [INFO] raceeng.audio: [AUDIO_QUEUE] Dropped stale update call 'Stale update' (age=20.00s > 15.00s)
+2026-12-04 22:57:30.802 [WARNING] raceeng.audio: Saved inputs device (index=99, name='Unplugged USB Headset') is disconnected or invalid; falling back to System default.
+2026-12-04 22:57:35.386 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.6s | laps=0/2 (comp=2)
+2026-12-04 22:57:35.386 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=50.0s/192.6s | laps=1/2 (comp=3)
+2026-12-04 22:57:35.386 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=100.0s/192.6s | laps=2/2 (comp=4)
+2026-12-04 22:57:35.386 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=100.0s, laps=2)
+2026-12-04 22:57:35.386 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Fuel status steady with 38.0 liters left in the cell."
+2026-12-04 22:57:35.386 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:57:35.392 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=65.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:57:35.392 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/79.2s | laps=0/1 (comp=1)
+2026-12-04 22:57:35.392 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=115.0s, laps=0)
+2026-12-04 22:57:35.392 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 14 laps remaining to the checkered flag."
+2026-12-04 22:57:35.394 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.0s | laps=0/2 (comp=2)
+2026-12-04 22:57:35.394 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=110.0s/164.0s | laps=1/2 (comp=3)
+2026-12-04 22:57:35.394 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=75.0s/190.7s | laps=1/2 (comp=4)
+2026-12-04 22:57:35.394 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=105.0s/190.7s | laps=2/2 (comp=5)
+2026-12-04 22:57:35.394 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=105.0s, laps=2)
+2026-12-04 22:57:35.394 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:57:35.395 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/78.5s | laps=0/1 (comp=1)
+2026-12-04 22:57:35.395 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:57:35.395 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=50.0s, laps=1)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.22, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.35, spotter=False, ptt=False)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=True, ptt=False)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=80.0s/78.5s | laps=1/1 (comp=2)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.00, brake=0.00, spotter=False, ptt=True)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=115.0s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=115.0s, laps=1)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.30, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=161.5s/78.3s | laps=1/1 (comp=3)
+2026-12-04 22:57:35.396 [INFO] raceeng.proactive: [PROACTIVE] Deferred update expired after 45.0s without straightaway; resetting window
+2026-12-04 22:57:35.397 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.7s | laps=0/2 (comp=2)
+2026-12-04 22:57:35.397 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.7s | laps=2/2 (comp=4)
+2026-12-04 22:57:35.397 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.397 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/167.0s | laps=2/2 (comp=6)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=pace]: "Last lap was 1:48.520, 0.42 seconds off your personal best."
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.9s | laps=2/2 (comp=8)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Running in P4, gap ahead is 1.4 seconds and 2.2 behind."
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/194.0s | laps=2/2 (comp=10)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Entering lap 11 with 5 laps left on the board."
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/196.2s | laps=2/2 (comp=12)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "We have 38.0 liters in the tank, roughly 13.5 laps remaining."
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/198.3s | laps=2/2 (comp=14)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Car health looks clean, brakes are in window around 392 degrees."
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/168.1s | laps=2/2 (comp=16)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.398 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=40.0s/197.8s | laps=2/2 (comp=18)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=40.0s, laps=2)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "0 laps to go in this session, manage your rhythm."
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/101.4s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/106.6s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Asphalt sits at 31 degrees with ambient 24, grip looks optimum."
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/103.7s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "15 laps to go in this session, manage your rhythm."
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.6s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/73.1s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.399 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/70.1s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=track]: "Track temperature is 31 degrees, air at 24, grip is optimum."
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/75.8s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Pressures are in the window at 27.0 PSI; rear left reads 26.9 PSI."
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.8s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Completed 0 of 15 laps, keep pushing cleanly."
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/108.9s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=tyres]: "Rear left sits at 26.9 PSI, overall tyre temps are 85 degrees."
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/76.2s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=session]: "Session progress: 15 laps remaining to the checkered flag."
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=120.0s/100.8s | laps=0/1 (comp=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=time), waiting for straightaway... (elapsed=120.0s, laps=0)
+2026-12-04 22:57:35.400 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=health]: "Zero aero damage reported and brakes sit nicely at 392 degrees."
+2026-12-04 22:57:35.402 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:57:35.403 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:57:35.403 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=50.0s/105.1s | laps=0/1 (comp=6)
+2026-12-04 22:57:35.403 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=51.0s, laps=1)
+2026-12-04 22:57:35.403 [INFO] raceeng.proactive: [PROACTIVE] Deferred by safety guard (steer=0.25, brake=0.00, spotter=False, ptt=False)
+2026-12-04 22:57:35.403 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=fuel]: "Burn rate sits at 2.8 liters per lap, good for 13.5 more laps."
+2026-12-04 22:57:35.462 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.9s | laps=0/2 (comp=12)
+2026-12-04 22:57:35.554 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.7s | laps=0/2 (comp=12)
+2026-12-04 22:57:35.645 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/198.2s | laps=0/2 (comp=12)
+2026-12-04 22:57:35.729 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.9s | laps=0/2 (comp=12)
+2026-12-04 22:57:35.813 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/161.4s | laps=0/2 (comp=12)
+2026-12-04 22:57:35.901 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.4s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.026 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/169.4s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.515 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.5s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.671 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.0s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.753 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/190.7s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.757 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=1 dropped=0
+2026-12-04 22:57:36.758 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:57:36.813 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/199.7s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.818 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=2 dropped=0
+2026-12-04 22:57:36.895 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/163.7s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.902 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=3 dropped=0
+2026-12-04 22:57:36.902 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:57:36.963 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.7s | laps=0/2 (comp=12)
+2026-12-04 22:57:36.979 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:57:36.981 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:57:37.057 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:57:37.058 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:57:37.062 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=4 dropped=0
+2026-12-04 22:57:37.063 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:57:37.064 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:57:37.091 [INFO] raceeng.server: [RADIO-DISPATCH] source=greeting engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:57:37.091 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ws_ptt_start) gen=5 dropped=0
+2026-12-04 22:57:37.105 [INFO] raceeng.server: [RADIO-DISPATCH] Dropped cancelled startup greeting post-synthesis
+2026-12-04 22:57:37.183 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/193.5s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.271 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/167.1s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.290 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=6 dropped=0
+2026-12-04 22:57:37.303 [INFO] raceeng.server: [SETTINGS] Updated keys=['language', 'tts_voice_en', 'tts_voice_id', 'groq_api_key'] | engine=cloud | elapsed=21.6ms
+2026-12-04 22:57:37.370 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.3s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.387 [INFO] raceeng.server: [SETTINGS] Updated keys=['intro_enabled', 'intro_sound_enabled'] | engine=cloud | elapsed=14.2ms
+2026-12-04 22:57:37.479 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.2s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.483 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=7 dropped=0
+2026-12-04 22:57:37.495 [INFO] raceeng.server: [SETTINGS] Updated keys=['ptt_binding', 'tts_voice_en', 'mic_device', 'driver_name', 'speaking_speed', 'radio_volume', 'intro_enabled', 'spotter_enabled', 'phone_companion_enabled'] | engine=cloud | elapsed=12.7ms
+2026-12-04 22:57:37.617 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/161.4s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.719 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/194.6s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.740 [INFO] raceeng.server: [SETTINGS] Updated keys=['audio_radio_volume', 'beep_volume', 'ducking_enabled', 'ducking_level', 'ducking_processes', 'output_device_name'] | engine=cloud | elapsed=14.3ms
+2026-12-04 22:57:37.905 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.8s | laps=0/2 (comp=12)
+2026-12-04 22:57:37.912 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=False | freq=frequent
+2026-12-04 22:57:37.928 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=15.7ms
+2026-12-04 22:57:37.939 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=calm
+2026-12-04 22:57:37.954 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=14.5ms
+2026-12-04 22:57:37.956 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/281.1s | laps=0/4 (comp=12)
+2026-12-04 22:57:38.051 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/288.7s | laps=0/4 (comp=12)
+2026-12-04 22:57:38.063 [INFO] raceeng.server: [RADIO-DISPATCH] source=proactive engine=cloud voice_id=en-GB-RyanNeural speaker=Alex
+2026-12-04 22:57:38.163 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=calm | elapsed=0.0s/284.7s | laps=0/4 (comp=12)
+2026-12-04 22:57:38.166 [INFO] raceeng.server: [PROACTIVE] Settings updated live | enabled=True | freq=frequent
+2026-12-04 22:57:38.183 [INFO] raceeng.server: [SETTINGS] Updated keys=['race_updates_enabled', 'race_updates_frequency'] | engine=cloud | elapsed=17.5ms
+2026-12-04 22:57:38.185 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=frequent | elapsed=0.0s/73.4s | laps=0/1 (comp=2)
+2026-12-04 22:57:38.197 [INFO] raceeng.proactive: [PROACTIVE] Update DUE (reason=lap), waiting for straightaway... (elapsed=0.0s, laps=1)
+2026-12-04 22:57:38.198 [INFO] raceeng.proactive: [PROACTIVE] Speaking update [topic=gaps]: "Gap report in P3: 0.0 to the car ahead, 0.0 behind."
+2026-12-04 22:57:38.347 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/192.4s | laps=0/2 (comp=12)
+2026-12-04 22:57:38.352 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=8 dropped=0
+2026-12-04 22:57:38.372 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'engineer_style'] | engine=local | elapsed=20.7ms
+2026-12-04 22:57:38.450 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=9 dropped=0
+2026-12-04 22:57:38.463 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'engineer_style'] | engine=cloud | elapsed=13.8ms
+2026-12-04 22:57:38.584 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/166.4s | laps=0/2 (comp=12)
+2026-12-04 22:57:38.606 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:57:38.623 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=18.5ms
+2026-12-04 22:57:38.646 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:57:40.807 [INFO] raceeng.speech: [TTS] Loaded Local Kokoro ONNX (CPUExecutionProvider, intra=4, inter=1)
+2026-12-04 22:57:40.813 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 2.45s
+2026-12-04 22:57:40.820 [INFO] raceeng.server: [SETTINGS] Updated keys=['startup_greeting'] | engine=cloud | elapsed=2174.8ms
+2026-12-04 22:57:40.915 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/191.5s | laps=0/2 (comp=12)
+2026-12-04 22:57:40.921 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:57:40.936 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=16.2ms
+2026-12-04 22:57:40.953 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:57:40.973 [INFO] raceeng.server: [SETTINGS] Updated keys=['ui_language'] | engine=cloud | elapsed=20.2ms
+2026-12-04 22:57:41.083 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/164.8s | laps=0/2 (comp=12)
+2026-12-04 22:57:41.087 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=10 dropped=0
+2026-12-04 22:57:41.088 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:57:41.097 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'language'] | engine=local | elapsed=10.4ms
+2026-12-04 22:57:41.200 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.8s | laps=0/2 (comp=12)
+2026-12-04 22:57:41.211 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:57:41.217 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_george' elapsed=11.8ms
+2026-12-04 22:57:41.222 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:57:41.229 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_daniel' elapsed=9.8ms
+2026-12-04 22:57:41.234 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:57:41.240 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='am_michael' elapsed=8.8ms
+2026-12-04 22:57:41.247 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:57:41.250 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='af_heart' elapsed=5.7ms
+2026-12-04 22:57:41.253 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_daniel' elapsed=1.2ms
+2026-12-04 22:57:41.255 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=11 dropped=0
+2026-12-04 22:57:41.258 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:57:41.277 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=22.0ms
+2026-12-04 22:57:41.294 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.1
+2026-12-04 22:57:41.301 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=12 dropped=0
+2026-12-04 22:57:41.302 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_george speaker=George
+2026-12-04 22:57:41.303 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.05
+2026-12-04 22:57:41.311 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=13 dropped=0
+2026-12-04 22:57:41.314 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:57:41.324 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=12.9ms
+2026-12-04 22:57:41.354 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.1
+2026-12-04 22:57:41.364 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=14 dropped=0
+2026-12-04 22:57:41.365 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=bm_daniel speaker=Daniel
+2026-12-04 22:57:41.366 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:57:41.376 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=15 dropped=0
+2026-12-04 22:57:41.380 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:57:41.392 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=16.2ms
+2026-12-04 22:57:41.397 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.1
+2026-12-04 22:57:41.405 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=16 dropped=0
+2026-12-04 22:57:41.407 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=am_michael speaker=Michael
+2026-12-04 22:57:41.411 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:57:41.418 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=17 dropped=0
+2026-12-04 22:57:41.420 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.00s
+2026-12-04 22:57:41.432 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=14.0ms
+2026-12-04 22:57:41.438 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.1
+2026-12-04 22:57:41.450 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (ptt_query) gen=18 dropped=0
+2026-12-04 22:57:41.451 [INFO] raceeng.server: [RADIO-DISPATCH] source=ptt engine=local voice_id=af_heart speaker=Heart
+2026-12-04 22:57:41.452 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.05
+2026-12-04 22:57:41.533 [INFO] raceeng.proactive: [PROACTIVE] Tick active | enabled=True | freq=normal | elapsed=0.0s/160.2s | laps=0/2 (comp=12)
+2026-12-04 22:57:41.538 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=19 dropped=0
+2026-12-04 22:57:41.551 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine', 'tts_voice_local', 'language'] | engine=local | elapsed=12.7ms
+2026-12-04 22:57:41.792 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.25s
+2026-12-04 22:57:41.795 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=20 dropped=0
+2026-12-04 22:57:41.796 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 180s
+2026-12-04 22:57:41.810 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=cloud | elapsed=15.2ms
+2026-12-04 22:57:41.813 [INFO] raceeng.server: [RADIO-DISPATCH] Cancelled pending greeting (settings_voice_change) gen=21 dropped=0
+2026-12-04 22:57:41.814 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:57:41.826 [INFO] raceeng.server: [SETTINGS] Updated keys=['tts_engine'] | engine=local | elapsed=13.2ms
+2026-12-04 22:57:41.832 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_lewis' speed=1.05
+2026-12-04 22:57:41.836 [INFO] raceeng.server: [PREVIEW] Synthesized engine=local voice='bm_lewis' elapsed=6.1ms
+2026-12-04 22:57:41.844 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=local voice='bm_lewis' elapsed=2.3ms
+2026-12-04 22:57:41.855 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-SoniaNeural' elapsed=0.9ms
+2026-12-04 22:57:41.896 [INFO] raceeng.server: [PREVIEW] Decoded bundled sample voice='en-GB-RyanNeural' (ryan_sample.mp3)
+2026-12-04 22:57:41.903 [INFO] raceeng.server: [PREVIEW] Instant disk cache hit engine=cloud voice='en-GB-RyanNeural' elapsed=1.7ms
+2026-12-04 22:57:42.066 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.08
+2026-12-04 22:57:42.068 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.08
+2026-12-04 22:57:42.069 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.08
+2026-12-04 22:57:42.071 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='af_heart' speed=1.08
+2026-12-04 22:57:42.071 [WARNING] raceeng.speech: [TTS-LOCAL] Non-Kokoro or unsupported voice 'en-GB-RyanNeural' passed to LocalKokoroTTS; falling back to 'bm_george'
+2026-12-04 22:57:42.072 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_george' speed=1.0
+2026-12-04 22:57:42.084 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-88\test_local_kokoro_validates_vo0\kokoro_partial\voices-v1.0.bin; available bundle keys (3): ['af_heart', 'bm_daniel', 'bm_george']
+2026-12-04 22:57:42.093 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-88\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:57:42.093 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:57:42.172 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.08s
+2026-12-04 22:57:42.173 [WARNING] raceeng.speech: [TTS-LOCAL] UI Kokoro voice ID(s) ['bm_lewis', 'am_michael', 'af_heart'] missing in C:\Users\Imadudin M Zidane\AppData\Local\Temp\pytest-of-Imadudin M Zidane\pytest-88\test_local_kokoro_grace_period0\kokoro_lifecycle\voices-v1.0.bin; available bundle keys (2): ['bm_daniel', 'bm_george']
+2026-12-04 22:57:42.173 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='bm_daniel' speed=1.05
+2026-12-04 22:57:42.175 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:57:42.206 [INFO] raceeng.speech: [TTS-LOCAL] Cancelled scheduled Kokoro idle unload timer (session kept in RAM)
+2026-12-04 22:57:42.388 [INFO] raceeng.speech: [TTS-LOCAL] Scheduled Kokoro idle unload in 0s
+2026-12-04 22:57:42.531 [INFO] raceeng.speech: [TTS] Unloaded Local Kokoro ONNX session from RAM
+2026-12-04 22:57:42.541 [INFO] raceeng.speech: [TTS-LOCAL] Waiting on _kokoro_lock for background Kokoro initialization to finish
+2026-12-04 22:57:42.640 [INFO] raceeng.speech: [TTS-LOCAL] Background pre-warm completed in 0.10s
+2026-12-04 22:57:42.640 [INFO] raceeng.speech: [TTS-LOCAL] Synthesizing voice='am_michael' speed=1.05
+2026-12-04 22:57:42.980 [INFO] raceeng.spotter: [SPOTTER] Pre-cached 6 phrases for voice=en-GB-RyanNeural style=classic
+2026-12-04 22:57:43.006 [INFO] raceeng.server: [SPOTTER] Callout 'Car right.' -> RIGHT (normal)
+2026-12-04 22:57:43.008 [WARNING] raceeng.server: [SPOTTER] Audio unavailable for 'car_left' (voice=en-GB-RyanNeural); skipping harsh beep fallback

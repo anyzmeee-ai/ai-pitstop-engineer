@@ -23,7 +23,12 @@ from src.audio_io import (
     SAFETY_LIMITER_PEAK,
     decode_mp3_bytes_to_pcm,
 )
-from src.config import AppConfig, get_spotter_cache_dir
+from src.config import (
+    AppConfig,
+    VALID_LOCAL_KOKORO_VOICES,
+    get_active_voice_profile,
+    get_spotter_cache_dir,
+)
 from src.telemetry import TelemetrySnapshot
 
 logger = logging.getLogger("raceeng.spotter")
@@ -103,14 +108,12 @@ def normalize_spotter_style(val: Optional[str]) -> str:
     return "classic"
 
 
-def resolve_spotter_voice(config: AppConfig) -> str:
-    """Resolves UI spotter_voice setting cleanly against active engineer voice."""
+def resolve_spotter_voice(config: AppConfig, *, local_tts=None) -> str:
+    """Resolves UI spotter_voice setting cleanly against active engineer voice profile."""
     ui_cfg = getattr(config, "ui", None)
-    ai_cfg = getattr(config, "ai", None)
-    eng_voice = (getattr(ai_cfg, "tts_voice_en", None) or "en-GB-RyanNeural").strip()
     raw = str(getattr(ui_cfg, "spotter_voice", "same") or "same").strip()
     if not raw or raw.lower() in ("same", "same as the engineer", "default", "engineer"):
-        return eng_voice
+        return get_active_voice_profile(config, local_tts=local_tts).voice_id
     return raw
 
 
@@ -681,12 +684,37 @@ class SpotterAudioCache:
                 if not phrase:
                     continue
                 try:
-                    mp3_bytes = await tts._stream_edge_tts_mp3(phrase, voice, rate=rate)
-                    if mp3_bytes:
-                        pcm = await asyncio.to_thread(decode_mp3_bytes_to_pcm, mp3_bytes, self.sample_rate)
+                    if voice in VALID_LOCAL_KOKORO_VOICES and hasattr(tts, "local"):
+                        speed_val = 1.08
+                        try:
+                            s = str(rate or "").strip()
+                            if s.endswith("%"):
+                                speed_val = max(0.8, min(1.5, 1.0 + float(s[:-1]) / 100.0))
+                        except Exception:
+                            speed_val = 1.08
+                        pcm, src_sr = await tts.local.synthesize_to_pcm(
+                            phrase,
+                            voice=voice,
+                            speaking_speed=speed_val,
+                        )
                         if pcm is not None and len(pcm) > 0:
+                            if src_sr != self.sample_rate and src_sr > 0:
+                                new_len = max(1, int(round(len(pcm) * float(self.sample_rate) / float(src_sr))))
+                                x_old = np.linspace(0.0, 1.0, len(pcm), endpoint=False)
+                                x_new = np.linspace(0.0, 1.0, new_len, endpoint=False)
+                                pcm = np.interp(x_new, x_old, pcm).astype(np.float32)
                             await asyncio.to_thread(self.save_wav_pcm, voice, norm_style, key, pcm, self.sample_rate)
                             warmed += 1
+                    else:
+                        mp3_bytes = await tts._stream_edge_tts_mp3(phrase, voice, rate=rate)
+                        if mp3_bytes:
+                            pcm = await asyncio.to_thread(decode_mp3_bytes_to_pcm, mp3_bytes, self.sample_rate)
+                            if pcm is not None and len(pcm) > 0:
+                                await asyncio.to_thread(self.save_wav_pcm, voice, norm_style, key, pcm, self.sample_rate)
+                                warmed += 1
+                    await asyncio.sleep(0.05)
+                except asyncio.CancelledError:
+                    raise
                 except Exception:
                     continue
             if warmed > 0:

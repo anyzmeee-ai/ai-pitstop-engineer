@@ -1,6 +1,7 @@
 app:
   name: RaceEngAI
   language: en
+  ui_language: id
   log_level: INFO
   intro_enabled: true
   intro_sound_enabled: true
@@ -91,7 +92,7 @@ phone_companion:
   port: 8765
 ui:
   driver_name: Zidane
-  engineer_name: Alex
+  engineer_name: Claire
   speaking_speed: 1.05
   radio_volume: 135
   opponent_naming: car_position
